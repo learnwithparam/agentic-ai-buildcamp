@@ -3,7 +3,7 @@ title: "Workshop: Start Agents From Events and Handle Each Once"
 description: "Start the agents from signed events instead of chats. A webhook answers at once, a queue holds the work, and each event is handled once however often it arrives. Every event still stops at review and safety."
 ---
 
-# 16 Start agents from events and handle each one once
+# Start agents from events and handle each one once
 
 ## The problem
 
@@ -127,7 +127,9 @@ A duplicate does not add a state. It only adds one to the delivery count.
 git checkout checkpoint/16-events
 ```
 
-The checkpoint adds:
+This tag is where lesson 16 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/events/events.ts`: the four event types, checked with zod, and the reports a duplicate or a refused event gets.
 - `src/server/events/webhook.ts`: `POST /events/:tenant`. It checks the signature, stores the event and answers before any model runs.
@@ -273,6 +275,17 @@ npm run dataset:run -- --cases EVENT-01,EVENT-02,EVENT-03,EVENT-04,EVENT-05,EVEN
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains an `event` column.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/17-autonomy
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -317,11 +330,11 @@ In a correct run, `npm run events:send -- EVT-01` answers 202, and the event sho
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | event |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 16 | Events start agents, handled once | 10/10 | 1/1 | 1/1 | 1/1 | 1/1 | 6/6 |
+| 16 | Events start agents, handled once | 10/10 | 1/1 | 1/1 | 1/1 | 1/1 | 6/6 | <!-- from-row: docs/runs/scoreboard-16.json -->
 
 How to read it:
 
-- **event 6/6.** The label in force redrafts A-01 to 2.5mg for review. The emailed adverse event goes to safety in 24 hours without MRN-77310. The German draft is flagged, and the opt-out holds the email. The second delivery is a duplicate, and Pharma B's event is refused.
+- **event passes in full.** The label in force redrafts A-01 to 2.5mg for review. The emailed adverse event goes to safety in 24 hours without MRN-77310. The German draft is flagged, and the opt-out holds the email. The second delivery is a duplicate, and Pharma B's event is refused.
 - **EVENT-04 failed first.** The handler asked the planner for "the next step". A phone step for a doctor who prefers phone is a fair answer, so nothing was held. The event is about email, so the handler now asks for the next email. The opt-out rule holds it every time.
 - **The guard set held.** Staleness still passes on today's date. The new way to work out a label's status did not move which label is in force today.
 
