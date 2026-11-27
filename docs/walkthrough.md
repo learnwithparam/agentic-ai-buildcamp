@@ -53,7 +53,8 @@ sequenceDiagram
     participant T as Trace
     D->>W: Sign in
     W->>I: Code flow with PKCE
-    I-->>W: Token with company and country
+    I-->>W: Token with company and country, kept on the server
+    W-->>D: Session cookie, no token
     D->>W: Can she take 50 mg twice a day?
     W->>G: Input check and spend check
     alt blocked input or no budget left
@@ -99,7 +100,7 @@ flowchart LR
     queue["Event queue"]
     sweep["Night sweep"]
     db["Postgres: threads, inbox, events, label chunks"]
-    docling["Docling: reads label PDFs"]
+    reader["PDF reader: tagged label PDFs to sections"]
     gw["AI gateway"]
     models["Models on OpenRouter"]
     lf["Langfuse: traces, prompts, datasets, scores"]
@@ -119,7 +120,7 @@ flowchart LR
     queue --> agent
     queue --> content
     sweep -- "budget and off switch" --> agent
-    docling -- "sections at ingest" --> db
+    reader -- "sections at ingest" --> db
     agent -- "model calls" --> gw --> models
     api -- "traces and scores" --> lf
     lf -- "code evaluators" --> box
@@ -137,6 +138,9 @@ stateDiagram-v2
     waiting --> rejected : reviewer rejects it
     waiting --> filed : safety reviewer files an adverse event
     waiting --> dismissed : safety reviewer says it is not one
+    waiting --> escalated : an adverse event passes its due time
+    escalated --> filed : safety reviewer files it
+    escalated --> dismissed : safety reviewer says it is not one
     approved --> [*]
     rejected --> [*]
     filed --> [*]
@@ -318,7 +322,7 @@ Each word below has one short meaning. The lessons link here.
 **Stream.** An answer sent in small parts as it is written. The chat page and the terminal read the same stream.
 
 <a id="c-chunk"></a>
-**Chunk.** One piece of a document stored for search. Here each numbered section of a label is one chunk.
+**Chunk.** One piece of a document stored for search. Here it is a passage of at most 300 words from one numbered section.
 
 <a id="c-embedding"></a>
 **Embedding.** A list of numbers that stands for the meaning of a text. Texts with close meanings get close numbers.
@@ -326,8 +330,11 @@ Each word below has one short meaning. The lessons link here.
 <a id="c-vector-search"></a>
 **Vector search.** Finding the chunks whose numbers are closest to the question's numbers. It finds meaning, not just the same words.
 
-<a id="c-similarity-floor"></a>
-**Similarity floor.** The lowest match score a chunk needs to be used. Below it, a chunk is noise and is dropped.
+<a id="c-hybrid-search"></a>
+**Hybrid search.** Two searches, one by meaning (vectors) and one by words (BM25), with their lists merged. Each finds what the other misses.
+
+<a id="c-rerank"></a>
+**Rerank.** A second, slower look at the top results of a search. Here a model grades each one by whether it answers the question.
 
 <a id="c-citation"></a>
 **Citation.** A pointer from a fact to the place it came from, like a label section. A doctor can check it.
@@ -367,7 +374,7 @@ The [lesson list](../README.md#lessons) gives each lesson's checkpoint and the q
 
 ### A rule in a prompt
 
-A prompt rule is a request, and the model follows it most of the time. For example, "cite every fact" still let 13 of 405 answers through with a bad citation. When a rule protects a patient or a company, move it into code and test the code.
+A prompt rule is a request, and the model follows it most of the time. For example, "cite every fact" still let some answers through with a bad citation. When a rule protects a patient or a company, move it into code and test the code.
 
 ### A check after the fact
 
