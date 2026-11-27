@@ -190,6 +190,15 @@ test("a version date is checked against the label's real effective dates, never 
   // The retrieved check still runs for a version claim.
   const [unfound] = await reviewClaims([at("It takes effect March 1, 2027.")], { ...context, retrieved: [] }, noModelCall);
   assert.equal(reasonOf(unfound), "not_retrieved");
+  // FUTURE-01, 27 Nov 2026: a version number and today's date are not doses. Only a version the
+  // label has counts, and today's date passes only as today.
+  assert.deepEqual(await reviewClaims([at("The US label in force today is version 2, effective September 15, 2026."), at("As of November 23, 2026, the label in force is v2, effective September 15, 2026.")], context, noModelCall), []);
+  const [noSuchVersion] = await reviewClaims([at("The label in force is version 7, effective September 15, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(noSuchVersion), "date_not_a_version");
+  const [notToday] = await reviewClaims([at("As of November 24, 2026, the label in force is v2, effective September 15, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(notToday), "date_not_a_version");
+  const [versionDose] = await reviewClaims([at("Version 2 raises the dose to 80 mg on September 15, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(versionDose), "quote_not_in_section");
   // A NeuroVex date is not a CardioNex version.
   const neurovex = LABEL_SECTIONS.find((s) => s.docId.startsWith("neurovex") && s.country === "US")!;
   const [other] = await reviewClaims([at(`The label takes effect ${neurovex.effectiveDate}.`)], context, noModelCall);
