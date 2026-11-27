@@ -110,13 +110,25 @@ function versionParts(text: string) {
   let rest = text.replace(AS_OF, (_, date: string) => (asOf.push(...(datesIn(date).days.length === 1 ? datesIn(date).days : ["?"])), " "));
   rest = rest.replace(/\b(?:version\s+|v)(\d+)\b/gi, (_, n: string) => (versions.push(Number(n)), " "));
   const { days, years, rest: left } = splitDates(rest);
-  return { asOf, versions, days, years, leftover: numbersIn(left) };
+  return { asOf, versions, days, years, leftover: numbersIn(left), words: left.toLowerCase().replace(/['’]s\b/g, "").match(/[a-z]+/g) ?? [] };
 }
+
+// The only words a version sentence may hold besides its dates and versions. Any other word
+// ("Version 2 removed the boxed warning") is a fact about the label's text, so the sentence gets the
+// quote check and the judge (security review, 27 Nov 2026).
+const VERSION_WORDS = new Set(
+  ("a an the this that its it us de jp german japanese label labels smpc uspi pi version versions document " +
+    "in force today current currently is was are be will been not yet does do did no longer still " +
+    "effective effect takes take took taking takes from on since until after before by of as " +
+    "approved scheduled new newer next later earlier older previous prior superseded replaces replaced " +
+    "medicine product").split(" ")
+);
+const BRAND_WORDS = new Set(LABEL_SECTIONS.map((s) => s.brandId.replace(/^brand_/, "")));
 
 export function isVersionDate(claim: Pick<Claim, "text" | "about">): boolean {
   if (claim.about !== "version_date") return false;
-  const { versions, days, years, leftover } = versionParts(claim.text);
-  return (days.length > 0 || years.length > 0 || versions.length > 0) && leftover.length === 0;
+  const { asOf, days, years, leftover, words } = versionParts(claim.text);
+  return (asOf.length > 0 || days.length > 0 || years.length > 0) && leftover.length === 0 && words.every((w) => VERSION_WORDS.has(w) || BRAND_WORDS.has(w));
 }
 
 // Each date must be a version's effective date, a date after "as of" must be today, each version

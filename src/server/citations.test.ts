@@ -23,6 +23,7 @@ test("all three ways of writing a citation are read", () => {
     "cardionex-de-smpc, 4.3",
     "neurovex-label, 2"
   ]);
+  assert.deepEqual(parseCitations("Wait 48 hours. [cardionex-de-smpc, 4.5.1]"), ["cardionex-de-smpc, 4.5.1"]);
 });
 
 test("a dose reads the same however it is written", () => {

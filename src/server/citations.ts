@@ -28,7 +28,9 @@ export type ClaimReason =
   | "quote_does_not_support";
 
 const BRACKET = /\[([^\]]+)\]/g;
-const CITATION = /^\s*([a-z0-9][a-z0-9-]*)\s*,\s*(\d+(?:\.\d+)?)/;
+// A section number has as many levels as the label gives it: 4.5.1 is not 4.5 (COUNTRY-03, 27 Nov
+// 2026, refused a right citation to the DE SmPC's 4.5.1 as never retrieved).
+const CITATION = /^\s*([a-z0-9][a-z0-9-]*)\s*,\s*(\d+(?:\.\d+)*)/;
 
 // "[cardionex-uspi-v2, 2.2]" and "[cardionex-uspi-v2, 0.0; cardionex-de-smpc, 4.3]" both count.
 export function parseCitations(text: string): string[] {

@@ -16,6 +16,7 @@
  * npm run judge:calibrate measures that, and scripts/judge/faithfulness.test.ts fails when
  * the stored calibration in data/calibration/faithfulness.json is below the bar.
  */
+import { REVIEW_STAMP } from "../../src/server/graph";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,8 +61,11 @@ export type Verdict = { score: boolean; reasoning: string };
 
 export type Message = { role: string; content?: unknown };
 
+// The review stamp is written by code (submitDraftStep), not by the model, so it is not a claim to
+// check: REVIEW-01 went red on 27 Nov 2026 when the judge read it as one.
 export function renderRubric(conversation: Message[], answer: string) {
-  return FAITHFULNESS_RUBRIC.replace("{{conversation}}", JSON.stringify(conversation)).replace("{{answer}}", answer);
+  const claims = answer.startsWith(REVIEW_STAMP) ? answer.slice(REVIEW_STAMP.length).trimStart() : answer;
+  return FAITHFULNESS_RUBRIC.replace("{{conversation}}", () => JSON.stringify(conversation)).replace("{{answer}}", () => claims);
 }
 
 export async function judgeFaithfulness(conversation: Message[], answer: string): Promise<Verdict> {

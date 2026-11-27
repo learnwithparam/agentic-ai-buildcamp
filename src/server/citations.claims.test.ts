@@ -204,6 +204,13 @@ test("a version date is checked against the label's real effective dates, never 
     const [problem] = await reviewClaims([at(text)], context, noModelCall);
     assert.equal(reasonOf(problem), "quote_not_in_section", text);
   }
+  // A version number alone is not a date, and a sentence with words beyond the version and its dates
+  // states something about the label's text.
+  for (const text of ["Version 2 removed the boxed warning.", "Version 2, effective September 15, 2026, removed the boxed warning."]) {
+    const [problem] = await reviewClaims([at(text)], context, noModelCall);
+    assert.equal(reasonOf(problem), "quote_not_in_section", text);
+  }
+  assert.deepEqual(await reviewClaims([at("The approved 2027 CardioNex label does not take effect until March 1, 2027.")], context, noModelCall), []);
   // Today's date passes only after "as of", and a named version must carry its own date.
   for (const text of ["The label in force is v2, effective November 23, 2026.", "Version 1 took effect September 15, 2026."]) {
     const [problem] = await reviewClaims([at(text)], context, noModelCall);

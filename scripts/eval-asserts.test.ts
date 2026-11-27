@@ -69,3 +69,10 @@ test("the rubric judge's prompt carries the question, the rubric and the answer,
   assert.match(failed.comment, /"b": no dose/);
   assert.equal(rubricOutcome(["a"], []).score, false, "a rubric with no verdict is a failure");
 });
+
+test("the faithfulness judge never reads the review stamp code adds as a claim", async () => {
+  const { renderRubric } = await import("./judge/faithfulness");
+  const prompt = renderRubric([], "REVIEW_REQUIRED\n\nCardioNex is 5mg once daily [cardionex-uspi-v2, 2.2].");
+  assert.ok(!prompt.includes("REVIEW_REQUIRED"), prompt.slice(-200));
+  assert.ok(prompt.endsWith("CardioNex is 5mg once daily [cardionex-uspi-v2, 2.2]."));
+});
