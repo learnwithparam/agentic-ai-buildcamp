@@ -20,13 +20,14 @@
 // --fake runs with no model and writes no file unless --out is given: the "predictions" are made
 // from the labels with a few planted mistakes, so it proves the arithmetic and nothing else. The
 // default run asks the real model through the gateway and writes docs/runs/ae.json.
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runMain } from "./run-main";
+import { mapLimit, runMain } from "./run-main";
 import type pg from "pg";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
@@ -139,19 +140,6 @@ async function predictWithModel(gold: Gold): Promise<Prediction> {
   };
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await run(items[i]!);
-      }
-    })
-  );
-  return out;
-}
 
 // --- The clock, on a real database. Plants adverse events and controls, runs the job, reads
 // the rows back, and removes what it planted.
@@ -281,4 +269,4 @@ async function main() {
   console.log(`${misses.length} rows called wrongly${out ? `; written to ${path.relative(root, out)}` : "; nothing written"}.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Adverse event measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Adverse event measure", budget: SCRIPT_BUDGETS.ae });

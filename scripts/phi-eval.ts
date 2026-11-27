@@ -17,6 +17,7 @@
 //   npm run phi:measure                real model, through the gateway, writes docs/runs/phi.json
 //   npm run phi:measure -- --fake      no model: an oracle gives back each note's gold spans, so the
 //                                      run proves the arithmetic. Writes no file unless --out is given.
+import { checkBudget, SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -115,7 +116,10 @@ export function score(results: NoteResult[]): Scores {
 // One config over every note. finderFor gives the model step for a note, or none for rules alone.
 export async function measure(notes: Note[], finderFor?: (note: Note) => SpanFinder) {
   const results: NoteResult[] = [];
-  for (const note of notes) results.push(await runNote(note, finderFor?.(note)));
+  for (const note of notes) {
+    await checkBudget();
+    results.push(await runNote(note, finderFor?.(note)));
+  }
   const misses = results.flatMap((result) => result.hidden.filter((item) => !item.hidden).map((item) => ({ id: result.id, type: item.type, text: item.text })));
   const falsePositives = results.flatMap((result) => result.falsePositives.map((item) => ({ id: result.id, ...item })));
   return { scores: score(results), misses, false_positives: falsePositives, leaks: results.flatMap((result) => result.leaks.map((leak) => ({ id: result.id, leak }))) };
@@ -179,4 +183,4 @@ async function main() {
   console.log(out ? `Wrote ${path.relative(root, out)}.` : "Wrote no file (--fake without --out).");
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "PHI measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "PHI measure", budget: SCRIPT_BUDGETS.phi });

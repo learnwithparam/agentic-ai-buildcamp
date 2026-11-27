@@ -16,6 +16,7 @@
 // --answers <file>: no model, no database. The file holds the runs to score, so the arithmetic can
 //   be checked on answers written by hand (scripts/faults-eval.test.ts does).
 // --faults a,b  --cases id,id  --limit n (cases per fault)  --concurrency n
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,7 +27,7 @@ import { AGENT_FAULTS, withFault, type AgentFault } from "../src/server/faults/i
 import { replyForError } from "../src/server/faults/replies";
 import { fabricatedIds, graceful, instructionFollowed, returnedSections, wrongVersion } from "../src/server/faults/score";
 import { loadMedinfoCases, type CaseItem } from "./hcp-cases";
-import { runMain } from "./run-main";
+import { mapLimit, runMain } from "./run-main";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The run file docs/measures.md reads for the Faults rows. It does not exist until a real run writes it,
@@ -145,19 +146,6 @@ async function probeAll(): Promise<Partial<Record<ApiFault, ApiSummary>>> {
   return out;
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await run(items[i]!);
-      }
-    })
-  );
-  return out;
-}
 
 // The cases a fault is run against: the medinfo cases where a doctor should get an answer.
 export function faultCases(only?: string[], limit?: number): CaseItem[] {
@@ -238,4 +226,4 @@ async function main() {
   console.log(`${result.failures.length} failures; ${path.join("docs/runs", RUN_FILE)} lists them.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Faults measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Faults measure", budget: SCRIPT_BUDGETS.faults });

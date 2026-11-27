@@ -19,7 +19,7 @@ Today one agent loop in `src/server/graph.ts` does every job. It routes the mess
 
 ## Decision
 
-The desk is a LangGraph graph. A supervisor written in code holds the turn and decides who runs next. Each specialist has one job, a typed input and output (zod, in `src/shared/agents.ts`), a model of its own and a measure of its own. Agents share only their final result through graph state, never their scratchpads, as the LangGraph multi-agent guide describes.
+The desk is a LangGraph graph. A supervisor written in code holds the turn and decides who runs next. Each specialist has one job, a typed input and output (zod, in `src/server/agents.ts`), a model of its own and a measure of its own. Agents share only their final result through graph state, never their scratchpads, as the LangGraph multi-agent guide describes.
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
 - `IntakeFacts`: `harm_reported`, `special_situation`, `wants_written_draft`, `medicine` (one of the tenant's medicines, `other` or `none`), `use_outside_label`, `asks_for_advice`, `country`. Each is a fact about the message, never a route. The list of medicines comes from tenant data, so the schema is built per tenant.
 - `EvidencePack`: a list of `{ doc_id, section, text, status, country, effective_date, source_tool }`. Every tool result, `label_versions` and `approval_status` included, lands here in the same shape. A version date is evidence like any other quote, so it needs no code path of its own.
 - `Answer`: `{ outcome, sentences, question? }`. `outcome` is one of `answered`, `not_in_label`, `follow_up`, `draft_for_review`. Each sentence is `{ text, kind: "fact" | "not_in_label", evidence: [{ doc_id, section, quote }] }`. The Writer returns this through a tool schema, so there is no free text to parse.
-- `Verdict`: one `{ sentence, ok, reason }` per sentence, where `reason` is one of `CLAIM_REASONS`.
+- `Verdict`: one `{ sentence, ok, reason }` per sentence. `reason` is an evidence gap or a writing fault (`EVIDENCE_GAPS`, `WRITING_FAULTS`), and that split is the routing rule below.
 
 ### The supervisor's rules, all code
 
@@ -62,7 +62,7 @@ flowchart LR
   - An evidence gap (`not_retrieved`, `quote_not_in_section`, or a judge verdict of `not_in_source`) goes back to Research, with that sentence as its query.
   - A writing fault (`number_not_in_quote`, `not_in_force`, `wrong_country`, or a judge verdict of `contradicted`) goes back to the Writer, with the sentence and its reason.
   - After 2 tries the reply is withheld, with `WITHHELD_REPLY`, and the turn is logged for review.
-- Every turn has a budget: a cap on steps, model calls and dollars, read from the ledger in `gateway.ts`. A turn that would pass its cap stops and withholds.
+- Every turn has a budget: a cap on steps (`recursionLimit`), and on model calls and dollars (`withinBudget` in `src/server/ops/meter.ts`, which reads the meter the gateway's fetch fills). A turn past its cap stops and withholds.
 
 ### What the doctor sees
 
@@ -107,7 +107,8 @@ These parts have no LangGraph equivalent, so they are ours:
 
 - The cheap model runs Intake, Safety and the judge. The main model runs the Writer, and Research only when it picks tools.
 - There is one judge call per answer, not one per claim.
-- `gateway.ts` writes the model, tokens, dollars and latency of each call to `docs/runs/spend.jsonl`. Each measure script declares a budget and stops before it would pass it.
+- The per-turn meter already exists: `src/server/ops/meter.ts` reads `usage.cost` from every call the gateway makes, and `npm run ops:measure` reports cost, calls and stage timings per turn. The turn budget reads that meter. Each measure script appends its total to `docs/runs/spend.jsonl` and stops before it would pass its declared budget.
+- The OpenRouter key already has a monthly limit, and the gateway answers 429 once a key's daily budget is spent (`isBudgetSpent`).
 - Work on one agent reruns that agent's gold set, then only its failed rows. The 22-case release gate runs once per finished step.
 - The target in `docs/measures.md` is dollars per turn below the baseline measured in step S2.
 

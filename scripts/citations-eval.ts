@@ -23,6 +23,7 @@
 //   npm run citations:measure             the real model, through the gateway
 //   npm run citations:measure -- --fake   no model: the judge repeats the row's label, so the
 //                                         arithmetic and the code checks can be proven offline
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -31,7 +32,7 @@ import { checkCitations, describeProblem, type RetrievedSection } from "../src/s
 import { checkClaim, quoteIsVerbatim, type ClaimCheck, type Judge, type Verdict } from "../src/server/citations.claims";
 import { LABEL_SECTIONS, statusOn, TODAY } from "../src/server/labels";
 import { loadAllCases } from "./hcp-cases";
-import { runMain } from "./run-main";
+import { mapLimit, runMain } from "./run-main";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -140,19 +141,6 @@ export async function trueAnswerPassRate(check: ClaimCheck, rows = trueAnswers()
   };
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await run(items[i]!);
-      }
-    })
-  );
-  return out;
-}
 
 async function main() {
   const fake = process.argv.includes("--fake");
@@ -198,4 +186,4 @@ async function main() {
   console.log(`judge agreement ${scored.judge_agreement}; ${scored.misses.length} rows wrong; docs/runs/${file}`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Citations measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Citations measure", budget: SCRIPT_BUDGETS.citations });

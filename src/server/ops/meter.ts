@@ -150,6 +150,19 @@ export async function measureTurn<T>(run: () => Promise<T>, report: (metrics: Tu
   }
 }
 
+// The most one turn may spend. The supervisor asks before each agent runs, and a turn past
+// either cap stops and withholds its reply (docs/adr/0001-desk-agents.md).
+export type TurnBudget = { calls: number; costUsd: number };
+
+// Whether the turn that is running is still inside its budget. It waits for the calls already
+// made to be counted, so a reading is never short. Outside a turn there is nothing to count.
+export async function withinBudget(budget: TurnBudget): Promise<boolean> {
+  const meter = current.getStore();
+  if (!meter) return true;
+  await Promise.allSettled(meter.pending);
+  return meter.calls < budget.calls && meter.costUsd < budget.costUsd;
+}
+
 // Times one stage of the turn that is running (the router, the search, the answer, a check) and
 // records it on that turn and every turn around it. Outside a turn it only runs the work. A stage
 // that throws is still timed.

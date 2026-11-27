@@ -15,6 +15,7 @@
 //   mrr                per answerable question: 1 / rank of the first answering section (0 past 10)
 //   ndcg_at_10         graded gain 2^grade - 1, ideal order from the gold grades
 //   out_of_label_empty per out-of-label question: 1 when the search returns nothing
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,7 +32,7 @@ import { standaloneQuery, type Turn } from "../src/server/rag/rewrite";
 import { CANDIDATES, hybridSearch } from "../src/server/rag/search";
 import { LabelChunkStore } from "../src/server/rag/store";
 import type { LabelSearch } from "../src/server/tools";
-import { runMain } from "./run-main";
+import { mapLimit, runMain } from "./run-main";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -83,19 +84,6 @@ function readableFor(gold: Gold): Set<string> {
 }
 
 // Runs a few questions at once: each graded search is one model call.
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await run(items[i]!);
-      }
-    })
-  );
-  return out;
-}
 
 async function main() {
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
@@ -210,4 +198,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Search measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Search measure", budget: SCRIPT_BUDGETS.search });

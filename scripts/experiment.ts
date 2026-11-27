@@ -19,6 +19,7 @@
  *      - risk_tier (lesson 13), the router's tier against the case's, only on TIERED_SLICES
  *   A case passes when every score it got is 1.
  */
+import { checkBudget } from "../src/server/ops/spend";
 import "../src/server/load-env";
 
 // --- 1. Boot the OpenTelemetry SDK so every observe(...) call inside
@@ -210,6 +211,8 @@ export async function startExperiment() {
       // `task` runs the agent on one dataset item. The return value becomes the experiment
       // item's `output` and is what the evaluators below score.
       task: async (item) => {
+        // The run stops at its budget (SCRIPT_BUDGETS), before the case that would pass it.
+        await checkBudget();
         const input = item.input as DatasetInput;
         const user = scriptUser(input.tenantId, input.country);
         const agent = ((item.metadata as { agent?: AgentName } | undefined)?.agent ?? "medinfo") as AgentName;

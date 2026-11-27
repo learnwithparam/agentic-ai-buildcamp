@@ -9,6 +9,7 @@
  *   add --reference to save the run to docs/runs and rebuild docs/scoreboard.md instead (maintainers, for the rows the lessons quote)
  *   npm run dataset:run -- --label staging --cases POSITIVE-02   (pin the agent to the version that label names)
  */
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { env } from "../src/server/env";
@@ -62,4 +63,4 @@ async function main() {
   }
 }
 
-void runMain(main, { name: "Dataset run" });
+void runMain(main, { name: "Dataset run", budget: SCRIPT_BUDGETS.dataset });

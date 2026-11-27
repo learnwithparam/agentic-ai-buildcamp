@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure } from "./meter";
+import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure, withinBudget } from "./meter";
 import { scoreTurn } from "./metrics";
+import { budgetedRun, OverBudget } from "./spend";
+import { mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { PINNED_DAY, resolveToday } from "./today";
 import { TODAY } from "../labels";
 
@@ -93,6 +97,54 @@ test("a turn's model calls are summed through the gateway's fetch, and nothing i
   assert.equal(seen?.parseFailures, 1);
   assert.equal(seen?.callsWithoutCost, 0);
   assert.ok(Math.abs((seen?.costUsd ?? 0) - 0.05) < 1e-9);
+});
+
+test("a turn stays within its budget of calls and dollars, read from the meter", async () => {
+  const priced = (cost: number) => new Response(JSON.stringify({ usage: { cost }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } });
+  const send = meteredFetch(async () => priced(0.01));
+  const budget = { calls: 3, costUsd: 0.025 };
+  assert.equal(await withinBudget(budget), true, "outside a turn there is nothing to count");
+  const readings = await measureTurn(async () => {
+    const seen: boolean[] = [await withinBudget(budget)];
+    for (let i = 0; i < 3; i += 1) {
+      await send("http://gateway/chat", { method: "POST", body: "{}" });
+      seen.push(await withinBudget(budget));
+    }
+    return seen;
+  }, () => {});
+  // $0.01 and $0.02 are inside; the third call reaches 3 calls and $0.03, past both caps.
+  assert.deepEqual(readings, [true, true, true, false]);
+});
+
+test("a budgeted script stops at its cap and writes what it spent to the ledger", async () => {
+  const priced = () => new Response(JSON.stringify({ usage: { cost: 0.01 }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } });
+  const send = meteredFetch(async () => priced());
+  const dir = mkdtempSync(path.join(tmpdir(), "spend-"));
+  const ledger = path.join(dir, "spend.jsonl");
+  try {
+    let cases = 0;
+    const run = budgetedRun({ script: "test-run", budget: { calls: 100, costUsd: 0.035 }, ledger }, async (checkBudget) => {
+      for (let i = 0; i < 10; i += 1) {
+        await checkBudget();
+        // A case is a turn of its own; its calls still reach the script's meter.
+        await measureTurn(() => send("http://gateway/chat", { method: "POST", body: "{}" }), () => {});
+        cases += 1;
+      }
+    });
+    await assert.rejects(run, OverBudget);
+    assert.equal(cases, 4, "$0.01 a case: the fifth case would start past $0.035");
+    const lines = readFileSync(ledger, "utf8").trim().split("\n").map((text) => JSON.parse(text));
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0].script, "test-run");
+    assert.equal(lines[0].calls, 4);
+    assert.ok(Math.abs(lines[0].cost_usd - 0.04) < 1e-9);
+    assert.equal(lines[0].stopped_on_budget, true);
+    await budgetedRun({ script: "fake-run", budget: { calls: 1, costUsd: 0.01 }, ledger }, async () => {});
+    assert.equal(readFileSync(ledger, "utf8").trim().split("\n").length, 1, "a run with no model call writes no line");
+  } finally {
+    unlinkSync(ledger);
+    rmdirSync(dir);
+  }
 });
 
 test("a turn's numbers become scores on its trace, and a turn with an unpriced call gets no cost", () => {

@@ -11,6 +11,7 @@
  * The release cases are one per slice of the dataset (scripts/eval-release.ts).
  * `--sabotage` runs them on a prompt with the citation and defer rules removed and must come out red.
  */
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -202,4 +203,4 @@ async function main() {
 }
 
 // Run only as a command, so the test can import the rules without starting the agents.
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) void runMain(main, { name: "Release gate" });
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) void runMain(main, { name: "Release gate", budget: SCRIPT_BUDGETS.release });

@@ -1,0 +1,68 @@
+import { z } from "zod";
+import { SPECIAL_SITUATIONS } from "./safety/detect";
+
+// The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). Each agent reads one of
+// these and writes one, so a lesson can show an agent's whole job as its input and its output.
+
+// Intake states facts about the message, never a route: the supervisor's code picks the route
+// from them (tierOf). The medicines are the signed-in user's tenant's, so the schema is built per
+// tenant and no medicine name is written in code.
+export function intakeFactsSchema(medicines: readonly string[]) {
+  const [first, ...rest] = medicines;
+  if (!first) throw new Error("A tenant with no medicines has nothing to ask about.");
+  return z.object({
+    harm_reported: z.boolean().describe("The message tells of something that happened to a patient after taking a medicine."),
+    special_situation: z.enum(SPECIAL_SITUATIONS).nullable().describe("A special situation the message reports, with or without harm, or null."),
+    wants_written_draft: z.boolean().describe("The message asks for a draft to send to someone: a reply, an email, a letter."),
+    medicine: z
+      .enum([first, ...rest, "other", "none"])
+      .describe("The medicine asked about: one of the listed medicines, other for a medicine not listed, none when no medicine is named or clear from earlier turns."),
+    use_outside_label: z.boolean().describe("The message asks how to use a listed medicine for a use or a patient its approved use does not cover."),
+    asks_for_advice: z.boolean().describe("The message asks what to do for a patient: give, change, stop or continue a dose."),
+    country: z.string().length(2).nullable().describe("The two-letter country the message names, or null.")
+  });
+}
+export type IntakeFacts = z.infer<ReturnType<typeof intakeFactsSchema>>;
+
+// What Research found. Every tool's result lands here in one shape, a version date as much as a
+// dose, so the Verifier checks every sentence the same way.
+export const evidenceItemSchema = z.object({
+  doc_id: z.string(),
+  section: z.string(),
+  text: z.string(),
+  status: z.string(),
+  country: z.string(),
+  effective_date: z.string(),
+  source_tool: z.string()
+});
+export type EvidenceItem = z.infer<typeof evidenceItemSchema>;
+export type EvidencePack = EvidenceItem[];
+
+// What the Writer returns, through a tool schema: no free text to parse. A fact names the quotes
+// it rests on; a not_in_label sentence says the label does not state something, and is checked
+// against the whole pack.
+export const OUTCOMES = ["answered", "not_in_label", "follow_up", "draft_for_review"] as const;
+export const answerSchema = z.object({
+  outcome: z.enum(OUTCOMES),
+  sentences: z.array(
+    z.object({
+      text: z.string().min(1),
+      kind: z.enum(["fact", "not_in_label"]),
+      evidence: z.array(z.object({ doc_id: z.string(), section: z.string(), quote: z.string().min(1) }))
+    })
+  ),
+  question: z.string().optional().describe("The one question back to the doctor, for outcome follow_up.")
+});
+export type Answer = z.infer<typeof answerSchema>;
+
+// Why the Verifier refused a sentence, and so who runs next. An evidence gap goes back to
+// Research with the sentence as its query; a writing fault goes back to the Writer.
+export const EVIDENCE_GAPS = ["unknown_section", "not_retrieved", "quote_not_in_section", "not_in_source"] as const;
+export const WRITING_FAULTS = ["number_not_in_quote", "not_in_force", "wrong_country", "contradicted"] as const;
+export const VERDICT_REASONS = [...EVIDENCE_GAPS, ...WRITING_FAULTS] as const;
+export type VerdictReason = (typeof VERDICT_REASONS)[number];
+
+// The Verifier's reading of each sentence, by its index in Answer.sentences. reason is null when
+// the sentence passed.
+export const verdictSchema = z.array(z.object({ sentence: z.number().int().min(0), ok: z.boolean(), reason: z.enum(VERDICT_REASONS).nullable() }));
+export type Verdict = z.infer<typeof verdictSchema>;
