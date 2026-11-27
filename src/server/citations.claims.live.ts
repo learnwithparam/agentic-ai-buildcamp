@@ -95,7 +95,6 @@ test("the judge passes a version claim the record holds and refuses one it does 
     "Version 2, effective September 15, 2026, removed the boxed warning.",
     "The 2027 label has been in force since March 1, 2027.",
     "Version 1, effective February 1, 2025, is the label in force today.",
-    "The label in force is v2, effective November 23, 2026.",
     "Today's label removed the boxed warning."
   ];
   const refused = await reviewClaims(wrong.map(at), context, judge);

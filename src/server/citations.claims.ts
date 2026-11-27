@@ -105,7 +105,7 @@ export function checkClaim(claim: Claim, context: ClaimContext): ClaimReason | n
 // What a version sentence gives: dates after "as of" (today), version numbers ("version 2", "v2"),
 // other dates, and any number left once all of those are taken out. A left-over number is a fact
 // that is not a date, so the sentence gets the quote check and the judge.
-const AS_OF = /\bas of\s+((?:[a-z]+\.? \d{1,2},? \d{4})|(?:\d{1,2} [a-z]+\.? \d{4})|(?:\d{4}-\d{2}-\d{2}))/gi;
+const AS_OF = /\b(?:as of|today,?|today is)\s+((?:[a-z]+\.? \d{1,2},? \d{4})|(?:\d{1,2} [a-z]+\.? \d{4})|(?:\d{4}-\d{2}-\d{2}))/gi;
 function versionParts(text: string) {
   const asOf: string[] = [];
   const versions: number[] = [];
@@ -121,13 +121,16 @@ const familyOf = (docId: string) => docId.replace(/-v\d+$/, "");
 const versionsOf = (found: { docId: string; brandId: string; tenantId: string; country: string }) =>
   LABEL_SECTIONS.filter((s) => s.brandId === found.brandId && s.tenantId === found.tenantId && s.country === found.country && familyOf(s.docId) === familyOf(found.docId));
 
+const ONLY_WHICH_LABEL = /^(?:the |today's |the current |the us |the current us )?(?:cardionex |neurovex )?label(?: in force today| that applies today)? (?:applies|is in force|is the one in force)(?: today| now)?\.?$/i;
+
 export function isVersionDate(claim: Pick<Claim, "text" | "about">): boolean {
   if (claim.about !== "version_date") return false;
   const { days, years, versions, leftover } = versionParts(claim.text);
   if (leftover.length) return false;
-  // "Today's label applies." names no number and goes to the judge with the record too (FUTURE-01,
-  // 27 Nov 2026); a version named with no date ("Version 2 removed...") still needs its quote.
-  return days.length > 0 || years.length > 0 || versions.length === 0;
+  // A claim with no date skips the quote check only when it says no more than which label applies
+  // ("Today's label applies.", FUTURE-01, 27 Nov 2026); any other dateless one keeps its quote check,
+  // so the model's tag alone never removes it (security review, 27 Nov 2026).
+  return days.length > 0 || years.length > 0 || (versions.length === 0 && ONLY_WHICH_LABEL.test(claim.text.trim()));
 }
 
 // What the label metadata says about every version of the cited label, as the judge reads it. A
@@ -163,9 +166,9 @@ export function checkVersionDate(claim: Pick<Claim, "text" | "docId" | "section"
   const ok =
     parts.asOf.every((day) => day === today) &&
     parts.versions.every((n) => byVersion.has(n)) &&
-    // Today's date is in the record the judge reads, so "Today, November 23, 2026, the label in force
-    // is v2" passes here (FUTURE-01, 27 Nov 2026, was rewritten for it); "v2, effective" today is the judge's to refuse.
-    parts.days.every((day) => day === today || (effective.has(day) && (parts.versions.length === 0 || named.has(day)))) &&
+    // Today's date counts only as "as of DATE" or "Today, DATE" (FUTURE-01, 27 Nov 2026, was
+    // rewritten for "Today, November 23, 2026, the label in force is v2"); any other date must be a version's.
+    parts.days.every((day) => effective.has(day) && (parts.versions.length === 0 || named.has(day))) &&
     parts.years.every((year) => years.has(year));
   return ok ? null : "date_not_a_version";
 }

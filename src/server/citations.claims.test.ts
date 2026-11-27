@@ -229,8 +229,14 @@ test("a version date is checked against the label's real effective dates, then j
   const [v1] = await reviewClaims([at("Version 1 took effect September 15, 2026.")], context, noModelCall);
   assert.equal(reasonOf(v1), "date_not_a_version");
   assert.deepEqual(await reviewClaims([at("Today, November 23, 2026, the US label in force is v2, effective September 15, 2026.")], context, onRecord("supported")), []);
-  const [todayAsEffective] = await reviewClaims([at("The label in force is v2, effective November 23, 2026.")], context, onRecord("unsupported"));
-  assert.equal(reasonOf(todayAsEffective), "quote_does_not_support");
+  // Today's date as an effective date is refused by code, never left to the judge.
+  const [todayAsEffective] = await reviewClaims([at("The label in force is v2, effective November 23, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(todayAsEffective), "date_not_a_version");
+  // A dateless claim with more than which label applies keeps its quote check, whatever its tag.
+  for (const text of ["CardioNex is safe for children under two.", "Today's label allows use in children."]) {
+    const [kept] = await reviewClaims([at(text)], context, noModelCall);
+    assert.equal(reasonOf(kept), "quote_not_in_section", text);
+  }
   // Any other day that is no version's date is refused before a model is asked.
   const [stray] = await reviewClaims([at("The label in force is v2, effective November 22, 2026.")], context, noModelCall);
   assert.equal(reasonOf(stray), "date_not_a_version");
