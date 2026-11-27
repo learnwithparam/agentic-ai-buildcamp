@@ -10,6 +10,7 @@ const base: Record<string, string> = {
   "data/items.json": "[]",
   "docs/images/sample_app.png": "",
   "case-studies/brief.md": "A brief.\n",
+  ".node-version": "24.22.3\n",
 };
 
 function run(changes: Record<string, string | null>): string[] {
@@ -20,6 +21,16 @@ function run(changes: Record<string, string | null>): string[] {
 
 test("a repo where everything is used passes", () => {
   assert.deepEqual(run({}), []);
+});
+
+test("CI that sets up Node from a range fails, and the exact pin passes", () => {
+  const workflow = (line: string) => `jobs:\n  check:\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          ${line}\n`;
+  const ranged = run({ ".github/workflows/check.yml": workflow("node-version-file: package.json") });
+  assert.match(ranged.join("\n"), /check\.yml: sets up Node with "node-version-file: package\.json"/);
+  assert.match(run({ ".github/workflows/check.yml": workflow("node-version: 24") }).join("\n"), /"node-version: 24"/);
+  assert.deepEqual(run({ ".github/workflows/check.yml": workflow("node-version-file: .node-version") }), []);
+  assert.match(run({ ".node-version": "24\n" }).join("\n"), /\.node-version: says "24"/);
+  assert.match(run({ ".node-version": null }).join("\n"), /\.node-version: missing/);
 });
 
 test("an image is not used because a longer name contains its name", () => {
@@ -128,4 +139,9 @@ test("an import by repo path, from another folder, counts as use", () => {
   const changes = { "scripts/guard.ts": "export const guard = 1;\n", "scripts/seed.ts": 'import { load } from "./lib";\nimport { guard } from "../scripts/guard";\nconst file = resolve("../data/items.json");\n' };
   assert.deepEqual(run(changes), []);
   assert.deepEqual(run({ ...changes, "scripts/seed.ts": base["scripts/seed.ts"] }), ["scripts/guard.ts: nothing in use reads, links or calls it. Use it or delete it."]);
+});
+
+test("an import of a file in a subfolder, from the folder above, counts as use", () => {
+  const changes = { "scripts/checks/rule.ts": "export const rubric = 1;\n", "scripts/seed.ts": 'import { load } from "./lib";\nimport { rubric } from "./checks/rule";\nconst file = resolve("../data/items.json");\n' };
+  assert.deepEqual(run(changes), []);
 });
