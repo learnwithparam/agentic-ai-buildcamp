@@ -32,6 +32,8 @@ export type ClaimContext = {
   today: string;
   // Numbers the doctor gave: facts about the patient, not claims from the label.
   given?: ReadonlySet<number>;
+  // The doctor's question, for the words of a number they used ("twice daily").
+  asked?: string;
   // When set, the cited document must be for this country.
   country?: string;
 };
@@ -189,13 +191,14 @@ const ABSENCE =
   /^(?:for [^;:.!?,]+?,? )?(?:the |this |that |today's |these |its )?(?:(?:current |approved |us |de |jp )?label|section(?:s)?(?: [\w.]+)?|document|smpc|uspi)(?: [\w.]+)?(?: found| here)? (?:does not|doesn't|do not|don't) (?:\w+ly )?(?:state|give|say|list|specify|mention|cover|call|name|set)\b[^;,:.!?]*\.?$/i;
 const NUMBER_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|twice|thrice|half|double|single)\b/i;
 const CLAUSE = /\b(?:but|and|or|nor|yet|so|then|however|instead|because|while|if|unless|although|though|since|which|when)\b/i;
-export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">) => {
+export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">, given?: ReadonlySet<number>, asked = "") => {
   // The listing sometimes opens with "The answer says" (FUTURE-01 in the gate, 27 Nov 2026).
   const text = claim.text.trim().replace(/^the answer (?:says|states) (?:that )?/i, "");
   // The group it is about ("for adults with HFrEF and eGFR 30 or more,") may join two conditions;
   // what the label is said not to state may not.
   const said = text.replace(/^for [^;:.!?,]+?, /i, "");
-  if (!ABSENCE.test(text) || CLAUSE.test(said) || NUMBER_WORDS.test(text)) return false;
+  const newWord = [...text.matchAll(new RegExp(NUMBER_WORDS, "gi"))].some(([word]) => !new RegExp(`\\b${word}\\b`, "i").test(asked));
+  if (!ABSENCE.test(text) || CLAUSE.test(said) || newWord) return false;
   // A number may only name what the section names (eGFR 30, a population): never a new dose.
   const found = sectionText(claim.docId, claim.section);
   const inSection = new Set(numbersIn(found?.text ?? ""));
@@ -203,7 +206,9 @@ export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">) => {
   for (const version of found ? versionsOf(found) : []) inSection.add(Number(version.effectiveDate.slice(0, 4)));
   // The section's own number ("Section 2.2 does not specify...") names the section, not a fact.
   inSection.add(Number(claim.section));
-  return numbersIn(text).every((n) => inSection.has(n));
+  // So may the doctor's own number: "the label does not give 50 mg twice daily", asked whether it was
+  // approved at 50 mg (STALENESS-03, 27 Nov 2026), states nothing new, as checkClaim's number check allows.
+  return numbersIn(text).every((n) => inSection.has(n) || !!given?.has(n));
 };
 
 // Every claim, checked. A claim that passes the code checks goes to the judge.
@@ -214,7 +219,7 @@ export async function reviewClaims(claims: Claim[], context: ClaimContext, judge
       const reason = checkClaim(claim, context);
       // An absence has no quote, so only the quote rule is waived: its section must still exist,
       // be one the search returned, be in force and be for the right country.
-      if (isAbsence(claim)) return reason && reason !== "quote_not_in_section" ? { kind: "claim", reason, citation, claim: claim.text } : null;
+      if (isAbsence(claim, context.given, context.asked)) return reason && reason !== "quote_not_in_section" ? { kind: "claim", reason, citation, claim: claim.text } : null;
       if (reason) return { kind: "claim", reason, citation, claim: claim.text };
       const judged = isVersionDate(claim) ? { ...claim, quote: versionRecord(claim, context.today), source: versionRecord(claim, context.today) } : claim;
       return (await judge(judged)) === "supported" ? null : { kind: "claim", reason: "quote_does_not_support", citation, claim: claim.text, quote: judged.quote };
@@ -396,6 +401,6 @@ export function claimCheckWith(client: OpenAI): ClaimCheck {
     const claims = await listCited(() => extractClaims(client, answer, offered), answer);
     if (!Array.isArray(claims)) return [claims];
     const given = new Set(numbersIn(asked));
-    return timed("claim_judge", () => reviewClaims(claims, { retrieved, today, given }, judge));
+    return timed("claim_judge", () => reviewClaims(claims, { retrieved, today, given, asked }, judge));
   };
 }

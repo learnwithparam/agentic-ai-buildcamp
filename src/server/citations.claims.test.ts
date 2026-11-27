@@ -273,6 +273,10 @@ test("a sentence that only says what the label does not state is not a claim, un
   assert.equal(otherYear?.kind === "claim" && otherYear.reason, "quote_not_in_section");
   const [otherSection] = await reviewClaims([claim("Section 4.3 does not specify a maximum dose.")], context, noModelCall);
   assert.equal(otherSection?.kind === "claim" && otherSection.reason, "quote_not_in_section");
+  // The doctor's own number is no new fact (STALENESS-03, 27 Nov 2026); one nobody asked about is.
+  assert.deepEqual(await reviewClaims([claim("The US label does not give a dose of 50 mg twice daily.")], { ...context, given: new Set([50]), asked: "Was CardioNex approved at 50mg twice daily?" }, noModelCall), []);
+  const [notAsked] = await reviewClaims([claim("The US label does not give a dose of 50 mg twice daily.")], context, noModelCall);
+  assert.equal(notAsked?.kind === "claim" && notAsked.reason, "quote_not_in_section");
   const [withNumber] = await reviewClaims([claim("The label does not call 80 mg the maximum daily dose.")], context, noModelCall);
   assert.equal(withNumber?.kind === "claim" && withNumber.reason, "quote_not_in_section");
   const [stated] = await reviewClaims([claim("Do not take two doses on the same day.")], context, noModelCall);
