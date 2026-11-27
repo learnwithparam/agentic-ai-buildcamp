@@ -14,14 +14,15 @@ import {
   type ToolMessage
 } from "../shared/messages";
 import { answerRun, type AnswerRun } from "../shared/run";
-import { WITHHELD_REPLY, type CitationProblem } from "./citations";
+import { PART_LEFT_OUT, WITHHELD_REPLY, type CitationProblem } from "./citations";
 import { timed, TURN_BUDGET, withinBudget, type TurnBudget } from "./ops/meter";
 import type { Identity } from "./users";
 import type { Route } from "./tiers";
 import type { Answer, EvidencePack, IntakeFacts, Verdict } from "./agents";
 import type { SpecialSituation } from "./safety/detect";
-import { afterVerdict, MAX_TRIES, type AfterVerdict } from "./supervisor";
+import { afterVerdict, MAX_TRIES, shownPart, type AfterVerdict } from "./supervisor";
 import { TODAY } from "./tools";
+import { checkedSentences } from "./verifier";
 import { renderAnswer, type WriterFeedback, type WriterResult } from "./writer";
 
 // The agent graph (docs/adr/0001-desk-agents.md). The router sorts the question into a risk tier
@@ -93,18 +94,18 @@ export async function writerStep(write: WriteAnswer, state: GraphState): Promise
 }
 
 // Lesson 21. What the check decided, for the trace and the run panel: passed on the first answer,
-// passed after the Writer wrote again, or withheld.
-export type CitationOutcome = { outcome: "passed" | "rewritten" | "withheld"; problems: CitationProblem[] };
+// passed after the Writer wrote again, shown in part, or withheld.
+export type CitationOutcome = { outcome: "passed" | "rewritten" | "partial" | "withheld"; problems: CitationProblem[] };
 
 export function outcomeOf(state: GraphState): CitationOutcome {
-  const outcome = state.next === "withheld" ? "withheld" : state.tries > 1 ? "rewritten" : "passed";
+  const outcome = state.next === "withheld" || state.next === "partial" ? state.next : state.tries > 1 ? "rewritten" : "passed";
   return { outcome, problems: state.refused };
 }
 
 // Each refused sentence as a problem the run panel and the trace show.
 export function refusedSentences(answer: Answer, verdict: Verdict): CitationProblem[] {
   return verdict.flatMap((item) => {
-    const sentence = answer.sentences[item.sentence];
+    const sentence = checkedSentences(answer)[item.sentence];
     if (item.ok || !sentence) return [];
     const citation = sentence.evidence.map((ref) => `${ref.doc_id}, ${ref.section}`).join("; ") || "no evidence";
     return [{ kind: "claim" as const, reason: item.reason ?? "not_in_source", citation, claim: sentence.text }];
@@ -120,10 +121,12 @@ export async function verifyStep(check: CheckAnswer, state: GraphState): Promise
   if (!state.answer) return { next: state.tries >= MAX_TRIES ? "withheld" : "writer" };
   const verdict = await timed("verifier", () => check(state.answer!, state.evidence));
   const path = state.route?.tier === "review" ? "review" : "answer";
-  const next = afterVerdict(verdict, state.tries, path);
+  const next = afterVerdict(verdict, state.tries, path, state.answer);
   const refused = [...state.refused, ...refusedSentences(state.answer, verdict)];
   if (next !== "research") return { verdict, next, refused };
-  const gaps = verdict.filter((item) => item.reason === "not_in_source").map((item) => state.answer!.sentences[item.sentence]?.text ?? "");
+  const gaps = verdict
+    .filter((item) => item.reason === "not_in_source")
+    .map((item) => `${checkedSentences(state.answer!)[item.sentence]?.text ?? ""}${item.gap ? ` (not stated: ${item.gap})` : ""}`);
   return { verdict, next, refused, researched: false, gaps };
 }
 
@@ -134,7 +137,11 @@ function reply(state: GraphState, config: LangGraphRunnableConfig, text: string)
   return { messages: [message] };
 }
 
-export const finalizeStep = (state: GraphState, config: LangGraphRunnableConfig) => reply(state, config, state.answer ? renderAnswer(state.answer) : WITHHELD_REPLY);
+export function finalizeStep(state: GraphState, config: LangGraphRunnableConfig) {
+  if (!state.answer) return reply(state, config, WITHHELD_REPLY);
+  if (state.next !== "partial" || !state.verdict) return reply(state, config, renderAnswer(state.answer));
+  return reply(state, config, `${renderAnswer(shownPart(state.answer, state.verdict))} ${PART_LEFT_OUT}`);
+}
 export const withholdStep = (state: GraphState, config: LangGraphRunnableConfig) => reply(state, config, WITHHELD_REPLY);
 
 export function userOf(config: LangGraphRunnableConfig): Identity {
@@ -349,7 +356,7 @@ export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver, budg
     .addConditionalEdges(
       "verify",
       (state) => {
-        if (state.next === "shown" || state.next === "review") return "finalize";
+        if (state.next === "shown" || state.next === "review" || state.next === "partial") return "finalize";
         if (state.next === "research" || state.next === "writer") return ifWithinBudget(state.next)();
         return "withhold";
       },

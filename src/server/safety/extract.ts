@@ -2,6 +2,7 @@ import type OpenAI from "openai";
 import { z } from "zod";
 import { SPECIAL_SITUATIONS, type SpecialSituation } from "./detect";
 import { dictionary, type Coded } from "./meddra";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // The four minimum criteria for a valid case (ICH E2D(R1) section 2.2): an identifiable reporter,
 // an identifiable patient, a suspect product and an adverse event. A case missing any one is
@@ -27,6 +28,7 @@ export const EXTRACT_PROMPT = `You read one message sent to a pharmaceutical com
 - situation_term: when there is a special situation other than lack of effect, the closest term from the allowed list for it ("Exposure during pregnancy", "Intentional overdose", "Wrong dose", "Exposure to contraindicated drug"), or null. Set it even when an event also happened: a medicine given with one it must not be given with, or a dose higher than the label allows for this patient, is a special situation on top of the reaction. Decide those two against the label sections given after the message: a dose above the label's limit for this patient's kidney function, liver function or other medicines is "Wrong dose", and a medicine the label says must not be given with it, or a start inside the label's washout, is "Exposure to contraindicated drug".
 - seriousness: every criterion that applies to the events: death, life_threatening, hospitalization, disability, congenital_anomaly, other_medically_important. Empty when none.`;
 // checkpoint-sync:end safety-extract-prompt
+export const EXTRACT = definePrompt("hcp-safety-extract", EXTRACT_PROMPT);
 
 const Extracted = z.object({
   reporter_role: z.string().nullable(),
@@ -99,11 +101,12 @@ export function buildCase(extracted: Extracted): SafetyCase {
 // limits: the label sections the message is checked against (reference.ts), or none.
 export async function extractCase(openai: OpenAI, model: string, message: string, limits = ""): Promise<SafetyCase> {
   const nullable = { type: ["string", "null"] } as const;
+  const prompt = await readPrompt(EXTRACT);
   const completion = await openai.chat.completions.create({
     model,
     temperature: 0,
     messages: [
-      { role: "system", content: EXTRACT_PROMPT },
+      { role: "system", content: prompt.text },
       { role: "user", content: limits ? `Message:\n${message}\n\nThe company's label in force, to check doses and contraindications against:\n${limits}` : `Message:\n${message}` }
     ],
     response_format: {

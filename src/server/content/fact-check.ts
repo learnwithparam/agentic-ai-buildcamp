@@ -11,6 +11,7 @@ import type { OpenFgaClient } from "@openfga/sdk";
 import { checkableDocuments, fga } from "../permissions";
 import { TENANTS, type Identity } from "../users";
 import { CLAIMS, CONTENT_DRAFTS, type Claim, type ContentDraft } from "./records";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 14. The fact-checker: every sentence of an email to doctors must be an approved claim for
 // the country it goes to. It reuses the base the desk already has: model calls through the
@@ -101,13 +102,15 @@ Each numbered sentence below is not an approved claim. For each one, name the ap
 makes the same point, so the writer can use the approved wording instead. If no approved claim makes
 the same point, answer none. A claim on the same topic that says something different is none.
 A superlative or comparison ("the best", "safer than") has no approved claim: none.`;
+export const SUGGEST = definePrompt("hcp-claim-suggest", SUGGEST_PROMPT);
 
 async function suggestClaims(openai: OpenAI, flagged: string[], claims: Claim[]): Promise<Array<Claim | undefined>> {
+  const prompt = await readPrompt(SUGGEST);
   const completion = await openai.chat.completions.create({
     model: env.openaiModel,
     temperature: 0,
     messages: [
-      { role: "system", content: `${SUGGEST_PROMPT}\n\nApproved claims:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n")}` },
+      { role: "system", content: `${prompt.text}\n\nApproved claims:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n")}` },
       { role: "user", content: flagged.map((sentence, index) => `${index + 1}. ${sentence}`).join("\n") }
     ],
     tools: [suggestTool(claims.map((claim) => claim.claimId), flagged.length)],

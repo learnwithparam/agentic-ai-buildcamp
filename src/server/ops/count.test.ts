@@ -40,7 +40,7 @@ test("a call made through modelClient by any module is counted, with its cost", 
       await modelClient().chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] });
       await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
       await gradePassages("dose?", [passage]);
-      await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }]);
+      await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
       await embed(["dose"]);
     },
     (m) => void (metrics = m)
@@ -101,7 +101,7 @@ test("a stage that needs a short answer asks the model for a short answer", asyn
   sent.length = 0;
   await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
   await gradePassages("dose?", [passage]);
-  await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }]);
+  await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
   const caps = sent.map((s) => s.body.max_tokens ?? s.body.max_completion_tokens);
   // Each sends its own cap from OUTPUT_CAP.
   assert.deepEqual(caps, [OUTPUT_CAP.rewrite, OUTPUT_CAP.grade, OUTPUT_CAP.judge]);
@@ -110,6 +110,6 @@ test("a stage that needs a short answer asks the model for a short answer", asyn
 test("an answer whose every sentence fails a code check asks no model", async () => {
   sent.length = 0;
   const answer = { outcome: "answered" as const, sentences: [{ text: "Start at 20 mg.", kind: "fact" as const, evidence: [] }] };
-  assert.deepEqual(await verify(answer, [], { today: "2026-11-27", country: "US", given: new Set() }, judgeWithModel(modelClient())), [{ sentence: 0, ok: false, reason: "not_in_source" }]);
+  assert.deepEqual(await verify(answer, [], { today: "2026-11-27", country: "US", given: new Set(), asked: "" }, judgeWithModel(modelClient())), [{ sentence: 0, ok: false, reason: "not_in_source" }]);
   assert.equal(sent.length, 0);
 });

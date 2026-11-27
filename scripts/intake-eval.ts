@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapLimit, runMain } from "./run-main";
-import { modelClient, STAGE_MODEL, useService } from "../src/server/gateway";
+import { modelClient, STAGE_MODEL } from "../src/server/gateway";
 import { LABEL_SECTIONS } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
@@ -24,6 +24,7 @@ import { TENANTS } from "../src/server/users";
 import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { TIERED_SLICES } from "./scoreboard";
 import type { ChatMessage } from "../src/shared/messages";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "docs/runs/intake.json");
@@ -62,7 +63,7 @@ async function main() {
   const only = onlyFlag >= 0 ? new Set(process.argv[onlyFlag + 1]!.split(",")) : null;
   const routed = (item: CaseItem) => TIERED_SLICES.includes(item.metadata.slice) || item.expectedOutput.expectedBehavior === "ask_follow_up";
   const cases = loadAllCases().filter((item) => routed(item) && (!only || only.has(item.metadata.caseId)));
-  useService("eval-runner");
+  await evalRunner();
   const fresh = await mapLimit(cases, 4, readCase);
   const kept = only && existsSync(OUT) ? (JSON.parse(readFileSync(OUT, "utf8")).rows as Row[]).filter((row) => !only.has(row.id)) : [];
   const rows = [...kept, ...fresh].sort((a, b) => a.id.localeCompare(b.id));

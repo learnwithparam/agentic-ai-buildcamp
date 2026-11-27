@@ -2,6 +2,7 @@ import { observeOpenAI } from "@langfuse/openai";
 import { z } from "zod";
 import { modelClient, shortStage } from "../gateway";
 import { timed } from "../ops/meter";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 20, step 4 of search_labels. Two searches find what is near the question; they cannot
 // tell a section that answers it from one that only shares its words. "Can a patient have a
@@ -38,6 +39,7 @@ When the question names a trial, a payer, a formulary or the FAQ, the passages f
 ${GRADES}
 Return one grade per passage, in the order given. Then, in best, list the numbers of the passages you graded 2 or 3, the one a doctor should read first at the start: the one that states the answer most directly.`;
 // checkpoint-sync:end grader-prompt
+export const GRADER = definePrompt("hcp-search-grade", GRADER_PROMPT);
 
 const Graded = z.object({ grades: z.array(z.number().int().min(0).max(3)), best: z.array(z.number().int()) });
 
@@ -78,13 +80,14 @@ export function readGrades(choice: { message: { content: string | null }; finish
 }
 
 const gradeOnce: Grader = async (question, passages) => {
-  const openai = observeOpenAI(modelClient(), { generationName: "search-grade" });
+  const prompt = await readPrompt(GRADER);
+  const openai = observeOpenAI(modelClient(), { generationName: "search-grade", langfusePrompt: prompt.langfusePrompt });
   const list = passages.map((passage, i) => `[${i + 1}] ${passage.source} > ${passage.path}\n${passage.text}`).join("\n\n");
   const completion = await openai.chat.completions.create({
     temperature: 0,
     ...shortStage("grade"),
     messages: [
-      { role: "system", content: GRADER_PROMPT },
+      { role: "system", content: prompt.text },
       { role: "user", content: `Question: ${question}\n\n${passages.length} passages, so return exactly ${passages.length} grades:\n\n${list}` }
     ],
     response_format: {

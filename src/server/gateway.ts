@@ -15,8 +15,8 @@ export type Service = "medinfo-app" | "eval-runner";
 
 let current: Service = "medinfo-app";
 
-// The web server is medinfo-app. A script that runs evaluations calls useService("eval-runner")
-// first, so its spend shows, and is capped, apart from the app's.
+// The web server is medinfo-app. A script that runs evaluations switches to eval-runner first
+// (evalRunner in scripts/agent-prompts.ts), so its spend shows, and is capped, apart from the app's.
 export function useService(service: Service) {
   current = service;
 }

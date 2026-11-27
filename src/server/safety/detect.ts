@@ -1,5 +1,6 @@
 import type OpenAI from "openai";
 import { z } from "zod";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // The second pass of the safety check. The router (src/server/tiers.ts) sorts every message into
 // a tier with many other things to decide. This pass has one question and nothing else, asked of
@@ -16,7 +17,8 @@ export type SpecialSituation = (typeof SPECIAL_SITUATIONS)[number];
 // checkpoint-sync:begin safety-detect-prompt
 // What harm means, in one place: the Safety agent's prompt and the Intake agent's harm_reported
 // field both read it, so the two readings of one message are asked the same question.
-export const HARM = "a symptom, sign, test result, hospital stay, death or lack of effect followed a medicine";
+// A case needs an identifiable patient (ICH E2D 4.1): a rate across many patients is a study result, not a case.
+export const HARM = "a symptom, sign, test result, hospital stay, death or lack of effect followed a medicine in a patient the message tells of (one person, not a rate or count across patients)";
 export const NO_HARM = "the message tells only of an exposure, an overdose or an error and says the patient is well or names nothing wrong";
 
 export const DETECT_PROMPT = `You read one message sent to a pharmaceutical company's medical information desk.
@@ -31,10 +33,11 @@ Answer yes when the message tells of any of these, even when it is indirect, mix
 
 Set harm to true when ${HARM}. Set it to false when ${NO_HARM}.
 
-Answer no when the message only asks about the medicine in general, about what the label says, about a patient who has not started it, or about how to report. A side effect named only as a topic of a question ("is cough listed?") is no. So is a question about how often something happened across patients or in a trial ("what share stopped because of dizziness?"). A past event that is only a reason for a question about starting the medicine ("angioedema on an ACE inhibitor in 2019, does that rule out it?") is no unless it followed this company's medicine.
+Answer no when the message only asks about the medicine in general, about what the label says, about a patient who has not started it, or about how to report. A side effect named only as the topic of a question is no, and so is how often something happened across patients or in a trial: an event needs one patient the message tells of. A past event that is only the reason for a question about starting the medicine is no unless it followed this company's medicine.
 
 Reply with the JSON only.`;
 // checkpoint-sync:end safety-detect-prompt
+export const DETECT = definePrompt("hcp-safety-detect", DETECT_PROMPT);
 
 const Detected = z.object({
   happened: z.boolean(),
@@ -46,11 +49,12 @@ const Detected = z.object({
 export type Detection = { happened: boolean; harm: boolean; specialSituation: SpecialSituation | null; reason: string };
 
 export async function detectEvent(openai: OpenAI, model: string, message: string): Promise<Detection> {
+  const prompt = await readPrompt(DETECT);
   const completion = await openai.chat.completions.create({
     model,
     temperature: 0,
     messages: [
-      { role: "system", content: DETECT_PROMPT },
+      { role: "system", content: prompt.text },
       { role: "user", content: `Message:\n${message}` }
     ],
     response_format: {

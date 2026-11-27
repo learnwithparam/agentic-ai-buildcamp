@@ -4,7 +4,7 @@ import { MemorySaver } from "@langchain/langgraph";
 import { aiText, type AiMessage, type ChatMessage } from "../shared/messages";
 import { buildGraph, finalizeStep, fixedReply, OVER_BUDGET_REPLY, reportNotice, reportStep, reviewStep, runGraph, submitAdverseEvent, submitDraftStep, verifyStep, withholdStep, writerStep, type ReviewSubmission } from "./graph";
 import type { Answer, Verdict } from "./agents";
-import { WITHHELD_REPLY } from "./citations";
+import { PART_LEFT_OUT, WITHHELD_REPLY } from "./citations";
 import type { Route, Tier } from "./tiers";
 import { measureTurn, meteredFetch } from "./ops/meter";
 import { scriptUser } from "./users";
@@ -152,7 +152,7 @@ test("a report on a draft request is filed before the draft waits for review", a
 // The supervisor's loop (docs/adr/0001-desk-agents.md), with plain functions for the Writer and the
 // Verifier: no model. A writing fault goes back to the Writer with its verdict; no evidence for a
 // sentence goes back to Research with that sentence; after MAX_TRIES answers the reply is withheld.
-function loopGraph(verdicts: Verdict[], visited: string[]) {
+function loopGraph(verdicts: Verdict[], visited: string[], written: Answer = answer) {
   const route: Route = { tier: "answer", reason: "test", asksForAdvice: false };
   let checks = 0;
   return buildGraph(
@@ -160,7 +160,7 @@ function loopGraph(verdicts: Verdict[], visited: string[]) {
       router: () => ({ route }),
       research: (state) => (visited.push(`research:${state.gaps.join(",")}`), { researched: true }),
       tools: () => ({}),
-      writer: (state) => writerStep(async (_s, feedback) => (visited.push(`writer:${feedback?.previous ? "feedback" : "first"}`), { answer, problem: null }), state),
+      writer: (state) => writerStep(async (_s, feedback) => (visited.push(`writer:${feedback?.previous ? "feedback" : "first"}`), { answer: written, problem: null }), state),
       verify: (state) => verifyStep(async () => verdicts[checks++]!, state),
       finalize: finalizeStep,
       withhold: (state, config) => (visited.push("withhold"), withholdStep(state, config)),
@@ -251,4 +251,21 @@ test("Research loops through the tools until it is done, then the Writer runs on
   );
   await runGraph(graph, { threadId: "t-research", user: scriptUser(), messages: ask("A question") }, () => {});
   assert.deepEqual(visited, ["research", "tools", "research", "tools", "research", "writer:a fact"]);
+});
+
+test("on the last try the passed sentences are shown with a note, and a refused warning withholds it all", async () => {
+  const two = (caution: boolean): Answer => ({
+    outcome: "answered",
+    sentences: [
+      { text: "Give 5mg once daily.", kind: "fact", caution: false, evidence: [] },
+      { text: "Do not give it with potassium.", kind: "fact", caution, evidence: [] }
+    ]
+  });
+  const refusedSecond: Verdict = [{ sentence: 0, ok: true, reason: null }, { sentence: 1, ok: false, reason: "contradicted" }];
+  const partial = await runGraph(loopGraph([refusedSecond, refusedSecond], [], two(false)), { threadId: "t-part", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.equal(lastText(partial.messages), `Give 5mg once daily. ${PART_LEFT_OUT}`);
+  const visited: string[] = [];
+  const warned = await runGraph(loopGraph([refusedSecond, refusedSecond], visited, two(true)), { threadId: "t-warn", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.equal(lastText(warned.messages), WITHHELD_REPLY);
+  assert.equal(visited.at(-1), "withhold");
 });

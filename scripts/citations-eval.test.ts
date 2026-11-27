@@ -29,7 +29,7 @@ test("a real quote the check rejects lowers the verbatim rate", () => {
 
 test("over the gold file with the label judge, the code checks alone cost no precision and the judge finds the rest", async () => {
   const rows = readGold();
-  assert.equal(rows.length, 120);
+  assert.equal(rows.length, 132);
   const scored = score(await Promise.all(rows.map((r) => runRow(r, labelJudge(rows)))));
   assert.equal(scored.hallucination_precision, 1);
   assert.equal(scored.hallucination_recall, 1);

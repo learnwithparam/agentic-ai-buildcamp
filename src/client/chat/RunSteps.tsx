@@ -17,6 +17,7 @@ export const TIER: Record<string, string> = {
 export const CHECK: Record<string, string> = {
   passed: "every citation and number was found in its section",
   rewritten: "the first answer failed, so it was written again",
+  partial: "part of the answer failed twice, so only the checked sentences were sent",
   withheld: "the answer failed twice, so it was not sent"
 };
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -110,9 +110,20 @@ test("the run file says why each failing case failed, run by run, and leaves pas
 });
 
 test("a measure of production refuses a prompt that is not the code's desk prompt", async () => {
-  const { promptDrift } = await import("./eval-agents");
+  const { promptDrift } = await import("../src/server/desk-prompt");
   const { DESK_PROMPT } = await import("../src/server/desk-prompt");
   assert.equal(promptDrift(DESK_PROMPT, "production"), null);
   assert.match(promptDrift(DESK_PROMPT.replace("submit_answer", "x"), "production")!, /not src\/server\/desk-prompt.ts \(first difference at line \d+\)/);
   assert.equal(promptDrift("a staging candidate", "staging"), null);
+});
+
+// 27 Nov 2026: the release gate ran twice on Langfuse version 40 while the code's desk prompt had
+// a new rule, so neither run tested the code. Every script that reads a prompt from Langfuse must
+// refuse one that is not the code's.
+test("every script that reads the desk prompt from Langfuse checks it for drift", () => {
+  const dir = path.dirname(new URL(import.meta.url).pathname);
+  const source = (file: string) => readFileSync(path.join(dir, file), "utf8");
+  const readers = readdirSync(dir).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && source(file).includes("langfuse.prompt.get(env.langfusePromptName"));
+  assert.ok(readers.includes("release-gate.ts"), "the scan finds the release gate");
+  assert.deepEqual(readers.filter((file) => !source(file).includes("promptDrift(")), []);
 });

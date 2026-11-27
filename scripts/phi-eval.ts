@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { runMain } from "./run-main";
 import { MemorySaver } from "@langchain/langgraph";
 import { PHI_TYPES, PhiVault, leakedFrom, pseudonymise, type PhiType, type SpanFinder } from "../src/server/phi";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -151,7 +152,7 @@ async function main() {
   } else {
     const { useService } = await import("../src/server/gateway");
     const { modelSpanFinder } = await import("../src/server/phi.model");
-    useService("eval-runner");
+    await evalRunner();
     const finder = modelSpanFinder();
     finderFor = () => finder;
   }

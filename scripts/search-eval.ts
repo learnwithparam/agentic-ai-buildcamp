@@ -25,7 +25,7 @@ import { NodeSDK } from "@opentelemetry/sdk-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { embed, EMBEDDING_MODEL, useService } from "../src/server/gateway";
+import { embed, EMBEDDING_MODEL } from "../src/server/gateway";
 import { LABEL_SECTIONS, inForceDocuments, type LabelSection } from "../src/server/labels";
 import { gradePassages } from "../src/server/rag/grade";
 import { standaloneQuery, type Turn } from "../src/server/rag/rewrite";
@@ -33,6 +33,7 @@ import { CANDIDATES, hybridSearch } from "../src/server/rag/search";
 import { LabelChunkStore } from "../src/server/rag/store";
 import type { LabelSearch } from "../src/server/tools";
 import { mapLimit, runMain } from "./run-main";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -102,7 +103,7 @@ async function main() {
   };
   process.on("unhandledRejection", exportFailure);
   process.on("uncaughtException", exportFailure);
-  useService("eval-runner");
+  await evalRunner();
   const pool = createPool(env.databaseUrl);
   try {
     await migrate(pool);

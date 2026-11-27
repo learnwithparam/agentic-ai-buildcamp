@@ -3,11 +3,11 @@
     "citations.hallucination_precision": 1,
     "citations.hallucination_recall": 1,
     "citations.quote_verbatim_rate": 1,
-    "citations.true_answer_pass_rate": 0.952
+    "citations.true_answer_pass_rate": 1
   },
-  "commit": "ca6ae501",
-  "at": "2026-11-27T18:27:12.774Z",
-  "rows": 120,
+  "commit": "697622bd",
+  "at": "2026-11-27T20:47:04.156Z",
+  "rows": 132,
   "judge": "gateway model",
   "by_label": {
     "fabricated_quote": {
@@ -18,19 +18,19 @@
       }
     },
     "supported": {
-      "rows": 47,
+      "rows": 54,
       "flagged": 0,
       "reasons": {
-        "passed": 47
+        "passed": 54
       }
     },
     "unsupported": {
-      "rows": 19,
-      "flagged": 19,
+      "rows": 24,
+      "flagged": 24,
       "reasons": {
-        "contradicted": 15,
-        "not_in_source": 3,
-        "number_not_in_quote": 1
+        "contradicted": 17,
+        "not_in_source": 5,
+        "number_not_in_quote": 2
       }
     },
     "wrong_country": {
@@ -59,14 +59,7 @@
   "misses": [],
   "true_answers": {
     "answers": 21,
-    "sentence_rate": 0.952,
-    "refused": [
-      {
-        "caseId": "COUNTRY-02",
-        "ok": false,
-        "reason": "not_in_source",
-        "text": "In Japan, wait 8 weeks before raising CardioNex from 10mg to 20mg."
-      }
-    ]
+    "sentence_rate": 1,
+    "refused": []
   }
 }

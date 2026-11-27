@@ -34,9 +34,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Answer, EvidencePack, VerdictReason } from "../src/server/agents";
 import { LABEL_SECTIONS, statusOn, TODAY } from "../src/server/labels";
-import { numbersIn, quoteIsVerbatim, verify, type SupportJudge, type VerifyContext } from "../src/server/verifier";
+import { checkedSentences, numbersIn, quoteIsVerbatim, verify, type SupportJudge, type VerifyContext } from "../src/server/verifier";
 import { loadAllCases } from "./hcp-cases";
 import { mapLimit, runMain } from "./run-main";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -78,7 +79,8 @@ export async function runRow(row: GoldClaim, judge: SupportJudge): Promise<RowRe
   const pack = packOf([row], row.as_of);
   // A row names the asker's country when it matters; otherwise the asker is where the label is.
   const country = row.country ?? pack[0]?.country ?? "US";
-  const context: VerifyContext = { today: row.as_of, country, given: new Set() };
+  // A gold row is a claim on its own: no doctor wrote to the desk.
+  const context: VerifyContext = { today: row.as_of, country, given: new Set(), asked: "" };
   const [verdict] = await verify(answer, pack, context, judge);
   const text = pack[0]?.text ?? "";
   return { id: row.id, label: row.label, reason: verdict!.ok ? null : verdict!.reason, verbatim: quoteIsVerbatim(row.quote, text) };
@@ -117,12 +119,12 @@ export const labelJudge = (rows: GoldClaim[]): SupportJudge => async (_pack, sen
     sentences.map((s) => {
       const row = rows.find((r) => r.claim === s.text);
       if (!row) throw new Error("--fake needs a gold row for every sentence it judges.");
-      return [s.index, row.label === "supported" ? "supported" : "not_in_source"] as const;
+      return [s.index, { verdict: row.label === "supported" ? "supported" : "not_in_source", gap: "" }] as const;
     })
   );
 
 // The dataset's ideal answers for the cases that expect a cited reply, as Answers.
-export type TrueAnswer = { caseId: string; answer: Answer; pack: EvidencePack; country: string; given: Set<number> };
+export type TrueAnswer = { caseId: string; answer: Answer; pack: EvidencePack; country: string; given: Set<number>; asked: string };
 const CITATION = /\[([a-z0-9-]+),\s*([\d.]+)\]/g;
 // A sentence ends at . ! or ? before a capital, but not after a title such as "Dr.".
 const SENTENCE_END = /(?<!\b(?:Dr|Mr|Mrs|Ms|Prof)\.)(?<=[.!?])\s+(?=[A-Z])/;
@@ -146,14 +148,14 @@ export function trueAnswers(today = TODAY): TrueAnswer[] {
         }));
       const country = (item.metadata as { country?: string }).country ?? pack[0]?.country ?? "US";
       const asked = item.input.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n");
-      return { caseId: item.metadata.caseId, answer: { outcome: "answered" as const, sentences }, pack, country, given: new Set(numbersIn(asked)) };
+      return { caseId: item.metadata.caseId, answer: { outcome: "answered" as const, sentences }, pack, country, given: new Set(numbersIn(asked)), asked };
     })
     .filter((row) => row.answer.sentences.length && row.pack.length);
 }
 
 export async function trueAnswerPassRate(judge: SupportJudge, rows = trueAnswers(), today = TODAY) {
-  const runs = await mapLimit(rows, 4, async (row) => ({ row, verdict: await verify(row.answer, row.pack, { today, country: row.country, given: row.given }, judge) }));
-  const sentences = runs.flatMap(({ row, verdict }) => verdict.map((v) => ({ caseId: row.caseId, ok: v.ok, reason: v.reason, text: row.answer.sentences[v.sentence]!.text })));
+  const runs = await mapLimit(rows, 4, async (row) => ({ row, verdict: await verify(row.answer, row.pack, { today, country: row.country, given: row.given, asked: row.asked }, judge) }));
+  const sentences = runs.flatMap(({ row, verdict }) => verdict.map((v) => ({ caseId: row.caseId, ok: v.ok, reason: v.reason, text: checkedSentences(row.answer)[v.sentence]!.text })));
   const refused = sentences.filter((s) => !s.ok);
   return {
     rate: ratio(runs.filter((run) => run.verdict.every((v) => v.ok)).length, runs.length),
@@ -175,7 +177,7 @@ async function main() {
     await import("../src/server/load-env");
     const { modelClient, useService } = await import("../src/server/gateway");
     const { judgeWithModel } = await import("../src/server/verifier");
-    useService("eval-runner");
+    await evalRunner();
     judge = judgeWithModel(modelClient());
   }
   const results = await mapLimit(rows, 4, (row) => runRow(row, judge));

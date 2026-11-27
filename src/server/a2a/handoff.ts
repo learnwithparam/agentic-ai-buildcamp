@@ -15,6 +15,7 @@ import { executeTool } from "../tools";
 import type { Identity } from "../users";
 import { A2A_AGENTS, a2aPath, SKILLS, type A2aAgentName } from "./cards";
 import { dataOf, textOf, threadFor, type Awaiting, type CheckDetails, type TaskInbox } from "./executors";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 15. The agent a rep talks to, handing work to the other two over A2A. It knows them only
 // by their Agent Cards: the model picks a skill from the cards, and the code sends the task with
@@ -33,6 +34,7 @@ Drafting an email is your own job, not another agent's. When the rep asks for an
 drafted and fact-checked, the skill is the fact-checking one: leave text_to_check empty, and say in
 label_query what the email must state, so it can be looked up in the product label.
 When the rep gives sentences to check, copy them exactly into text_to_check.`;
+export const ROUTE = definePrompt("hcp-a2a-route", ROUTE_PROMPT);
 
 export const DRAFT_PROMPT = `You draft the claim sentences of an email from a pharmaceutical company to a doctor.
 Write one sentence for each point the rep asks the email to make, and nothing else: no point the
@@ -43,6 +45,7 @@ For each point, in this order:
 3. Where neither does, write the point as the rep asked. A fact-checker checks every sentence after
    you, so do not drop or soften it.
 No greeting, no sign-off, no other sentences: the email template adds those.`;
+export const DRAFT = definePrompt("hcp-a2a-draft", DRAFT_PROMPT);
 
 export function routeTool(skills: string[]): OpenAI.Chat.Completions.ChatCompletionFunctionTool {
   return {
@@ -163,7 +166,7 @@ export function createHandoffAgent({ model = modelClient, permissions = fga, fet
       for (const skill of card.skills) cards.set(skill.id, { name, card });
     }
     const listing = [...cards.entries()].map(([id, { card }]) => `- ${id} (agent ${card.name}): ${card.description} ${card.skills.find((skill) => skill.id === id)?.description ?? ""}`).join("\n");
-    const route = await forced(openai(), RouteArgs, routeTool([...cards.keys()]), `${ROUTE_PROMPT}\n\nSkills:\n${listing}`, input.query);
+    const route = await forced(openai(), RouteArgs, routeTool([...cards.keys()]), `${(await readPrompt(ROUTE)).text}\n\nSkills:\n${listing}`, input.query);
     const chosen = cards.get(route.skill);
     if (!chosen) {
       return { contextId, agent: null, tasks: [], itemId: null, report: "INSUFFICIENT_CONTEXT: none of the agents this desk can hand work to does this. Ask the medical information desk." };
@@ -198,7 +201,7 @@ export function createHandoffAgent({ model = modelClient, permissions = fga, fet
       const claims = await approvedClaims(input.user, input.user.country, permissions());
       const labels = await executeTool("search_labels", { query: route.label_query || input.query }, input.user);
       const sources = `Approved claims:\n${claims.map((claim) => `- ${claim.text}`).join("\n") || "- none"}\n\nLabel excerpts:\n${JSON.stringify(labels)}`;
-      ({ sentences } = await forced(openai(), DraftArgs, DRAFT_TOOL, `${DRAFT_PROMPT}\n\n${sources}`, input.query));
+      ({ sentences } = await forced(openai(), DraftArgs, DRAFT_TOOL, `${(await readPrompt(DRAFT)).text}\n\n${sources}`, input.query));
       timeline.push(`Drafted ${sentences.length} sentence${sentences.length === 1 ? "" : "s"} from the approved claims and the product label.`);
     }
     const parts = (lines: string[]) => [text(lines.join("\n")), data({ country: input.user.country })];

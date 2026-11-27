@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readGolds } from "../../../scripts/ae-eval";
 import { env } from "../env";
-import { modelClient, useService } from "../gateway";
+import { modelClient } from "../gateway";
 import { detectEvent } from "./detect";
 import { extractCase } from "./extract";
+import { evalRunner } from "../../../scripts/agent-prompts";
 
 // The second pass and the extraction on the real model, through the gateway (npm run check:live).
 // A handful of rows, so the run is cheap; the full 79 rows are npm run ae:measure.
 
-useService("eval-runner");
+await evalRunner();
 const golds = readGolds();
 const pick = (...ids: string[]) => ids.map((id) => golds.find((gold) => gold.id === id)!);
 

@@ -45,12 +45,16 @@ export type EvidencePack = EvidenceItem[];
 // it rests on; a not_in_label sentence says the label does not state something, and is checked
 // against the whole pack.
 export const OUTCOMES = ["answered", "not_in_label", "follow_up", "draft_for_review"] as const;
+// A letter line (a greeting, a sign-off, "about your patient") holds no fact; only a draft has one.
+export const SENTENCE_KINDS = ["fact", "not_in_label", "letter"] as const;
 export const answerSchema = z.object({
   outcome: z.enum(OUTCOMES),
   sentences: z.array(
     z.object({
       text: z.string().min(1),
-      kind: z.enum(["fact", "not_in_label"]),
+      kind: z.enum(SENTENCE_KINDS),
+      // The Writer marks a warning or a "do not". It decides whether part of an answer may be shown.
+      caution: z.boolean().optional(),
       // Code builds the quote from the sentence numbers the Writer names; a number that is no
       // sentence leaves it empty, and the Verifier refuses an empty quote.
       evidence: z.array(z.object({ doc_id: z.string(), section: z.string(), quote: z.string() }))
@@ -65,11 +69,14 @@ export type Answer = z.infer<typeof answerSchema>;
 // names evidence by item and sentence number and code copies the quote, so a reference to a
 // missing item, or to sentences that are not there, is the Writer's fault, not a gap in the evidence.
 export const EVIDENCE_GAPS = ["not_in_source"] as const;
-export const WRITING_FAULTS = ["unknown_section", "not_retrieved", "quote_not_in_section", "number_not_in_quote", "not_in_force", "wrong_country", "contradicted"] as const;
+export const WRITING_FAULTS = ["unknown_section", "not_retrieved", "quote_not_in_section", "number_not_in_quote", "not_in_force", "wrong_country", "contradicted", "letter_outside_draft"] as const;
 export const VERDICT_REASONS = [...EVIDENCE_GAPS, ...WRITING_FAULTS] as const;
 export type VerdictReason = (typeof VERDICT_REASONS)[number];
 
 // The Verifier's reading of each sentence, by its index in Answer.sentences. reason is null when
-// the sentence passed.
-export const verdictSchema = z.array(z.object({ sentence: z.number().int().min(0), ok: z.boolean(), reason: z.enum(VERDICT_REASONS).nullable() }));
+// the sentence passed. gap is the judge's words for what the evidence does not state, which the
+// Writer's retry and Research's second look read.
+export const verdictSchema = z.array(
+  z.object({ sentence: z.number().int().min(0), ok: z.boolean(), reason: z.enum(VERDICT_REASONS).nullable(), gap: z.string().optional() })
+);
 export type Verdict = z.infer<typeof verdictSchema>;

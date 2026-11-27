@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { RegressionError, type Evaluation, type RunEvaluator } from "@langfuse/client";
 import { env } from "../src/server/env";
+import { promptDrift } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { failedScores, flag, reportCases, startExperiment, type CaseRow } from "./experiment";
 import { releaseCaseIds } from "./eval-release";
@@ -148,6 +149,8 @@ async function main() {
     // The label becomes one version here, and the agent is pinned to it, so the run tests exactly
     // the version a promotion would ship, even if someone moves the label mid-run.
     let prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+    const drift = promptDrift(prompt.prompt as string, label);
+    if (drift) throw new Error(drift);
     if (sabotaged) {
       // A new version under its own label: production and staging keep their versions.
       const broken = sabotage(prompt.prompt as string);

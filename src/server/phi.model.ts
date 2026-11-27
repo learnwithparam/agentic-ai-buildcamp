@@ -2,6 +2,7 @@ import { z } from "zod";
 import { env } from "./env";
 import { modelClient } from "./gateway";
 import { PHI_TYPES, type PhiType, type SpanFinder } from "./phi";
+import { definePrompt, readPrompt } from "./prompt-store";
 
 // Lesson 13. The second step of finding identifiers: one model call for the names and addresses
 // the rules missed. It reads text the rules already scrubbed, so a name the rules found is a
@@ -20,16 +21,18 @@ email: an email address
 national_id: a national, insurance or tax number
 Do not return: the doctor's own name, their clinic or hospital, a medicine, a trial, a company, a lab value, a dose, a date of an event, or a placeholder in square brackets such as [PATIENT_1].
 Copy each identifier exactly as it is written, letter for letter. When there is none, return an empty list.`;
+export const FINDER = definePrompt("hcp-phi-finder", FINDER_PROMPT);
 
 const Found = z.object({ spans: z.array(z.object({ text: z.string(), type: z.enum(PHI_TYPES as [PhiType, ...PhiType[]]) })) });
 
 export function modelSpanFinder(): SpanFinder {
   return async (scrubbed) => {
+    const prompt = await readPrompt(FINDER);
     const completion = await modelClient().chat.completions.create({
       model: env.openaiModel,
       temperature: 0,
       messages: [
-        { role: "system", content: FINDER_PROMPT },
+        { role: "system", content: prompt.text },
         { role: "user", content: scrubbed }
       ],
       response_format: {

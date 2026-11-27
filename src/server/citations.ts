@@ -125,12 +125,13 @@ export function describeProblem(problem: CitationProblem): string {
 export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }> = {
   unknown_section: { model: "no such section exists", plain: "names a section that does not exist" },
   not_retrieved: { model: "no search in this conversation returned that section", plain: "cites a section no search in this chat found" },
-  not_in_force: { model: "that document is not in force today", plain: "cites a document that is not in force today" },
+  not_in_force: { model: "that document is not in force today: do not quote it; say when it takes effect or stopped from its version record, and answer from the label in force", plain: "cites a document that is not in force today" },
   wrong_country: { model: "that document is for another country", plain: "cites a document for another country" },
   quote_not_in_section: { model: "the quote is not in that section's text", plain: "gives a quote that is not in the section" },
   number_not_in_quote: { model: "a number in the claim is not in the quote", plain: "gives a number that is not in its quote" },
   not_in_source: { model: "its evidence sentences do not state it", plain: "says something its evidence does not state" },
-  contradicted: { model: "the evidence says otherwise", plain: "says something the evidence contradicts" }
+  contradicted: { model: "the evidence says otherwise", plain: "says something the evidence contradicts" },
+  letter_outside_draft: { model: "a letter line belongs only in a draft reply", plain: "writes a letter line in an answer that is not a draft" }
 };
 
 // The sections search_labels returned in this conversation, and every question the doctor asked
@@ -165,5 +166,8 @@ export function evidenceOf(messages: ChatMessage[]): { retrieved: RetrievedSecti
 }
 
 // The reply when the rewrite fails the check too. A doctor gets no answer rather than an unchecked one.
+// After the sentences shown in part (src/server/supervisor.ts canShowPart).
+export const PART_LEFT_OUT = "I left out part of my answer because I could not tie it to a label section in force today. Please ask the medical information team about it.";
+
 export const WITHHELD_REPLY =
   "I could not tie every fact in my answer to a label section that is in force today, so I am not sending it. Please ask the medical information team.";

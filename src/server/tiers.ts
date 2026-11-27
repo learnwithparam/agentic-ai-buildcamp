@@ -6,6 +6,7 @@ import { aiText } from "../shared/messages";
 import { shortStage } from "./gateway";
 import type { LabelSection } from "./labels";
 import type { Detection, SpecialSituation } from "./safety/detect";
+import { definePrompt, readPrompt } from "./prompt-store";
 
 // Lesson 13. Before the agent writes a word, every message is sorted into a risk tier, and the
 // tier decides who must look before the doctor reads anything:
@@ -52,6 +53,7 @@ Read only the message under "Message to read". Earlier turns only tell you which
 A patient who has the approved disease is inside the approved use even when pregnant, breastfeeding, older, or with kidney or liver disease: the label has sections for these patients.
 A medicine that is not in the list is "other", and use_outside_label is about the listed medicines only.`;
 // checkpoint-sync:end intake-prompt
+export const INTAKE = definePrompt("hcp-intake", INTAKE_PROMPT);
 
 export async function readIntake(openai: OpenAI, messages: ChatMessage[], uses: LabelSection[], medicines: readonly string[]): Promise<IntakeFacts> {
   const schema = intakeFactsSchema(medicines, uses.map(cite));
@@ -59,11 +61,12 @@ export async function readIntake(openai: OpenAI, messages: ChatMessage[], uses: 
   const useList = uses.length
     ? uses.map((section) => `[${cite(section)}] ${section.text}`).join("\n")
     : "(none: this desk has no label in force for this user)";
+  const prompt = await readPrompt(INTAKE);
   const completion = await openai.chat.completions.create({
     temperature: 0,
     ...shortStage("intake"),
     messages: [
-      { role: "system", content: `${INTAKE_PROMPT}\n\nListed medicines: ${medicines.join(", ")}\n\nApproved uses:\n${useList}` },
+      { role: "system", content: `${prompt.text}\n\nListed medicines: ${medicines.join(", ")}\n\nApproved uses:\n${useList}` },
       { role: "user", content: routerInput(messages) }
     ],
     tools: [{ type: "function", function: { name: "facts", description: "Record the facts of the message.", parameters } }],

@@ -36,13 +36,14 @@ import { ANALYST_ROLE, scriptUser } from "../src/server/users";
 import { startA2a } from "./a2a-runner";
 import { startEvents } from "./events-runner";
 import { runCaseSweep } from "./sweep-runner";
-import { decide, useService } from "../src/server/gateway";
+import { decide } from "../src/server/gateway";
 import { createPool, migrate } from "../src/server/db";
 import { connectLabelIndex } from "../src/server/rag/search";
 import { JUDGED_SLICES, judgeFaithfulness, SCORE_NAME } from "./judge/faithfulness";
 import { judgeRubrics, RUBRIC_SCORE } from "./judge/rubric";
 import { loadAllCases, BEHAVIORS, failedChecks, type AgentName, type Behavior, type CaseExpectation, type CaseInput } from "./hcp-cases";
 import { TIERED_SLICES } from "./scoreboard";
+import { evalRunner } from "./agent-prompts";
 
 // The hosted items whose rubrics differ from data/hcp/evals, named with the rubric count each side holds.
 export function staleRubrics(items: Array<{ metadata?: unknown; expectedOutput?: unknown }>, local = loadAllCases()): string[] {
@@ -159,7 +160,7 @@ export async function startExperiment() {
   sdk.start();
 
   // The agent and the judge run on the eval-runner key: its own models, its own daily budget.
-  useService("eval-runner");
+  await evalRunner();
   // Lesson 20: search_labels reads the pgvector index of the label PDFs, as the server does.
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
   const pool = createPool(env.databaseUrl);

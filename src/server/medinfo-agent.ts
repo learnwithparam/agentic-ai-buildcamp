@@ -40,7 +40,8 @@ import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt } from "./desk-prompt";
 import { judgeWithModel, numbersIn, verify } from "./verifier";
 import { writeAnswer } from "./writer";
-import { evidencePack, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
+import { evidencePack, RESEARCH, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
+import { readPrompt } from "./prompt-store";
 import { measureTurn, timed } from "./ops/meter";
 import { scoreTurn } from "./ops/metrics";
 import { answerRun } from "../shared/run";
@@ -150,6 +151,7 @@ function scoreOutcome(outcome: CitationOutcome) {
 
 // The numbers the doctor gave in this thread (an eGFR, a weight): facts about the patient, which an
 // answer may repeat without a label quote.
+const doctorWords = (messages: ChatMessage[]) => messages.flatMap((message) => (message.type === "human" ? [message.content] : [])).join("\n");
 const givenNumbers = (messages: ChatMessage[]) => new Set(messages.flatMap((message) => (message.type === "human" ? numbersIn(message.content) : [])));
 
 // One agent, two homes for its threads. The web app passes PostgresSaver, so a paused draft
@@ -197,8 +199,9 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         async (state, config) => {
           updateActiveObservation({ input: { question: latestQuestion(state.messages), facts: state.facts, tools: RESEARCH_TOOLS.map(toolName), today: state.today } });
           const desk = deskFacts(userOf(config), state.today);
-          const system = researchSystem({ company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts, state.gaps);
-          const step = await researchStep(observeOpenAI(modelClient(), { generationName: "research" }), system, state.messages, config);
+          const prompt = await readPrompt(RESEARCH);
+          const system = researchSystem(prompt.text, { company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts, state.gaps);
+          const step = await researchStep(observeOpenAI(modelClient(), { generationName: "research", langfusePrompt: prompt.langfusePrompt }), system, state.messages, config);
           if (step.message) return { messages: [step.message], researched: false };
           const evidence = evidencePack(state.messages, state.today);
           updateActiveObservation({ output: { evidence: evidence.map((item) => `${item.doc_id} ${item.section}`), missing: step.missing } });
@@ -220,7 +223,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
       ),
       verify: observe(
         async (state, config) => {
-          const context = { today: state.today, country: state.facts?.country ?? userOf(config).country, given: givenNumbers(state.messages) };
+          const context = { today: state.today, country: state.facts?.country ?? userOf(config).country, given: givenNumbers(state.messages), asked: doctorWords(state.messages) };
           const update = await verifyStep((answer, pack) => verify(answer, pack, context, judgeWithModel(modelClient())), state);
           updateActiveObservation({ input: { answer: state.answer, sections: state.evidence.map((item) => `${item.doc_id} ${item.section}`) }, output: { verdict: update.verdict, next: update.next } });
           return update;

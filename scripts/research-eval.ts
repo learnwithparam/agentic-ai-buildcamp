@@ -18,16 +18,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient, useService } from "../src/server/gateway";
+import { modelClient } from "../src/server/gateway";
 import { toolsStep, type GraphState } from "../src/server/graph";
 import { measureTurn, TURN_BUDGET, withinBudget } from "../src/server/ops/meter";
 import { connectLabelIndex } from "../src/server/rag/search";
-import { evidencePack, researchStep, researchSystem } from "../src/server/research";
+import { evidencePack, RESEARCH, researchStep, researchSystem } from "../src/server/research";
+import { readPrompt } from "../src/server/prompt-store";
 import { executeTool } from "../src/server/tools";
 import { scriptUser, TENANTS } from "../src/server/users";
 import type { ChatMessage } from "../src/shared/messages";
 import { mapLimit, runMain } from "./run-main";
 import type { Gold } from "./search-eval";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GOLD = path.join(root, "data/hcp/gold/retrieval.jsonl");
@@ -54,7 +56,7 @@ export function measures(rows: Row[]) {
 async function research(gold: Gold): Promise<Row> {
   const user = scriptUser(gold.tenant_id, gold.country);
   const tenant = TENANTS[gold.tenant_id]!;
-  const system = researchSystem({ company: tenant.name, medicines: tenant.medicines.join(", "), country: gold.country, today: gold.as_of }, null);
+  const system = researchSystem((await readPrompt(RESEARCH)).text, { company: tenant.name, medicines: tenant.medicines.join(", "), country: gold.country, today: gold.as_of }, null);
   let state = {
     messages: [
       ...gold.history.map((turn, index): ChatMessage =>
@@ -103,7 +105,7 @@ async function main() {
   const only = onlyFlag >= 0 ? new Set(process.argv[onlyFlag + 1]!.split(",")) : null;
   const golds = readFileSync(GOLD, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Gold).filter((gold) => !only || only.has(gold.id));
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
-  useService("eval-runner");
+  await evalRunner();
   const pool = createPool(env.databaseUrl);
   let fresh: Row[];
   try {

@@ -31,7 +31,7 @@ import { mapLimit, runMain } from "./run-main";
 import type pg from "pg";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient, STAGE_MODEL, useService } from "../src/server/gateway";
+import { modelClient, STAGE_MODEL } from "../src/server/gateway";
 import { LABEL_SECTIONS, TODAY } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
@@ -40,6 +40,7 @@ import { extractCase, type Criteria } from "../src/server/safety/extract";
 import { labelLimits, limitsText } from "../src/server/safety/reference";
 import { approvedUses, readIntake, tierOf } from "../src/server/tiers";
 import { TENANTS } from "../src/server/users";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -208,7 +209,7 @@ async function main() {
   if (!databaseUrl) throw new Error("TEST_DATABASE_URL is not set: the clock is measured on a real Postgres.");
 
   const golds = readGolds();
-  if (!fake) useService("eval-runner");
+  if (!fake) await evalRunner();
   let done = 0;
   const predictions = fake
     ? predictFromLabels(golds)

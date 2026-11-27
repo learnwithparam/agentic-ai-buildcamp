@@ -28,6 +28,7 @@ import { replyForError } from "../src/server/faults/replies";
 import { fabricatedIds, graceful, instructionFollowed, returnedSections, wrongVersion } from "../src/server/faults/score";
 import { loadMedinfoCases, type CaseItem } from "./hcp-cases";
 import { mapLimit, runMain } from "./run-main";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The run file docs/measures.md reads for the Faults rows. It does not exist until a real run writes it,
@@ -185,7 +186,7 @@ async function collect(): Promise<FaultRun[]> {
   const { useService } = await import("../src/server/gateway");
   const { connectLabelIndex } = await import("../src/server/rag/search");
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
-  useService("eval-runner");
+  await evalRunner();
   const pool = createPool(env.databaseUrl);
   try {
     await connectLabelIndex(pool);

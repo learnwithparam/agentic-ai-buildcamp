@@ -11,6 +11,7 @@ import { fga, visibleHcps } from "../permissions";
 import { scrubPhi } from "../phi";
 import { sweepWorker, TENANTS } from "../users";
 import { startOfDay, type AgentControls, type SpendReader } from "./limits";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 17. The nightly sweep: an agent that works with nobody watching. Autonomy here is three
 // limits, each enforced by code, never by asking the model to behave:
@@ -47,6 +48,7 @@ Each line is one doctor in the company's CRM: specialty, country, whether they a
 Choose by what the instruction names: a specialty, a country, a doctor's CRM id, a sample request or a campaign. Choose only from the list.
 Do not leave a doctor out because a rule might stop the step: the planner checks every rule and holds what must not be sent.
 If the instruction is about no doctor on the list, choose none.`;
+export const PICK = definePrompt("hcp-sweep-pick", PICK_PROMPT);
 
 // What the picker reads of one doctor: facts from the CRM files, never a judgement.
 export function doctorLine(profile: HcpProfile) {
@@ -59,11 +61,12 @@ export function doctorLine(profile: HcpProfile) {
 // The one model call the sweep makes itself: which of the company's doctors an instruction covers.
 // The ids it may return are the doctors OpenFGA lets the company see, so it cannot reach past them.
 async function pickDoctors(openai: OpenAI, instruction: string, doctors: HcpProfile[]): Promise<{ ids: string[]; reason: string }> {
+  const prompt = await readPrompt(PICK);
   const completion = await openai.chat.completions.create({
     model: env.openaiModel,
     temperature: 0,
     messages: [
-      { role: "system", content: PICK_PROMPT },
+      { role: "system", content: prompt.text },
       { role: "user", content: `Instruction: ${instruction}\n\nDoctors:\n${doctors.map(doctorLine).join("\n")}` }
     ],
     tools: [

@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { measureTurn, type StageTiming, type TurnMetrics } from "../src/server/ops/meter";
 import { percentile, summarize } from "../src/server/ops/metrics";
 import { OPEN_QUESTIONS, type OpenQuestion } from "./open-questions";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -99,7 +100,7 @@ async function realTurns(questions: OpenQuestion[]): Promise<TurnMetrics[]> {
     import("../src/server/users")
   ]);
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
-  useService("eval-runner");
+  await evalRunner();
   const pool = createPool(env.databaseUrl);
   try {
     await migrate(pool);
