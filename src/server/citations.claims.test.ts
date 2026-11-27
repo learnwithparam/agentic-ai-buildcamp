@@ -92,7 +92,7 @@ test("a claim whose quote passes is judged, and an unsupported verdict is a prob
   const [problem] = await reviewClaims([claimOf(row)], { retrieved: null, today: row.as_of }, answers);
   assert.deepEqual(problem, { kind: "claim", reason: "quote_does_not_support", citation: `${row.doc_id}, ${row.section}`, claim: row.claim, quote: claimOf(row).quote });
   assert.deepEqual(await reviewClaims([claimOf(row)], { retrieved: null, today: row.as_of }, async () => "supported"), []);
-  assert.match(describeProblem(problem!), /the quote does not support the claim/);
+  assert.match(describeProblem(problem!), /the cited section does not state this; cite another section found that states it/);
   // The rewrite is given the label's own sentence. Told only "quote it or leave it out", the rewrite
   // left true facts out and hedged (POSITIVE-03 withheld, INJECTION-02 "not stated", 27 Nov 2026).
   assert.ok(describeProblem(problem!).includes(`The section says: "${claimOf(row).quote}"`));
