@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure, withinBudget } from "./meter";
+import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure, withinBudget, TURN_BUDGET } from "./meter";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, OverBudget } from "./spend";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
@@ -183,4 +183,12 @@ test("a turn's numbers become scores on its trace, and a turn with an unpriced c
   sent.length = 0;
   scoreTurn(langfuse, undefined, metrics);
   assert.deepEqual(sent, []);
+});
+
+test("the turn's dollar cap is the spend cap per question in docs/measures.md", () => {
+  const row = readFileSync("docs/measures.md", "utf8")
+    .split("\n")
+    .find((line) => line.includes("ops.cost_per_question_usd"));
+  const cap = Number(row?.match(/\|\s*<=\s*([\d.]+)\s*\|/)?.[1]);
+  assert.equal(TURN_BUDGET.costUsd, cap);
 });

@@ -154,6 +154,12 @@ export async function measureTurn<T>(run: () => Promise<T>, report: (metrics: Tu
 // either cap stops and withholds its reply (docs/adr/0001-desk-agents.md).
 export type TurnBudget = { calls: number; costUsd: number };
 
+// The most one turn may spend. The dollar cap is the spend cap per question in docs/measures.md
+// (ops.cost_per_question_usd), which a test holds equal. The call cap is twice the one-loop desk's
+// 9.7 calls per question (the S2 baseline), so a turn that loops is stopped well before the cap
+// on dollars would be reached.
+export const TURN_BUDGET: TurnBudget = { calls: 20, costUsd: 0.02 };
+
 // Whether the turn that is running is still inside its budget. It waits for the calls already
 // made to be counted, so a reading is never short. Outside a turn there is nothing to count.
 export async function withinBudget(budget: TurnBudget, meter: MeterHandle | undefined = current.getStore()): Promise<boolean> {

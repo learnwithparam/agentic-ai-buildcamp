@@ -563,6 +563,8 @@
     "src/server/sessions.test.ts": 11,
     "src/server/sessions.ts": 11,
     "src/server/stream-model.ts": 0,
+    "src/server/supervisor.test.ts": 21,
+    "src/server/supervisor.ts": 21,
     "src/server/test-desk.ts": [13, 14, 15, 16, 17, 22],
     "src/server/tiers.test.ts": [13, 23],
     "src/server/tiers.ts": [13, 21, 23],
