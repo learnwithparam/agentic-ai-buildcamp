@@ -113,6 +113,6 @@ test("a measure of production refuses a prompt that is not the code's desk promp
   const { promptDrift } = await import("./eval-agents");
   const { DESK_PROMPT } = await import("../src/server/desk-prompt");
   assert.equal(promptDrift(DESK_PROMPT, "production"), null);
-  assert.match(promptDrift(DESK_PROMPT.replace("find_label_text", "x"), "production")!, /not src\/server\/desk-prompt.ts \(first difference at line \d+\)/);
+  assert.match(promptDrift(DESK_PROMPT.replace("submit_answer", "x"), "production")!, /not src\/server\/desk-prompt.ts \(first difference at line \d+\)/);
   assert.equal(promptDrift("a staging candidate", "staging"), null);
 });

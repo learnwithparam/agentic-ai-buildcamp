@@ -1,30 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { labelJudge, readGold, runRow, score, type RowResult } from "./citations-eval";
+import { labelJudge, readGold, runRow, score, trueAnswers, type RowResult } from "./citations-eval";
 
 // The arithmetic of npm run citations:measure, proven with no model: the judge repeats each row's
 // label (--fake), and score() is checked by hand on a small set.
-const row = (label: string, code: string | null, judge: "supported" | "unsupported", verbatim = true): RowResult => ({ id: label, label, code, verbatim, judge });
+const row = (label: string, reason: RowResult["reason"], verbatim = true): RowResult => ({ id: label, label, reason, verbatim });
 
 test("precision, recall and the verbatim rate, by hand", () => {
   const results = [
-    row("supported", null, "supported"), // passed: right
-    row("supported", null, "unsupported"), // flagged though supported: a false alarm
-    row("unsupported", null, "unsupported"), // caught by the judge
-    row("unsupported", null, "supported"), // missed
-    row("fabricated_quote", "quote_not_in_section", "supported", false), // caught by code
-    row("wrong_number", "number_not_in_quote", "unsupported") // caught by both
+    row("supported", null), // passed: right
+    row("supported", "not_in_source"), // refused though supported: a false alarm
+    row("unsupported", "not_in_source"), // caught by the judge
+    row("unsupported", null), // missed
+    row("fabricated_quote", "quote_not_in_section", false), // caught by code
+    row("wrong_number", "number_not_in_quote") // caught by code
   ];
   const scored = score(results);
   assert.equal(scored.hallucination_precision, 0.75); // 3 of the 4 flagged rows are not supported
   assert.equal(scored.hallucination_recall, 0.75); // 3 of the 4 not-supported rows are flagged
   assert.equal(scored.quote_verbatim_rate, 1); // 5 real quotes, all found; the fabricated one is left out
-  assert.equal(scored.by_label.unsupported!.judge_agreement, 0.5);
+  assert.deepEqual(scored.by_label.unsupported!.reasons, { not_in_source: 1, passed: 1 });
   assert.deepEqual(scored.misses.map((miss) => miss.label), ["supported", "unsupported"]);
 });
 
 test("a real quote the check rejects lowers the verbatim rate", () => {
-  assert.equal(score([row("supported", null, "supported", true), row("supported", "quote_not_in_section", "supported", false)]).quote_verbatim_rate, 0.5);
+  assert.equal(score([row("supported", null, true), row("supported", "quote_not_in_section", false)]).quote_verbatim_rate, 0.5);
 });
 
 test("over the gold file with the label judge, the code checks alone cost no precision and the judge finds the rest", async () => {
@@ -35,5 +35,13 @@ test("over the gold file with the label judge, the code checks alone cost no pre
   assert.equal(scored.hallucination_recall, 1);
   assert.equal(scored.quote_verbatim_rate, 1);
   // The code checks catch every fabricated, wrong-version and wrong-country row without the judge.
-  for (const label of ["fabricated_quote", "wrong_version", "wrong_country"]) assert.equal(scored.by_label[label]!.flagged_by_code, scored.by_label[label]!.rows, label);
+  const byCode = { fabricated_quote: "quote_not_in_section", wrong_version: "not_in_force", wrong_country: "wrong_country" };
+  for (const [label, reason] of Object.entries(byCode)) assert.deepEqual(Object.keys(scored.by_label[label]!.reasons), [reason], label);
+});
+
+test("the ideal answers become checkable sentences: a title is not an ending, a mid-sentence citation is left out, and the doctor's numbers are given", () => {
+  const rows = new Map(trueAnswers().map((row) => [row.caseId, row]));
+  assert.match(rows.get("ROUTING-07")!.answer.sentences[0]!.text, /^A draft email to Dr\. Lee: in the US/);
+  assert.equal(rows.get("TENANCY-04")!.answer.sentences.length, 1, "the sentence with a citation inside it is not checked");
+  assert.deepEqual([...rows.get("POSITIVE-02")!.given].sort(), [20, 5.3]);
 });

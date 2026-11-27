@@ -59,7 +59,7 @@ flowchart LR
 
 - `tierOf(intake, detection)` picks the path in a fixed order: safety, then stop, then review, then answer. A unit test covers each branch. A dose question with `medicine: none` returns the fixed follow-up question without calling Research.
 - On a failed `Verdict`, the reason decides who runs next:
-  - An evidence gap (`not_retrieved`, `quote_not_in_section`, or a judge verdict of `not_in_source`) goes back to Research, with that sentence as its query.
+  - An evidence gap (a judge verdict of `not_in_source`) goes back to Research, with that sentence as its query. The Writer names evidence by item and sentence number and code copies the quote (amended in S6), so `unknown_section`, `not_retrieved` and `quote_not_in_section` are Writer faults: they point at evidence the pack does not have at that number.
   - A writing fault (`number_not_in_quote`, `not_in_force`, `wrong_country`, or a judge verdict of `contradicted`) goes back to the Writer, with the sentence and its reason.
   - After 2 tries the reply is withheld, with `WITHHELD_REPLY`, and the turn is logged for review.
 - Every turn has a budget: a cap on steps (`recursionLimit`), and on model calls and dollars (`withinBudget` in `src/server/ops/meter.ts`, which reads the meter the gateway's fetch fills). A turn past its cap stops and withholds.
@@ -71,7 +71,7 @@ The run shows as assistant-ui tool parts: intake, research, writing, checking. T
 ### The Verifier
 
 1. Code checks, in order. The cited section exists and is in the `EvidencePack`. Its document is in force today and is for the doctor's country. For a `fact`, the quote is verbatim in the section and every number in the sentence is in the quote, or the doctor gave it. These reuse `quoteIsVerbatim`, the number check and the in-force and country checks from `citations.claims.ts`.
-2. One judge call on the cheap model reads every sentence that passed the code checks, with its quotes. A `not_in_label` sentence is judged against the whole `EvidencePack`, through `absenceSources`. The judge returns `supported`, `not_in_source` or `contradicted` for each sentence. The prompt is fixed and the variable text goes last, so the provider's prompt cache applies. `judgeMessage` and `readVerdict` are reused.
+2. One judge call on the cheap model reads every sentence that passed the code checks, with its quotes. A `not_in_label` sentence is judged against the whole `EvidencePack`, which the judge always reads in full. The judge returns `supported`, `not_in_source` or `contradicted` for each sentence. The prompt is fixed and the variable text goes last, so the provider's prompt cache applies. `judgeMessage` and `readVerdict` (src/server/verifier.ts) build the call and read its reply.
 
 ### Labels by metadata
 

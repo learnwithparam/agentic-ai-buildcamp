@@ -11,7 +11,7 @@ const { measureTurn, timed } = await import("./meter");
 const { modelClient, useService, embed, OUTPUT_CAP } = await import("../gateway");
 const { standaloneQuery } = await import("../rag/rewrite");
 const { gradePassages } = await import("../rag/grade");
-const { extractClaims } = await import("../citations.claims");
+const { judgeWithModel, verify } = await import("../verifier");
 const { toolsStep } = await import("../graph");
 
 useService("eval-runner");
@@ -25,7 +25,7 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   sent.push({ url: String(url), body });
   if (String(url).endsWith("/embeddings")) return json({ data: [{ index: 0, embedding: new Array(1536).fill(0) }], usage: { prompt_tokens: 1, cost: 0.0001 } });
   const format = (body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name;
-  const content = format === "grades" ? '{"grades":[3],"best":[1]}' : format === "claims" ? '{"claims":[]}' : "What is the dose?";
+  const content = format === "grades" ? '{"grades":[3],"best":[1]}' : format === "verdicts" ? '{"verdicts":[{"sentence":0,"verdict":"supported"}]}' : "What is the dose?";
   return json({ choices: [{ message: { role: "assistant", content } }], usage: { cost: 0.002 } });
 }) as typeof fetch;
 test.after(() => void (globalThis.fetch = realFetch));
@@ -40,7 +40,7 @@ test("a call made through modelClient by any module is counted, with its cost", 
       await modelClient().chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] });
       await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
       await gradePassages("dose?", [passage]);
-      await extractClaims(modelClient(), "Start at 20 mg.", [{ doc_id: "d", section: "1.1", text: "Start at 20 mg." } as never]);
+      await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }]);
       await embed(["dose"]);
     },
     (m) => void (metrics = m)
@@ -101,16 +101,15 @@ test("a stage that needs a short answer asks the model for a short answer", asyn
   sent.length = 0;
   await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
   await gradePassages("dose?", [passage]);
-  await extractClaims(modelClient(), "Start at 20 mg.", [{ doc_id: "d", section: "1.1", text: "Start at 20 mg." } as never]);
+  await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }]);
   const caps = sent.map((s) => s.body.max_tokens ?? s.body.max_completion_tokens);
-  // Each sends its own cap from OUTPUT_CAP. The claims list is as long as the answer, so its cap is
-  // the largest: it only stops a runaway listing.
-  assert.deepEqual(caps, [OUTPUT_CAP.rewrite, OUTPUT_CAP.grade, OUTPUT_CAP.claims]);
-  assert.ok(OUTPUT_CAP.claims >= Math.max(OUTPUT_CAP.rewrite, OUTPUT_CAP.grade));
+  // Each sends its own cap from OUTPUT_CAP.
+  assert.deepEqual(caps, [OUTPUT_CAP.rewrite, OUTPUT_CAP.grade, OUTPUT_CAP.judge]);
 });
 
-test("an answer with no words has no claims, and no model is asked", async () => {
+test("an answer whose every sentence fails a code check asks no model", async () => {
   sent.length = 0;
-  assert.deepEqual(await extractClaims(modelClient(), "   ", [{ doc_id: "d", section: "1.1", text: "x" } as never]), []);
+  const answer = { outcome: "answered" as const, sentences: [{ text: "Start at 20 mg.", kind: "fact" as const, evidence: [] }] };
+  assert.deepEqual(await verify(answer, [], { today: "2026-11-27", country: "US", given: new Set() }, judgeWithModel(modelClient())), [{ sentence: 0, ok: false, reason: "not_in_source" }]);
   assert.equal(sent.length, 0);
 });

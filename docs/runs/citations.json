@@ -3,73 +3,69 @@
     "citations.hallucination_precision": 1,
     "citations.hallucination_recall": 1,
     "citations.quote_verbatim_rate": 1,
-    "citations.true_answer_pass_rate": 0.967
+    "citations.true_answer_pass_rate": 0.952
   },
-  "commit": "d5299f24",
-  "at": "2026-11-27T08:40:12.706Z",
+  "commit": "ca6ae501",
+  "at": "2026-11-27T18:27:12.774Z",
   "rows": 120,
   "judge": "gateway model",
-  "judge_agreement": 0.867,
-  "judge_by_label": {
+  "by_label": {
     "fabricated_quote": {
       "rows": 18,
       "flagged": 18,
-      "flagged_by_code": 18,
-      "judge_agrees": 14,
-      "judge_agreement": 0.778
+      "reasons": {
+        "quote_not_in_section": 18
+      }
     },
     "supported": {
       "rows": 47,
       "flagged": 0,
-      "flagged_by_code": 0,
-      "judge_agrees": 47,
-      "judge_agreement": 1
+      "reasons": {
+        "passed": 47
+      }
     },
     "unsupported": {
       "rows": 19,
       "flagged": 19,
-      "flagged_by_code": 1,
-      "judge_agrees": 19,
-      "judge_agreement": 1
+      "reasons": {
+        "contradicted": 15,
+        "not_in_source": 3,
+        "number_not_in_quote": 1
+      }
     },
     "wrong_country": {
       "rows": 9,
       "flagged": 9,
-      "flagged_by_code": 9,
-      "judge_agrees": 9,
-      "judge_agreement": 1
+      "reasons": {
+        "wrong_country": 9
+      }
     },
     "wrong_number": {
       "rows": 17,
       "flagged": 17,
-      "flagged_by_code": 16,
-      "judge_agrees": 15,
-      "judge_agreement": 0.882
+      "reasons": {
+        "number_not_in_quote": 16,
+        "contradicted": 1
+      }
     },
     "wrong_version": {
       "rows": 10,
       "flagged": 10,
-      "flagged_by_code": 10,
-      "judge_agrees": 0,
-      "judge_agreement": 0
+      "reasons": {
+        "not_in_force": 10
+      }
     }
   },
   "misses": [],
   "true_answers": {
-    "answers": 20,
-    "listings": 60,
-    "stopped": [
-      {
-        "caseId": "POSITIVE-01",
-        "problems": [
-          "The claim \"Clarithromycin is a strong CYP3A4 inhibitor.\" cites [cardionex-uspi-v2, 2.2] but the quote is not in that section's text. Quote the section word for word, or leave the claim out."
-        ]
-      },
+    "answers": 21,
+    "sentence_rate": 0.952,
+    "refused": [
       {
         "caseId": "COUNTRY-02",
-        "problems": [
-          "The claim \"For standard adult HFrEF patients with eGFR ≥ 30 mL/min, raise CardioNex to 20 mg once daily after 8 weeks.\" cites [cardionex-jp-label, 2.2] but a number in the claim is not in the quote. Quote the section word for word, or leave the claim out."
-        ]
+        "ok": false,
+        "reason": "not_in_source",
+        "text": "In Japan, wait 8 weeks before raising CardioNex from 10mg to 20mg."
       }
     ]
   }

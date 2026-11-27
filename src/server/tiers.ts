@@ -175,3 +175,14 @@ export function stopReply(basis: string | undefined): string {
     "For a question outside the label, ask your company's medical science liaison."
   ].join("\n\n");
 }
+
+// A medicine with no label in force in the country the answer is for has nothing the desk may
+// answer from there. Which labels are in force is label metadata (labels.ts labelInForce), so this
+// is a rule in code, read before any agent runs.
+export function notApprovedReply(medicine: string, country: string): string {
+  return [
+    "NOT_APPROVED_IN_COUNTRY",
+    `${medicine} has no label in force in ${country}, so I cannot give a dose or a use for it there.`,
+    "If you meant another country's label, tell me which country."
+  ].join("\n\n");
+}

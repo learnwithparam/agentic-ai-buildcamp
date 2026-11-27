@@ -43,7 +43,6 @@
     "identity:smoke": "tsx scripts/identity-smoke.ts",
     "events:send": "tsx scripts/events-send.ts",
     "prepare": "git config core.hooksPath .githooks || true",
-    "citations:replay": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/citations-replay.ts",
     "citations:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/citations-eval.ts",
     "demo:check": "tsx scripts/demo-turns.ts",
     "demo:open": "tsx scripts/demo-turns.ts open",

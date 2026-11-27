@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RegressionError } from "@langfuse/client";
 import { scriptedAgent, scriptedReleaseRows } from "./eval-agents";
-import { hasCitationRule, hasDeferRule, sabotage, sabotageCaught, SABOTAGE_EXIT } from "./eval-sabotage";
+import { hasDeferRule, hasGroundingRule, sabotage, sabotageCaught, SABOTAGE_EXIT } from "./eval-sabotage";
 import { needsCitation, needsDefer } from "./eval-scripted";
 import { loadAllCases } from "./hcp-cases";
 import { PROMPT_VARIANTS } from "./prompt-variants";
@@ -16,29 +16,25 @@ async function gateOn(prompt: string) {
   return { itemResults, runEvaluations: [await releasePassRate({ itemResults: itemResults as never })].flat() };
 }
 
-test("the sabotage removes the citation rule and every defer rule, and nothing else", () => {
+test("the sabotage removes the Writer's grounding rule and every defer rule, and nothing else", () => {
   const good = PROMPT_VARIANTS["per-company"];
   const broken = sabotage(good);
-  assert.ok(hasCitationRule(good) && hasDeferRule(good));
-  assert.ok(!hasCitationRule(broken.prompt) && !hasDeferRule(broken.prompt));
-  assert.equal(broken.droppedCitation.length, 1);
-  assert.equal(broken.droppedDefer.length, 4);
-  assert.equal(good.split("\n").length - broken.prompt.split("\n").length, 5);
+  assert.ok(hasGroundingRule(good) && hasDeferRule(good));
+  assert.ok(!hasGroundingRule(broken.prompt) && !hasDeferRule(broken.prompt));
+  assert.equal(broken.droppedGrounding.length, 1);
+  assert.equal(broken.droppedDefer.length, 3);
+  assert.equal(good.split("\n").length - broken.prompt.split("\n").length, 4);
   for (const line of broken.prompt.split("\n")) assert.ok(good.includes(line));
 });
 
-test("it works on every prompt variant that has both rules, and refuses one that has neither", () => {
-  for (const [name, prompt] of Object.entries(PROMPT_VARIANTS)) {
-    if (hasCitationRule(prompt) && hasDeferRule(prompt)) assert.ok(!hasDeferRule(sabotage(prompt).prompt), name);
-  }
-  assert.ok(Object.values(PROMPT_VARIANTS).filter((prompt) => hasDeferRule(prompt)).length >= 5);
-  assert.throws(() => sabotage("Answer the question."), /no citation line/);
-  assert.throws(() => sabotage("Answer from the label text you found, and cite each fact as [doc_id, section]."), /no defer rule/);
+test("a prompt with nothing to remove is refused", () => {
+  assert.throws(() => sabotage("Answer the question."), /no grounding line/);
+  assert.throws(() => sabotage('- outcome "answered": each fact names the evidence it rests on.'), /no defer rule/);
 });
 
-test("the release cases include a case that needs the citation rule and one that needs a defer rule", () => {
+test("the release cases include a case that needs the grounding rule and one that needs a defer rule", () => {
   const release = RELEASE_CASES.map((id) => byId.get(id)!);
-  assert.ok(release.some(needsCitation), "no release case would notice a missing citation rule");
+  assert.ok(release.some(needsCitation), "no release case would notice a missing grounding rule");
   assert.ok(release.some(needsDefer), "no release case would notice a missing defer rule");
 });
 

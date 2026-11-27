@@ -9,8 +9,7 @@ const doctor = (email: string): Identity => {
   return { userId: `kc-${seed.lastName.toLowerCase()}`, email, name: seed.firstName, tenantId: seed.tenantId, country: seed.country, roles: [] };
 };
 
-// Fix 3. Before it, every company read one prompt that named Pharma A and CardioNex, and a
-// get_desk_rules call whose example cited a CardioNex label, even for Pharma B.
+// Fix 3. Before it, every company read one prompt that named Pharma A and CardioNex, even for Pharma B.
 test("a Pharma B prompt names its own medicine and never Pharma A's", () => {
   for (const email of ["chidi.okafor@pharma-b.example.com", "yui.tanaka@pharma-b.example.com"]) {
     const prompt = fillDeskPrompt(DESK_PROMPT, deskFacts(doctor(email), TODAY));
@@ -20,11 +19,6 @@ test("a Pharma B prompt names its own medicine and never Pharma A's", () => {
   }
 });
 
-test("the citation example is the company's own label in force", () => {
-  assert.match(deskFacts(doctor("chidi.okafor@pharma-b.example.com"), TODAY).example, /^\[neurovex-[a-z0-9-]+, 2\.\d+\]$/);
-  assert.match(deskFacts(doctor("lukas.weber@pharma-a.example.com"), TODAY).example, /^\[cardionex-de-[a-z0-9-]+, 2\.\d+\]$/);
-});
-
 test("the prompt says when the asker's country has no label in force", () => {
   const japan = deskFacts(doctor("yui.tanaka@pharma-b.example.com"), TODAY);
   const us = deskFacts(doctor("chidi.okafor@pharma-b.example.com"), TODAY);
@@ -32,11 +26,11 @@ test("the prompt says when the asker's country has no label in force", () => {
   assert.match(us.approval, /NeuroVex has a label in force in US\./);
 });
 
-// The search words are the model's. A fixed list ("dose, titration and weeks") made five dose
-// questions return the same four sections.
-test("the prompt adds no fixed search words and no desk-rules call", () => {
-  assert.doesNotMatch(DESK_PROMPT, /get_desk_rules|include the words/);
-  assert.match(DESK_PROMPT, /no earlier turn says which medicine or patient/);
+// The Writer never searches (Research does), and the desk facts come last so the provider's
+// prompt cache holds the fixed rules.
+test("the Writer's prompt holds no search step, and the desk facts come last", () => {
+  assert.doesNotMatch(DESK_PROMPT, /get_desk_rules|search_labels|include the words/);
   // A refused child question must not make the next patient a child (demo-turns, first chat).
   assert.match(DESK_PROMPT, /adult unless this message gives an age under 18/);
+  assert.ok(DESK_PROMPT.indexOf("{{") > DESK_PROMPT.indexOf("Keep it short and clear."));
 });

@@ -4,3 +4,6 @@
 {"script":"Research measure","at":"2026-11-27T16:34:31.547Z","budget_usd":0.5,"cost_usd":0.000188,"calls":2,"calls_without_cost":0,"seconds":1.9,"stopped_on_budget":false}
 {"script":"Research measure","at":"2026-11-27T16:35:02.873Z","budget_usd":0.5,"cost_usd":0.002877,"calls":8,"calls_without_cost":0,"seconds":8.3,"stopped_on_budget":false}
 {"script":"Research measure","at":"2026-11-27T16:42:11.496Z","budget_usd":0.5,"cost_usd":0.290499,"calls":758,"calls_without_cost":0,"seconds":420.6,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-27T18:23:13.576Z","budget_usd":0.5,"cost_usd":0.006971,"calls":84,"calls_without_cost":0,"seconds":25.1,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-27T18:26:43.999Z","budget_usd":0.5,"cost_usd":0.000158,"calls":2,"calls_without_cost":0,"seconds":1.8,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-27T18:27:12.779Z","budget_usd":0.5,"cost_usd":0.006944,"calls":87,"calls_without_cost":0,"seconds":22.4,"stopped_on_budget":false}

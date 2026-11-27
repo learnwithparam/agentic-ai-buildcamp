@@ -50,10 +50,13 @@ Call finish_research once the results hold what the question needs, or when no l
 
 export type ResearchFacts = { company: string; medicines: string; country: string; today: string };
 
-export function researchSystem(facts: ResearchFacts, intake: IntakeFacts | null): string {
+// gaps are the sentences of the Writer's answer the Verifier found no evidence for: on a second run
+// Research looks for label text that states them, or says they are missing.
+export function researchSystem(facts: ResearchFacts, intake: IntakeFacts | null, gaps: string[] = []): string {
   const asked = intake && intake.medicine !== "none" && intake.medicine !== "other" ? `The question is about ${intake.medicine}.` : "";
   const country = intake?.country && intake.country !== facts.country ? ` It names the country ${intake.country}.` : "";
-  return `${RESEARCH_PROMPT}\n\nThe desk is ${facts.company}'s, for ${facts.medicines}. Today is ${facts.today}. The asker is in ${facts.country}. ${asked}${country}`.trim();
+  const missing = gaps.length ? `\nThe answer written from what you found had sentences no result states. Look for label text that states each, or list it as missing:\n${gaps.map((gap) => `- ${gap}`).join("\n")}` : "";
+  return `${RESEARCH_PROMPT}\n\nThe desk is ${facts.company}'s, for ${facts.medicines}. Today is ${facts.today}. The asker is in ${facts.country}. ${asked}${country}`.trim() + missing;
 }
 
 // One step of the agent: the model must call a tool. A step that calls only finish_research ends
@@ -84,6 +87,10 @@ export function readResearchReply(reply: AiMessage): ResearchStep {
 function withoutFinish(message: AiMessage): AiMessage {
   return { ...message, content: message.content.filter((part) => part.type === "reasoning"), tool_calls: message.tool_calls.filter((call) => call.name !== FINISH_RESEARCH) };
 }
+
+// "2027-03-01" as a doctor writes it, "March 1, 2027", so a sentence that gives the date in words
+// finds its numbers in the record.
+const spoken = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 type VersionOut = { doc_id: string; status: string; effective_date: string; reason: string };
 type ToolOutput = Parameters<typeof sectionsIn>[0] & { versions?: VersionOut[] };
@@ -123,7 +130,7 @@ export function evidencePack(messages: ChatMessage[], today: string): EvidencePa
       pack.set(`${version.doc_id} version`, {
         doc_id: version.doc_id,
         section: "version",
-        text: `On ${today} this label is ${version.status}. It takes effect on ${version.effective_date}. ${version.reason}`,
+        text: `On ${today} this label is ${version.status}. It takes effect on ${spoken(version.effective_date)} (${version.effective_date}). ${version.reason}`,
         status: version.status,
         country: known.country,
         effective_date: version.effective_date,

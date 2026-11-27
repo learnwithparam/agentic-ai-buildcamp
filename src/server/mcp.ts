@@ -35,7 +35,7 @@ function mcpServerFor(user: Identity, canQuery: boolean) {
   // Fix 3: the desk facts the chat agent gets in its prompt, as the server's instructions, filled
   // in from the token. A client never chooses the company or the country.
   const facts = deskFacts(user, TODAY);
-  const instructions = `This desk answers for ${facts.company}: ${facts.medicines}. The asker is in ${facts.country}. ${facts.approval} Today is ${facts.today}. Cite each fact as [doc_id, section], for example ${facts.example}.`;
+  const instructions = `This desk answers for ${facts.company}: ${facts.medicines}. The asker is in ${facts.country}. ${facts.approval} Today is ${facts.today}. Cite each fact as [doc_id, section].`;
   const server = new McpServer({ name: "medinfo", version: "1.0.0" }, { instructions });
   const run = (name: string, input: Record<string, unknown>) =>
     traced(name, input, user).then((result) => ({ content: [{ type: "text" as const, text: JSON.stringify(result) }] }));

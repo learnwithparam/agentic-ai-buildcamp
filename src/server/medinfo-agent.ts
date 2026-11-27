@@ -4,13 +4,13 @@ import { observeOpenAI } from "@langfuse/openai";
 import { getActiveTraceId, observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
 import { LangfuseClient } from "@langfuse/client";
 import { aiText, type AiMessage, type ChatMessage, type StreamEvent } from "../shared/messages";
-import { evidenceOf } from "./citations";
 import { env } from "./env";
 import { checkInput, modelClient, STAGE_MODEL } from "./gateway";
 import {
   buildGraph,
-  citeStep,
+  finalizeStep,
   fixedReply,
+  outcomeOf,
   readThread,
   reviewStep,
   runGraph,
@@ -19,23 +19,27 @@ import {
   submitDraftStep,
   toolsStep,
   userOf,
+  verifyStep,
+  withholdStep,
   writerStep,
   type CitationOutcome,
+  type GraphState,
   type Turn
 } from "./graph";
-import { LABEL_SECTIONS } from "./labels";
+import { LABEL_SECTIONS, labelInForce } from "./labels";
 import { readableDocuments } from "./permissions";
 import { PhiVault, pseudonymise, type SpanFinder } from "./phi";
 import { reviewerDraft } from "./safety/draft";
 import { labelLimits, limitsText } from "./safety/reference";
-import { approvedUses, ASK_WHICH_MEDICINE, readIntake, readMessage, reportingProcedure, routerInput, safetyReply, stopReply } from "./tiers";
+import { approvedUses, ASK_WHICH_MEDICINE, notApprovedReply, readIntake, readMessage, reportingProcedure, routerInput, safetyReply, stopReply } from "./tiers";
 import { detectEvent } from "./safety/detect";
 import type { Turn as SearchTurn } from "./rag/rewrite";
 import { executeTool } from "./tools";
 import type { ReviewItem } from "./reviews";
 import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt } from "./desk-prompt";
-import { claimCheckWith } from "./citations.claims";
+import { judgeWithModel, numbersIn, verify } from "./verifier";
+import { writeAnswer } from "./writer";
 import { evidencePack, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
 import { measureTurn, timed } from "./ops/meter";
 import { scoreTurn } from "./ops/metrics";
@@ -120,8 +124,8 @@ async function scrubbed(messages: ChatMessage[] | undefined, vault: PhiVault, fi
   return out;
 }
 // Step 2B. Adds the record of how the reply in this update was made, under the reply's id.
-type GraphUpdate = Partial<Parameters<typeof citeStep>[2]>;
-function withRun(state: Parameters<typeof citeStep>[2], update: GraphUpdate, route = state.route, check: CitationOutcome | null = null): GraphUpdate {
+type GraphUpdate = Partial<GraphState>;
+function withRun(state: GraphState, update: GraphUpdate, route = state.route, check: CitationOutcome | null = null): GraphUpdate {
   // The reply this update writes, else (a check that passed changes nothing) the answer just written.
   const reply = [...state.messages, ...(update.messages ?? [])].at(-1);
   if (reply?.type !== "ai" || reply.tool_calls.length) return update;
@@ -134,32 +138,19 @@ function withRun(state: Parameters<typeof citeStep>[2], update: GraphUpdate, rou
 }
 const REMOVED = /\[(?:record number|email|ID number|phone number) removed\]|\[(?:MRN|EMAIL|ID|PHONE|PATIENT|DOB|ADDRESS)_\d+\]/;
 
-// Lesson 21: the check's outcome is the span's output and a score on the trace, so Langfuse can
-// count how often an answer was rewritten or withheld. Exported for npm run citations:replay,
-// which runs this same node on answers already stored.
-export const citeNode = observe(
-  async (state: Parameters<typeof citeStep>[2], config: LangGraphRunnableConfig) => {
-    // Fix 6: the answer and the sections it may cite, the two things the check compares.
-    const answer = state.messages.at(-1);
-    const sections = evidenceOf(state.messages).retrieved.map((hit) => `${hit.doc_id} ${hit.section}`);
-    updateActiveObservation({ input: { answer: answer?.type === "ai" ? aiText(answer) : "", sections } });
-    const langfusePrompt = await getPrompt();
-    const openai = observeOpenAI(modelClient(), { generationName: "citation-rewrite", ...(langfusePrompt ? { langfusePrompt } : {}) });
-    let outcome: CitationOutcome | undefined;
-    const system = fillDeskPrompt(langfusePrompt?.prompt ?? DESK_PROMPT, deskFacts(userOf(config), state.today));
-    const update = await citeStep(openai, system, state, config, (result) => (outcome = result), claimCheckWith(modelClient()));
-    updateActiveObservation({ output: outcome });
-    const traceId = getActiveTraceId();
-    if (traceId && outcome) {
-      langfuse.score.create({ traceId, name: "citations", value: outcome.outcome, dataType: "CATEGORICAL" });
-      // Sent in the background: the doctor's answer never waits on Langfuse. Awaited, a slow or
-      // dropped Langfuse connection failed the whole turn (seen 26 Nov 2026, status 0 on the flush).
-      void langfuse.score.flush().catch((error: Error) => console.warn(`The citations score was not sent: ${error.message}`));
-    }
-    return { update: withRun(state, update, state.route, outcome ?? null), outcome };
-  },
-  { name: "cite", asType: "span", captureInput: false, captureOutput: false }
-);
+// Lesson 21: the check's outcome is a score on the trace, so Langfuse can count how often an
+// answer was rewritten or withheld. Sent in the background: the doctor's answer never waits on
+// Langfuse. Awaited, a slow or dropped Langfuse connection failed the whole turn (26 Nov 2026).
+function scoreOutcome(outcome: CitationOutcome) {
+  const traceId = getActiveTraceId();
+  if (!traceId) return;
+  langfuse.score.create({ traceId, name: "citations", value: outcome.outcome, dataType: "CATEGORICAL" });
+  void langfuse.score.flush().catch((error: Error) => console.warn(`The citations score was not sent: ${error.message}`));
+}
+
+// The numbers the doctor gave in this thread (an eGFR, a weight): facts about the patient, which an
+// answer may repeat without a label quote.
+const givenNumbers = (messages: ChatMessage[]) => new Set(messages.flatMap((message) => (message.type === "human" ? numbersIn(message.content) : [])));
 
 // One agent, two homes for its threads. The web app passes PostgresSaver, so a paused draft
 // survives a restart; scripts pass MemorySaver, because their threads are thrown away after one answer.
@@ -191,6 +182,13 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
             const asked = { ...route, reason: `${route.reason} (asked which medicine first: the question names none)` };
             return { route: asked, messages: [reply], runs: { [reply.id]: answerRun(state.messages, asked, null) } };
           }
+          const listed = facts.medicine !== "none" && facts.medicine !== "other";
+          const country = facts.country ?? user.country;
+          if ((route.tier === "answer" || route.tier === "review") && listed && !labelInForce(facts.medicine, country, readable, state.today)) {
+            const reply = outOfScope(notApprovedReply(facts.medicine, country));
+            const stopped = { ...route, tier: "stop" as const, reason: `${facts.medicine} has no label in force in ${country}` };
+            return { route: stopped, facts, messages: [reply], runs: { [reply.id]: answerRun(state.messages, stopped, null) } };
+          }
           return { route, facts };
         },
         { name: "router", asType: "chain", captureInput: false }
@@ -199,7 +197,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         async (state, config) => {
           updateActiveObservation({ input: { question: latestQuestion(state.messages), facts: state.facts, tools: RESEARCH_TOOLS.map(toolName), today: state.today } });
           const desk = deskFacts(userOf(config), state.today);
-          const system = researchSystem({ company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts);
+          const system = researchSystem({ company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts, state.gaps);
           const step = await researchStep(observeOpenAI(modelClient(), { generationName: "research" }), system, state.messages, config);
           if (step.message) return { messages: [step.message], researched: false };
           const evidence = evidencePack(state.messages, state.today);
@@ -210,14 +208,35 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
       ),
       writer: observe(
         async (state, config) => {
-          updateActiveObservation({ input: { question: latestQuestion(state.messages), evidence: state.evidence.length, today: state.today } });
+          updateActiveObservation({ input: { question: latestQuestion(state.messages), evidence: state.evidence.length, tries: state.tries, today: state.today } });
           const langfusePrompt = await getPrompt();
-          const openai = observeOpenAI(modelClient(), langfusePrompt ? { langfusePrompt } : undefined);
+          const openai = observeOpenAI(modelClient(), { generationName: "writer", ...(langfusePrompt ? { langfusePrompt } : {}) });
           const system = fillDeskPrompt(langfusePrompt?.prompt ?? DESK_PROMPT, deskFacts(userOf(config), state.today));
-          return writerStep(openai, system, state, config);
+          const update = await writerStep((current, feedback) => writeAnswer(openai, system, current.messages, current.evidence, feedback), state);
+          updateActiveObservation({ output: { answer: update.answer, problem: update.writeProblem } });
+          return update;
         },
-        { name: "writer", asType: "span", captureInput: false }
+        { name: "writer", asType: "agent", captureInput: false }
       ),
+      verify: observe(
+        async (state, config) => {
+          const context = { today: state.today, country: state.facts?.country ?? userOf(config).country, given: givenNumbers(state.messages) };
+          const update = await verifyStep((answer, pack) => verify(answer, pack, context, judgeWithModel(modelClient())), state);
+          updateActiveObservation({ input: { answer: state.answer, sections: state.evidence.map((item) => `${item.doc_id} ${item.section}`) }, output: { verdict: update.verdict, next: update.next } });
+          return update;
+        },
+        { name: "verify", asType: "evaluator", captureInput: false }
+      ),
+      finalize: (state, config) => {
+        const outcome = outcomeOf(state);
+        scoreOutcome(outcome);
+        return withRun(state, finalizeStep(state, config), state.route, outcome);
+      },
+      withhold: (state, config) => {
+        const outcome = outcomeOf(state);
+        scoreOutcome(outcome);
+        return withRun(state, withholdStep(state, config), state.route, outcome);
+      },
       tools: observe(
         (state, config) => {
           // Fix 6: the calls the model asked for, each with its arguments.
@@ -227,7 +246,6 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         },
         { name: "tools", asType: "span", captureInput: false }
       ),
-      cite: async (state, config) => (await citeNode(state, config)).update,
       submit: (state, config) => submitDraftStep(state, config, getActiveTraceId()),
       review: reviewStep,
       report: observe(

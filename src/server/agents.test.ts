@@ -27,9 +27,9 @@ test("every verdict reason is either an evidence gap or a writing fault, never b
   assert.ok(verdictSchema.safeParse([{ sentence: 0, ok: true, reason: null }]).success);
 });
 
-test("a fact the Writer states must carry a non-empty quote", () => {
+test("an empty quote is a well-formed Answer, so the Verifier, not the parser, refuses it", () => {
   const sentence = { text: "Take 10 mg once daily.", kind: "fact", evidence: [{ doc_id: "a", section: "2.1", quote: "" }] };
-  assert.equal(answerSchema.safeParse({ outcome: "answered", sentences: [sentence] }).success, false);
+  assert.equal(answerSchema.safeParse({ outcome: "answered", sentences: [sentence] }).success, true);
   assert.equal(answerSchema.safeParse({ outcome: "guessed", sentences: [] }).success, false);
 });
 

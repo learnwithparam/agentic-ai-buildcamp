@@ -164,7 +164,9 @@ export function approvedCountries(tenantId: string, today = TODAY): string[] {
 export const brandId = (medicine: string) => `brand_${medicine.trim().toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
 
 // A prescribing label, as opposed to a trial summary, the FAQ, the formulary or the SOP.
-const isLabel = (docId: string) => /(uspi|smpc|label|draft)/.test(docId);
+// Whether a document is a country's label (not a trial report, an FAQ or a procedure). S7 reads
+// this from the label metadata instead of the id.
+export const isLabel = (docId: string) => /(uspi|smpc|label|draft)/.test(docId);
 
 function documents(readable: ReadonlySet<string>) {
   const byId = new Map<string, LabelSection>();

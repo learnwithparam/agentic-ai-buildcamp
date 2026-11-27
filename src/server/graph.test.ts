@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MemorySaver } from "@langchain/langgraph";
 import { aiText, type AiMessage, type ChatMessage } from "../shared/messages";
-import { buildGraph, fixedReply, OVER_BUDGET_REPLY, reportNotice, reportStep, reviewStep, runGraph, submitAdverseEvent, submitDraftStep, type ReviewSubmission } from "./graph";
+import { buildGraph, finalizeStep, fixedReply, OVER_BUDGET_REPLY, reportNotice, reportStep, reviewStep, runGraph, submitAdverseEvent, submitDraftStep, verifyStep, withholdStep, writerStep, type ReviewSubmission } from "./graph";
+import type { Answer, Verdict } from "./agents";
+import { WITHHELD_REPLY } from "./citations";
 import type { Route, Tier } from "./tiers";
 import { measureTurn, meteredFetch } from "./ops/meter";
 import { scriptUser } from "./users";
@@ -11,6 +13,14 @@ import { scriptUser } from "./users";
 // must reach its own path, and only the review tier may wait for a human.
 
 const draft: AiMessage = { id: "draft", type: "ai", content: [{ type: "text", text: "Give 5mg once daily." }], tool_calls: [] };
+const answer: Answer = { outcome: "answered", sentences: [{ text: "Give 5mg once daily.", kind: "fact", evidence: [] }] };
+const passes = async (): Promise<Verdict> => [{ sentence: 0, ok: true, reason: null }];
+// The nodes past the Writer, with a check that passes every answer and the real reply steps.
+const checked = {
+  verify: (state: Parameters<typeof verifyStep>[1]) => verifyStep(passes, state),
+  finalize: finalizeStep,
+  withhold: withholdStep
+};
 
 function routedGraph(tier: Tier, visited: string[], report?: Route["report"]) {
   const route: Route = { tier, reason: "test", asksForAdvice: false, report };
@@ -19,9 +29,11 @@ function routedGraph(tier: Tier, visited: string[], report?: Route["report"]) {
     {
       router: () => (seen("router"), { route }),
       research: () => (seen("research"), { researched: true }),
-      writer: () => (seen("writer"), { messages: [draft] }),
+      writer: () => (seen("writer"), { answer, tries: 1 }),
       tools: () => (seen("tools"), {}),
-      cite: () => (seen("cite"), {}),
+      verify: (state) => (seen("verify"), checked.verify(state)),
+      finalize: (state, config) => (seen("finalize"), finalizeStep(state, config)),
+      withhold: (state, config) => (seen("withhold"), withholdStep(state, config)),
       submit: (state, config) => (seen("submit"), submitDraftStep(state, config, "trace-1")),
       review: (state, config) => (seen("review"), reviewStep(state, config)),
       report: (state, config) => (seen("report"), reportStep(state, config, "CASE DRAFT", "trace-1")),
@@ -41,8 +53,8 @@ const ask = (content: string): ChatMessage[] => [{ id: "q", type: "human", conte
 const lastText = (messages: ChatMessage[]) => aiText(messages.filter((message): message is AiMessage => message.type === "ai").at(-1)!);
 
 for (const [tier, path, waits, kinds] of [
-  ["answer", ["router", "research", "writer", "cite"], false, []],
-  ["review", ["router", "research", "writer", "cite", "submit", "review"], true, ["draft"]],
+  ["answer", ["router", "research", "writer", "verify", "finalize"], false, []],
+  ["review", ["router", "research", "writer", "verify", "finalize", "submit", "review"], true, ["draft"]],
   ["safety", ["router", "safety"], false, ["adverse_event"]],
   ["stop", ["router", "stop"], false, []]
 ] as const) {
@@ -88,7 +100,7 @@ test("a decision for another draft does not release the one that waits", async (
   const graph = routedGraph("review", []);
   const turn = { threadId: "t-other", user: scriptUser(), inbox };
   await runGraph(graph, { ...turn, messages: ask("Draft a reply to Dr. Lee") }, () => {});
-  await assert.rejects(runGraph(graph, { ...turn, resume: { itemId: "draft-t-other-an-older-draft", decision: "approve" } }, () => {}), /not for draft-t-other-draft/);
+  await assert.rejects(runGraph(graph, { ...turn, resume: { itemId: "draft-t-other-an-older-draft", decision: "approve" } }, () => {}), /not for draft-t-other-reply-q/);
   const state = await graph.getState({ configurable: { thread_id: "t-other" } });
   assert.equal(state.tasks.flatMap((task) => task.interrupts).length, 1);
 });
@@ -98,9 +110,9 @@ test("a turn with no tier stops instead of answering", async () => {
     {
       router: () => ({}),
       research: () => ({ researched: true }),
-      writer: () => ({ messages: [draft] }),
+      writer: () => ({ answer, tries: 1 }),
       tools: () => ({}),
-      cite: () => ({}),
+      ...checked,
       submit: () => ({}),
       report: () => ({}),
       review: () => ({}),
@@ -118,7 +130,7 @@ test("a special situation with no harm is answered and reported", async () => {
   const visited: string[] = [];
   const inbox = fakeInbox();
   const result = await runGraph(routedGraph("answer", visited, "pregnancy_exposure"), { threadId: "t-report", user: scriptUser(), inbox, messages: ask("She is 9 weeks pregnant on CardioNex. Should she stay on it?") }, () => {});
-  assert.deepEqual(visited, ["router", "research", "writer", "cite", "report"]);
+  assert.deepEqual(visited, ["router", "research", "writer", "verify", "finalize", "report"]);
   assert.deepEqual(inbox.items.map((item) => item.kind), ["adverse_event"]);
   assert.equal(result.waitingForApproval, false);
   assert.equal(result.route?.tier, "answer");
@@ -132,28 +144,59 @@ test("a report on a draft request is filed before the draft waits for review", a
   const visited: string[] = [];
   const inbox = fakeInbox();
   const result = await runGraph(routedGraph("review", visited, "pregnancy_exposure"), { threadId: "t-report-review", user: scriptUser(), inbox, messages: ask("Draft a reply: she is pregnant on CardioNex") }, () => {});
-  assert.deepEqual(visited, ["router", "research", "writer", "cite", "report", "submit", "review"]);
+  assert.deepEqual(visited, ["router", "research", "writer", "verify", "finalize", "report", "submit", "review"]);
   assert.deepEqual(inbox.items.map((item) => item.kind), ["adverse_event", "draft"]);
   assert.equal(result.waitingForApproval, true);
 });
 
-// AMBIGUOUS-01, 27 Nov 2026: the model asked for the patient's details without the code, so the
-// chat showed a question the evals read as an answer.
-test("a question back to the doctor starts with ASK_FOLLOW_UP, and nothing else is changed", async () => {
-  const { stampFollowUp, citeStep } = await import("./graph");
-  assert.equal(stampFollowUp("What is the patient's eGFR?"), "ASK_FOLLOW_UP What is the patient's eGFR?");
-  assert.equal(stampFollowUp("ASK_FOLLOW_UP What is the patient's eGFR?"), "ASK_FOLLOW_UP What is the patient's eGFR?");
-  assert.equal(stampFollowUp("NOT_APPROVED_IN_COUNTRY Is there another country you meant?"), "NOT_APPROVED_IN_COUNTRY Is there another country you meant?");
-  assert.equal(stampFollowUp("Start at 20 mg once daily [cardionex-uspi-v2, 2.2]. Is she on dialysis?"), "Start at 20 mg once daily [cardionex-uspi-v2, 2.2]. Is she on dialysis?");
-  assert.equal(stampFollowUp("Start at 20 mg once daily."), "Start at 20 mg once daily.");
-  // In the graph: the cite node replaces the streamed message under the same id.
-  const question: AiMessage = { id: "a1", type: "ai", content: [{ type: "text", text: "Which medicine is it about?" }], tool_calls: [] };
-  const written: unknown[] = [];
-  const state = { messages: [{ id: "q", type: "human", content: "What dose?" }, question], today: "2026-11-23" } as never;
-  const result = await citeStep(null as never, "", state, { writer: (x: unknown) => written.push(x) } as never);
-  assert.equal(aiText(result.messages![0] as AiMessage), "ASK_FOLLOW_UP Which medicine is it about?");
-  assert.equal((result.messages![0] as AiMessage).id, "a1");
-  assert.equal(written.length, 1);
+// The supervisor's loop (docs/adr/0001-desk-agents.md), with plain functions for the Writer and the
+// Verifier: no model. A writing fault goes back to the Writer with its verdict; no evidence for a
+// sentence goes back to Research with that sentence; after MAX_TRIES answers the reply is withheld.
+function loopGraph(verdicts: Verdict[], visited: string[]) {
+  const route: Route = { tier: "answer", reason: "test", asksForAdvice: false };
+  let checks = 0;
+  return buildGraph(
+    {
+      router: () => ({ route }),
+      research: (state) => (visited.push(`research:${state.gaps.join(",")}`), { researched: true }),
+      tools: () => ({}),
+      writer: (state) => writerStep(async (_s, feedback) => (visited.push(`writer:${feedback?.previous ? "feedback" : "first"}`), { answer, problem: null }), state),
+      verify: (state) => verifyStep(async () => verdicts[checks++]!, state),
+      finalize: finalizeStep,
+      withhold: (state, config) => (visited.push("withhold"), withholdStep(state, config)),
+      submit: () => ({}),
+      review: () => ({}),
+      report: () => ({}),
+      safety: () => ({}),
+      stop: () => ({})
+    },
+    new MemorySaver()
+  );
+}
+
+test("a writing fault goes back to the Writer with its verdict, and the fixed answer is shown", async () => {
+  const visited: string[] = [];
+  const graph = loopGraph([[{ sentence: 0, ok: false, reason: "number_not_in_quote" }], [{ sentence: 0, ok: true, reason: null }]], visited);
+  const result = await runGraph(graph, { threadId: "t-fix", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.deepEqual(visited, ["research:", "writer:first", "writer:feedback"]);
+  assert.equal(lastText(result.messages), "Give 5mg once daily.");
+});
+
+test("a sentence with no evidence goes back to Research with that sentence", async () => {
+  const visited: string[] = [];
+  const graph = loopGraph([[{ sentence: 0, ok: false, reason: "not_in_source" }], [{ sentence: 0, ok: true, reason: null }]], visited);
+  await runGraph(graph, { threadId: "t-gap", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.deepEqual(visited, ["research:", "writer:first", "research:Give 5mg once daily.", "writer:feedback"]);
+});
+
+test("an answer refused on every try is withheld, never shown", async () => {
+  const visited: string[] = [];
+  const refused: Verdict = [{ sentence: 0, ok: false, reason: "contradicted" }];
+  const graph = loopGraph([refused, refused, refused], visited);
+  const result = await runGraph(graph, { threadId: "t-withhold", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.deepEqual(visited, ["research:", "writer:first", "writer:feedback", "withhold"]);
+  assert.equal(lastText(result.messages), WITHHELD_REPLY);
+  assert.equal(result.messages.filter((message) => message.type === "ai").length, 1);
 });
 
 // The supervisor reads the turn's meter before each run of the agent. An agent that keeps asking
@@ -168,9 +211,9 @@ test("a turn past its budget stops before the next agent run and sends no part a
     {
       router: () => ({ route }),
       writer: () => ({}),
+      ...checked,
       research: async () => (agentRuns++, await send("http://gateway/chat", { method: "POST", body: "{}" }), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
       tools: () => ({}),
-      cite: () => ({}),
       submit: () => ({}),
       review: () => ({}),
       report: () => ({}),
@@ -196,8 +239,8 @@ test("Research loops through the tools until it is done, then the Writer runs on
       router: () => ({ route: { tier: "answer", reason: "test", asksForAdvice: false } }),
       research: () => (visited.push("research"), ++steps <= 2 ? { messages: [lookup(steps)] } : { evidence: [], missing: ["a fact"], researched: true }),
       tools: () => (visited.push("tools"), {}),
-      writer: (state) => (visited.push("writer:" + state.missing.join(",")), { messages: [draft] }),
-      cite: () => ({}),
+      writer: (state) => (visited.push("writer:" + state.missing.join(",")), { answer, tries: 1 }),
+      ...checked,
       submit: () => ({}),
       review: () => ({}),
       report: () => ({}),

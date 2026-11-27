@@ -1,4 +1,5 @@
 import type { ChatMessage } from "../shared/messages";
+import type { VerdictReason } from "./agents";
 import { LABEL_SECTIONS, statusOn } from "./labels";
 
 // Lesson 21. The answer is checked against the sections search_labels returned, in code, before it
@@ -14,19 +15,10 @@ export type CitationProblem =
   | { kind: "not_in_force"; citation: string; status: string }
   | { kind: "uncited"; quantity: string; sentence: string }
   | { kind: "unsupported"; quantity: string; citations: string[]; sentence: string }
-  // A claim (src/server/citations.claims.ts) whose quote failed a check or the support judge.
+  // A sentence of the Writer's answer the Verifier refused (src/server/verifier.ts).
   | { kind: "claim"; reason: ClaimReason; citation: string; claim: string; quote?: string };
 
-export type ClaimReason =
-  | "unknown_section"
-  | "not_retrieved"
-  | "not_in_force"
-  | "wrong_country"
-  | "quote_not_in_section"
-  | "number_not_in_quote"
-  | "date_not_a_version"
-  | "quote_does_not_support"
-  | "no_claim_listed";
+export type ClaimReason = VerdictReason;
 
 const BRACKET = /\[([^\]]+)\]/g;
 // A section number has as many levels as the label gives it: 4.5.1 is not 4.5 (COUNTRY-03, 27 Nov
@@ -125,10 +117,7 @@ export function describeProblem(problem: CitationProblem): string {
     case "unsupported":
       return `"${problem.quantity}" is not in ${problem.citations.map((citation) => `[${citation}]`).join(" ")}: "${problem.sentence}". Cite the section that states it, or leave the number out.`;
     case "claim":
-      // A judged claim's quote is the label's own sentence: the rewrite states that, rather than drop the fact.
-      return problem.reason === "quote_does_not_support" && problem.quote
-        ? `The claim "${problem.claim}" cites [${problem.citation}] but ${CLAIM_REASONS[problem.reason].model}. The section says: "${problem.quote}". Say what that sentence says, in its words, or cite the section that states the claim.`
-        : `The claim "${problem.claim}" cites [${problem.citation}] but ${CLAIM_REASONS[problem.reason].model}. Quote the section word for word, or leave the claim out.`;
+      return `The sentence "${problem.claim}" rests on [${problem.citation}] but ${CLAIM_REASONS[problem.reason].model}.`;
   }
 }
 
@@ -140,9 +129,8 @@ export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }
   wrong_country: { model: "that document is for another country", plain: "cites a document for another country" },
   quote_not_in_section: { model: "the quote is not in that section's text", plain: "gives a quote that is not in the section" },
   number_not_in_quote: { model: "a number in the claim is not in the quote", plain: "gives a number that is not in its quote" },
-  date_not_a_version: { model: "a date in the claim is not the date any version of that label takes effect", plain: "gives a label date that no version of the label has" },
-  quote_does_not_support: { model: "the cited section does not state this; cite another section found that states it, or say only what the cited section states", plain: "gives a quote that does not support it" },
-  no_claim_listed: { model: "no fact in the answer could be matched to a label sentence; state each fact as the label states it", plain: "states facts that could not be checked against the label" }
+  not_in_source: { model: "its evidence sentences do not state it", plain: "says something its evidence does not state" },
+  contradicted: { model: "the evidence says otherwise", plain: "says something the evidence contradicts" }
 };
 
 // The sections search_labels returned in this conversation, and every question the doctor asked

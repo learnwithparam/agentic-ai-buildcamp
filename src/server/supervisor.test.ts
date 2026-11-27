@@ -26,12 +26,12 @@ test("every evidence gap goes back to Research, every writing fault back to the 
 test("a gap wins over a fault in the same answer, since a rewrite cannot cite what was never found", () => {
   const both: Verdict = [
     { sentence: 0, ok: false, reason: "contradicted" },
-    { sentence: 1, ok: false, reason: "not_retrieved" }
+    { sentence: 1, ok: false, reason: "not_in_source" }
   ];
   assert.equal(afterVerdict(both, 1, "answer"), "research");
 });
 
 test("after the last try a failed answer is withheld, on either path", () => {
-  assert.equal(afterVerdict(failing("not_retrieved"), MAX_TRIES, "answer"), "withheld");
+  assert.equal(afterVerdict(failing("not_in_source"), MAX_TRIES, "answer"), "withheld");
   assert.equal(afterVerdict(failing("contradicted"), MAX_TRIES, "review"), "withheld");
 });

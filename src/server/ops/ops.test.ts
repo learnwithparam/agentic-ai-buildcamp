@@ -32,7 +32,7 @@ test("the labels' TODAY follows the environment this test runs in", () => {
 
 test("the scripts that read stored answers or the dataset run on the pinned day", () => {
   const scripts = (JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts;
-  for (const name of ["dataset:run", "release:gate", "judge:calibrate", "citations:audit", "citations:replay", "check", "check:live", "ops:measure"]) {
+  for (const name of ["dataset:run", "release:gate", "judge:calibrate", "citations:audit", "check", "check:live", "ops:measure"]) {
     assert.match(scripts[name]!, new RegExp(`MEDINFO_TODAY=\\$\\{MEDINFO_TODAY:-${PINNED_DAY}\\}`), name);
   }
   assert.match(readFileSync(".githooks/pre-push", "utf8"), new RegExp(`MEDINFO_TODAY="\\$\\{MEDINFO_TODAY:-${PINNED_DAY}\\}"`));

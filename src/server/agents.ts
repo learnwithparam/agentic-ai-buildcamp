@@ -51,7 +51,9 @@ export const answerSchema = z.object({
     z.object({
       text: z.string().min(1),
       kind: z.enum(["fact", "not_in_label"]),
-      evidence: z.array(z.object({ doc_id: z.string(), section: z.string(), quote: z.string().min(1) }))
+      // Code builds the quote from the sentence numbers the Writer names; a number that is no
+      // sentence leaves it empty, and the Verifier refuses an empty quote.
+      evidence: z.array(z.object({ doc_id: z.string(), section: z.string(), quote: z.string() }))
     })
   ),
   question: z.string().optional().describe("The one question back to the doctor, for outcome follow_up.")
@@ -59,9 +61,11 @@ export const answerSchema = z.object({
 export type Answer = z.infer<typeof answerSchema>;
 
 // Why the Verifier refused a sentence, and so who runs next. An evidence gap goes back to
-// Research with the sentence as its query; a writing fault goes back to the Writer.
-export const EVIDENCE_GAPS = ["unknown_section", "not_retrieved", "quote_not_in_section", "not_in_source"] as const;
-export const WRITING_FAULTS = ["number_not_in_quote", "not_in_force", "wrong_country", "contradicted"] as const;
+// Research with the sentence as its query; a writing fault goes back to the Writer. The Writer
+// names evidence by item and sentence number and code copies the quote, so a reference to a
+// missing item, or to sentences that are not there, is the Writer's fault, not a gap in the evidence.
+export const EVIDENCE_GAPS = ["not_in_source"] as const;
+export const WRITING_FAULTS = ["unknown_section", "not_retrieved", "quote_not_in_section", "number_not_in_quote", "not_in_force", "wrong_country", "contradicted"] as const;
 export const VERDICT_REASONS = [...EVIDENCE_GAPS, ...WRITING_FAULTS] as const;
 export type VerdictReason = (typeof VERDICT_REASONS)[number];
 

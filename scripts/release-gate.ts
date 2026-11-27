@@ -151,7 +151,7 @@ async function main() {
     if (sabotaged) {
       // A new version under its own label: production and staging keep their versions.
       const broken = sabotage(prompt.prompt as string);
-      console.log(`Sabotage: removed ${broken.droppedCitation.length} citation line(s) and ${broken.droppedDefer.length} defer rule(s) from version ${prompt.version} (label ${label}).`);
+      console.log(`Sabotage: removed ${broken.droppedGrounding.length} grounding line(s) and ${broken.droppedDefer.length} defer rule(s) from version ${prompt.version} (label ${label}).`);
       await experiment.langfuse.prompt.create({ name: prompt.name, type: "text", prompt: broken.prompt, labels: [SABOTAGE_LABEL] });
       prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label: SABOTAGE_LABEL, cacheTtlSeconds: 0 });
     }
