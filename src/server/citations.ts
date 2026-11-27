@@ -25,7 +25,8 @@ export type ClaimReason =
   | "quote_not_in_section"
   | "number_not_in_quote"
   | "date_not_a_version"
-  | "quote_does_not_support";
+  | "quote_does_not_support"
+  | "no_claim_listed";
 
 const BRACKET = /\[([^\]]+)\]/g;
 // A section number has as many levels as the label gives it: 4.5.1 is not 4.5 (COUNTRY-03, 27 Nov
@@ -140,7 +141,8 @@ export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }
   quote_not_in_section: { model: "the quote is not in that section's text", plain: "gives a quote that is not in the section" },
   number_not_in_quote: { model: "a number in the claim is not in the quote", plain: "gives a number that is not in its quote" },
   date_not_a_version: { model: "a date in the claim is not the date any version of that label takes effect", plain: "gives a label date that no version of the label has" },
-  quote_does_not_support: { model: "the quote does not support the claim", plain: "gives a quote that does not support it" }
+  quote_does_not_support: { model: "the quote does not support the claim", plain: "gives a quote that does not support it" },
+  no_claim_listed: { model: "no fact in the answer could be matched to a label sentence; state each fact as the label states it", plain: "states facts that could not be checked against the label" }
 };
 
 // The sections search_labels returned in this conversation, and every question the doctor asked

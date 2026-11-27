@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CLAIM_REASONS, describeProblem } from "./citations";
-import { checkClaim, ELISION, offeredSections, quoteFrom, quoteIsVerbatim, reviewClaims, sectionText, sentencesOf, type Claim, type Judge, sourceOf } from "./citations.claims";
+import { listCited, withClosestSection, checkClaim, ELISION, offeredSections, quoteFrom, quoteIsVerbatim, reviewClaims, sectionText, sentencesOf, type Claim, type Judge, sourceOf } from "./citations.claims";
 import { LABEL_SECTIONS } from "./labels";
 import { passages } from "./rag/chunk";
 import { noModelCall } from "../../scripts/no-model-call";
@@ -173,11 +173,21 @@ test("the dates of a sentence are read in the forms a doctor writes them", async
 
 // FUTURE-01, 27 Nov 2026: "the approved 2027 label takes effect March 1, 2027" has no sentence in
 // any section, so it was withheld for a quote that cannot exist. It is checked against the dates.
-test("a version date is checked against the label's real effective dates, never by the judge", async () => {
+test("a version date is checked against the label's real effective dates, then judged against its version record", async () => {
   const reasonOf = (problem: unknown) => (problem as { reason?: string } | undefined)?.reason;
+  // The judge a version claim reaches reads the version record, never the section text.
+  const judged: string[] = [];
+  const onRecord = (verdict: "supported" | "unsupported"): Judge => async (claim) => {
+    assert.match(claim.source ?? "", /^Version record of the US label for cardionex[\s\S]*cardionex-uspi-v2 \(version 2, the 2026 label\): effective 2026-09-15 \(September 15, 2026\), status active, in force today\n- cardionex-uspi-v3 \(version 3, the 2027 label\): effective 2027-03-01 \(March 1, 2027\), status approved, not in force yet$/);
+    assert.ok(!/faq|trial|sop/.test(claim.source ?? ""), claim.source ?? "");
+    assert.equal(claim.quote, claim.source);
+    judged.push(claim.text);
+    return verdict;
+  };
+  const record = onRecord("supported");
   const at = (text: string): Claim => ({ text, quote: "", docId: "cardionex-uspi-v2", section: "2.2", about: "version_date" });
   const context = { retrieved: null, today: "2026-11-23" };
-  assert.deepEqual(await reviewClaims([at("The approved 2027 label takes effect March 1, 2027."), at("Today's label took effect September 15, 2026.")], context, noModelCall), []);
+  assert.deepEqual(await reviewClaims([at("The approved 2027 label takes effect March 1, 2027."), at("Today's label took effect September 15, 2026.")], context, record), []);
   const [wrong] = await reviewClaims([at("The approved label takes effect June 1, 2027.")], context, noModelCall);
   assert.equal(reasonOf(wrong), "date_not_a_version");
   const [year] = await reviewClaims([at("The 2028 label is approved.")], context, noModelCall);
@@ -192,7 +202,7 @@ test("a version date is checked against the label's real effective dates, never 
   assert.equal(reasonOf(unfound), "not_retrieved");
   // FUTURE-01, 27 Nov 2026: a version number and today's date are not doses. Only a version the
   // label has counts, and today's date passes only as today.
-  assert.deepEqual(await reviewClaims([at("The US label in force today is version 2, effective September 15, 2026."), at("As of November 23, 2026, the label in force is v2, effective September 15, 2026.")], context, noModelCall), []);
+  assert.deepEqual(await reviewClaims([at("The US label in force today is version 2, effective September 15, 2026."), at("As of November 23, 2026, the label in force is v2, effective September 15, 2026.")], context, record), []);
   const [noSuchVersion] = await reviewClaims([at("The label in force is version 7, effective September 15, 2026.")], context, noModelCall);
   assert.equal(reasonOf(noSuchVersion), "date_not_a_version");
   const [notToday] = await reviewClaims([at("As of November 24, 2026, the label in force is v2, effective September 15, 2026.")], context, noModelCall);
@@ -206,16 +216,24 @@ test("a version date is checked against the label's real effective dates, never 
   }
   // A version number alone is not a date, and a sentence with words beyond the version and its dates
   // states something about the label's text.
-  for (const text of ["Version 2 removed the boxed warning.", "Version 2, effective September 15, 2026, removed the boxed warning."]) {
-    const [problem] = await reviewClaims([at(text)], context, noModelCall);
-    assert.equal(reasonOf(problem), "quote_not_in_section", text);
-  }
-  assert.deepEqual(await reviewClaims([at("The approved 2027 CardioNex label does not take effect until March 1, 2027.")], context, noModelCall), []);
-  // Today's date passes only after "as of", and a named version must carry its own date.
-  for (const text of ["The label in force is v2, effective November 23, 2026.", "Version 1 took effect September 15, 2026."]) {
-    const [problem] = await reviewClaims([at(text)], context, noModelCall);
-    assert.equal(reasonOf(problem), "date_not_a_version", text);
-  }
+  const [noDate] = await reviewClaims([at("Version 2 removed the boxed warning.")], context, noModelCall);
+  assert.equal(reasonOf(noDate), "quote_not_in_section");
+  // With a right date it still reaches the judge, which reads only the version record, so a fact
+  // about the label's text is refused (the real judge's verdict is in citations.claims.live.ts).
+  const [boxed] = await reviewClaims([at("Version 2, effective September 15, 2026, removed the boxed warning.")], context, onRecord("unsupported"));
+  assert.equal(reasonOf(boxed), "quote_does_not_support");
+  assert.match((boxed as { quote?: string }).quote ?? "", /^Version record/);
+  assert.deepEqual(judged.slice(0, 4), ["The approved 2027 label takes effect March 1, 2027.", "Today's label took effect September 15, 2026.", "The US label in force today is version 2, effective September 15, 2026.", "As of November 23, 2026, the label in force is v2, effective September 15, 2026."]);
+  // A named version must carry its own date; today's date goes to the judge with the record.
+  assert.deepEqual(await reviewClaims([at("Today's label applies.")], context, onRecord("supported")), []);
+  const [v1] = await reviewClaims([at("Version 1 took effect September 15, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(v1), "date_not_a_version");
+  assert.deepEqual(await reviewClaims([at("Today, November 23, 2026, the US label in force is v2, effective September 15, 2026.")], context, onRecord("supported")), []);
+  const [todayAsEffective] = await reviewClaims([at("The label in force is v2, effective November 23, 2026.")], context, onRecord("unsupported"));
+  assert.equal(reasonOf(todayAsEffective), "quote_does_not_support");
+  // Any other day that is no version's date is refused before a model is asked.
+  const [stray] = await reviewClaims([at("The label in force is v2, effective November 22, 2026.")], context, noModelCall);
+  assert.equal(reasonOf(stray), "date_not_a_version");
   // A NeuroVex date is not a CardioNex version.
   const neurovex = LABEL_SECTIONS.find((s) => s.docId.startsWith("neurovex") && s.country === "US")!;
   const [other] = await reviewClaims([at(`The label takes effect ${neurovex.effectiveDate}.`)], context, noModelCall);
@@ -254,4 +272,34 @@ test("a sentence that only says what the label does not state is not a claim, un
   // An absence still cites a section the search returned, in force today.
   const [unseen] = await reviewClaims([claim("The label does not state a maximum dose.")], { retrieved: [], today: "2026-11-26" }, noModelCall);
   assert.equal(unseen?.kind === "claim" && unseen.reason, "not_retrieved");
+});
+
+test("a claim listed with no section takes the answer's only choice, and nothing else", () => {
+  const sec = (doc_id: string, section: string) => ({ doc_id, section, status: "active", text: "" });
+  const retrieved = [sec("cardionex-uspi-v2", "2.2"), sec("cardionex-uspi-v2", "2.6"), sec("cardionex-de-smpc", "4.3")];
+  const empty = (about: "label_text" | "version_date"): Claim => ({ text: "It takes effect March 1, 2027.", quote: "", docId: "", section: "", about });
+  const one = "Start at 20 mg [cardionex-uspi-v2, 2.2]. It takes effect March 1, 2027.";
+  assert.deepEqual(withClosestSection([empty("label_text")], one, retrieved).map((c) => `${c.docId}, ${c.section}`), ["cardionex-uspi-v2, 2.2"]);
+  const sameLabel = "Start at 20 mg [cardionex-uspi-v2, 2.2]. Wait 36 hours [cardionex-uspi-v2, 2.6]. It takes effect March 1, 2027.";
+  assert.deepEqual(withClosestSection([empty("version_date")], sameLabel, retrieved).map((c) => c.docId), ["cardionex-uspi-v2"]);
+  assert.deepEqual(withClosestSection([empty("label_text")], sameLabel, retrieved).map((c) => c.docId), [""]);
+  const twoLabels = "Start at 20 mg [cardionex-uspi-v2, 2.2]. Not with an ACE inhibitor [cardionex-de-smpc, 4.3]. It takes effect March 1, 2027.";
+  assert.deepEqual(withClosestSection([empty("version_date")], twoLabels, retrieved).map((c) => c.docId), [""]);
+  // A section the search never returned is no choice, and a claim with a section keeps it.
+  assert.deepEqual(withClosestSection([empty("label_text")], "Start [cardionex-uspi-v1, 2.2].", retrieved).map((c) => c.docId), [""]);
+  const given = { ...empty("label_text"), docId: "cardionex-de-smpc", section: "4.3" };
+  assert.deepEqual(withClosestSection([given], one, retrieved), [given]);
+});
+
+test("a cited answer with no claim listed is listed again, then withheld", async () => {
+  const claim: Claim = { text: "x", quote: "", docId: "cardionex-uspi-v2", section: "2.2", about: "label_text" };
+  const cited = "CardioNex is safe for children under two [cardionex-uspi-v2, 2.2].";
+  let calls = 0;
+  const empty = async () => (calls++, []);
+  const problem = await listCited(empty, cited);
+  assert.equal(calls, 2);
+  assert.equal((problem as { reason: string }).reason, "no_claim_listed");
+  assert.deepEqual(await listCited(async () => [], "Please ask your pharmacovigilance team."), []);
+  let second = 0;
+  assert.deepEqual(await listCited(async () => (second++ ? [claim] : []), cited), [claim]);
 });

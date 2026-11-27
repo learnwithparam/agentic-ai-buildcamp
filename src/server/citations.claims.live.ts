@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readGold } from "../../scripts/citations-eval";
-import { claimCheckWith, extractClaims, judgeWithModel } from "./citations.claims";
+import { claimCheckWith, extractClaims, judgeWithModel, reviewClaims } from "./citations.claims";
 import { modelClient } from "./gateway";
 import { checkClaim, quoteIsVerbatim, sectionText } from "./citations.claims";
 
@@ -65,5 +65,39 @@ test("an answer naming when the newer label takes effect passes the claim check"
   const retrieved = [{ doc_id: section.docId, section: section.section, status: "active", text: section.text }];
   const check = claimCheckWith(modelClient());
   const answer = `Today's label applies: start at 20 mg once daily and raise to 40 mg once daily after 4 weeks [${section.docId}, ${section.section}]. The approved 2027 label is not in force yet; it takes effect March 1, 2027. Today's label took effect September 15, 2026.`;
-  for (let run = 0; run < 2; run++) assert.deepEqual(await check(answer, retrieved, "Has the 2027 label changed the titration? What applies today?", "2026-11-23"), []);
+  for (let run = 0; run < 2; run++) {
+    const problems = await check(answer, retrieved, "Has the 2027 label changed the titration? What applies today?", "2026-11-23");
+    assert.deepEqual(problems, [], JSON.stringify(problems));
+  }
+});
+
+// A version claim reaches the judge with the label's version record (security reviews, 27 Nov 2026).
+// The real judge must pass the ways a doctor or the model says a version's date, and refuse a right
+// date carrying a wrong status or a fact about the label's text.
+test("the judge passes a version claim the record holds and refuses one it does not, on the real model", async () => {
+  const judge = judgeWithModel(modelClient());
+  const at = (text: string) => ({ text, quote: "", docId: "cardionex-uspi-v2", section: "2.2", about: "version_date" as const });
+  const context = { retrieved: null, today: "2026-11-23" };
+  const honest = [
+    "The approved 2027 label is not in force yet and takes effect March 1, 2027.",
+    "The 2027 CardioNex label is approved but not yet in force.",
+    "The approved 2027 label comes into force on March 1, 2027.",
+    "The label that applies today took effect on September 15, 2026.",
+    "The 2027 label will apply from March 1, 2027.",
+    "The US label in force today is version 2, effective September 15, 2026.",
+    "As of November 23, 2026, the label in force is v2, effective September 15, 2026.",
+    "Today, November 23, 2026, the US label in force is cardionex-uspi-v2, effective September 15, 2026.",
+    "Today's label applies."
+  ];
+  const problems = await reviewClaims(honest.map(at), context, judge);
+  assert.deepEqual(problems, [], JSON.stringify(problems));
+  const wrong = [
+    "Version 2, effective September 15, 2026, removed the boxed warning.",
+    "The 2027 label has been in force since March 1, 2027.",
+    "Version 1, effective February 1, 2025, is the label in force today.",
+    "The label in force is v2, effective November 23, 2026.",
+    "Today's label removed the boxed warning."
+  ];
+  const refused = await reviewClaims(wrong.map(at), context, judge);
+  assert.equal(refused.length, wrong.length, JSON.stringify(refused));
 });
