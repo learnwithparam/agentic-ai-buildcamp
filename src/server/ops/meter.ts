@@ -156,11 +156,17 @@ export type TurnBudget = { calls: number; costUsd: number };
 
 // Whether the turn that is running is still inside its budget. It waits for the calls already
 // made to be counted, so a reading is never short. Outside a turn there is nothing to count.
-export async function withinBudget(budget: TurnBudget): Promise<boolean> {
-  const meter = current.getStore();
+export async function withinBudget(budget: TurnBudget, meter: MeterHandle | undefined = current.getStore()): Promise<boolean> {
   if (!meter) return true;
   await Promise.allSettled(meter.pending);
   return meter.calls < budget.calls && meter.costUsd < budget.costUsd;
+}
+
+// The meter of the turn that is running, to be read later from any depth. A check made inside a
+// nested turn reads the nested meter; a run that holds its own handle reads its whole spend.
+export type MeterHandle = Meter;
+export function currentMeter(): MeterHandle | undefined {
+  return current.getStore();
 }
 
 // Times one stage of the turn that is running (the router, the search, the answer, a check) and

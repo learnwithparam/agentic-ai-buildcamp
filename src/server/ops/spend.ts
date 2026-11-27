@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { measureTurn, withinBudget, type TurnBudget } from "./meter";
+import { currentMeter, measureTurn, withinBudget, type MeterHandle, type TurnBudget } from "./meter";
 
 // The spend ledger (docs/adr/0001-desk-agents.md, Cost). A script that calls models runs inside one
 // outer meter: every turn it measures inside reports to this meter as well. Before each case the
@@ -50,15 +50,22 @@ export async function checkBudget(): Promise<void> {
 
 export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () => Promise<void>) => Promise<T>): Promise<T> {
   let stopped = false;
+  // The run's own meter, taken when it starts. A check from inside a case's nested turn still
+  // reads the whole run, and a missing meter stops the run rather than letting it spend.
+  let own: MeterHandle | undefined;
   const check = async () => {
-    if (await withinBudget(run.budget)) return;
+    if (!own) throw new OverBudget(`${run.script} lost its spend meter, so it stopped.`);
+    if (await withinBudget(run.budget, own)) return;
     stopped = true;
     throw new OverBudget(`${run.script} stopped at its budget of $${run.budget.costUsd} or ${run.budget.calls} calls, so it wrote no run file.`);
   };
   const before = active;
   active = check;
   return measureTurn(
-    () => work(check),
+    () => {
+      own = currentMeter();
+      return work(check);
+    },
     (metrics) => {
       active = before;
       // A run that called no model (a --fake run inside npm run check) cost nothing: no line.

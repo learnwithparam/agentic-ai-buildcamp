@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure, withinBudget } from "./meter";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, OverBudget } from "./spend";
-import { mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PINNED_DAY, resolveToday } from "./today";
@@ -139,10 +139,26 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
     assert.equal(lines[0].calls, 4);
     assert.ok(Math.abs(lines[0].cost_usd - 0.04) < 1e-9);
     assert.equal(lines[0].stopped_on_budget, true);
-    await budgetedRun({ script: "fake-run", budget: { calls: 1, costUsd: 0.01 }, ledger }, async () => {});
-    assert.equal(readFileSync(ledger, "utf8").trim().split("\n").length, 1, "a run with no model call writes no line");
-  } finally {
+    // A check made inside a case's own turn still reads the whole run: 2 cases of 2 calls each
+    // reach the 3-call cap, though each case alone made only 2.
+    let nested = 0;
+    const deep = budgetedRun({ script: "nested-run", budget: { calls: 3, costUsd: 1 }, ledger }, async (checkBudget) => {
+      for (let i = 0; i < 5; i += 1) {
+        await measureTurn(async () => {
+          await checkBudget();
+          await send("http://gateway/chat", { method: "POST", body: "{}" });
+          await send("http://gateway/chat", { method: "POST", body: "{}" });
+        }, () => {});
+        nested += 1;
+      }
+    });
+    await assert.rejects(deep, OverBudget);
+    assert.equal(nested, 2);
     unlinkSync(ledger);
+    await budgetedRun({ script: "fake-run", budget: { calls: 1, costUsd: 0.01 }, ledger }, async () => {});
+    assert.equal(existsSync(ledger), false, "a run with no model call writes no line");
+  } finally {
+    if (existsSync(ledger)) unlinkSync(ledger);
     rmdirSync(dir);
   }
 });
