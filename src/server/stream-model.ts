@@ -63,6 +63,8 @@ export async function streamModelTurn(
     messages: ChatParams[];
     tools: OpenAI.Chat.Completions.ChatCompletionTool[];
     allowTools: boolean;
+    // The Research agent must call a tool on every step: it never writes the answer.
+    requireTool?: boolean;
   },
   onPartial: (message: AiMessage) => void
 ): Promise<AiMessage> {
@@ -75,7 +77,7 @@ export async function streamModelTurn(
     model: request.model,
     messages: request.messages,
     // The answer turn leaves the tools out: with tools listed, the model sends no thinking.
-    ...(request.allowTools ? { tools: request.tools, tool_choice: "auto" as const } : {}),
+    ...(request.allowTools ? { tools: request.tools, tool_choice: request.requireTool ? ("required" as const) : ("auto" as const) } : {}),
     stream: true,
     stream_options: { include_usage: true },
     // OpenRouter: ask for a summary of the model's thinking. The model sends one only on a

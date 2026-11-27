@@ -65,7 +65,9 @@ export function hopsOf(observations: Observation[]): { q: string; reply: string;
   const q = textOf(asked.filter((m) => m.type === "human").at(-1)?.content);
   const reply = plain(textOf(messages.filter((m) => m.type === "ai").at(-1)?.content));
   const byId = new Map(all.map((o) => [o.id, o]));
-  const firstAgent = all.find((o) => o.name === "agent");
+  // Research and the Writer both draw in the agent box until the canvas has a box for each.
+  const AGENTS = ["research", "writer"];
+  const firstAgent = all.find((o) => AGENTS.includes(o.name ?? ""));
   const hops: Hop[] = [];
   let tier = "";
   for (const o of all) {
@@ -81,7 +83,7 @@ export function hopsOf(observations: Observation[]): { q: string; reply: string;
         const tools = (given.tools ?? []) as string[];
         hops.push({ from: "router", to: "agent", call: `tier ${tier}`, out: `The question and ${tools.length} tools: ${tools.join(", ")}` });
       } else hops.push({ from: "router", to: "reply", call: `tier ${tier}`, out: cut(reply) });
-    } else if (o.type === "GENERATION" && parent === "agent") hops.push({ from: "agent", to: "model", call: o.name ?? "model", out: modelOut(o.output), ms: took(o) });
+    } else if (o.type === "GENERATION" && AGENTS.includes(parent ?? "")) hops.push({ from: "agent", to: "model", call: o.name ?? "model", out: modelOut(o.output), ms: took(o) });
     else if (o.type === "TOOL" && o.name)
       hops.push({ from: "agent", to: TOOL_BOX[o.name] ?? o.name, call: o.name, in: cut(parse(o.input)), out: toolOut(o.name, o.output), ms: took(o) });
     else if (o.name === "cite" && o.type === "SPAN") {

@@ -10,6 +10,9 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.933 | [search.json](runs/search.json) |
 | Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.922 | [search.json](runs/search.json) |
 | Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.95 | [search.json](runs/search.json) |
+| Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
+| Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
+| Research | research.finished | Turn budget, 20 calls or $0.02 | = 1 | 1 | [research.json](runs/research.json) |
 | Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |

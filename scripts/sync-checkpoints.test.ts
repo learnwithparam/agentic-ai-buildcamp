@@ -217,7 +217,7 @@ test("the plan prints through a symlinked path, and an unknown command fails", (
     symlinkSync(ROOT, link);
     const tsx = path.join(ROOT, "node_modules/.bin/tsx");
     const out = execFileSync(tsx, [path.join(link, "scripts/lesson-tags.ts"), "plan", "0", path.join(ROOT, "scripts/lesson-files.json")], { encoding: "utf8" });
-    assert.match(out, /^package\.json\tmain$/m);
+    assert.match(out, /^tsconfig\.json\tmain$/m);
     assert.match(out, /^\.gitignore\tmain$/m);
     const self = path.join(ROOT, "scripts/lesson-tags.ts");
     assert.equal(commandOf(["node", path.join(link, "scripts/lesson-tags.ts"), "derive"], self), "derive");

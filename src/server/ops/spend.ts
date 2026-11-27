@@ -34,6 +34,8 @@ export const SCRIPT_BUDGETS = {
   ae: { calls: 2000, costUsd: 0.5 },
   // Two cheap-model calls per case, on the routing cases.
   intake: { calls: 400, costUsd: 0.1 },
+  // Research's steps and the search grader, on the 178 retrieval questions.
+  research: { calls: 2000, costUsd: 0.5 },
   faults: { calls: 2000, costUsd: 0.5 },
   phi: { calls: 2000, costUsd: 0.5 },
   release: { calls: 2000, costUsd: 0.5 },

@@ -81,7 +81,8 @@ for (const tier of ["answer", "review"] as const) {
     const graph = buildGraph(
       {
         router: () => ({ route: { tier, reason: "test", asksForAdvice: false } }),
-        agent: () => ({ messages: [{ id: "answer-1", type: "ai", content: [{ type: "text", text: fixtures["expired-draft"].answer }], tool_calls: [] }] }),
+        research: () => ({ researched: true }),
+        writer: () => ({ messages: [{ id: "answer-1", type: "ai", content: [{ type: "text", text: fixtures["expired-draft"].answer }], tool_calls: [] }] }),
         tools: () => ({}),
         cite: () => (visited.push("cite"), { messages: [{ id: "answer-1", type: "ai", content: [{ type: "text", text: WITHHELD_REPLY }], tool_calls: [] }] }),
         submit: (state) => (visited.push(`submit:${aiText(state.messages.at(-1) as AiMessage)}`), {}),

@@ -153,9 +153,9 @@ export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }
 // results, the lookups return sections or uses, and read_section returns one section itself.
 export const EVIDENCE_TOOLS = ["search_labels", "read_section", "approval_status", "check_interaction", "trial_results"];
 
-type ToolOutput = RetrievedSection & { results?: RetrievedSection[]; sections?: RetrievedSection[]; uses?: RetrievedSection[] };
+export type ToolOutput = RetrievedSection & { results?: RetrievedSection[]; sections?: RetrievedSection[]; uses?: RetrievedSection[] };
 
-function sectionsIn(output: ToolOutput): RetrievedSection[] {
+export function sectionsIn(output: ToolOutput): RetrievedSection[] {
   const listed = [...(output.results ?? []), ...(output.sections ?? []), ...(output.uses ?? [])];
   return output.doc_id && output.section && output.text ? [...listed, output] : listed;
 }

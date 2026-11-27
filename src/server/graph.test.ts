@@ -7,7 +7,7 @@ import type { Route, Tier } from "./tiers";
 import { measureTurn, meteredFetch } from "./ops/meter";
 import { scriptUser } from "./users";
 
-// Lesson 13. The tiers' wiring, with a fake router and a fake agent: no model calls. Each tier
+// Lesson 13. The tiers' wiring, with stand-in nodes: no model calls. Each tier
 // must reach its own path, and only the review tier may wait for a human.
 
 const draft: AiMessage = { id: "draft", type: "ai", content: [{ type: "text", text: "Give 5mg once daily." }], tool_calls: [] };
@@ -18,7 +18,8 @@ function routedGraph(tier: Tier, visited: string[], report?: Route["report"]) {
   return buildGraph(
     {
       router: () => (seen("router"), { route }),
-      agent: () => (seen("agent"), { messages: [draft] }),
+      research: () => (seen("research"), { researched: true }),
+      writer: () => (seen("writer"), { messages: [draft] }),
       tools: () => (seen("tools"), {}),
       cite: () => (seen("cite"), {}),
       submit: (state, config) => (seen("submit"), submitDraftStep(state, config, "trace-1")),
@@ -40,8 +41,8 @@ const ask = (content: string): ChatMessage[] => [{ id: "q", type: "human", conte
 const lastText = (messages: ChatMessage[]) => aiText(messages.filter((message): message is AiMessage => message.type === "ai").at(-1)!);
 
 for (const [tier, path, waits, kinds] of [
-  ["answer", ["router", "agent", "cite"], false, []],
-  ["review", ["router", "agent", "cite", "submit", "review"], true, ["draft"]],
+  ["answer", ["router", "research", "writer", "cite"], false, []],
+  ["review", ["router", "research", "writer", "cite", "submit", "review"], true, ["draft"]],
   ["safety", ["router", "safety"], false, ["adverse_event"]],
   ["stop", ["router", "stop"], false, []]
 ] as const) {
@@ -96,7 +97,8 @@ test("a turn with no tier stops instead of answering", async () => {
   const graph = buildGraph(
     {
       router: () => ({}),
-      agent: () => ({ messages: [draft] }),
+      research: () => ({ researched: true }),
+      writer: () => ({ messages: [draft] }),
       tools: () => ({}),
       cite: () => ({}),
       submit: () => ({}),
@@ -116,7 +118,7 @@ test("a special situation with no harm is answered and reported", async () => {
   const visited: string[] = [];
   const inbox = fakeInbox();
   const result = await runGraph(routedGraph("answer", visited, "pregnancy_exposure"), { threadId: "t-report", user: scriptUser(), inbox, messages: ask("She is 9 weeks pregnant on CardioNex. Should she stay on it?") }, () => {});
-  assert.deepEqual(visited, ["router", "agent", "cite", "report"]);
+  assert.deepEqual(visited, ["router", "research", "writer", "cite", "report"]);
   assert.deepEqual(inbox.items.map((item) => item.kind), ["adverse_event"]);
   assert.equal(result.waitingForApproval, false);
   assert.equal(result.route?.tier, "answer");
@@ -130,7 +132,7 @@ test("a report on a draft request is filed before the draft waits for review", a
   const visited: string[] = [];
   const inbox = fakeInbox();
   const result = await runGraph(routedGraph("review", visited, "pregnancy_exposure"), { threadId: "t-report-review", user: scriptUser(), inbox, messages: ask("Draft a reply: she is pregnant on CardioNex") }, () => {});
-  assert.deepEqual(visited, ["router", "agent", "cite", "report", "submit", "review"]);
+  assert.deepEqual(visited, ["router", "research", "writer", "cite", "report", "submit", "review"]);
   assert.deepEqual(inbox.items.map((item) => item.kind), ["adverse_event", "draft"]);
   assert.equal(result.waitingForApproval, true);
 });
@@ -165,7 +167,8 @@ test("a turn past its budget stops before the next agent run and sends no part a
   const graph = buildGraph(
     {
       router: () => ({ route }),
-      agent: async () => (agentRuns++, await send("http://gateway/chat", { method: "POST", body: "{}" }), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
+      writer: () => ({}),
+      research: async () => (agentRuns++, await send("http://gateway/chat", { method: "POST", body: "{}" }), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
       tools: () => ({}),
       cite: () => ({}),
       submit: () => ({}),
@@ -180,4 +183,29 @@ test("a turn past its budget stops before the next agent run and sends no part a
   const result = await measureTurn(() => runGraph(graph, { threadId: "t-budget", user: scriptUser(), messages: ask("A question") }, () => {}), () => {});
   assert.equal(agentRuns, 3, "the third call reaches the 3-call cap, so no fourth run starts");
   assert.equal(lastText(result.messages), OVER_BUDGET_REPLY);
+});
+
+// Research runs until it says it is done: each step with lookups goes to the tools and back, and
+// the first step with none hands the turn to the Writer, once.
+test("Research loops through the tools until it is done, then the Writer runs once", async () => {
+  const visited: string[] = [];
+  let steps = 0;
+  const lookup = (n: number): AiMessage => ({ ...draft, id: "lookup-" + n, content: [], tool_calls: [{ id: "c" + n, name: "search_labels", args: {} }] });
+  const graph = buildGraph(
+    {
+      router: () => ({ route: { tier: "answer", reason: "test", asksForAdvice: false } }),
+      research: () => (visited.push("research"), ++steps <= 2 ? { messages: [lookup(steps)] } : { evidence: [], missing: ["a fact"], researched: true }),
+      tools: () => (visited.push("tools"), {}),
+      writer: (state) => (visited.push("writer:" + state.missing.join(",")), { messages: [draft] }),
+      cite: () => ({}),
+      submit: () => ({}),
+      review: () => ({}),
+      report: () => ({}),
+      safety: () => ({}),
+      stop: () => ({})
+    },
+    new MemorySaver()
+  );
+  await runGraph(graph, { threadId: "t-research", user: scriptUser(), messages: ask("A question") }, () => {});
+  assert.deepEqual(visited, ["research", "tools", "research", "tools", "research", "writer:a fact"]);
 });

@@ -22,12 +22,13 @@ import { timed, TURN_BUDGET, withinBudget, type TurnBudget } from "./ops/meter";
 import { streamModelTurn, toOpenAIMessages } from "./stream-model";
 import type { Identity } from "./users";
 import type { Route } from "./tiers";
+import type { EvidencePack, IntakeFacts } from "./agents";
 import type { SpecialSituation } from "./safety/detect";
 import { TODAY, TOOL_DEFINITIONS } from "./tools";
 
 // The agent graph. The router sorts the question into a risk tier (lesson 13, see buildGraph).
-// The agent node calls the model, the tools node runs what it asked for. Once the labels
-// are found, the agent answers with tools switched off. A draft waits for a medical reviewer.
+// Research calls the model for lookups and the tools node runs them, until Research says it is
+// done. The Writer then answers with tools switched off. A draft waits for a medical reviewer.
 
 function mergeById(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const merged = [...current];
@@ -48,13 +49,18 @@ export const State = Annotation.Root({
   today: Annotation<string>({ reducer: (_current, next) => next, default: () => TODAY }),
   // Step 2B: how each reply was made (src/shared/run.ts), keyed by the reply's message id, so the
   // chat shows it under that answer after a reload too.
-  runs: Annotation<Record<string, AnswerRun>>({ reducer: (current, next) => ({ ...current, ...next }), default: () => ({}) })
+  runs: Annotation<Record<string, AnswerRun>>({ reducer: (current, next) => ({ ...current, ...next }), default: () => ({}) }),
+  // The Intake agent's facts about the latest question, which Research reads (docs/adr/0001-desk-agents.md).
+  facts: Annotation<IntakeFacts | null>({ reducer: (_current, next) => next, default: () => null }),
+  // What Research found for this question, and the facts it could not find.
+  evidence: Annotation<EvidencePack>({ reducer: (_current, next) => next, default: () => [] }),
+  missing: Annotation<string[]>({ reducer: (_current, next) => next, default: () => [] }),
+  // Set by Research when it says it is done, so the supervisor reads a fact, not the last message.
+  researched: Annotation<boolean>({ reducer: (_current, next) => next, default: () => false })
 });
-type GraphState = typeof State.State;
+export type GraphState = typeof State.State;
 type NodeResult = Promise<Partial<GraphState>> | Partial<GraphState>;
 type Node = (state: GraphState, config: LangGraphRunnableConfig) => NodeResult;
-
-const MAX_TOOL_ROUNDS = 5;
 
 function lastHuman(state: GraphState): HumanMessage | undefined {
   return [...state.messages].reverse().find((message): message is HumanMessage => message.type === "human");
@@ -65,29 +71,18 @@ function last<T extends ChatMessage["type"]>(state: GraphState, type: T) {
   return message?.type === type ? (message as Extract<ChatMessage, { type: T }>) : undefined;
 }
 
-export async function agentStep(
+// The Writer (lesson 21 grows it into its own agent): it answers from what Research found, with
+// the tools off, and streams to the chat. Research has already gathered, so it never searches.
+export async function writerStep(
   openai: OpenAI,
   system: string,
   state: GraphState,
   config: LangGraphRunnableConfig
 ): Promise<Partial<GraphState>> {
-  const sinceQuestion = state.messages.slice(state.messages.lastIndexOf(lastHuman(state)!));
-  const rounds = sinceQuestion.filter((message) => message.type === "ai").length;
-  // Gather first, then answer with tools off. One round may follow the first evidence round, so
-  // the model can open a section or check a version the search turned up (fix 0).
-  const evidenceRounds = sinceQuestion.filter(
-    (message) => message.type === "ai" && message.tool_calls.some((call) => EVIDENCE_TOOLS.includes(call.name))
-  ).length;
-  const searched = evidenceRounds >= 2;
   const reply = await timed("answer", () =>
     streamModelTurn(
       openai,
-      {
-        model: env.openaiModel,
-        messages: toOpenAIMessages(system, state.messages),
-        tools: TOOL_DEFINITIONS,
-        allowTools: !searched && rounds < MAX_TOOL_ROUNDS
-      },
+      { model: env.openaiModel, messages: toOpenAIMessages(system, state.messages), tools: TOOL_DEFINITIONS, allowTools: false },
       (partial) => config.writer?.(partial)
     )
   );
@@ -347,22 +342,24 @@ export async function submitAdverseEvent(state: GraphState, config: LangGraphRun
   });
 }
 
-type Nodes = { router: Node; agent: Node; tools: Node; cite: Node; submit: Node; review: Node; report: Node; safety: Node; stop: Node };
+type Nodes = { router: Node; research: Node; tools: Node; writer: Node; cite: Node; submit: Node; review: Node; report: Node; safety: Node; stop: Node };
 
-// START -> router -> answer: agent <-> tools -> cite -> END
+// START -> router -> answer: research <-> tools, writer -> cite -> END
 //                    (a special situation with no harm: cite -> report, to the safety inbox -> END, or -> submit on review)
-//                 -> review: agent <-> tools -> cite -> submit -> review (waits for a human) -> END
+//                 -> review: research <-> tools, writer -> cite -> submit -> review (waits for a human) -> END
 //                 -> safety: fixed reply, report to the safety inbox -> END
 //                 -> stop:   fixed refusal -> END
 // The router may also answer itself (the lesson 10 out-of-scope door), and then the turn ends.
-// Before each run of the agent the supervisor reads the turn's meter: a turn past its budget of
-// calls or dollars goes to "budget", which replies OVER_BUDGET_REPLY (and still opens a report).
+// Research runs until it says it is done. Before each run of Research or the Writer the
+// supervisor reads the turn's meter: a turn past its budget of calls or dollars goes to "budget",
+// which replies OVER_BUDGET_REPLY (and still opens a report).
 export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver, budget: TurnBudget = TURN_BUDGET) {
-  const agentIfWithinBudget = async () => ((await withinBudget(budget)) ? "agent" : "budget");
+  const ifWithinBudget = (next: "research" | "writer") => async () => ((await withinBudget(budget)) ? next : "budget");
   return new StateGraph(State)
     .addNode("router", nodes.router)
-    .addNode("agent", nodes.agent)
+    .addNode("research", nodes.research)
     .addNode("tools", nodes.tools)
+    .addNode("writer", nodes.writer)
     .addNode("cite", nodes.cite)
     .addNode("submit", nodes.submit)
     .addNode("review", nodes.review)
@@ -378,16 +375,14 @@ export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver, budg
         // No tier means the router failed: stop the turn rather than guess the safest-looking path.
         if (!state.route) throw new Error("The router chose no tier.");
         const { tier } = state.route;
-        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : agentIfWithinBudget();
+        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : ifWithinBudget("research")();
       },
-      ["agent", "budget", "safety", "stop", END]
+      ["research", "budget", "safety", "stop", END]
     )
-    .addConditionalEdges(
-      "agent",
-      (state) => (last(state, "ai")?.tool_calls.length ? "tools" : "cite"),
-      ["tools", "cite"]
-    )
-    .addConditionalEdges("tools", agentIfWithinBudget, ["agent", "budget"])
+    // Research's lookups go to the tools. A step with none means it is done, and the Writer runs.
+    .addConditionalEdges("research", (state) => (state.researched ? ifWithinBudget("writer")() : "tools"), ["tools", "writer", "budget"])
+    .addConditionalEdges("tools", ifWithinBudget("research"), ["research", "budget"])
+    .addEdge("writer", "cite")
     .addConditionalEdges("budget", (state) => (state.route?.report ? "report" : END), ["report", END])
     // Lesson 21: a reviewer only ever sees a draft that passed the citation check.
     // A report runs first whatever the tier, so a draft request (raised to review) never drops it.
@@ -424,7 +419,7 @@ export async function runGraph(graph: Graph, turn: Turn, emit: (event: StreamEve
   const input: Parameters<Graph["stream"]>[0] = turn.resume
     ? (new Command({ resume: turn.resume }) as unknown as Parameters<Graph["stream"]>[0])
     : // A new question starts with no tier and no deadline from the last one.
-      { messages: turn.messages ?? [], route: null, dueAt: null, today: turn.today ?? TODAY };
+      { messages: turn.messages ?? [], route: null, dueAt: null, today: turn.today ?? TODAY, facts: null, evidence: [], missing: [], researched: false };
   const stream = await graph.stream(input, {
     configurable: { thread_id: turn.threadId, user: turn.user, inbox: turn.inbox },
     streamMode: ["custom", "updates", "values"]

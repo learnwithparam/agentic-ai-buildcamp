@@ -8,7 +8,6 @@ import { evidenceOf } from "./citations";
 import { env } from "./env";
 import { checkInput, modelClient, STAGE_MODEL } from "./gateway";
 import {
-  agentStep,
   buildGraph,
   citeStep,
   fixedReply,
@@ -20,6 +19,7 @@ import {
   submitDraftStep,
   toolsStep,
   userOf,
+  writerStep,
   type CitationOutcome,
   type Turn
 } from "./graph";
@@ -31,11 +31,12 @@ import { labelLimits, limitsText } from "./safety/reference";
 import { approvedUses, ASK_WHICH_MEDICINE, readIntake, readMessage, reportingProcedure, routerInput, safetyReply, stopReply } from "./tiers";
 import { detectEvent } from "./safety/detect";
 import type { Turn as SearchTurn } from "./rag/rewrite";
-import { executeTool, TOOL_DEFINITIONS } from "./tools";
+import { executeTool } from "./tools";
 import type { ReviewItem } from "./reviews";
 import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt } from "./desk-prompt";
 import { claimCheckWith } from "./citations.claims";
+import { evidencePack, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
 import { measureTurn, timed } from "./ops/meter";
 import { scoreTurn } from "./ops/metrics";
 import { answerRun } from "../shared/run";
@@ -87,7 +88,7 @@ export function earlierTurns(messages: ChatMessage[]): SearchTurn[] {
   });
 }
 
-const toolName = (tool: (typeof TOOL_DEFINITIONS)[number]) => (tool.type === "function" ? tool.function.name : "");
+const toolName = (tool: (typeof RESEARCH_TOOLS)[number]) => (tool.type === "function" ? tool.function.name : "");
 
 const outOfScope = (text: string): AiMessage => ({ id: `out-of-scope-${randomUUID()}`, type: "ai", content: [{ type: "text", text }], tool_calls: [] });
 
@@ -190,22 +191,32 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
             const asked = { ...route, reason: `${route.reason} (asked which medicine first: the question names none)` };
             return { route: asked, messages: [reply], runs: { [reply.id]: answerRun(state.messages, asked, null) } };
           }
-          return { route };
+          return { route, facts };
         },
         { name: "router", asType: "chain", captureInput: false }
       ),
-      agent: observe(
+      research: observe(
         async (state, config) => {
-          // Lesson 11: record the conversation, not the run config, which carries the signed-in doctor.
-          // Fix 6: the question and the tools on offer; the generation inside holds every message sent.
-          updateActiveObservation({ input: { question: latestQuestion(state.messages), tools: TOOL_DEFINITIONS.map(toolName), today: state.today } });
+          updateActiveObservation({ input: { question: latestQuestion(state.messages), facts: state.facts, tools: RESEARCH_TOOLS.map(toolName), today: state.today } });
+          const desk = deskFacts(userOf(config), state.today);
+          const system = researchSystem({ company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts);
+          const step = await researchStep(observeOpenAI(modelClient(), { generationName: "research" }), system, state.messages, config);
+          if (step.message) return { messages: [step.message], researched: false };
+          const evidence = evidencePack(state.messages, state.today);
+          updateActiveObservation({ output: { evidence: evidence.map((item) => `${item.doc_id} ${item.section}`), missing: step.missing } });
+          return { evidence, missing: step.missing, researched: true };
+        },
+        { name: "research", asType: "agent", captureInput: false }
+      ),
+      writer: observe(
+        async (state, config) => {
+          updateActiveObservation({ input: { question: latestQuestion(state.messages), evidence: state.evidence.length, today: state.today } });
           const langfusePrompt = await getPrompt();
           const openai = observeOpenAI(modelClient(), langfusePrompt ? { langfusePrompt } : undefined);
-          // Fix 3: the prompt is filled in for the signed-in doctor's company, country and day.
           const system = fillDeskPrompt(langfusePrompt?.prompt ?? DESK_PROMPT, deskFacts(userOf(config), state.today));
-          return agentStep(openai, system, state, config);
+          return writerStep(openai, system, state, config);
         },
-        { name: "agent", asType: "span", captureInput: false }
+        { name: "writer", asType: "span", captureInput: false }
       ),
       tools: observe(
         (state, config) => {

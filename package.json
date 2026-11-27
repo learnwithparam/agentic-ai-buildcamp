@@ -52,6 +52,7 @@
     "phi:measure": "tsx scripts/phi-eval.ts",
     "ae:measure": "tsx scripts/ae-eval.ts",
     "intake:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/intake-eval.ts",
+    "research:measure": "tsx scripts/research-eval.ts",
     "ops:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/ops-eval.ts",
     "evals:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/eval-passk.ts",
     "evals:candidates": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/eval-calibration.ts",

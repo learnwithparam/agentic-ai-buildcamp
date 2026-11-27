@@ -29,7 +29,8 @@ function serverGraph(checkpointer: BaseCheckpointSaver) {
   return buildGraph(
     {
       router: () => ({ route: { tier: "review", reason: "test", asksForAdvice: false } }),
-      agent: () => ({ messages: [draft] }),
+      research: () => ({ researched: true }),
+      writer: () => ({ messages: [draft] }),
       tools: () => ({}),
       cite: () => ({}),
       submit: (state, config) => submitDraftStep(state, config),

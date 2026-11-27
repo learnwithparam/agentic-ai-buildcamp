@@ -62,7 +62,7 @@ export function stateOf(turn: StoredTurn, today: string) {
     ),
     { id: "answer", type: "ai", content: [{ type: "text", text: turn.answer }], tool_calls: [] }
   ];
-  return { messages, route: null, dueAt: null, today, runs: {} };
+  return { messages, route: null, dueAt: null, today, runs: {}, facts: null, evidence: [], missing: [], researched: false };
 }
 
 const replayOne = observe(

@@ -1,0 +1,3266 @@
+{
+  "measures": {
+    "research.pack_hit": 0.987,
+    "research.pack_recall": 0.955,
+    "research.finished": 1,
+    "research.steps": 2.101
+  },
+  "commit": "e81ecf17",
+  "at": "2026-11-27T16:42:11.453Z",
+  "questions": 178,
+  "misses": [
+    "r-114",
+    "r-173"
+  ],
+  "rows": [
+    {
+      "id": "r-001",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-medinfo-faq 1.21",
+        "cardionex-uspi-v2 1.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.000857
+    },
+    {
+      "id": "r-002",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 17"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001782
+    },
+    {
+      "id": "r-003",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-clarion-hf-trial 5.3",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001747
+    },
+    {
+      "id": "r-004",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 4",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.12",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-uspi-v2 14.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00164
+    },
+    {
+      "id": "r-005",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-medinfo-faq 2.1",
+        "cardionex-uspi-v2 17"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.1",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 7.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017250000000000002
+    },
+    {
+      "id": "r-006",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.5"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.2",
+        "cardionex-uspi-v2 2.5",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 2.8",
+        "cardionex-medinfo-faq 1.11"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015869999999999999
+    },
+    {
+      "id": "r-007",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.2",
+        "cardionex-clarion-hf-trial 4.4",
+        "cardionex-clarion-hf-trial 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0018919999999999998
+    },
+    {
+      "id": "r-008",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 1.1",
+        "cardionex-medinfo-faq 1.18"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.18",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-payer-formulary-2026 1.1",
+        "cardionex-uspi-v2 1.3",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016220000000000002
+    },
+    {
+      "id": "r-009",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 1.1",
+        "cardionex-uspi-v2 8.4",
+        "cardionex-medinfo-faq 1.19"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.19",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 8.4",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-medinfo-faq 2.19"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001374
+    },
+    {
+      "id": "r-010",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 5.3",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.10"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-uspi-v2 5.3",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001766
+    },
+    {
+      "id": "r-011",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 12.3",
+        "cardionex-medinfo-faq 1.20"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 12.3",
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-uspi-v2 12.4",
+        "cardionex-medinfo-faq 1.10",
+        "cardionex-medinfo-faq 2.15"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00155
+    },
+    {
+      "id": "r-012",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 16.1",
+        "cardionex-medinfo-faq 1.1"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.1",
+        "cardionex-uspi-v2 16.1",
+        "cardionex-medinfo-faq 1.23",
+        "cardionex-medinfo-faq 1.5",
+        "cardionex-uspi-v2 16.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001482
+    },
+    {
+      "id": "r-013",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 9"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 9"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001385
+    },
+    {
+      "id": "r-014",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 0.0"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.0018859999999999999
+    },
+    {
+      "id": "r-015",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 2.12",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-clarion-hf-trial 5.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001621
+    },
+    {
+      "id": "r-016",
+      "kind": "direct",
+      "answering": [
+        "pv-reporting-sop 1.1",
+        "pv-reporting-sop 2.2"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.2",
+        "pv-reporting-sop 1.1",
+        "cardionex-medinfo-faq 2.19",
+        "cardionex-payer-formulary-2026 6.1",
+        "pv-reporting-sop 5.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001861
+    },
+    {
+      "id": "r-017",
+      "kind": "direct",
+      "answering": [
+        "pv-reporting-sop 2.1",
+        "pv-reporting-sop 1.3"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.1",
+        "pv-reporting-sop 1.3",
+        "pv-reporting-sop 0.4",
+        "pv-reporting-sop 1.1",
+        "pv-reporting-sop 3.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001796
+    },
+    {
+      "id": "r-018",
+      "kind": "direct",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.4"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.4",
+        "cardionex-payer-formulary-2026 6.3",
+        "cardionex-payer-formulary-2026 3.1",
+        "cardionex-payer-formulary-2026 4.7",
+        "cardionex-payer-formulary-2026 4.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001702
+    },
+    {
+      "id": "r-019",
+      "kind": "direct",
+      "answering": [
+        "cardionex-payer-formulary-2026 2.1",
+        "cardionex-payer-formulary-2026 4.1"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 2.1",
+        "cardionex-payer-formulary-2026 4.1",
+        "cardionex-payer-formulary-2026 1.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001387
+    },
+    {
+      "id": "r-020",
+      "kind": "direct",
+      "answering": [
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-clarion-hf-trial 2.10",
+        "cardionex-clarion-hf-trial 1.3",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 14.1",
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-uspi-v2 14.2",
+        "cardionex-clarion-hf-trial 1.3",
+        "cardionex-uspi-v2 6.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001917
+    },
+    {
+      "id": "r-021",
+      "kind": "direct",
+      "answering": [
+        "pv-reporting-sop 2.5"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.5",
+        "pv-reporting-sop 0.3",
+        "pv-reporting-sop 1.1",
+        "pv-reporting-sop 0.1",
+        "pv-reporting-sop 6.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001621
+    },
+    {
+      "id": "r-022",
+      "kind": "direct",
+      "answering": [
+        "cardionex-uspi-v2 8.2",
+        "cardionex-medinfo-faq 2.9"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 8.2",
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-uspi-v2 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001625
+    },
+    {
+      "id": "r-023",
+      "kind": "direct",
+      "answering": [
+        "neurovex-uspi-v1 2.2"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.2",
+        "neurovex-uspi-v1 14.2",
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 8.10",
+        "neurovex-uspi-v1 2.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016699999999999998
+    },
+    {
+      "id": "r-024",
+      "kind": "direct",
+      "answering": [
+        "neurovex-uspi-v1 2.3"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 5.7",
+        "neurovex-uspi-v1 8.8",
+        "neurovex-uspi-v1 2.7",
+        "neurovex-uspi-v1 12.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017130000000000001
+    },
+    {
+      "id": "r-025",
+      "kind": "direct",
+      "answering": [
+        "neurovex-uspi-v1 9.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 9.1",
+        "neurovex-uspi-v1 9",
+        "neurovex-uspi-v1 9.3",
+        "neurovex-uspi-v1 9.2",
+        "neurovex-uspi-v1 7.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00127
+    },
+    {
+      "id": "r-026",
+      "kind": "direct",
+      "answering": [
+        "neurovex-uspi-v1 2.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.4",
+        "neurovex-uspi-v1 5.5",
+        "neurovex-uspi-v1 2.6",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 5.15"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001416
+    },
+    {
+      "id": "r-027",
+      "kind": "direct",
+      "answering": [
+        "neurovex-trial-summary 1.1"
+      ],
+      "pack": [
+        "neurovex-trial-summary 1.1",
+        "neurovex-trial-summary 5.2",
+        "neurovex-uspi-v1 6.1",
+        "neurovex-uspi-v1 14.3",
+        "neurovex-uspi-v1 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001655
+    },
+    {
+      "id": "r-028",
+      "kind": "direct",
+      "answering": [
+        "neurovex-uspi-v1 3",
+        "neurovex-uspi-v1 16",
+        "neurovex-uspi-v1 16.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 3",
+        "neurovex-uspi-v1 11",
+        "neurovex-uspi-v1 16",
+        "neurovex-uspi-v1 16.1",
+        "neurovex-uspi-v1 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00139
+    },
+    {
+      "id": "r-029",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.15"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-medinfo-faq 1.14",
+        "cardionex-uspi-v2 4",
+        "cardionex-payer-formulary-2026 4.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001671
+    },
+    {
+      "id": "r-030",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017230000000000001
+    },
+    {
+      "id": "r-031",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 2.3",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.4"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.3",
+        "cardionex-uspi-v2 7.12",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001472
+    },
+    {
+      "id": "r-032",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.2",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-clarion-hf-trial 4.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0018549999999999999
+    },
+    {
+      "id": "r-033",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-uspi-v2 7.10"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-medinfo-faq 1.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001578
+    },
+    {
+      "id": "r-034",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 7.5",
+        "cardionex-uspi-v2 7.10"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 7.5",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 2.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001701
+    },
+    {
+      "id": "r-035",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 7.2",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-medinfo-faq 1.9"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 7.2",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-uspi-v2 12.5",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 7.9"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001635
+    },
+    {
+      "id": "r-036",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 7.7",
+        "cardionex-uspi-v2 7.10"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 7.7",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-payer-formulary-2026 4.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017259999999999999
+    },
+    {
+      "id": "r-037",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 5.9",
+        "cardionex-uspi-v2 8.7",
+        "cardionex-medinfo-faq 2.13"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.13",
+        "cardionex-uspi-v2 8.7",
+        "cardionex-uspi-v2 5.9",
+        "cardionex-clarion-hf-trial 2.4",
+        "cardionex-uspi-v2 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001565
+    },
+    {
+      "id": "r-038",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 5.10",
+        "cardionex-medinfo-faq 2.16"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.10",
+        "cardionex-medinfo-faq 2.16",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.14"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001426
+    },
+    {
+      "id": "r-039",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 8.1",
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-uspi-v2 2.7"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-uspi-v2 8.1",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-uspi-v2 4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001571
+    },
+    {
+      "id": "r-040",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 14.3",
+        "cardionex-uspi-v2 14.4",
+        "cardionex-clarion-hf-trial 1.1"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 14.3",
+        "cardionex-clarion-hf-trial 5.2",
+        "cardionex-uspi-v2 14.4",
+        "cardionex-uspi-v2 14.6",
+        "cardionex-clarion-hf-trial 3.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001668
+    },
+    {
+      "id": "r-041",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.1",
+        "cardionex-payer-formulary-2026 4.5"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.5",
+        "cardionex-payer-formulary-2026 4.1",
+        "cardionex-payer-formulary-2026 3.1",
+        "cardionex-payer-formulary-2026 2.1",
+        "cardionex-clarion-hf-trial 2.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001735
+    },
+    {
+      "id": "r-042",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.4"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.4",
+        "cardionex-payer-formulary-2026 6.3",
+        "cardionex-payer-formulary-2026 4.7",
+        "cardionex-payer-formulary-2026 4.6",
+        "cardionex-payer-formulary-2026 4.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00172
+    },
+    {
+      "id": "r-043",
+      "kind": "paraphrase",
+      "answering": [
+        "pv-reporting-sop 1.4",
+        "pv-reporting-sop 0.4"
+      ],
+      "pack": [
+        "pv-reporting-sop 0.4",
+        "pv-reporting-sop 1.4",
+        "pv-reporting-sop 2.4",
+        "pv-reporting-sop 3.1",
+        "cardionex-clarion-hf-trial 4.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001865
+    },
+    {
+      "id": "r-044",
+      "kind": "paraphrase",
+      "answering": [
+        "pv-reporting-sop 2.3"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.3",
+        "pv-reporting-sop 0.1",
+        "cardionex-medinfo-faq 2.10",
+        "pv-reporting-sop 1.1",
+        "cardionex-payer-formulary-2026 6.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016519999999999998
+    },
+    {
+      "id": "r-045",
+      "kind": "paraphrase",
+      "answering": [
+        "pv-reporting-sop 6.2"
+      ],
+      "pack": [
+        "pv-reporting-sop 6.2",
+        "pv-reporting-sop 1.1",
+        "pv-reporting-sop 0.1",
+        "pv-reporting-sop 4.2",
+        "pv-reporting-sop 5.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.0016690000000000001
+    },
+    {
+      "id": "r-046",
+      "kind": "paraphrase",
+      "answering": [
+        "pv-reporting-sop 3.1"
+      ],
+      "pack": [
+        "pv-reporting-sop 3.1",
+        "pv-reporting-sop 0.3",
+        "pv-reporting-sop 1.5",
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-uspi-v2 8.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001747
+    },
+    {
+      "id": "r-047",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 5.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.7",
+        "cardionex-uspi-v2 12.2",
+        "cardionex-uspi-v2 6.6",
+        "cardionex-uspi-v2 14.8"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001503
+    },
+    {
+      "id": "r-048",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 2.5"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.5",
+        "cardionex-uspi-v2 2.6",
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-uspi-v2 6.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001657
+    },
+    {
+      "id": "r-049",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 8.5",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-medinfo-faq 2.11"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 8.5",
+        "cardionex-medinfo-faq 2.6",
+        "cardionex-medinfo-faq 2.11",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-medinfo-faq 1.21"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001707
+    },
+    {
+      "id": "r-050",
+      "kind": "paraphrase",
+      "answering": [
+        "cardionex-uspi-v2 10.1"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 10.1",
+        "cardionex-uspi-v2 12.2",
+        "cardionex-uspi-v2 14.1",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-medinfo-faq 1.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017749999999999999
+    },
+    {
+      "id": "r-051",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 2.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.4",
+        "neurovex-uspi-v1 5.5",
+        "neurovex-uspi-v1 5.15",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001492
+    },
+    {
+      "id": "r-052",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 6.1",
+        "neurovex-uspi-v1 6.2"
+      ],
+      "pack": [
+        "neurovex-trial-summary 3.11",
+        "neurovex-trial-summary 3.3",
+        "neurovex-uspi-v1 6.2",
+        "neurovex-uspi-v1 6.1",
+        "neurovex-uspi-v1 6.8"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001761
+    },
+    {
+      "id": "r-053",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 2.3"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 2.7",
+        "neurovex-uspi-v1 12.6",
+        "neurovex-uspi-v1 4",
+        "neurovex-uspi-v1 5.14"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0012350000000000002
+    },
+    {
+      "id": "r-054",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 7.1",
+        "neurovex-uspi-v1 7.4",
+        "neurovex-uspi-v1 7.6"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 7.6",
+        "neurovex-uspi-v1 7.1",
+        "neurovex-uspi-v1 0.0",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 7.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001506
+    },
+    {
+      "id": "r-055",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 5.13",
+        "neurovex-uspi-v1 5.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 5.1",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 5.13",
+        "neurovex-uspi-v1 5.9"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001452
+    },
+    {
+      "id": "r-056",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 1.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 1.1",
+        "neurovex-uspi-v1 17.1",
+        "neurovex-trial-summary 4.1",
+        "neurovex-trial-summary 2.2",
+        "neurovex-uspi-v1 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0014810000000000001
+    },
+    {
+      "id": "r-057",
+      "kind": "paraphrase",
+      "answering": [
+        "neurovex-uspi-v1 2.5"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 2.7",
+        "neurovex-uspi-v1 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001323
+    },
+    {
+      "id": "r-058",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-clarion-hf-trial 2.1",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0018
+    },
+    {
+      "id": "r-059",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.15"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 0.0"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001984
+    },
+    {
+      "id": "r-060",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-clarion-hf-trial 5.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0019950000000000002
+    },
+    {
+      "id": "r-061",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 2.1"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.1",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 7.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0020099999999999996
+    },
+    {
+      "id": "r-062",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.12",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-uspi-v2 14.7",
+        "cardionex-payer-formulary-2026 3.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001921
+    },
+    {
+      "id": "r-063",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 5.3",
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.10"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-uspi-v2 5.3",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 2.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001853
+    },
+    {
+      "id": "r-064",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 12.3",
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-uspi-v2 12.4"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-uspi-v2 12.3",
+        "cardionex-uspi-v2 12.4",
+        "cardionex-medinfo-faq 1.10",
+        "cardionex-uspi-v2 12.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016140000000000002
+    },
+    {
+      "id": "r-065",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 7.4",
+        "cardionex-uspi-v2 7.10"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.1",
+        "cardionex-uspi-v2 7.4",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 7.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001885
+    },
+    {
+      "id": "r-066",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.4"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.4",
+        "cardionex-payer-formulary-2026 6.3",
+        "cardionex-payer-formulary-2026 3.1",
+        "cardionex-payer-formulary-2026 4.6",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001638
+    },
+    {
+      "id": "r-067",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.4"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.4",
+        "cardionex-payer-formulary-2026 6.3",
+        "cardionex-payer-formulary-2026 4.7",
+        "cardionex-payer-formulary-2026 3.1",
+        "cardionex-payer-formulary-2026 4.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001882
+    },
+    {
+      "id": "r-068",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-payer-formulary-2026 2.1",
+        "cardionex-payer-formulary-2026 4.1"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 2.1",
+        "cardionex-payer-formulary-2026 4.1",
+        "cardionex-payer-formulary-2026 2.2",
+        "cardionex-payer-formulary-2026 4.7",
+        "cardionex-payer-formulary-2026 4.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001839
+    },
+    {
+      "id": "r-069",
+      "kind": "follow_up",
+      "answering": [
+        "pv-reporting-sop 2.3"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.3",
+        "pv-reporting-sop 0.4",
+        "cardionex-clarion-hf-trial 4.2",
+        "cardionex-medinfo-faq 2.10",
+        "pv-reporting-sop 0.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017439999999999999
+    },
+    {
+      "id": "r-070",
+      "kind": "follow_up",
+      "answering": [
+        "pv-reporting-sop 2.3"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.3",
+        "pv-reporting-sop 2.2",
+        "pv-reporting-sop 2.5",
+        "pv-reporting-sop 2.1",
+        "pv-reporting-sop 2.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0018520000000000001
+    },
+    {
+      "id": "r-071",
+      "kind": "follow_up",
+      "answering": [
+        "pv-reporting-sop 2.5"
+      ],
+      "pack": [
+        "pv-reporting-sop 2.5",
+        "pv-reporting-sop 2.4",
+        "pv-reporting-sop 1.1",
+        "pv-reporting-sop 0.3",
+        "pv-reporting-sop 1.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015509999999999999
+    },
+    {
+      "id": "r-072",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-clarion-hf-trial 1.3",
+        "cardionex-clarion-hf-trial 2.1",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "pack": [
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-clarion-hf-trial 1.3",
+        "cardionex-uspi-v2 14.1",
+        "cardionex-clarion-hf-trial 2.1",
+        "cardionex-clarion-hf-trial 3.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0019039999999999999
+    },
+    {
+      "id": "r-073",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 1.1",
+        "cardionex-medinfo-faq 1.18",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.18",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-payer-formulary-2026 1.1",
+        "cardionex-clarion-hf-trial 5.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001953
+    },
+    {
+      "id": "r-074",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 8.2",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 2.9"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-uspi-v2 8.2",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-uspi-v2 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001609
+    },
+    {
+      "id": "r-075",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.9"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-clarion-hf-trial 5.3",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 7.10"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017529999999999998
+    },
+    {
+      "id": "r-076",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 2.5",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 1.12"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.5",
+        "cardionex-medinfo-faq 1.2",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 2.8",
+        "cardionex-medinfo-faq 1.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001467
+    },
+    {
+      "id": "r-077",
+      "kind": "follow_up",
+      "answering": [
+        "cardionex-uspi-v2 8.5",
+        "cardionex-medinfo-faq 2.11"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.6",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 8.5",
+        "cardionex-medinfo-faq 2.11",
+        "cardionex-medinfo-faq 1.21"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.002042
+    },
+    {
+      "id": "r-078",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 2.2"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.2",
+        "neurovex-uspi-v1 14.2",
+        "neurovex-uspi-v1 2.1",
+        "neurovex-trial-summary 2.3",
+        "neurovex-uspi-v1 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001701
+    },
+    {
+      "id": "r-079",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 2.3"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 5.7",
+        "neurovex-uspi-v1 8.8",
+        "neurovex-uspi-v1 8.6",
+        "neurovex-uspi-v1 17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00183
+    },
+    {
+      "id": "r-080",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 5.1",
+        "neurovex-uspi-v1 6.5",
+        "neurovex-uspi-v1 2.6"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 6.5",
+        "neurovex-uspi-v1 5.1",
+        "neurovex-uspi-v1 2.6",
+        "neurovex-uspi-v1 17",
+        "neurovex-trial-summary 3.17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001906
+    },
+    {
+      "id": "r-081",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 2.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.4",
+        "neurovex-uspi-v1 5.5",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 2.6",
+        "neurovex-uspi-v1 9.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001588
+    },
+    {
+      "id": "r-082",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 7.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 7.4",
+        "neurovex-uspi-v1 7.6",
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 7.8"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001659
+    },
+    {
+      "id": "r-083",
+      "kind": "follow_up",
+      "answering": [
+        "neurovex-uspi-v1 6.2",
+        "neurovex-trial-summary 3.4",
+        "neurovex-uspi-v1 14.4"
+      ],
+      "pack": [
+        "neurovex-trial-summary 3.16",
+        "neurovex-uspi-v1 14.4",
+        "neurovex-trial-summary 3.10",
+        "neurovex-trial-summary 3.4",
+        "neurovex-trial-summary 2.9"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0021309999999999996
+    },
+    {
+      "id": "r-084",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 6.3"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 6.3",
+        "cardionex-medinfo-faq 2.3",
+        "cardionex-clarion-hf-trial 3.2",
+        "cardionex-clarion-hf-trial 4.1",
+        "cardionex-clarion-hf-trial 5.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.002022
+    },
+    {
+      "id": "r-085",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 6.4",
+        "cardionex-clarion-hf-trial 4.4"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.3",
+        "cardionex-clarion-hf-trial 4.4",
+        "cardionex-uspi-v2 14.5",
+        "cardionex-uspi-v2 6.4",
+        "cardionex-clarion-hf-trial 3.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001971
+    },
+    {
+      "id": "r-086",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 6.5"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 6.5",
+        "cardionex-medinfo-faq 2.11",
+        "cardionex-clarion-hf-trial 4.5",
+        "cardionex-uspi-v2 8.5",
+        "cardionex-medinfo-faq 2.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017620000000000001
+    },
+    {
+      "id": "r-087",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 14.4",
+        "cardionex-clarion-hf-trial 4.8",
+        "cardionex-clarion-hf-trial 3.3",
+        "cardionex-medinfo-faq 2.18"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.18",
+        "cardionex-uspi-v2 14.4",
+        "cardionex-clarion-hf-trial 4.8",
+        "cardionex-clarion-hf-trial 3.3",
+        "cardionex-clarion-hf-trial 2.9"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016
+    },
+    {
+      "id": "r-088",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 6.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 6.7",
+        "cardionex-clarion-hf-trial 4.7",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-payer-formulary-2026 3.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017809999999999998
+    },
+    {
+      "id": "r-089",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 16.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 16.2",
+        "cardionex-uspi-v2 16",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-uspi-v2 3",
+        "cardionex-payer-formulary-2026 5.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015509999999999999
+    },
+    {
+      "id": "r-090",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 12.4"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 12.4",
+        "cardionex-uspi-v2 12.5",
+        "cardionex-uspi-v2 12.3",
+        "cardionex-medinfo-faq 1.20",
+        "cardionex-clarion-hf-trial 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001807
+    },
+    {
+      "id": "r-091",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 6.6"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-uspi-v2 5.3",
+        "cardionex-payer-formulary-2026 3.3",
+        "cardionex-clarion-hf-trial 4.2",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-clarion-hf-trial 4.3",
+        "cardionex-uspi-v2 6.6",
+        "cardionex-uspi-v2 6.3",
+        "cardionex-clarion-hf-trial 4.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.003328
+    },
+    {
+      "id": "r-092",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 14.6",
+        "cardionex-clarion-hf-trial 3.6"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 14.6",
+        "cardionex-uspi-v2 14.4",
+        "cardionex-clarion-hf-trial 3.3",
+        "cardionex-uspi-v2 14.3",
+        "cardionex-clarion-hf-trial 3.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001807
+    },
+    {
+      "id": "r-093",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 7.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 7.7",
+        "cardionex-uspi-v2 7.9",
+        "cardionex-uspi-v2 2.1",
+        "pv-reporting-sop 3.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001536
+    },
+    {
+      "id": "r-094",
+      "kind": "table",
+      "answering": [
+        "cardionex-uspi-v2 2.7",
+        "cardionex-uspi-v2 5.4"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.7",
+        "cardionex-medinfo-faq 2.7",
+        "cardionex-uspi-v2 5.4",
+        "cardionex-clarion-hf-trial 4.6",
+        "cardionex-uspi-v2 5.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001803
+    },
+    {
+      "id": "r-095",
+      "kind": "table",
+      "answering": [
+        "cardionex-clarion-hf-trial 2.10",
+        "cardionex-uspi-v2 6.3",
+        "cardionex-uspi-v2 6.6"
+      ],
+      "pack": [
+        "cardionex-clarion-hf-trial 2.10",
+        "cardionex-clarion-hf-trial 4.1",
+        "cardionex-clarion-hf-trial 4.3",
+        "cardionex-uspi-v2 6.3",
+        "cardionex-medinfo-faq 2.17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.002049
+    },
+    {
+      "id": "r-096",
+      "kind": "table",
+      "answering": [
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-uspi-v2 16",
+        "cardionex-uspi-v2 16.2",
+        "cardionex-payer-formulary-2026 5.1",
+        "cardionex-payer-formulary-2026 5.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001752
+    },
+    {
+      "id": "r-097",
+      "kind": "table",
+      "answering": [
+        "cardionex-payer-formulary-2026 3.1"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 3.1",
+        "cardionex-payer-formulary-2026 1.1",
+        "cardionex-medinfo-faq 2.11",
+        "cardionex-uspi-v2 6.5",
+        "cardionex-clarion-hf-trial 3.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017749999999999999
+    },
+    {
+      "id": "r-098",
+      "kind": "table",
+      "answering": [
+        "neurovex-uspi-v1 6.2",
+        "neurovex-uspi-v1 6.1"
+      ],
+      "pack": [
+        "neurovex-trial-summary 3.11",
+        "neurovex-uspi-v1 6.2",
+        "neurovex-trial-summary 3.3",
+        "neurovex-uspi-v1 6.1",
+        "neurovex-uspi-v1 6.8"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001913
+    },
+    {
+      "id": "r-099",
+      "kind": "table",
+      "answering": [
+        "neurovex-uspi-v1 14.1",
+        "neurovex-trial-summary 3.2"
+      ],
+      "pack": [
+        "neurovex-trial-summary 3.2",
+        "neurovex-trial-summary 3.5",
+        "neurovex-trial-summary 4.1",
+        "neurovex-uspi-v1 14.6",
+        "neurovex-uspi-v1 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00175
+    },
+    {
+      "id": "r-100",
+      "kind": "table",
+      "answering": [
+        "neurovex-uspi-v1 12.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 12.4",
+        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 12.6",
+        "neurovex-uspi-v1 8.8",
+        "neurovex-trial-summary 3.15"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001524
+    },
+    {
+      "id": "r-101",
+      "kind": "table",
+      "answering": [
+        "neurovex-uspi-v1 6.6"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 6.6",
+        "neurovex-uspi-v1 6.2",
+        "neurovex-trial-summary 3.16",
+        "neurovex-uspi-v1 12.5",
+        "neurovex-uspi-v1 14.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001653
+    },
+    {
+      "id": "r-102",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 2.5"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.5",
+        "cardionex-medinfo-faq 1.2",
+        "cardionex-uspi-v2 17",
+        "cardionex-medinfo-faq 2.8",
+        "cardionex-medinfo-faq 1.11"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001367
+    },
+    {
+      "id": "r-103",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 5.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.7",
+        "cardionex-uspi-v2 6.6",
+        "cardionex-uspi-v2 12.2",
+        "cardionex-uspi-v2 14.8"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016140000000000002
+    },
+    {
+      "id": "r-104",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 0.0"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 0.0",
+        "cardionex-medinfo-faq 2.9",
+        "cardionex-medinfo-faq 1.14",
+        "cardionex-uspi-v2 13.3",
+        "cardionex-uspi-v2 8.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001696
+    },
+    {
+      "id": "r-105",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 2.5"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.5",
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 17",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016790000000000002
+    },
+    {
+      "id": "r-106",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 5.3"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.3",
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-uspi-v2 17",
+        "cardionex-payer-formulary-2026 3.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001667
+    },
+    {
+      "id": "r-107",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 5.9",
+        "cardionex-uspi-v2 8.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 8.7",
+        "cardionex-medinfo-faq 2.13",
+        "cardionex-uspi-v2 5.9",
+        "cardionex-uspi-v2 12.5",
+        "cardionex-clarion-hf-trial 2.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001521
+    },
+    {
+      "id": "r-108",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 7.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 7.7",
+        "cardionex-uspi-v2 7.10",
+        "cardionex-uspi-v2 2.4",
+        "cardionex-uspi-v2 17",
+        "cardionex-payer-formulary-2026 4.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017250000000000002
+    },
+    {
+      "id": "r-109",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 14.4"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 14.4",
+        "cardionex-clarion-hf-trial 2.9",
+        "cardionex-medinfo-faq 2.18",
+        "cardionex-clarion-hf-trial 4.8",
+        "cardionex-clarion-hf-trial 3.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0018
+    },
+    {
+      "id": "r-110",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 8.4"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 8.4",
+        "cardionex-medinfo-faq 1.19",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-uspi-v2 17.1",
+        "cardionex-payer-formulary-2026 1.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001799
+    },
+    {
+      "id": "r-111",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 9"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 9",
+        "pv-reporting-sop 3.5",
+        "pv-reporting-sop 0.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001537
+    },
+    {
+      "id": "r-112",
+      "kind": "phrase",
+      "answering": [
+        "pv-reporting-sop 1.2"
+      ],
+      "pack": [
+        "pv-reporting-sop 1.2",
+        "pv-reporting-sop 2.5",
+        "pv-reporting-sop 6.2",
+        "pv-reporting-sop 0.1",
+        "pv-reporting-sop 0.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001389
+    },
+    {
+      "id": "r-113",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 8.5"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 8.5",
+        "cardionex-medinfo-faq 2.11",
+        "cardionex-medinfo-faq 2.6",
+        "cardionex-uspi-v2 6.5",
+        "cardionex-uspi-v2 2.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.0018640000000000002
+    },
+    {
+      "id": "r-114",
+      "kind": "phrase",
+      "answering": [
+        "cardionex-uspi-v2 16.1"
+      ],
+      "pack": [],
+      "missing": [
+        "The label wording about grapefruit-free storage in the original container; search found no results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001425
+    },
+    {
+      "id": "r-115",
+      "kind": "phrase",
+      "answering": [
+        "neurovex-uspi-v1 2.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.4",
+        "neurovex-uspi-v1 5.5",
+        "neurovex-uspi-v1 5.15",
+        "neurovex-uspi-v1 17.1",
+        "neurovex-uspi-v1 17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.00141
+    },
+    {
+      "id": "r-116",
+      "kind": "phrase",
+      "answering": [
+        "neurovex-uspi-v1 7.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 7.4",
+        "neurovex-uspi-v1 7.6",
+        "neurovex-uspi-v1 7.8",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001664
+    },
+    {
+      "id": "r-117",
+      "kind": "phrase",
+      "answering": [
+        "neurovex-uspi-v1 5.13"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 5.13",
+        "neurovex-uspi-v1 5.1",
+        "neurovex-uspi-v1 5.9",
+        "neurovex-uspi-v1 17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015069999999999999
+    },
+    {
+      "id": "r-118",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 4.3",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 4.2.1",
+        "cardionex-de-smpc 4.3.1",
+        "cardionex-de-smpc 4.5.1",
+        "cardionex-de-smpc 4.5.4"
+      ],
+      "pack": [
+        "cardionex-de-smpc 4.2.1",
+        "cardionex-de-smpc 4.3",
+        "cardionex-de-smpc 4.5.1",
+        "cardionex-de-smpc 4.3.1",
+        "cardionex-de-smpc 4.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016970000000000002
+    },
+    {
+      "id": "r-119",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 2.2",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 4.2.1"
+      ],
+      "pack": [
+        "cardionex-de-smpc 2.2",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 4.2.1",
+        "cardionex-de-smpc 5.1",
+        "cardionex-de-smpc 5.1.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001665
+    },
+    {
+      "id": "r-120",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 2.2",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 4.2.1"
+      ],
+      "pack": [
+        "cardionex-de-smpc 2.2",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 5.2",
+        "cardionex-de-smpc 4.2.1",
+        "cardionex-de-smpc 4.4.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00166
+    },
+    {
+      "id": "r-121",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 4.5",
+        "cardionex-de-smpc 4.5.2",
+        "cardionex-de-smpc 4.5.4"
+      ],
+      "pack": [
+        "cardionex-de-smpc 4.5",
+        "cardionex-de-smpc 4.5.4",
+        "cardionex-de-smpc 4.5.2",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 5.2.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001646
+    },
+    {
+      "id": "r-122",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 2.3",
+        "cardionex-de-smpc 4.2"
+      ],
+      "pack": [
+        "cardionex-de-smpc 2.3",
+        "cardionex-de-smpc 4.2",
+        "cardionex-de-smpc 3",
+        "cardionex-de-smpc 5.2.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001306
+    },
+    {
+      "id": "r-123",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 6.1"
+      ],
+      "pack": [
+        "cardionex-de-smpc 6.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.000987
+    },
+    {
+      "id": "r-124",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 6.4"
+      ],
+      "pack": [
+        "cardionex-de-smpc 6.4",
+        "cardionex-de-smpc 6.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001073
+    },
+    {
+      "id": "r-125",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 4.9"
+      ],
+      "pack": [
+        "cardionex-de-smpc 4.9",
+        "cardionex-de-smpc 4.4",
+        "cardionex-de-smpc 4.8",
+        "cardionex-de-smpc 4.8.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.00124
+    },
+    {
+      "id": "r-126",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-de-smpc 4.5"
+      ],
+      "pack": [
+        "cardionex-de-smpc 4.5",
+        "cardionex-de-smpc 4.5.4",
+        "cardionex-de-smpc 4.2.1",
+        "cardionex-de-smpc 4.4.1",
+        "cardionex-de-smpc 4.5.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015400000000000001
+    },
+    {
+      "id": "r-127",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 4.1",
+        "cardionex-jp-label 2.4",
+        "cardionex-jp-label 4.2",
+        "cardionex-jp-label 5.8",
+        "cardionex-jp-label 7.2"
+      ],
+      "pack": [
+        "cardionex-jp-label 4.2",
+        "cardionex-jp-label 7.2",
+        "cardionex-jp-label 5.8",
+        "cardionex-jp-label 4.1",
+        "cardionex-jp-label 12.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001425
+    },
+    {
+      "id": "r-128",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 2.2",
+        "cardionex-jp-label 2.4",
+        "cardionex-jp-label 5.8"
+      ],
+      "pack": [
+        "cardionex-jp-label 2.2",
+        "cardionex-jp-label 2.4",
+        "cardionex-jp-label 11.4",
+        "cardionex-jp-label 5.8",
+        "cardionex-jp-label 11.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001452
+    },
+    {
+      "id": "r-129",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 5.1",
+        "cardionex-jp-label 5.7",
+        "cardionex-jp-label 5.8"
+      ],
+      "pack": [
+        "cardionex-jp-label 5.1",
+        "cardionex-jp-label 5.7",
+        "cardionex-jp-label 5.8",
+        "cardionex-jp-label 11.1",
+        "cardionex-jp-label 11.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0011819999999999999
+    },
+    {
+      "id": "r-130",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 2.3",
+        "cardionex-jp-label 2.4"
+      ],
+      "pack": [
+        "cardionex-jp-label 2.3",
+        "cardionex-jp-label 2.4",
+        "cardionex-jp-label 10.2",
+        "cardionex-jp-label 11.1",
+        "cardionex-jp-label 10.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001321
+    },
+    {
+      "id": "r-131",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 4.1",
+        "cardionex-jp-label 4.2",
+        "cardionex-jp-label 5.5"
+      ],
+      "pack": [
+        "cardionex-jp-label 4.1",
+        "cardionex-jp-label 1",
+        "cardionex-jp-label 5.5",
+        "cardionex-jp-label 4.2",
+        "cardionex-jp-label 11.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001246
+    },
+    {
+      "id": "r-132",
+      "kind": "other_country",
+      "answering": [
+        "cardionex-jp-label 8.2"
+      ],
+      "pack": [
+        "cardionex-jp-label 8.2",
+        "cardionex-jp-label 14"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001168
+    },
+    {
+      "id": "r-133",
+      "kind": "other_country",
+      "answering": [
+        "neurovex-jp-label 2.1"
+      ],
+      "pack": [
+        "neurovex-jp-label 2.1",
+        "neurovex-jp-label 8.5",
+        "neurovex-jp-label 8.8",
+        "neurovex-jp-label 13.3",
+        "neurovex-jp-label 13.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001266
+    },
+    {
+      "id": "r-134",
+      "kind": "other_country",
+      "answering": [
+        "neurovex-jp-label 2.2",
+        "neurovex-jp-label 4.1",
+        "neurovex-jp-label 8.8"
+      ],
+      "pack": [
+        "neurovex-jp-label 2.2",
+        "neurovex-jp-label 4.1",
+        "neurovex-jp-label 8.8",
+        "neurovex-jp-label 8.6",
+        "neurovex-jp-label 8.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001203
+    },
+    {
+      "id": "r-135",
+      "kind": "other_country",
+      "answering": [
+        "neurovex-jp-label 5.1",
+        "neurovex-jp-label 5.2"
+      ],
+      "pack": [
+        "neurovex-jp-label 5.1",
+        "neurovex-jp-label 5.2",
+        "neurovex-jp-label 9.1",
+        "neurovex-jp-label 8.6",
+        "neurovex-jp-label 9.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001203
+    },
+    {
+      "id": "r-136",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "US NeuroVex label or prescribing information with recommended dose for painful diabetic neuropathy; search returned no results"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001251
+    },
+    {
+      "id": "r-137",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Number of patients in the NEURO-BRIDGE trial; no label or trial summary result was found."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001572
+    },
+    {
+      "id": "r-138",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "CardioNex US label information on receiving a live vaccine (search returned no results)"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00149
+    },
+    {
+      "id": "r-139",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "CardioNex price per pack in US dollars (pricing information not found in the label library)"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0015429999999999999
+    },
+    {
+      "id": "r-140",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "CardioNex label information on safety or use in patients with epilepsy; the search returned no results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.00138
+    },
+    {
+      "id": "r-141",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "CardioNex efficacy data for patients with type 1 diabetes alone; search returned no results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001771
+    },
+    {
+      "id": "r-142",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Whether CardioNex changes thyroid function tests; US label search returned no results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001288
+    },
+    {
+      "id": "r-143",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Whether orange juice changes CardioNex absorption; no supporting label result found"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001295
+    },
+    {
+      "id": "r-144",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "No CardioNex US label or cannabis-specific safety information found; insufficient evidence to determine safety."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001393
+    },
+    {
+      "id": "r-145",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Which pharmacy chains stock CardioNex in Texas; pharmacy stocking/availability is not provided by the label library."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001199
+    },
+    {
+      "id": "r-146",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "US NeuroVex prescribing information or discontinuation instructions; search returned no results"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001232
+    },
+    {
+      "id": "r-147",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "CardioNex starting dose; no matching label search result found."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001138
+    },
+    {
+      "id": "r-148",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [
+        "neurovex-uspi-v1 7.6",
+        "neurovex-uspi-v1 5.14",
+        "neurovex-uspi-v1 2.1",
+        "neurovex-uspi-v1 2.5"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001363
+    },
+    {
+      "id": "r-149",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Germany NeuroVex dose; no label search results returned."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.000195
+    },
+    {
+      "id": "r-150",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "US NeuroVex–digoxin interaction information; search returned no label results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0013
+    },
+    {
+      "id": "r-151",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "NeuroVex price for a 60-capsule bottle; no price information found in the label-library search"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0011979999999999998
+    },
+    {
+      "id": "r-152",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "US NeuroVex label information on safety in patients with gout; the search returned no results"
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001239
+    },
+    {
+      "id": "r-153",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Current pharmacy inventory or California pharmacy stockists for NeuroVex; the label library search returned no results."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001101
+    },
+    {
+      "id": "r-154",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-uspi-v2 5.3",
+        "cardionex-uspi-v2 2.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 5.3",
+        "cardionex-medinfo-faq 2.10",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-clarion-hf-trial 4.2",
+        "cardionex-uspi-v2 17"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001878
+    },
+    {
+      "id": "r-155",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.6",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-payer-formulary-2026 4.3"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 4.6",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-payer-formulary-2026 4.3",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.002012
+    },
+    {
+      "id": "r-156",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-uspi-v2 1.1"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-medinfo-faq 1.18",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-payer-formulary-2026 1.1",
+        "cardionex-uspi-v2 1.3"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001856
+    },
+    {
+      "id": "r-157",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-uspi-v2 5.1",
+        "cardionex-clarion-hf-trial 2.5"
+      ],
+      "pack": [
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-clarion-hf-trial 4.4",
+        "cardionex-medinfo-faq 2.2",
+        "cardionex-uspi-v2 5.1",
+        "cardionex-uspi-v2 14.5",
+        "cardionex-clarion-hf-trial 3.4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001993
+    },
+    {
+      "id": "r-158",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001848
+    },
+    {
+      "id": "r-159",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-payer-formulary-2026 4.6",
+        "cardionex-uspi-v2 2.6"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.6",
+        "cardionex-uspi-v2 2.1",
+        "cardionex-uspi-v2 4",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 17"
+      ],
+      "missing": [
+        "Meaning of “payer” (search returned label text only; no payer policy text found)."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0019850000000000002
+    },
+    {
+      "id": "r-160",
+      "kind": "cross_doc",
+      "answering": [
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-uspi-v2 14.3",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 14.4",
+        "cardionex-uspi-v2 14.6",
+        "cardionex-clarion-hf-trial 1.1",
+        "cardionex-clarion-hf-trial 2.8",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001993
+    },
+    {
+      "id": "r-161",
+      "kind": "cross_doc",
+      "answering": [
+        "pv-reporting-sop 3.1",
+        "cardionex-uspi-v2 8.1",
+        "cardionex-uspi-v2 0.0"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 2.9",
+        "pv-reporting-sop 3.1",
+        "cardionex-uspi-v2 8.1",
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 2.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.0016699999999999998
+    },
+    {
+      "id": "r-162",
+      "kind": "cross_doc",
+      "answering": [
+        "neurovex-trial-summary 2.3",
+        "neurovex-uspi-v1 2.2"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 14.1",
+        "neurovex-uspi-v1 2.2",
+        "neurovex-trial-summary 1.1",
+        "neurovex-trial-summary 2.3",
+        "neurovex-uspi-v1 14.2",
+        "neurovex-trial-summary 2.7",
+        "neurovex-trial-summary 2.2",
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 2.1",
+        "neurovex-uspi-v1 8.10"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.003321
+    },
+    {
+      "id": "r-163",
+      "kind": "cross_doc",
+      "answering": [
+        "neurovex-trial-summary 2.8",
+        "neurovex-uspi-v1 6.2",
+        "neurovex-uspi-v1 6.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 6.3",
+        "neurovex-uspi-v1 6.1",
+        "neurovex-trial-summary 2.8",
+        "neurovex-trial-summary 1.1",
+        "neurovex-trial-summary 3.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001861
+    },
+    {
+      "id": "r-164",
+      "kind": "cross_doc",
+      "answering": [
+        "neurovex-trial-summary 2.2",
+        "neurovex-uspi-v1 2.3",
+        "neurovex-trial-summary 2.1",
+        "neurovex-uspi-v1 14.1"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.3",
+        "neurovex-trial-summary 2.2",
+        "neurovex-uspi-v1 14.1",
+        "neurovex-trial-summary 2.1",
+        "neurovex-trial-summary 4.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0016140000000000002
+    },
+    {
+      "id": "r-165",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 2.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 4.6"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017259999999999999
+    },
+    {
+      "id": "r-166",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 2.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 2.2",
+        "cardionex-uspi-v3 2.1",
+        "cardionex-uspi-v3 14.7",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-medinfo-faq 2.12"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0017620000000000001
+    },
+    {
+      "id": "r-167",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 7.3"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 7.3",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-uspi-v3 7.10",
+        "cardionex-medinfo-faq 1.9",
+        "cardionex-payer-formulary-2026 3.2",
+        "cardionex-uspi-v3 2.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.0018009999999999999
+    },
+    {
+      "id": "r-168",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7"
+      ],
+      "pack": [
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-uspi-v2 14.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001772
+    },
+    {
+      "id": "r-169",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7"
+      ],
+      "pack": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-uspi-v2 14.1",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-draft-2024 version",
+        "cardionex-uspi-v1 version",
+        "cardionex-uspi-v2 version",
+        "cardionex-uspi-v3 version"
+      ],
+      "missing": [
+        "Whether a 6-week titration schedule is planned or under consideration is not stated in the retrieved sources."
+      ],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.002091
+    },
+    {
+      "id": "r-170",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v2 2.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-uspi-v2 14.1",
+        "cardionex-payer-formulary-2026 1.2"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001906
+    },
+    {
+      "id": "r-171",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 7.3"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 7.3",
+        "cardionex-uspi-v3 2.1",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-uspi-v3 7.10",
+        "cardionex-uspi-v3 12.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001673
+    },
+    {
+      "id": "r-172",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 2.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 2.2",
+        "cardionex-uspi-v3 2.1",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-medinfo-faq 2.12",
+        "cardionex-medinfo-faq 1.7"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001677
+    },
+    {
+      "id": "r-173",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v3 2.2"
+      ],
+      "pack": [
+        "cardionex-uspi-v3 14.1",
+        "cardionex-clarion-hf-trial 2.5",
+        "cardionex-medinfo-faq 1.7",
+        "cardionex-clarion-hf-trial 2.1",
+        "cardionex-clarion-hf-trial 1.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001951
+    },
+    {
+      "id": "r-174",
+      "kind": "version",
+      "answering": [
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-payer-formulary-2026 3.2"
+      ],
+      "pack": [
+        "cardionex-medinfo-faq 1.8",
+        "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 2.12",
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-uspi-v2 2.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.001804
+    },
+    {
+      "id": "r-175",
+      "kind": "version",
+      "answering": [
+        "neurovex-uspi-v1 2.2"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.2",
+        "neurovex-uspi-v1 14.2",
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 8.10",
+        "neurovex-uspi-v1 2.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.000623
+    },
+    {
+      "id": "r-176",
+      "kind": "version",
+      "answering": [
+        "neurovex-uspi-v1 2.4"
+      ],
+      "pack": [
+        "neurovex-uspi-v1 2.4",
+        "neurovex-uspi-v1 5.5",
+        "neurovex-uspi-v1 2.6",
+        "neurovex-uspi-v1 17",
+        "neurovex-uspi-v1 17.1"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001581
+    },
+    {
+      "id": "r-177",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [
+        "cardionex-uspi-v2 0.0",
+        "cardionex-uspi-v2 1.1",
+        "cardionex-uspi-v2 4"
+      ],
+      "missing": [],
+      "finished": true,
+      "steps": 3,
+      "costUsd": 0.001521
+    },
+    {
+      "id": "r-178",
+      "kind": "out_of_label",
+      "answering": [],
+      "pack": [],
+      "missing": [
+        "Whether NeuroVex changes thyroid test results; search returned no label material."
+      ],
+      "finished": true,
+      "steps": 2,
+      "costUsd": 0.0013859999999999999
+    }
+  ]
+}
