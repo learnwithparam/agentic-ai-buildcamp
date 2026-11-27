@@ -215,7 +215,10 @@ test("a sentence that only says what the label does not state is not a claim, un
     "Do not give CardioNex with an ACE inhibitor.",
     "The label does not say to take it with food, but give it twice daily.",
     "The label does not state a maximum; it is forty milligrams.",
-    "Doctors do not call this dose a maximum."
+    "Doctors do not call this dose a maximum.",
+    "The label does not state a limit. Give it every day.",
+    "The label does not state a limit, then give it every day.",
+    "The label does not say it is needed if the patient is well."
   ]) {
     const [problem] = await reviewClaims([claim(text)], context, noModelCall);
     assert.equal(problem?.kind === "claim" && problem.reason, "quote_not_in_section", text);

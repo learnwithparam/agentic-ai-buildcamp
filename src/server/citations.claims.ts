@@ -123,9 +123,9 @@ export function checkVersionDate(claim: Pick<Claim, "text" | "docId" | "section"
 // gives no number in words and no digit its section lacks. "Do not give it with an ACE inhibitor" is an instruction,
 // and "...does not say X, but give it twice daily" adds a fact, so both get every check.
 const ABSENCE =
-  /^(?:for [^;]+?,? )?(?:the |this |that |today's |these |its )?(?:(?:current |approved |us |de |jp )?label|section(?:s)?(?: [\w.]+)?|document|smpc|uspi)(?: [\w.]+)? (?:does not|doesn't|do not|don't) (?:\w+ly )?(?:state|give|say|list|specify|mention|cover|call|name|set)\b[^;,:]*\.?$/i;
+  /^(?:for [^;]+?,? )?(?:the |this |that |today's |these |its )?(?:(?:current |approved |us |de |jp )?label|section(?:s)?(?: [\w.]+)?|document|smpc|uspi)(?: [\w.]+)? (?:does not|doesn't|do not|don't) (?:\w+ly )?(?:state|give|say|list|specify|mention|cover|call|name|set)\b[^;,:.!?]*\.?$/i;
 const NUMBER_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|twice|thrice|half|double|single)\b/i;
-const CLAUSE = /\b(?:but|and|or|however|instead|so)\b/i;
+const CLAUSE = /\b(?:but|and|or|nor|yet|so|then|however|instead|because|while|if|unless|although|though|since|which|when)\b/i;
 export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">) => {
   const text = claim.text.trim();
   if (!ABSENCE.test(text) || CLAUSE.test(text) || NUMBER_WORDS.test(text)) return false;
