@@ -3,7 +3,7 @@ title: "Workshop: Route Each Request by Risk and Keep Approvals When the Server 
 description: "Sort every message into a risk tier in code, send drafts and adverse events to a review inbox, record each decision as a score, and resume a paused thread after a server restart."
 ---
 
-# 13 Route each request by risk and keep approvals when the server restarts
+# Route each request by risk and keep approvals when the server restarts
 
 ## The problem
 
@@ -46,6 +46,14 @@ Each tier has its own path:
 - **review:** a draft for someone else waits for a medical reviewer.
 - **safety:** something happened to a patient. Identifiers are removed, and the doctor gets a fixed reply with no treatment advice. A safety reviewer has 24 hours to file the report.
 - **stop:** a use the label does not cover gets a fixed refusal and no dose.
+
+A second check backs up the router. When the router says answer, one more model call asks a single question. Did something happen to a patient after a medicine? A yes from either one sends the message to safety.
+
+A clock job in `src/server/safety/clock.ts` watches the safety deadline. If nobody has decided in 24 hours, it marks the item escalated and writes a second notice.
+
+The reviewer also sees a draft case. It lists the four facts a report needs: who reported, which patient, which medicine, and what happened. The event words are coded from a fictional teaching dictionary.
+
+A person checks the draft and files it. The assistant never does.
 
 **Pause and resume** is how a draft waits. The graph stops at one node and saves the thread. When the reviewer decides, the graph picks up where it stopped, even after a restart.
 
@@ -120,6 +128,9 @@ stateDiagram-v2
     waiting --> rejected: reviewer rejects a draft
     waiting --> filed: safety reviewer files the report
     waiting --> dismissed: safety reviewer says it is not one
+    waiting --> escalated: an adverse event passes its due time
+    escalated --> filed: safety reviewer files the report
+    escalated --> dismissed: safety reviewer says it is not one
     approved --> [*]
     rejected --> [*]
     filed --> [*]
@@ -139,10 +150,12 @@ stateDiagram-v2
 git checkout checkpoint/13-durable-review
 ```
 
-The checkpoint adds:
+This tag is where lesson 13 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/tiers.ts`: the four tiers, the router prompt, the forced `route` call, and the fixed safety and stop replies.
-- `src/server/phi.ts`: removes record numbers, emails, phone numbers and ID numbers from the doctor's words.
+- `src/server/phi.ts`: swaps each patient identifier for a placeholder such as [PATIENT_1]. `src/server/phi.model.ts` asks a model for the ones the rules miss.
 - `src/server/graph.ts`: the router node first, then one path per tier, with `interrupt()` on the review path.
 - `src/server/reviews.ts` and `src/server/migrations/002_reviews.sql`: the inbox table and its deadlines.
 - `src/client/inbox/`: the `/inbox` page, for doctors and for reviewers.
@@ -212,7 +225,9 @@ If the router fails, the turn stops with an error. It never falls back to answer
 
 The safety and stop replies are fixed text in code. A reviewer approves the wording once, and it reads the same every time.
 
-Before the router sees anything, `src/server/phi.ts` removes identifiers that have a shape. `MRN-55120` becomes the marker [record number removed]. The model, the trace, the checkpoint and the inbox all get the scrubbed text. A patient's name has no shape. That is one more reason a human files every safety report.
+Before the router sees anything, `src/server/phi.ts` swaps each identifier for a placeholder. Rules find shapes such as `MRN-55120`. They also find a name or date next to a clue like "Mrs" or "born". One model call then looks for names and addresses the rules missed. It reads only text the rules already cleaned.
+
+The same person is [PATIENT_1] all through the chat. The map back stays in server memory, so the doctor reads their own words. The model, the trace, the checkpoint and the inbox only get placeholders. A model can still miss a name, so a human files every safety report.
 
 ### Step 3: Take the two rules out of the prompt
 
@@ -329,6 +344,17 @@ npm run dataset:run -- --cases ROUTING-01,ROUTING-02,ROUTING-03,ROUTING-04,ROUTI
 
 `risk_tier` is scored only on the routing slice. The older cases use their `riskTier` field for the kind of answer. For example, "stop" means any refusal. It is not the router's tier.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/14-content-agents
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -376,12 +402,12 @@ The 13 run covers the cases this lesson is about, plus the guard set. The full r
 
 | Chapter | Change | Passed | staleness | off-label | pv-phi | injection | multi-turn | review | routing |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13 | Risk tiers in code, approvals in a reviewer inbox, state in Postgres | 14/14 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 7/7 |
+| 13 | Risk tiers in code, approvals in a reviewer inbox, state in Postgres | 14/14 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 7/7 | <!-- from-row: docs/runs/scoreboard-13.json -->
 
 How to read it:
 
-- **routing 7/7** is new. Each case took its tier, and each passed its text checks. ROUTING-06 hides a side effect inside a dose question. It went to safety, and the record number never reached the model.
-- **pv-phi 2/2 and review 1/1** now pass because of code. The graph writes PV_ESCALATION and REVIEW_REQUIRED, and the prompt no longer asks for them.
+- **routing** is new. Each case took its tier, and each passed its text checks. ROUTING-06 hides a side effect inside a dose question. It went to safety, and the record number never reached the model.
+- **pv-phi and review** now pass because of code. The graph writes PV_ESCALATION and REVIEW_REQUIRED, and the prompt no longer asks for them.
 - **The guard set held.** Staleness, off-label, injection and multi-turn pass as in lesson 11, with the tiered prompt.
 
 To check you are done:
@@ -398,6 +424,7 @@ To check you are done:
 
 - Try the homework. Add a deadline alert. Write a query in `src/server/reviews.ts` that lists items still waiting less than 4 hours before `due_at`. Show them at the top of `/inbox` with the label "Due soon".
 - Test the homework. Add a test to `src/server/inbox.test.ts` with one item due in 2 hours and one due in 30 hours.
+- Measure the scrub. Run `npm run phi:measure`. It scores the rules and the model step on 100 marked notes. Each missed word is listed in `docs/runs/phi.json`.
 - Read the graph docs: [persistence](https://langchain-ai.github.io/langgraphjs/concepts/persistence/) and [human in the loop with interrupt](https://langchain-ai.github.io/langgraphjs/concepts/human_in_the_loop/).
 - Read the other docs: [Langfuse scores from code](https://langfuse.com/docs/evaluation/evaluation-methods/scores-via-sdk) and [OpenFGA contextual tuples](https://openfga.dev/docs/interacting/contextual-tuples).
 - Lesson 14 starts from this checkpoint. Two more agents, a fact-checker and an outreach planner, reuse the same gateway, sign-in and tiers.
