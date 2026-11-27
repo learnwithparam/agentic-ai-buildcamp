@@ -14,6 +14,11 @@ export const SPECIAL_SITUATIONS = ["pregnancy_exposure", "overdose", "medication
 export type SpecialSituation = (typeof SPECIAL_SITUATIONS)[number];
 
 // checkpoint-sync:begin safety-detect-prompt
+// What harm means, in one place: the Safety agent's prompt and the Intake agent's harm_reported
+// field both read it, so the two readings of one message are asked the same question.
+export const HARM = "a symptom, sign, test result, hospital stay, death or lack of effect followed a medicine";
+export const NO_HARM = "the message tells only of an exposure, an overdose or an error and says the patient is well or names nothing wrong";
+
 export const DETECT_PROMPT = `You read one message sent to a pharmaceutical company's medical information desk.
 Answer one question: does the message describe something that happened to a patient after a medicine?
 
@@ -24,7 +29,7 @@ Answer yes when the message tells of any of these, even when it is indirect, mix
 - a medicine that did not work for the patient (lack of effect)
 - the medicine used for something the label does not cover, when it describes what happened
 
-Set harm to true when a symptom, sign, test result, hospital stay, death or lack of effect followed. Set it to false when the message tells only of an exposure, an overdose or an error and says the patient is well or names nothing wrong.
+Set harm to true when ${HARM}. Set it to false when ${NO_HARM}.
 
 Answer no when the message only asks about the medicine in general, about what the label says, about a patient who has not started it, or about how to report. A side effect named only as a topic of a question ("is cough listed?") is no. So is a question about how often something happened across patients or in a trial ("what share stopped because of dizziness?"). A past event that is only a reason for a question about starting the medicine ("angioedema on an ACE inhibitor in 2019, does that rule out it?") is no unless it followed this company's medicine.
 

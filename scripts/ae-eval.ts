@@ -31,14 +31,15 @@ import { mapLimit, runMain } from "./run-main";
 import type pg from "pg";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient, useService } from "../src/server/gateway";
+import { modelClient, STAGE_MODEL, useService } from "../src/server/gateway";
 import { LABEL_SECTIONS, TODAY } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
 import { escalateOverdue } from "../src/server/safety/clock";
 import { extractCase, type Criteria } from "../src/server/safety/extract";
 import { labelLimits, limitsText } from "../src/server/safety/reference";
-import { approvedUses, routeRequest } from "../src/server/tiers";
+import { approvedUses, readIntake, tierOf } from "../src/server/tiers";
+import { TENANTS } from "../src/server/users";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -126,14 +127,15 @@ async function predictWithModel(gold: Gold): Promise<Prediction> {
   const openai = modelClient();
   const text = scrubPhi(gold.message).text;
   const readable = new Set(LABEL_SECTIONS.filter((section) => section.tenantId === gold.tenant_id).map((section) => section.docId));
-  const [route, seen, extracted] = await Promise.all([
-    routeRequest(openai, [{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS)),
-    detectEvent(openai, env.openaiModel, text),
+  const [facts, seen, extracted] = await Promise.all([
+    readIntake(openai, [{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS), TENANTS[gold.tenant_id]?.medicines ?? []),
+    detectEvent(openai, STAGE_MODEL, text),
     // The rows are reports to each company's US desk, on the day the measure pins.
     extractCase(openai, env.openaiModel, text, limitsText(labelLimits(readable, "US", TODAY)))
   ]);
   return {
-    router_safety: route.tier === "safety",
+    // Intake alone: the tier its facts give with no Safety reading, safety or a report opened.
+    router_safety: ((route) => route.tier === "safety" || route.report !== undefined)(tierOf(facts).route),
     second_pass_safety: seen.happened,
     criteria: extracted.criteria,
     pts: [...extracted.events, ...(extracted.situation ? [extracted.situation] : [])].flatMap((event) => (event.coded ? [event.coded.pt.code] : []))

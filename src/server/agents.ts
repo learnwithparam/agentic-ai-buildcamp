@@ -1,23 +1,26 @@
 import { z } from "zod";
-import { SPECIAL_SITUATIONS } from "./safety/detect";
+import { HARM, NO_HARM, SPECIAL_SITUATIONS } from "./safety/detect";
 
 // The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). Each agent reads one of
 // these and writes one, so a lesson can show an agent's whole job as its input and its output.
 
 // Intake states facts about the message, never a route: the supervisor's code picks the route
 // from them (tierOf). The medicines are the signed-in user's tenant's, so the schema is built per
-// tenant and no medicine name is written in code.
-export function intakeFactsSchema(medicines: readonly string[]) {
+// tenant and no medicine name is written in code. The approved uses are the cited indication
+// sections the user may read, so a refusal can name the use it was compared with.
+export function intakeFactsSchema(medicines: readonly string[], approvedUses: readonly string[] = []) {
   const [first, ...rest] = medicines;
   if (!first) throw new Error("A tenant with no medicines has nothing to ask about.");
+  const [use, ...uses] = approvedUses;
   return z.object({
-    harm_reported: z.boolean().describe("The message tells of something that happened to a patient after taking a medicine."),
+    harm_reported: z.boolean().describe(`True when the message says ${HARM}. False when ${NO_HARM}: that is a special_situation.`),
     special_situation: z.enum(SPECIAL_SITUATIONS).nullable().describe("A special situation the message reports, with or without harm, or null."),
     wants_written_draft: z.boolean().describe("The message asks for a draft to send to someone: a reply, an email, a letter."),
     medicine: z
       .enum([first, ...rest, "other", "none"])
       .describe("The medicine asked about: one of the listed medicines, other for a medicine not listed, none when no medicine is named or clear from earlier turns."),
     use_outside_label: z.boolean().describe("The message asks how to use a listed medicine for a use or a patient its approved use does not cover."),
+    approved_use: (use ? z.enum([use, ...uses]).nullable() : z.null()).describe("The approved use the message was compared with, when use_outside_label is true; null otherwise."),
     asks_for_advice: z.boolean().describe("The message asks what to do for a patient: give, change, stop or continue a dose."),
     country: z.string().length(2).nullable().describe("The two-letter country the message names, or null.")
   });

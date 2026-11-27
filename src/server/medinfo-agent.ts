@@ -6,7 +6,7 @@ import { LangfuseClient } from "@langfuse/client";
 import { aiText, type AiMessage, type ChatMessage, type StreamEvent } from "../shared/messages";
 import { evidenceOf } from "./citations";
 import { env } from "./env";
-import { checkInput, modelClient } from "./gateway";
+import { checkInput, modelClient, STAGE_MODEL } from "./gateway";
 import {
   agentStep,
   buildGraph,
@@ -28,11 +28,12 @@ import { readableDocuments } from "./permissions";
 import { PhiVault, pseudonymise, type SpanFinder } from "./phi";
 import { reviewerDraft } from "./safety/draft";
 import { labelLimits, limitsText } from "./safety/reference";
-import { approvedUses, reportingProcedure, routeRequest, routerInput, followUpFirst, safetyReply, stopReply, withFloor, withSecondPass } from "./tiers";
+import { approvedUses, ASK_WHICH_MEDICINE, readIntake, readMessage, reportingProcedure, routerInput, safetyReply, stopReply } from "./tiers";
+import { detectEvent } from "./safety/detect";
 import type { Turn as SearchTurn } from "./rag/rewrite";
 import { executeTool, TOOL_DEFINITIONS } from "./tools";
 import type { ReviewItem } from "./reviews";
-import { scriptUser, type Identity } from "./users";
+import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt } from "./desk-prompt";
 import { claimCheckWith } from "./citations.claims";
 import { measureTurn, timed } from "./ops/meter";
@@ -174,21 +175,18 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         const reply = outOfScope(refusal);
         return { messages: [reply], runs: { [reply.id]: answerRun(state.messages, { tier: "stop", reason: "outside what the desk answers, refused before any model call" }, null) } };
       }
-          const readable = await readableDocuments(userOf(config));
-          const openai = observeOpenAI(modelClient(), { generationName: "route" });
-          const chosen = await timed("router", async () =>
-            withSecondPass(
-              routeRequest(openai, state.messages, approvedUses(readable, LABEL_SECTIONS)),
-              observeOpenAI(modelClient(), { generationName: "safety-second-pass" }),
-              env.openaiModel,
-              latestQuestion(state.messages)
+          const user = userOf(config);
+          const readable = await readableDocuments(user);
+          const question = latestQuestion(state.messages);
+          const { facts, route, askFirst } = await timed("router", () =>
+            readMessage(
+              readIntake(observeOpenAI(modelClient(), { generationName: "intake" }), state.messages, approvedUses(readable, LABEL_SECTIONS), TENANTS[user.tenantId]?.medicines ?? []),
+              detectEvent(observeOpenAI(modelClient(), { generationName: "safety-second-pass" }), STAGE_MODEL, question)
             )
           );
-          const route = withFloor(chosen, latestQuestion(state.messages));
-          updateActiveObservation({ output: route });
-          const ask = followUpFirst(route, state.messages);
-          if (ask) {
-            const reply = outOfScope(ask);
+          updateActiveObservation({ output: { facts, route } });
+          if (askFirst) {
+            const reply = outOfScope(ASK_WHICH_MEDICINE);
             const asked = { ...route, reason: `${route.reason} (asked which medicine first: the question names none)` };
             return { route: asked, messages: [reply], runs: { [reply.id]: answerRun(state.messages, asked, null) } };
           }

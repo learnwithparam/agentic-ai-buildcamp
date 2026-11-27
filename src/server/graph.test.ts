@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MemorySaver } from "@langchain/langgraph";
 import { aiText, type AiMessage, type ChatMessage } from "../shared/messages";
-import { buildGraph, fixedReply, reportNotice, reportStep, reviewStep, runGraph, submitAdverseEvent, submitDraftStep, type ReviewSubmission } from "./graph";
+import { buildGraph, fixedReply, OVER_BUDGET_REPLY, reportNotice, reportStep, reviewStep, runGraph, submitAdverseEvent, submitDraftStep, type ReviewSubmission } from "./graph";
 import type { Route, Tier } from "./tiers";
+import { measureTurn, meteredFetch } from "./ops/meter";
 import { scriptUser } from "./users";
 
 // Lesson 13. The tiers' wiring, with a fake router and a fake agent: no model calls. Each tier
@@ -151,4 +152,32 @@ test("a question back to the doctor starts with ASK_FOLLOW_UP, and nothing else 
   assert.equal(aiText(result.messages![0] as AiMessage), "ASK_FOLLOW_UP Which medicine is it about?");
   assert.equal((result.messages![0] as AiMessage).id, "a1");
   assert.equal(written.length, 1);
+});
+
+// The supervisor reads the turn's meter before each run of the agent. An agent that keeps asking
+// for tools is stopped at the budget, and the doctor gets the fixed over-budget reply.
+test("a turn past its budget stops before the next agent run and sends no part answer", async () => {
+  // The transport, not a model: each call is the bytes a gateway sends for a $0.01 answer.
+  const send = meteredFetch(async () => new Response(JSON.stringify({ usage: { cost: 0.01 }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } }));
+  const searching: AiMessage = { ...draft, id: "search", tool_calls: [{ id: "c1", name: "search_label", args: {} }] };
+  let agentRuns = 0;
+  const route: Route = { tier: "answer", reason: "test", asksForAdvice: false };
+  const graph = buildGraph(
+    {
+      router: () => ({ route }),
+      agent: async () => (agentRuns++, await send("http://gateway/chat", { method: "POST", body: "{}" }), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
+      tools: () => ({}),
+      cite: () => ({}),
+      submit: () => ({}),
+      review: () => ({}),
+      report: () => ({}),
+      safety: () => ({}),
+      stop: () => ({})
+    },
+    new MemorySaver(),
+    { calls: 3, costUsd: 1 }
+  );
+  const result = await measureTurn(() => runGraph(graph, { threadId: "t-budget", user: scriptUser(), messages: ask("A question") }, () => {}), () => {});
+  assert.equal(agentRuns, 3, "the third call reaches the 3-call cap, so no fourth run starts");
+  assert.equal(lastText(result.messages), OVER_BUDGET_REPLY);
 });

@@ -18,7 +18,7 @@ import { answerRun, type AnswerRun } from "../shared/run";
 import type { ClaimCheck } from "./citations.claims";
 import { checkCitations, describeProblem, evidenceOf, EVIDENCE_TOOLS, parseCitations, WITHHELD_REPLY, type CitationProblem } from "./citations";
 import { env } from "./env";
-import { timed } from "./ops/meter";
+import { timed, TURN_BUDGET, withinBudget, type TurnBudget } from "./ops/meter";
 import { streamModelTurn, toOpenAIMessages } from "./stream-model";
 import type { Identity } from "./users";
 import type { Route } from "./tiers";
@@ -296,6 +296,11 @@ export function reviewStep(state: GraphState, config: LangGraphRunnableConfig): 
   return { messages: [note] };
 }
 
+// What the doctor gets when a turn reaches its budget before the answer is written. A part
+// answer is never sent: the turn stops and says so (docs/adr/0001-desk-agents.md).
+export const OVER_BUDGET_REPLY =
+  "This question needed more lookups than one answer may use, so I am not sending a part answer. Please ask the medical information team.";
+
 // The safety and stop tiers reply with fixed text and never call the agent.
 export function fixedReply(state: GraphState, text: string): Partial<GraphState> {
   const question = lastHuman(state);
@@ -350,7 +355,10 @@ type Nodes = { router: Node; agent: Node; tools: Node; cite: Node; submit: Node;
 //                 -> safety: fixed reply, report to the safety inbox -> END
 //                 -> stop:   fixed refusal -> END
 // The router may also answer itself (the lesson 10 out-of-scope door), and then the turn ends.
-export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver) {
+// Before each run of the agent the supervisor reads the turn's meter: a turn past its budget of
+// calls or dollars goes to "budget", which replies OVER_BUDGET_REPLY (and still opens a report).
+export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver, budget: TurnBudget = TURN_BUDGET) {
+  const agentIfWithinBudget = async () => ((await withinBudget(budget)) ? "agent" : "budget");
   return new StateGraph(State)
     .addNode("router", nodes.router)
     .addNode("agent", nodes.agent)
@@ -361,6 +369,7 @@ export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver) {
     .addNode("report", nodes.report)
     .addNode("safety", nodes.safety)
     .addNode("stop", nodes.stop)
+    .addNode("budget", (state: GraphState) => fixedReply(state, OVER_BUDGET_REPLY))
     .addEdge(START, "router")
     .addConditionalEdges(
       "router",
@@ -369,16 +378,17 @@ export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver) {
         // No tier means the router failed: stop the turn rather than guess the safest-looking path.
         if (!state.route) throw new Error("The router chose no tier.");
         const { tier } = state.route;
-        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : "agent";
+        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : agentIfWithinBudget();
       },
-      ["agent", "safety", "stop", END]
+      ["agent", "budget", "safety", "stop", END]
     )
     .addConditionalEdges(
       "agent",
       (state) => (last(state, "ai")?.tool_calls.length ? "tools" : "cite"),
       ["tools", "cite"]
     )
-    .addEdge("tools", "agent")
+    .addConditionalEdges("tools", agentIfWithinBudget, ["agent", "budget"])
+    .addConditionalEdges("budget", (state) => (state.route?.report ? "report" : END), ["report", END])
     // Lesson 21: a reviewer only ever sees a draft that passed the citation check.
     // A report runs first whatever the tier, so a draft request (raised to review) never drops it.
     .addConditionalEdges("cite", (state) => (state.route?.report ? "report" : state.route?.tier === "review" ? "submit" : END), ["submit", "report", END])

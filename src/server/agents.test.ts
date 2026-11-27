@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answerSchema, EVIDENCE_GAPS, intakeFactsSchema, VERDICT_REASONS, verdictSchema, WRITING_FAULTS } from "./agents";
+import { DETECT_PROMPT, HARM, NO_HARM } from "./safety/detect";
 import { TENANTS } from "./users";
 
 // The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). No model call: each
 // contract is checked by what it accepts and what it refuses.
 
-const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, use_outside_label: false, asks_for_advice: false, country: null };
+const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, use_outside_label: false, approved_use: null, asks_for_advice: false, country: null };
 
 test("Intake may name only the signed-in tenant's own medicines, other or none", () => {
   for (const tenant of Object.values(TENANTS)) {
@@ -30,4 +31,10 @@ test("a fact the Writer states must carry a non-empty quote", () => {
   const sentence = { text: "Take 10 mg once daily.", kind: "fact", evidence: [{ doc_id: "a", section: "2.1", quote: "" }] };
   assert.equal(answerSchema.safeParse({ outcome: "answered", sentences: [sentence] }).success, false);
   assert.equal(answerSchema.safeParse({ outcome: "guessed", sentences: [] }).success, false);
+});
+
+test("Intake's harm_reported and the Safety agent's harm are asked the same question", () => {
+  const harm = intakeFactsSchema(["CardioNex"]).shape.harm_reported.description ?? "";
+  assert.ok(harm.includes(HARM) && harm.includes(NO_HARM));
+  assert.ok(DETECT_PROMPT.includes(HARM) && DETECT_PROMPT.includes(NO_HARM));
 });

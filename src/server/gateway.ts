@@ -57,7 +57,7 @@ export const EMBEDDING_DIMENSIONS = 1536;
 // The most a stage that gives a short answer may write. A cap only stops a runaway answer; each is
 // several times what a good answer needs (30 grades and a best list are about 150 tokens). They
 // sit here, beside the one door, so a reader sees every cap together.
-export const OUTPUT_CAP = { router: 800, rewrite: 400, grade: 1500, judge: 300, claims: 3000 } as const;
+export const OUTPUT_CAP = { intake: 800, rewrite: 400, grade: 1500, judge: 300, claims: 3000 } as const;
 
 // The model for those short stages. It defaults to the chat model; STAGE_MODEL picks a faster one.
 export const STAGE_MODEL = process.env.STAGE_MODEL ?? env.openaiModel;
@@ -71,7 +71,7 @@ export const STAGE_MODEL = process.env.STAGE_MODEL ?? env.openaiModel;
 // claims passed the code checks (9 of 15 against 8 of 14). Once each table row and list item was its
 // own sentence, none and low effort both passed 20 of 21 cited gold answers (27 Nov 2026), so the
 // faster setting stays.
-export const STAGE_EFFORT: Record<keyof typeof OUTPUT_CAP, "none" | "low"> = { router: "low", rewrite: "low", grade: "low", judge: "low", claims: "none" };
+export const STAGE_EFFORT: Record<keyof typeof OUTPUT_CAP, "none" | "low"> = { intake: "low", rewrite: "low", grade: "low", judge: "low", claims: "none" };
 export const shortStage = (stage: keyof typeof OUTPUT_CAP) => ({ model: STAGE_MODEL, max_tokens: OUTPUT_CAP[stage], ...({ reasoning: { effort: STAGE_EFFORT[stage] } } as object) });
 
 export async function embed(texts: string[]): Promise<number[][]> {
