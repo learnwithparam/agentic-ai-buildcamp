@@ -31,7 +31,7 @@ export function quoteIsVerbatim(quote: string, text: string): boolean {
   const parts = quote.split(ELISION).map(fold);
   // A table row's sentence carries its column names (sentencesOf), so a quote may be the text as
   // written or as code cut it into sentences.
-  const written = [fold(text), fold(sentencesOf(text).join("\n"))];
+  const written = [fold(text), ...sentencesOf(text).map(fold)];
   return parts.every((part) => part !== "") && parts.every((part) => written.some((body) => body.includes(part)));
 }
 
@@ -113,7 +113,7 @@ export const checkedSentences = (answer: Answer): CheckedSentence[] =>
 // and the judge reads it against the whole pack. A letter line states no fact, so it may give only
 // the doctor's numbers; the judge still reads it, so a fact slipped into it is caught.
 export function checkSentence(sentence: CheckedSentence, pack: EvidencePack, context: VerifyContext): VerdictReason | null {
-  const known = (quoted: Set<number>) => (numbersIn(sentence.text).some((n) => !quoted.has(n) && !context.given.has(n)) ? "number_not_in_quote" : null);
+  const known = (quoted: Set<number>, text = sentence.text) => (numbersIn(text).some((n) => !quoted.has(n) && !context.given.has(n)) ? "number_not_in_quote" : null);
   if (sentence.kind === "letter") return known(new Set());
   if (sentence.kind !== "fact") return known(new Set(pack.flatMap((item) => numbersIn(item.text))));
   if (!sentence.evidence.length) return "not_in_source";
@@ -122,9 +122,18 @@ export function checkSentence(sentence: CheckedSentence, pack: EvidencePack, con
     if (reason) return reason;
   }
   // An item's effective date is in its header, which the Writer and the judge both read, so a
-  // sentence may give the date of an item it cites.
-  const dated = (ref: Ref) => pack.find((item) => item.doc_id === ref.doc_id && item.section === ref.section)?.effective_date ?? "";
-  return known(new Set(sentence.evidence.flatMap((ref) => [...numbersIn(ref.quote), ...numbersIn(dated(ref))])));
+  // sentence may give the date of an item it cites, written whole. Its parts never pass alone.
+  const dates = sentence.evidence.map((ref) => pack.find((item) => item.doc_id === ref.doc_id && item.section === ref.section)?.effective_date ?? "");
+  const rest = dates.flatMap(writtenDates).reduce((text, date) => text.split(date).join(" "), sentence.text);
+  return known(new Set(sentence.evidence.flatMap((ref) => numbersIn(ref.quote))), rest);
+}
+
+// The ways a sentence may write an ISO date: as given, "March 1, 2027" and "1 March 2027".
+function writtenDates(iso: string): string[] {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return [];
+  const name = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  return [iso, `${name} ${day}, ${year}`, `${day} ${name} ${year}`];
 }
 
 // --- The support judge: one call for every sentence of one answer.

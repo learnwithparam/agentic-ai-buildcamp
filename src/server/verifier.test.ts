@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { packOf } from "../../scripts/citations-eval";
 import type { Answer } from "./agents";
 import { TODAY } from "./labels";
-import { checkSentence, judgeMessage, passed, quoteFrom, quoteIsVerbatim, readVerdict, sentencesOf, verify, type JudgedSentence, type SupportJudge, type VerifyContext } from "./verifier";
+import { checkSentence, judgeMessage, numbersIn, passed, quoteFrom, quoteIsVerbatim, readVerdict, sentencesOf, verify, type JudgedSentence, type SupportJudge, type VerifyContext } from "./verifier";
 
 // The Verifier's code checks and its rule for the judge's reply, on real label sections. The judge
 // here is a plain function that says what a test tells it to: no model.
@@ -144,4 +144,30 @@ test("a fact may give the effective date of the item it cites, and no other item
   const cites = (text: string) => fact(text, { doc_id: "cardionex-uspi-v2", section: "2.3", quote });
   assert.equal(checkSentence(cites(`In force since ${us[0]!.effective_date}, take it once daily.`), us, usa), null);
   assert.equal(checkSentence(cites(`In force since ${us[1]!.effective_date}, take it once daily.`), us, usa), "number_not_in_quote");
+});
+
+// 27 Nov 2026 security review: the parts of a cited item's date were allowed one by one, so a
+// "3" or a "1" anywhere in the sentence passed when the date was 2026-03-01. A date passes only
+// when the sentence writes the whole date.
+test("only the whole effective date passes, never its parts as other numbers", () => {
+  const us = packOf([{ doc_id: "cardionex-uspi-v2", section: "2.3" }], TODAY);
+  const quote = sentencesOf(us[0]!.text)[0]!;
+  const usa = { ...japan, country: "US" };
+  const cites = (text: string) => fact(text, { doc_id: "cardionex-uspi-v2", section: "2.3", quote });
+  const [year, month, day] = us[0]!.effective_date.split("-").map(Number) as [number, number, number];
+  const named = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  assert.equal(checkSentence(cites(`In force since ${named}, take it once daily.`), us, usa), null, named);
+  const stray = [month, day, year].find((n) => !numbersIn(quote).includes(n) && !usa.given.has(n));
+  assert.ok(stray !== undefined, "the date has a part the quote lacks");
+  assert.equal(checkSentence(cites(`Take ${stray} tablets once daily.`), us, usa), "number_not_in_quote");
+});
+
+// The same review: a quote was matched against the cut sentences joined into one text, so it
+// could run from the end of one table row into the next and pair a dose with another row's
+// population. A quote part must sit in the text as written or inside one cut sentence.
+test("a quote cannot run across two cut sentences that are not adjacent in the text", () => {
+  const table = "| Population | Dose |\n|---|---|\n| Adults | 10mg |\n| Children | 5mg |";
+  const cut = sentencesOf(table);
+  assert.ok(quoteIsVerbatim(cut[0]!, table));
+  assert.ok(!quoteIsVerbatim(`${cut[0]} ${cut[1]!.split(";")[0]}`, table), cut.join(" / "));
 });
