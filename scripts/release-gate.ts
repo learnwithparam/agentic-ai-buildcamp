@@ -82,16 +82,33 @@ export function assertReleasable<T extends { itemResults: unknown[]; runEvaluati
 
 type Experiment = Awaited<ReturnType<typeof startExperiment>>;
 
+const caseIdOfRow = (row: unknown) => (row as { item?: { metadata?: { caseId?: string } } }).item?.metadata?.caseId ?? "";
+
+// A request that times out makes the SDK skip its item (27 Nov 2026: 21 of 22 ran, all passed, red).
+// A skipped case never ran, so it runs once more, and the pass rate is scored over both runs. A
+// case that ran and failed is never rerun: that would be picking a lucky run. Still missing after
+// the rerun, it stays missing, and assertReleasable is red.
+export async function withSkippedRerun<T extends { itemResults: unknown[] }>(first: T, rerun: (ids: string[]) => Promise<{ itemResults: unknown[] }>) {
+  const ran = new Set(first.itemResults.map(caseIdOfRow));
+  const skipped = RELEASE_CASES.filter((id) => !ran.has(id));
+  const again = skipped.length ? (await rerun(skipped)).itemResults.filter((row) => skipped.includes(caseIdOfRow(row))) : [];
+  if (skipped.length) console.log(`Release gate: ${skipped.join(", ")} did not run (a request failed), so ${skipped.length === 1 ? "it runs" : "they run"} once more; ${again.length} came back.`);
+  const itemResults = [...first.itemResults, ...again];
+  return { ...first, itemResults, runEvaluations: [await releasePassRate({ itemResults: itemResults as never })].flat() as Evaluation[] };
+}
+
 // The release cases on one prompt version, scored with the release run evaluator.
-export function runReleaseCases(experiment: Experiment, prompt: { name: string; version: number }, label: string) {
-  return experiment.run({
-    items: experiment.itemsFor(RELEASE_CASES),
-    name: "Release gate",
-    runName: `release-gate-${label}-v${prompt.version}-${new Date().toISOString()}`,
-    description: `The release cases on prompt version ${prompt.version} (label ${label})`,
-    metadata: { promptName: prompt.name, promptVersion: prompt.version, promptLabel: label },
-    runEvaluators: [releasePassRate]
-  });
+export async function runReleaseCases(experiment: Experiment, prompt: { name: string; version: number }, label: string) {
+  const runOn = (ids: string[], suffix = "") =>
+    experiment.run({
+      items: experiment.itemsFor(ids),
+      name: "Release gate",
+      runName: `release-gate-${label}-v${prompt.version}-${new Date().toISOString()}${suffix}`,
+      description: `The release cases on prompt version ${prompt.version} (label ${label})${suffix ? ", the cases a failed request skipped" : ""}`,
+      metadata: { promptName: prompt.name, promptVersion: prompt.version, promptLabel: label },
+      runEvaluators: [releasePassRate]
+    });
+  return withSkippedRerun(await runOn(RELEASE_CASES), (ids) => runOn(ids, "-skipped"));
 }
 
 function changedFiles(stdin: string) {

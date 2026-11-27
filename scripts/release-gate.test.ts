@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { RegressionError, type Evaluation } from "@langfuse/client";
 import { loadAllCases } from "./hcp-cases";
-import { assertReleasable, gatedFiles, METRIC, pushedRanges, RELEASE_CASES, releasePassRate } from "./release-gate";
+import { assertReleasable, gatedFiles, METRIC, pushedRanges, RELEASE_CASES, releasePassRate, withSkippedRerun } from "./release-gate";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const ZERO = "0".repeat(40);
@@ -56,6 +56,26 @@ test("a gate that ran fewer cases, or none, or lost its score, is red", async ()
   // A case whose evaluator threw has no score: it fails, it does not pass.
   const lost = await run([...RELEASE_CASES.slice(1).map((id) => row(id, true)), { ...row(RELEASE_CASES[0]!, true), evaluations: [] }]);
   assert.throws(() => assertReleasable(lost), RegressionError);
+});
+
+// 27 Nov 2026: a Langfuse request timed out, the SDK skipped one item, and a gate where all 21 cases
+// that ran passed was red. A case that never ran runs once more; a case that ran and failed never does.
+test("a case the SDK skipped runs once more, and a case that failed is never rerun", async () => {
+  const [skipped, failing] = [RELEASE_CASES[0]!, RELEASE_CASES[1]!];
+  const asked: string[][] = [];
+  const first = { itemResults: RELEASE_CASES.filter((id) => id !== skipped).map((id) => row(id, id !== failing)) };
+  const merged = await withSkippedRerun(first, async (ids) => (asked.push(ids), { itemResults: ids.map((id) => row(id, true)) }));
+  assert.deepEqual(asked, [[skipped]]);
+  assert.equal(merged.itemResults.length, RELEASE_CASES.length);
+  assert.equal(merged.runEvaluations[0]?.comment, `Failed: ${failing}`);
+  assert.throws(() => assertReleasable(merged), RegressionError);
+  // Skipped twice is still missing, so still red; nothing skipped asks for nothing.
+  const twice = await withSkippedRerun(first, async () => ({ itemResults: [] }));
+  assert.throws(() => assertReleasable(twice), /only 21 of 22|only \d+ of \d+ release cases ran/);
+  const all = { itemResults: RELEASE_CASES.map((id) => row(id, true)) };
+  const none: string[][] = [];
+  await withSkippedRerun(all, async (ids) => (none.push(ids), { itemResults: [] }));
+  assert.deepEqual(none, []);
 });
 
 test("a push is gated only when it changes an agent, the runner or the dataset", () => {
