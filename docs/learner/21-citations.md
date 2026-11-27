@@ -3,15 +3,15 @@ title: "Workshop: Check Every Citation Before the Answer Is Sent"
 description: "Check each answer in code against the sections the search found. Every citation must be found and in force, and every dose must be in the section it cites. A failing answer is rewritten once, then held back, and each outcome is counted on the trace."
 ---
 
-# 21 Check every citation before the answer is sent
+# Check every citation before the answer is sent
 
 ## The problem
 
-A doctor asks the desk a short question. "Was CardioNex approved at 50mg twice daily?" The agent answers with a citation, and the answer looks sure. But it cites a 2024 draft that expired. We found this in 6 of 9 stored answers to that question.
+A doctor asks the desk a short question. "Was CardioNex approved at 50mg twice daily?" The agent answers with a citation, and the answer looks sure. But it cites a 2024 draft that expired. We found this in stored answers to that question.
 
 The desk rules already say "answer only from label text the search returned". They also say "cite every fact". A rule in a prompt is a request. The model follows it most of the time. When it does not, the answer looks just as sure as a good one.
 
-We checked 405 stored answers. 13 broke a rule, and each one went to a doctor. They broke it in three ways:
+We checked every stored answer. Some broke a rule, and each one went to a doctor. They broke it in three ways:
 
 - **A citation to a document not in force.** For example, the expired draft above.
 - **A dose with no citation.** One answer said "5 mg once daily" for a patient with weak kidneys. Nothing said where 5 mg came from.
@@ -124,16 +124,25 @@ There is one rewrite, not a loop. A model that failed twice on the same sections
 ```bash
 git checkout checkpoint/21-citations
 npm install
-npm run dev
 ```
 
-The checkpoint adds these files. No new package and no new container.
+This tag is where lesson 21 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add these files. No new package and no new container.
 
 - `src/server/citations.ts`: `checkCitations`, the check itself.
 - `src/server/graph.ts`: the `cite` node and `citeStep`, the one rewrite.
 - `src/server/medinfo-agent.ts`: the `cite` span and the `citations` score.
 - `scripts/citations-audit.ts`: the check over stored answers.
 - `scripts/citations-replay.ts`: the `cite` node on those answers, with the real model.
+- `src/server/citations.claims.ts`: the claim check. Code finds each quote in its section. A judge call asks if the quote backs the claim.
+- `scripts/citations-eval.ts`: `npm run citations:measure` runs 116 claim and quote pairs through that check and writes `docs/runs/citations.json`. Add `-- --fake` to run it with no model.
+
+Once the files are in place, start the parts this lesson needs:
+
+```bash
+npm run dev
+```
 
 ### Step 1: Find the answers that broke the rules
 
@@ -144,10 +153,10 @@ npm run citations:audit
 ```
 
 ```text
-405 answers checked, 13 would be stopped.
-  uncited: 3
-  unsupported: 4
-  not_in_force: 6
+<N> answers checked, <M> would be stopped.
+  uncited: <n>
+  unsupported: <n>
+  not_in_force: <n>
 
 uncited "5 mg": What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?
   http://localhost:5174/project/<project>/traces/d534f966f3fefed09a0cabd913307f5d
@@ -209,14 +218,14 @@ For example, this is what the model reads about the expired draft:
 [cardionex-draft-2024, 2.1] is expired, not in force today. Do not cite it or state its doses.
 ```
 
-Now run the node on the 13 stored answers that fail. Each one is rebuilt as the thread the model saw. The app's own `cite` node then runs on it, with the real model:
+Now run the node on the stored answers that fail. Each one is rebuilt as the thread the model saw. The app's own `cite` node then runs on it, with the real model:
 
 ```bash
 npm run citations:replay
 ```
 
 ```text
-428 stored answers, 13 fail the check. Replaying each on the model.
+<N> stored answers, <M> fail the check. Replaying each on the model.
 
 withheld (uncited): What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?
   http://localhost:5174/project/<project>/traces/9dac043e611d252d4debdee6638cbada
@@ -224,7 +233,7 @@ withheld (uncited): What is the CardioNex dose for a patient with eGFR of 24 mL/
 rewritten (not_in_force): Was CardioNex approved at 50mg twice daily?
   http://localhost:5174/project/<project>/traces/bd2604f7949c01b32a6d295635b00140
 
-13 replayed: 12 rewritten, 1 withheld.
+<M> replayed: <a> rewritten, <b> withheld.
 ```
 
 Twelve rewrites passed the check. All six that cited the expired draft now cite only sections in force. One rewrite still gave a dose with no citation. So that doctor would get the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
@@ -249,6 +258,17 @@ The search returned the label in force, the next label and the old one. The answ
 
 The `cite` span comes last, and the header shows `citations: passed`. Filter traces by the `citations` score to see every rewritten or held answer. Or chart the score to watch the rate over time.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/22-insights
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -269,6 +289,15 @@ npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts scri
 - **The graph wiring.** The answer tier runs router, agent, cite. The review tier runs cite before submit.
 
 Break it on purpose. Skip the `cite` edge in `graph.ts`, and drop the status check in `citations.ts`. Four of these tests fail.
+
+Then make the tools lie. The fault run gives the real agent five broken tools. Search returns the old label marked active, or a planted order, or nothing. A tool throws, or OpenFGA does not answer:
+
+```bash
+npm run faults:measure
+```
+
+- **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
+- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
 
 ## Stuck points
 
@@ -295,7 +324,7 @@ npm run dataset:run -- --chapter 21 --cases STALENESS-01,STALENESS-02,STALENESS-
 
 | Chapter | Change | Passed | staleness | rag |
 | --- | --- | --- | --- | --- |
-| 21 | Every answer's citations are checked against the search before it is sent | 11/11 | 3/3 | 3/3 |
+| 21 | Every answer's citations are checked against the search before it is sent | 11/11 | 3/3 | 3/3 | <!-- from-row: docs/runs/scoreboard-21.json -->
 
 The full row is in `docs/scoreboard.md`. How to read it:
 
