@@ -1,5 +1,5 @@
 // Lesson 21. npm run citations:measure: how well the claim check finds a claim the label does not
-// support, on the 116 claim and quote pairs in data/hcp/gold/claims.jsonl.
+// support, on the claim and quote pairs in data/hcp/gold/claims.jsonl.
 //
 // Each row is a claim, the quote that is offered for it, and a label: supported, or one way it can
 // be wrong (unsupported, wrong_number, wrong_version, wrong_country, fabricated_quote). A row is

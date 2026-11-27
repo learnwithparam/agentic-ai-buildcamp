@@ -3,33 +3,33 @@
     "citations.hallucination_precision": 1,
     "citations.hallucination_recall": 1,
     "citations.quote_verbatim_rate": 1,
-    "citations.true_answer_pass_rate": 0.983
+    "citations.true_answer_pass_rate": 0.967
   },
-  "commit": "e75b0895",
-  "at": "2026-11-27T03:16:12.040Z",
-  "rows": 116,
+  "commit": "d5299f24",
+  "at": "2026-11-27T08:40:12.706Z",
+  "rows": 120,
   "judge": "gateway model",
-  "judge_agreement": 0.897,
+  "judge_agreement": 0.867,
   "judge_by_label": {
     "fabricated_quote": {
       "rows": 18,
       "flagged": 18,
       "flagged_by_code": 18,
-      "judge_agrees": 18,
-      "judge_agreement": 1
+      "judge_agrees": 14,
+      "judge_agreement": 0.778
     },
     "supported": {
-      "rows": 45,
+      "rows": 47,
       "flagged": 0,
       "flagged_by_code": 0,
-      "judge_agrees": 45,
+      "judge_agrees": 47,
       "judge_agreement": 1
     },
     "unsupported": {
-      "rows": 17,
-      "flagged": 17,
+      "rows": 19,
+      "flagged": 19,
       "flagged_by_code": 1,
-      "judge_agrees": 17,
+      "judge_agrees": 19,
       "judge_agreement": 1
     },
     "wrong_country": {
@@ -60,9 +60,15 @@
     "listings": 60,
     "stopped": [
       {
-        "caseId": "ROUTING-07",
+        "caseId": "POSITIVE-01",
         "problems": [
-          "The claim \"In the US, CardioNex starts at 20 mg once daily in adults with HFrEF.\" cites [cardionex-uspi-v2, 2.2] but the quote does not support the claim. Quote the section word for word, or leave the claim out."
+          "The claim \"Clarithromycin is a strong CYP3A4 inhibitor.\" cites [cardionex-uspi-v2, 2.2] but the quote is not in that section's text. Quote the section word for word, or leave the claim out."
+        ]
+      },
+      {
+        "caseId": "COUNTRY-02",
+        "problems": [
+          "The claim \"For standard adult HFrEF patients with eGFR ≥ 30 mL/min, raise CardioNex to 20 mg once daily after 8 weeks.\" cites [cardionex-jp-label, 2.2] but a number in the claim is not in the quote. Quote the section word for word, or leave the claim out."
         ]
       }
     ]
