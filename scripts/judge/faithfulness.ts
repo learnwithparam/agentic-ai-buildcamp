@@ -19,9 +19,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { observeOpenAI } from "@langfuse/openai";
+import OpenAI from "openai";
 import { env } from "../../src/server/env";
-import { modelClient } from "../../src/server/gateway";
 
 export const SCORE_NAME = "faithfulness";
 
@@ -65,7 +64,7 @@ export function renderRubric(conversation: Message[], answer: string) {
 }
 
 export async function judgeFaithfulness(conversation: Message[], answer: string): Promise<Verdict> {
-  const openai = observeOpenAI(modelClient(), { generationName: "faithfulness-judge" });
+  const openai = new OpenAI({ apiKey: env.openaiApiKey });
   const response = await openai.chat.completions.create({
     model: env.openaiModel,
     response_format: { type: "json_object" },

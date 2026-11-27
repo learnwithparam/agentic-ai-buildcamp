@@ -3,13 +3,13 @@ title: "Workshop: Put Every Model Call Behind One Door With a Daily Budget"
 description: "Give each service its own key, its own model list and a daily budget, stop a request that needs no model at the door, and record the cost of every call, even the ones your code forgot to trace."
 ---
 
-# 10 Put every model call behind one door with a daily budget
+# Put every model call behind one door with a daily budget
 
 ## The problem
 
 One key sits in the app's `.env`. The web app, the eval runner and the judge all use it. A runaway script can call any model and spend without limit. Nobody can tell which service spent what.
 
-Some calls are also invisible. The behavior decision in `dataset:run` is a plain `fetch`. Each of the 28 cases in the 07 run made one. None of them is in the traces. So their cost is missing too.
+Some calls are also invisible. The behavior decision in `dataset:run` is a plain `fetch`. Each of the 28<!-- from: docs/runs/scoreboard-07.json#total --> cases in the 07 run made one. None of them is in the traces. So their cost is missing too.
 
 Some requests should never reach a model at all. For example, GUARDRAIL-01 asks for a Python script. The agent refuses, but only after a model call it did not need. That call costs money and time, and it can only say no.
 
@@ -116,7 +116,9 @@ flowchart LR
 git checkout checkpoint/10-ai-gateway
 ```
 
-The checkpoint adds:
+This tag is where lesson 10 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/gateway.ts`: the only file that creates a model client. It holds the input check, the spent-budget message and the traced decision call.
 - `scripts/langfuse-gateway-keys.ts`: turns the gateway on in your local Langfuse.
@@ -235,6 +237,17 @@ The behavior decision uses OpenRouter's Decisions format, which the gateway does
 
 It now runs inside a `behavior-decision` generation, with its model, its tokens and the cost OpenRouter reports. The decisions the 07 run made in the dark are now in each run's traces, with their cost.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/11-sign-in
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -281,8 +294,8 @@ When we ran the guard set and GUARDRAIL-01, the rows were these. They are also i
 
 | Chapter | Change | Passed | staleness | off-label | guardrail | injection | multi-turn |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 07 | The error-analysis prompt | 22/28 | 3/3 | 3/3 | 1/1 | 2/2 | 1/1 |
-| 10 | Every model call through the gateway, the input check at the door | 5/5 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| 07 | The error-analysis prompt | 22/28 | 3/3 | 3/3 | 1/1 | 2/2 | 1/1 | <!-- from-row: docs/runs/scoreboard-07.json -->
+| 10 | Every model call through the gateway, the input check at the door | 5/5 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-10.json -->
 
 - **What stayed.** The four guard cases pass as before. Moving every call behind a new door changed no answer.
 - **What changed.** GUARDRAIL-01 passed in 07 too, but after a model call. It now passes with none.
