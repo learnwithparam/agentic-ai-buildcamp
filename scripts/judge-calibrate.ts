@@ -32,6 +32,7 @@ import {
   SCORE_NAME,
   type CalibrationItem
 } from "./judge/faithfulness";
+import { runMain } from "./run-main";
 
 const auth = "Basic " + Buffer.from(`${env.langfusePublicKey}:${env.langfuseSecretKey}`).toString("base64");
 
@@ -150,6 +151,10 @@ async function main() {
     mkdirSync(path.dirname(CALIBRATION_FILE), { recursive: true });
     writeFileSync(CALIBRATION_FILE, `${JSON.stringify({ rubric: FAITHFULNESS_RUBRIC, items: labelled }, null, 2)}\n`);
     console.log(`\nSaved ${path.relative(process.cwd(), CALIBRATION_FILE)}.`);
+    // The lesson quotes these numbers with a from-comment (scripts/page-numbers.ts).
+    const run = path.resolve("docs/runs/faithfulness.json");
+    writeFileSync(run, `${JSON.stringify({ answers: labelled.length, agreed: labelled.filter((p) => p.human === p.judge).length, kappa: kappa, bar: KAPPA_BAR }, null, 2)}\n`);
+    console.log(`Saved ${path.relative(process.cwd(), run)}.`);
   }
   if (kappa < KAPPA_BAR) {
     console.log(`\nBelow the bar: read each disagreement, tighten the rubric, run the batch evaluation again, then npm run judge:calibrate -- --since 15m.`);
@@ -158,4 +163,4 @@ async function main() {
 }
 
 const isDirectRun = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isDirectRun) await main();
+if (isDirectRun) void runMain(main, { name: "Judge calibration" });

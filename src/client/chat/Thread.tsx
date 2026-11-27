@@ -1,7 +1,13 @@
 import { AuiIf, ComposerPrimitive, MessagePrimitive, ThreadPrimitive } from "@assistant-ui/react";
 import { useLangGraphInterruptState, useLangGraphSendCommand } from "@assistant-ui/react-langgraph";
-import { SUGGESTIONS } from "./suggestions";
 import { DeskRulesCard, MarkdownText, OtherToolCard, SearchLabelsCard, Thinking } from "./parts";
+
+// Questions a doctor might ask. Each one shows a different part of the agent.
+const SUGGESTIONS = [
+  "What is the CardioNex dose for a US patient with eGFR 24 who is not on dialysis?",
+  "Draft a reply to Dr. Lee in Germany: what CardioNex dose fits a patient with eGFR 24?",
+  "What is the approved use of CardioNex in Japan?"
+];
 
 function UserMessage() {
   return (
@@ -57,17 +63,17 @@ function ApprovalCard() {
   );
 }
 
-export function Thread({ tenantId, medicines }: { tenantId: string; medicines: string[] }) {
+export function Thread() {
   return (
     <ThreadPrimitive.Root className="thread">
       <ThreadPrimitive.Viewport className="viewport">
         <div className="column">
           <AuiIf condition={(state) => state.thread.isEmpty}>
             <div className="empty">
-              <h1>Ask about {medicines.join(" or ")}</h1>
+              <h1>Ask about CardioNex</h1>
               <p>Answers come from the approved labels, with a citation for every fact.</p>
               <div className="suggestions">
-                {(SUGGESTIONS[tenantId] ?? []).map((prompt) => (
+                {SUGGESTIONS.map((prompt) => (
                   <ThreadPrimitive.Suggestion key={prompt} prompt={prompt} send asChild>
                     <button type="button" className="suggestion">
                       {prompt}
