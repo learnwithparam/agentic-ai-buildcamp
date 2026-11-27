@@ -71,6 +71,7 @@ From the terminal:
 ```bash
 npm run demo:check                                  # the demo chats, through the real sign-in and model
 npm run ae:measure                                  # adverse event recall, criteria and coding, into docs/runs/ae.json
+npm run intake:measure                              # the tier Intake and tierOf pick, per case, into docs/runs/intake.json
 npm run medinfo -- ask "What is the CardioNex dose for eGFR 24?"   # after npm run medinfo -- login (lesson 19)
 docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo -c "select count(*) from label_chunks"
 ```

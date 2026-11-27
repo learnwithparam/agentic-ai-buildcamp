@@ -17,8 +17,9 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 1 | [ae.json](runs/ae.json) |
 | Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.968 | [ae.json](runs/ae.json) |
 | Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.972 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.881 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.861 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
+| Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
 | Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
 | Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
 | Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
