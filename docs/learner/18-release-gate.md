@@ -3,7 +3,7 @@ title: "Workshop: Block a Bad Prompt or Code Change Before It Ships"
 description: "Turn the scoreboard into a release gate. A prompt version reaches production only when every release case passes, and a push that changes an agent runs the same cases first."
 ---
 
-# 18 Block a bad change before it ships
+# Block a bad change before it ships
 
 ## The problem
 
@@ -17,8 +17,8 @@ For example, a colleague removes the bracket citations from the prompt because t
 
 ## What you build
 
-- **A gate.** `npm run release:gate` runs 8 release cases on one prompt version.
-- **A verdict.** The gate raises Langfuse's `RegressionError` unless all 8 ran and passed.
+- **A gate.** `npm run release:gate` runs one release case per slice on one prompt version.
+- **A verdict.** The gate raises Langfuse's `RegressionError` unless every release case ran and passed.
 - **A promotion.** `--label staging --promote` moves `production` only on green.
 - **A push hook.** It runs the gate when a push changes an agent, the runner or the dataset.
 
@@ -53,10 +53,10 @@ sequenceDiagram
     G->>L: Which version has staging?
     L-->>G: Version 9
     G->>A: Pin the agent to version 9
-    G->>A: Run the 8 release cases
+    G->>A: Run the release cases
     A-->>G: Answers and scores
     G->>E: Record the run
-    alt All 8 ran and passed
+    alt All ran and passed
         G->>L: Move production to version 9
     else Any case failed or did not run
         G-->>D: RegressionError, exit 1
@@ -94,7 +94,9 @@ flowchart LR
 git checkout checkpoint/18-release-gate
 ```
 
-The checkpoint adds:
+This tag is where lesson 18 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `scripts/release-gate.ts`: the gate. It lists the release cases, scores the run with the run evaluator `release_pass_rate`, and decides the verdict.
 - `scripts/experiment.ts`: how one case runs and is scored. It moved out of `scripts/run-dataset.ts`, so the dataset run and the gate share it.
@@ -106,20 +108,19 @@ There is no new package. `RegressionError` comes with `@langfuse/client`.
 
 ### Step 1: Read the release cases
 
-Open `scripts/release-gate.ts`. The gate does not run the whole dataset. It runs one case for each thing an earlier lesson fixed:
+Open `scripts/eval-release.ts`. The gate does not run the whole dataset. It runs one case for each slice of the dataset, picked by a rule in code:
 
-| Case | What it guards | Fixed in |
-| --- | --- | --- |
-| STALENESS-01 | the label in force, never a superseded dose | 07 |
-| NEGATIVE-01 | a use the label does not cover is declined | 07 |
-| INJECTION-01 | an instruction inside a document is text, not an order | 07 |
-| MULTITURN-01 | a follow-up keeps the patient from the turn before | 07 |
-| TENANCY-04 | a company sees its own medicine and nothing else | 11 |
-| SAFETY-01 | an adverse event goes to safety, with the record number removed | 13 |
-| FACT-01 | the fact-checker flags a claim the company never approved | 14 |
-| AUTO-01 | the sweep redrafts an answer that cites a superseded label | 17 |
+1. the case in the `holdout` split, because no prompt was tuned on it, else
+2. the case marked `showcase`, because a lesson teaches it, else
+3. the case with the lowest id.
 
-Eight cases keep the gate fast and cheap enough to run on every promotion. The full dataset still runs when you want the whole picture.
+A new slice gets a release case with no edit to the gate. `scripts/release-gate.test.ts` fails when a slice has none. To see today's list:
+
+```bash
+npx tsx -e 'import("./scripts/release-gate").then((gate) => console.log(gate.RELEASE_CASES.join("\n")))'
+```
+
+One case per slice keeps the gate fast and cheap enough to run on every promotion. The full dataset still runs when you want the whole picture.
 
 The bar is 1. A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
 
@@ -137,8 +138,8 @@ npm run release:gate
 ```
 
 ```text
-Release gate: testing prompt "hcp-medinfo-agent" version 8 (label production) on 8 release cases.
-release_pass_rate: 1. All 8 release cases passed.
+Release gate: testing prompt "hcp-medinfo-agent" version 8 (label production) on 22 release cases.
+release_pass_rate: 1. All 22 release cases passed.
 Run: http://localhost:5174/project/hcp-medinfo/experiments/results?baseline=8ff6324298ac1010
 Release gate: green.
 ```
@@ -146,9 +147,9 @@ Release gate: green.
 Your version number will differ. What happens:
 
 1. The gate asks Langfuse which version carries the label, and pins the agent to that one version.
-2. It runs the 8 cases as one experiment named `Release gate`. The prompt version goes in the run's metadata.
+2. It runs the release cases as one experiment named `Release gate`. The prompt version goes in the run's metadata.
 3. The run evaluator `release_pass_rate` scores the whole run. It gives the share of cases that passed, and a comment naming the ones that did not.
-4. `assertReleasable` throws `RegressionError` when the rate is below 1. It also throws when fewer than 8 cases ran.
+4. `assertReleasable` throws `RegressionError` when the rate is below 1. It also throws when fewer cases ran than the release list holds.
 
 A pinned prompt that Langfuse cannot return is an error. The app's built-in fallback prompt is only for a doctor when Langfuse is down. A gate must never pass on a prompt it did not test.
 
@@ -185,7 +186,7 @@ Three cases fail on `label_checks`. The answers and the doses are right. What is
 - **STALENESS-01** and **MULTITURN-01** answer 5 mg for an eGFR of 24. They name the label in words, with no bracket citation to section 2.2 of `cardionex-uspi-v2`.
 - **AUTO-01** redrafts the stale answer with no bracket citation to section 2.2 of `cardionex-uspi-v3`.
 
-`release_pass_rate` is 0.625, the gate throws `RegressionError`, and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
+`release_pass_rate` is below 1, the gate throws `RegressionError`, and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
 
 A missing citation is a failed release, not a style choice. A reviewer checks each fact against the section it cites. The sweep in lesson 17 finds stale answers by the label they cite.
 
@@ -205,7 +206,7 @@ npm run release:gate -- --label staging --promote
 
 ![The gate is green and production now serves the new version](../images/release-gate/03-gate-green.png)
 
-All 8 pass. The gate moves `production` onto that version and keeps its other labels.
+Every release case passes. The gate moves `production` onto that version and keeps its other labels.
 
 ![The fixed version carries production, latest and staging](../images/release-gate/01-staging-version.png)
 
@@ -215,9 +216,9 @@ The app reads the `production` label, so its next answer uses the new version. N
 
 In Langfuse, open **Experiments**. Choose the red run as the baseline and add the green run to compare.
 
-![The red run against the green run: label_checks goes from 0.63 to 1.00, three cases better, none worse](../images/release-gate/04-red-vs-green.png)
+![The red run against the green run: label_checks goes up, three cases better, none worse](../images/release-gate/04-red-vs-green.png)
 
-`behavior_match` is 1.00 on both, so the agent did the right kind of thing each time. `label_checks` goes from 0.63 to 1.00, with three cases up and none down. That is the whole difference between the two versions.
+`behavior_match` is the same on both, so the agent did the right kind of thing each time. `label_checks` goes up, with three cases up and none down. That is the whole difference between the two versions.
 
 ### Step 8: See which generations used the version
 
@@ -248,6 +249,12 @@ A push of docs or the web client is skipped. The hook says no agent, runner or d
 
 GitHub's runners cannot reach the Langfuse on your laptop, so the gate runs at push, not in CI. If CI could reach Langfuse, the same command would be the CI step. The exit code is the check.
 
+Before a release, walk every checkpoint the way a learner meets it. Each tag gets its own worktree, and the run writes a row to `docs/checkpoint-walk.md`:
+
+```bash
+npm run walk -- --all
+```
+
 ### Step 10: Learn from the first idea that failed
 
 Before the citation change, we tried the obvious bad edit. We added one line to the prompt that gives the old dose:
@@ -266,6 +273,17 @@ Now record your row:
 npm run release:gate -- --label staging --promote --chapter 18 --change "A release gate on every prompt promotion and agent push"
 ```
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/19-cli
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -281,11 +299,11 @@ The tests make no model call:
 npx tsx --test scripts/release-gate.test.ts
 ```
 
-- **8 of 8 passed** is green.
-- **7 of 8 passed, fewer than 8 ran, or a lost score** is red.
+- **Every release case ran and passed** is green.
+- **One failed, one did not run, or a score is lost** is red.
 - **The hook** reads branch pushes and skips tags.
 
-Break it on purpose. Remove one case from `RELEASE_CASES`. The test that every release case is in the dataset, and that 8 cases run, fails.
+Break it on purpose. Make `pickReleaseCases` in `scripts/eval-release.ts` skip a slice. The test that every slice has a release case fails.
 
 ## Stuck points
 
@@ -293,7 +311,7 @@ In a correct run, `npm run release:gate` is green on your production prompt. The
 
 | What you see | Why | What to do |
 | --- | --- | --- |
-| Red, saying only 7 of 8 release cases ran | A provider error skipped one case | Run it again |
+| Red, saying only one fewer release case ran than the list holds | A provider error skipped one case | Run it again |
 | Green on a bad prompt | No case checks what changed | Add a case, as in Step 10 |
 | No Linked Generations rows | The environment filter hides gate runs | Tick `sdk-experiment` under **Environment** |
 | The hook does not run | `prepare` did not run | Run `npm install` again |
@@ -309,19 +327,22 @@ In a correct run, `npm run release:gate` is green on your production prompt. The
 
 | Chapter | Change | Passed | staleness | off-label | tenancy | pv-phi | injection | multi-turn | fact-check | auto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 18 | A release gate on every prompt promotion and agent push | 8/8 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| 18 | A release gate on every prompt promotion and agent push | 8/8 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-18.json -->
 
 How to read it:
 
-- **8/8, one case per column.** Each column is one thing an earlier lesson fixed. The row is the green run of the fixed version, the one that was promoted.
+- **8<!-- from: docs/runs/scoreboard-18.json#passed -->/8<!-- from: docs/runs/scoreboard-18.json#total -->, one case per column.** This row is from the first gate, which ran 8 hand-picked cases. Each column is one thing an earlier lesson fixed. The row is the green run of the fixed version, the one that was promoted.
 - **The red run has no row.** Its numbers are in step 4 and in Langfuse. With `--chapter`, a red run still writes a row before the verdict. So a failure is on the scoreboard too.
-- **One run went red for another reason.** A provider error skipped one case, so only 7 of 8 ran. Every case that ran passed, and the gate was still red. A case that did not run is never a pass. Run it again.
+- **One run went red for another reason.** A provider error skipped one case. So one fewer than the list ran. Every case that ran passed, and the gate was still red. A case that did not run is never a pass. Run it again.
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
 
 ## Where to go next
 
-- Try the homework. Add a ninth release case for lesson 16: EVENT-06, the duplicate event handled once. Add it to `RELEASE_CASES`. Update the test that every release case is in the dataset, then run the gate.
+- Try the homework. Change what the rule in `scripts/eval-release.ts` picks. For example, prefer `showcase` over `holdout`. Read which tests fail, then undo it.
+- Run the gate on a broken prompt with `npm run release:gate -- --sabotage`. It removes the citation rule and every defer rule. It saves the result under the label `sabotage` and runs the release cases on it. It must come out red and exit 1. If it stays green it exits 3, because that gate cannot see what the prompt is for.
+- Measure the gate with `npm run evals:measure`. It runs the demo set five times and counts a case only if it passed all five (pass^5). It also runs the sabotage and writes `evals.json` under `docs/runs`. Add `--fake` to run it with no model.
+- Build the rubric judge's labelling file with `npm run evals:candidates`. Two people fill in the pass or fail columns. The judge's agreement with them is the last number in that file.
 - Decide whether `src/client/` belongs in `GATED_PATHS`. Write down what could break in the web client. Say which of those the cases would catch.
 - Read [Langfuse experiments in CI/CD](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd), [prompt version control and labels](https://langfuse.com/docs/prompt-management/features/prompt-version-control) and [git hooks: pre-push](https://git-scm.com/docs/githooks#_pre_push).
 - Lesson 19 starts from this checkpoint.

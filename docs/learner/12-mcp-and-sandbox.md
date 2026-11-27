@@ -3,7 +3,7 @@ title: "Workshop: Open a Second Door With the Same Walls and Run Untrusted Code 
 description: "Let a coding agent search the label library over MCP with the doctor's own token, teach it the desk's procedure with a skill, and run code evaluators in a sandbox instead of next to your secrets."
 ---
 
-# 12 Open a second door with the same walls and run untrusted code in a sandbox
+# Open a second door with the same walls and run untrusted code in a sandbox
 
 ## The problem
 
@@ -106,7 +106,9 @@ flowchart LR
 git checkout checkpoint/12-mcp-sandbox
 ```
 
-The checkpoint adds:
+This tag is where lesson 12 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/mcp.ts`: the MCP server at `/api/mcp`, its two tools, and the metadata that names the sign-in service.
 - `.mcp.json`: tells the coding agent where the server is, and which sign-in client to use.
@@ -277,6 +279,17 @@ function evaluate() {
 
 Each failure is the evaluator's. It is reported back to Langfuse, and the executor keeps running for the next job. The ALL CAPS evaluator from lesson 04 still scores as before.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/13-durable-review
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 This lesson has no scoreboard row, so the tests are the proof. They call no model.
@@ -323,7 +336,7 @@ This lesson adds no dataset behavior. The chat agent, its prompt and its search 
 
 | Chapter | Change | Passed | staleness | off-label | tenancy | country | injection | multi-turn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 |
+| 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-11.json -->
 
 What this lesson proves instead is in the tests above. To check you are done:
 
