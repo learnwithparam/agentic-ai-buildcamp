@@ -31,6 +31,10 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | PHI | phi.false_positives_per_note | Redacta, 0 false positives | <= 0.05 | 0.02 | [phi.json](runs/phi.json) |
 | PHI | phi.output_leaks | Groundhog patient id leak | = 0 | 0 | [phi.json](runs/phi.json) |
 | Operations | ops.p95_latency_seconds | Interactive answer | <= 20 | pending | |
-| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00168 | [ops.json](runs/ops.json) |
+| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00203 | [ops.json](runs/ops.json) |
 | Operations | ops.parse_failure_rate | Structured output | <= 0.01 | 0 | [ops.json](runs/ops.json) |
 | Checkpoints | checkpoints.tags_walked_green | Every lesson start runs live | = 24 | pending | |
+
+## Baseline before the agent rebuild
+
+Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. The p95 row stays pending while it misses its target.

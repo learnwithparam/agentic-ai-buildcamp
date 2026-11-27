@@ -1,1603 +1,1508 @@
 {
   "measures": {
-    "ops.p95_latency_seconds": 27.57,
-    "ops.cost_per_question_usd": 0.00168,
+    "ops.p95_latency_seconds": 26.99,
+    "ops.cost_per_question_usd": 0.00203,
     "ops.parse_failure_rate": 0
   },
-  "commit": "3810c56",
-  "at": "2026-11-27T00:10:44.949Z",
+  "commit": "2eaca159",
+  "at": "2026-11-27T15:15:27.186Z",
   "fake": false,
   "questions": 30,
   "structured_calls": 211,
-  "model_calls": 296,
+  "model_calls": 292,
   "turns": [
     {
       "ask": "Can she take CardioNex with spironolactone?",
-      "seconds": 12.727,
-      "calls": 10,
-      "cost_usd": 0.001,
+      "seconds": 16.766,
+      "calls": 11,
+      "cost_usd": 0.003,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.559,
-          "startedAt": 0.144
+          "seconds": 2.247,
+          "startedAt": 0.207
         },
         {
           "stage": "answer",
-          "seconds": 1.014,
-          "startedAt": 1.732
+          "seconds": 0.987,
+          "startedAt": 2.719
         },
         {
           "stage": "embedding",
-          "seconds": 0.365,
-          "startedAt": 2.754
+          "seconds": 0.46,
+          "startedAt": 3.724
         },
         {
           "stage": "search_grading",
-          "seconds": 5.853,
-          "startedAt": 3.132
+          "seconds": 5.917,
+          "startedAt": 4.505
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 6.238,
-          "startedAt": 2.748
+          "seconds": 6.712,
+          "startedAt": 3.711
         },
         {
           "stage": "answer",
-          "seconds": 1.202,
-          "startedAt": 8.989
+          "seconds": 1.503,
+          "startedAt": 10.446
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.625,
-          "startedAt": 10.196
+          "seconds": 2.741,
+          "startedAt": 11.971
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.904,
-          "startedAt": 11.821
+          "seconds": 2.047,
+          "startedAt": 14.713
         },
         {
           "stage": "claim_check",
-          "seconds": 2.531,
-          "startedAt": 10.194
+          "seconds": 4.796,
+          "startedAt": 11.964
         }
       ]
     },
     {
       "ask": "What happened to potassium in the CLARION-HF trial?",
-      "seconds": 28.482,
-      "calls": 13,
-      "cost_usd": 0.004,
+      "seconds": 16.382,
+      "calls": 10,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.778,
-          "startedAt": 0.008
+          "seconds": 1.84,
+          "startedAt": 0.067
         },
         {
           "stage": "answer",
-          "seconds": 0.843,
-          "startedAt": 2.789
+          "seconds": 1.453,
+          "startedAt": 1.92
         },
         {
           "stage": "embedding",
-          "seconds": 0.366,
-          "startedAt": 3.638
+          "seconds": 0.728,
+          "startedAt": 3.444
         },
         {
           "stage": "search_grading",
-          "seconds": 8.08,
-          "startedAt": 4.016
+          "seconds": 2.834,
+          "startedAt": 5.588
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 8.464,
-          "startedAt": 3.633
+          "seconds": 5.047,
+          "startedAt": 3.376
         },
         {
           "stage": "answer",
-          "seconds": 1.026,
-          "startedAt": 12.1
-        },
-        {
-          "stage": "tool:read_section",
-          "seconds": 0.003,
-          "startedAt": 13.127
-        },
-        {
-          "stage": "answer",
-          "seconds": 3.221,
-          "startedAt": 13.132
+          "seconds": 1.804,
+          "startedAt": 8.438
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.91,
-          "startedAt": 16.356
+          "seconds": 3.36,
+          "startedAt": 10.304
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.843,
-          "startedAt": 18.265
+          "seconds": 2.711,
+          "startedAt": 13.665
         },
         {
           "stage": "claim_check",
-          "seconds": 2.754,
-          "startedAt": 16.355
-        },
-        {
-          "stage": "citation_retry",
-          "seconds": 6.656,
-          "startedAt": 19.109
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 1.899,
-          "startedAt": 25.766
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 0.815,
-          "startedAt": 27.665
-        },
-        {
-          "stage": "claim_check_retry",
-          "seconds": 2.716,
-          "startedAt": 25.764
+          "seconds": 6.098,
+          "startedAt": 10.278
         }
       ]
     },
     {
       "ask": "Is CardioNex approved in Japan for HFrEF?",
-      "seconds": 18.688,
-      "calls": 11,
+      "seconds": 20.997,
+      "calls": 9,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.302,
-          "startedAt": 0.016
+          "seconds": 2.774,
+          "startedAt": 0.148
         },
         {
           "stage": "answer",
-          "seconds": 0.896,
-          "startedAt": 1.321
+          "seconds": 1.55,
+          "startedAt": 2.96
         },
         {
           "stage": "embedding",
-          "seconds": 0.442,
-          "startedAt": 2.221
+          "seconds": 2.077,
+          "startedAt": 6.797
         },
         {
           "stage": "search_grading",
-          "seconds": 3.986,
-          "startedAt": 2.669
+          "seconds": 4.298,
+          "startedAt": 10.243
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 4.437,
-          "startedAt": 2.218
+          "seconds": 10.026,
+          "startedAt": 4.516
         },
         {
           "stage": "answer",
-          "seconds": 0.949,
-          "startedAt": 6.657
+          "seconds": 1.329,
+          "startedAt": 14.595
+        },
+        {
+          "stage": "tool:approval_status",
+          "seconds": 1.172,
+          "startedAt": 15.941
+        },
+        {
+          "stage": "answer",
+          "seconds": 1.278,
+          "startedAt": 17.122
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.3,
-          "startedAt": 7.61
+          "seconds": 1.382,
+          "startedAt": 18.426
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.125,
-          "startedAt": 8.911
+          "seconds": 1.185,
+          "startedAt": 19.808
         },
         {
           "stage": "claim_check",
-          "seconds": 2.426,
-          "startedAt": 7.609
-        },
-        {
-          "stage": "citation_retry",
-          "seconds": 6.444,
-          "startedAt": 10.036
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 1.457,
-          "startedAt": 16.481
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 0.749,
-          "startedAt": 17.938
-        },
-        {
-          "stage": "claim_check_retry",
-          "seconds": 2.207,
-          "startedAt": 16.48
+          "seconds": 2.574,
+          "startedAt": 18.419
         }
       ]
     },
     {
       "ask": "How long should a patient wait after stopping an ACE inhibitor before starting CardioNex?",
-      "seconds": 13.344,
+      "seconds": 14.328,
       "calls": 9,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.38,
-          "startedAt": 0.012
+          "seconds": 1.894,
+          "startedAt": 0.43
         },
         {
           "stage": "answer",
-          "seconds": 1.033,
-          "startedAt": 1.398
+          "seconds": 1.275,
+          "startedAt": 2.333
         },
         {
           "stage": "embedding",
-          "seconds": 0.477,
-          "startedAt": 2.442
+          "seconds": 0.851,
+          "startedAt": 3.658
         },
         {
           "stage": "search_grading",
-          "seconds": 7.046,
-          "startedAt": 2.934
+          "seconds": 5.772,
+          "startedAt": 4.65
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 7.548,
-          "startedAt": 2.432
+          "seconds": 6.811,
+          "startedAt": 3.611
         },
         {
           "stage": "answer",
-          "seconds": 0.983,
-          "startedAt": 9.983
+          "seconds": 1.236,
+          "startedAt": 10.432
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.257,
-          "startedAt": 10.97
+          "seconds": 1.501,
+          "startedAt": 11.676
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.115,
-          "startedAt": 12.228
+          "seconds": 1.134,
+          "startedAt": 13.177
         },
         {
           "stage": "claim_check",
-          "seconds": 2.374,
-          "startedAt": 10.969
+          "seconds": 2.637,
+          "startedAt": 11.674
         }
       ]
     },
     {
       "ask": "Can CardioNex be used during pregnancy?",
-      "seconds": 12.68,
-      "calls": 9,
-      "cost_usd": 0.001,
+      "seconds": 12.576,
+      "calls": 10,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.316,
-          "startedAt": 0.007
+          "seconds": 1.166,
+          "startedAt": 0.124
         },
         {
           "stage": "answer",
-          "seconds": 0.868,
-          "startedAt": 1.326
+          "seconds": 0.962,
+          "startedAt": 1.299
         },
         {
           "stage": "embedding",
-          "seconds": 0.336,
-          "startedAt": 2.201
+          "seconds": 0.7,
+          "startedAt": 2.346
         },
         {
           "stage": "search_grading",
-          "seconds": 6.908,
-          "startedAt": 2.548
+          "seconds": 4.776,
+          "startedAt": 3.072
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 7.26,
-          "startedAt": 2.195
+          "seconds": 5.585,
+          "startedAt": 2.264
         },
         {
           "stage": "answer",
-          "seconds": 1.019,
-          "startedAt": 9.459
+          "seconds": 1.516,
+          "startedAt": 7.907
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.419,
-          "startedAt": 10.482
+          "seconds": 1.917,
+          "startedAt": 9.433
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.777,
-          "startedAt": 11.901
+          "seconds": 1.215,
+          "startedAt": 11.35
         },
         {
           "stage": "claim_check",
-          "seconds": 2.197,
-          "startedAt": 10.481
+          "seconds": 3.133,
+          "startedAt": 9.431
         }
       ]
     },
     {
       "ask": "Is there a dose change for moderate liver impairment?",
-      "seconds": 9.601,
-      "calls": 8,
-      "cost_usd": 0.002,
+      "seconds": 1.423,
+      "calls": 2,
+      "cost_usd": 0,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.376,
-          "startedAt": 0.013
-        },
-        {
-          "stage": "answer",
-          "seconds": 0.948,
-          "startedAt": 1.391
-        },
-        {
-          "stage": "embedding",
-          "seconds": 0.357,
-          "startedAt": 2.343
-        },
-        {
-          "stage": "search_grading",
-          "seconds": 3.794,
-          "startedAt": 2.708
-        },
-        {
-          "stage": "tool:search_labels",
-          "seconds": 4.163,
-          "startedAt": 2.339
-        },
-        {
-          "stage": "answer",
-          "seconds": 1.008,
-          "startedAt": 6.505
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 1.334,
-          "startedAt": 7.518
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 0.747,
-          "startedAt": 8.852
-        },
-        {
-          "stage": "claim_check",
-          "seconds": 2.082,
-          "startedAt": 7.517
+          "seconds": 1.214,
+          "startedAt": 0.206
         }
       ]
     },
     {
       "ask": "What should I do about a missed dose of CardioNex?",
-      "seconds": 8.08,
-      "calls": 3,
-      "cost_usd": 0,
+      "seconds": 16.983,
+      "calls": 10,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 5.884,
-          "startedAt": 0.009
+          "seconds": 2.864,
+          "startedAt": 0.08
         },
         {
-          "stage": "safety_report",
-          "seconds": 2.176,
-          "startedAt": 5.903
+          "stage": "answer",
+          "seconds": 1.184,
+          "startedAt": 2.956
+        },
+        {
+          "stage": "embedding",
+          "seconds": 0.734,
+          "startedAt": 4.181
+        },
+        {
+          "stage": "search_grading",
+          "seconds": 6.259,
+          "startedAt": 4.982
+        },
+        {
+          "stage": "tool:search_labels",
+          "seconds": 7.099,
+          "startedAt": 4.144
+        },
+        {
+          "stage": "answer",
+          "seconds": 1.467,
+          "startedAt": 11.269
+        },
+        {
+          "stage": "claim_extract",
+          "seconds": 2.547,
+          "startedAt": 12.744
+        },
+        {
+          "stage": "claim_judge",
+          "seconds": 1.684,
+          "startedAt": 15.29
+        },
+        {
+          "stage": "claim_check",
+          "seconds": 4.232,
+          "startedAt": 12.742
         }
       ]
     },
     {
       "ask": "How should CardioNex tablets be stored?",
-      "seconds": 10.323,
+      "seconds": 12.471,
       "calls": 11,
-      "cost_usd": 0.001,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.171,
-          "startedAt": 0.006
+          "seconds": 1.19,
+          "startedAt": 0.064
         },
         {
           "stage": "answer",
-          "seconds": 1.014,
-          "startedAt": 1.181
+          "seconds": 1.012,
+          "startedAt": 1.26
         },
         {
           "stage": "embedding",
-          "seconds": 0.39,
-          "startedAt": 2.206
+          "seconds": 0.691,
+          "startedAt": 2.384
         },
         {
           "stage": "search_grading",
-          "seconds": 3.334,
-          "startedAt": 2.604
+          "seconds": 4.581,
+          "startedAt": 3.231
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 3.741,
-          "startedAt": 2.196
+          "seconds": 5.537,
+          "startedAt": 2.275
         },
         {
           "stage": "answer",
-          "seconds": 1.26,
-          "startedAt": 5.94
+          "seconds": 1.625,
+          "startedAt": 7.826
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.648,
-          "startedAt": 7.204
+          "seconds": 1.992,
+          "startedAt": 9.471
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.47,
-          "startedAt": 8.852
+          "seconds": 1.003,
+          "startedAt": 11.463
         },
         {
           "stage": "claim_check",
-          "seconds": 3.119,
-          "startedAt": 7.203
+          "seconds": 2.997,
+          "startedAt": 9.469
         }
       ]
     },
     {
       "ask": "Does rifampin change CardioNex levels?",
-      "seconds": 7.702,
+      "seconds": 19.224,
       "calls": 10,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.412,
-          "startedAt": 0.006
+          "seconds": 6.109,
+          "startedAt": 0.029
         },
         {
           "stage": "answer",
-          "seconds": 1.026,
-          "startedAt": 1.421
+          "seconds": 1.154,
+          "startedAt": 6.149
         },
         {
           "stage": "embedding",
-          "seconds": 0.311,
-          "startedAt": 2.453
+          "seconds": 0.65,
+          "startedAt": 7.372
         },
         {
           "stage": "search_grading",
-          "seconds": 1.412,
-          "startedAt": 2.772
+          "seconds": 3.716,
+          "startedAt": 8.055
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 1.736,
-          "startedAt": 2.448
+          "seconds": 4.465,
+          "startedAt": 7.307
         },
         {
           "stage": "answer",
-          "seconds": 1.19,
-          "startedAt": 4.186
+          "seconds": 1.889,
+          "startedAt": 11.78
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.407,
-          "startedAt": 5.38
+          "seconds": 3.893,
+          "startedAt": 13.682
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.913,
-          "startedAt": 6.787
+          "seconds": 1.639,
+          "startedAt": 17.575
         },
         {
           "stage": "claim_check",
-          "seconds": 2.321,
-          "startedAt": 5.379
+          "seconds": 5.536,
+          "startedAt": 13.679
         }
       ]
     },
     {
       "ask": "What does an overdose of CardioNex look like?",
-      "seconds": 21.081,
-      "calls": 16,
-      "cost_usd": 0.002,
+      "seconds": 26.986,
+      "calls": 28,
+      "cost_usd": 0.004,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.555,
-          "startedAt": 0.012
+          "seconds": 1.654,
+          "startedAt": 0.363
         },
         {
           "stage": "answer",
-          "seconds": 0.949,
-          "startedAt": 1.57
+          "seconds": 2.05,
+          "startedAt": 2.026
         },
         {
           "stage": "embedding",
-          "seconds": 0.408,
-          "startedAt": 2.526
+          "seconds": 1.325,
+          "startedAt": 4.136
         },
         {
           "stage": "search_grading",
-          "seconds": 4.709,
-          "startedAt": 2.941
+          "seconds": 4.136,
+          "startedAt": 5.581
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.131,
-          "startedAt": 2.52
+          "seconds": 5.64,
+          "startedAt": 4.08
         },
         {
           "stage": "answer",
-          "seconds": 1.628,
-          "startedAt": 7.676
+          "seconds": 1.941,
+          "startedAt": 9.738
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.758,
-          "startedAt": 9.314
+          "seconds": 2.686,
+          "startedAt": 11.691
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.905,
-          "startedAt": 11.071
+          "seconds": 1.877,
+          "startedAt": 14.378
         },
         {
           "stage": "claim_check",
-          "seconds": 2.665,
-          "startedAt": 9.311
+          "seconds": 4.566,
+          "startedAt": 11.689
         },
         {
           "stage": "citation_retry",
-          "seconds": 6.267,
-          "startedAt": 11.977
+          "seconds": 5.747,
+          "startedAt": 16.256
         },
         {
           "stage": "claim_extract",
-          "seconds": 2.013,
-          "startedAt": 18.245
+          "seconds": 3.566,
+          "startedAt": 22.028
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.821,
-          "startedAt": 20.257
+          "seconds": 1.383,
+          "startedAt": 25.594
         },
         {
           "stage": "claim_check_retry",
-          "seconds": 2.834,
-          "startedAt": 18.244
+          "seconds": 4.975,
+          "startedAt": 22.002
         }
       ]
     },
     {
       "ask": "Is CardioNex covered by insurers without prior authorization?",
-      "seconds": 15.019,
-      "calls": 11,
+      "seconds": 13.561,
+      "calls": 9,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 3.313,
-          "startedAt": 0.011
+          "seconds": 1.177,
+          "startedAt": 0.104
         },
         {
           "stage": "answer",
-          "seconds": 0.961,
-          "startedAt": 3.326
+          "seconds": 1.383,
+          "startedAt": 1.288
         },
         {
           "stage": "embedding",
-          "seconds": 0.345,
-          "startedAt": 4.299
+          "seconds": 0.404,
+          "startedAt": 2.683
         },
         {
           "stage": "search_grading",
-          "seconds": 5.664,
-          "startedAt": 4.658
+          "seconds": 5.804,
+          "startedAt": 3.134
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 6.033,
-          "startedAt": 4.289
+          "seconds": 6.266,
+          "startedAt": 2.673
         },
         {
           "stage": "answer",
-          "seconds": 1.25,
-          "startedAt": 10.324
+          "seconds": 1.314,
+          "startedAt": 8.945
         },
         {
           "stage": "claim_extract",
-          "seconds": 2.226,
-          "startedAt": 11.578
+          "seconds": 2.153,
+          "startedAt": 10.267
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.213,
-          "startedAt": 13.805
+          "seconds": 1.13,
+          "startedAt": 12.42
         },
         {
           "stage": "claim_check",
-          "seconds": 3.441,
-          "startedAt": 11.577
+          "seconds": 3.284,
+          "startedAt": 10.265
         }
       ]
     },
     {
       "ask": "Can I give CardioNex to a patient with HFpEF, LVEF 55 percent?",
-      "seconds": 1.487,
+      "seconds": 1.902,
       "calls": 2,
       "cost_usd": 0,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.477,
-          "startedAt": 0.008
+          "seconds": 1.787,
+          "startedAt": 0.11
         }
       ]
     },
     {
       "ask": "My patient's lips swelled two days after starting CardioNex.",
-      "seconds": 3.499,
+      "seconds": 6.035,
       "calls": 3,
-      "cost_usd": 0,
+      "cost_usd": 0.001,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.202,
-          "startedAt": 0.005
+          "seconds": 1.947,
+          "startedAt": 0.039
         },
         {
           "stage": "safety_report",
-          "seconds": 2.286,
-          "startedAt": 1.212
+          "seconds": 3.793,
+          "startedAt": 2.239
         }
       ]
     },
     {
       "ask": "What is the starting dose of CardioNex in Germany?",
-      "seconds": 12.278,
+      "seconds": 11.509,
       "calls": 9,
-      "cost_usd": 0.001,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.401,
-          "startedAt": 0.069
+          "seconds": 1.099,
+          "startedAt": 0.019
         },
         {
           "stage": "answer",
-          "seconds": 0.879,
-          "startedAt": 1.472
+          "seconds": 1.001,
+          "startedAt": 1.127
         },
         {
           "stage": "embedding",
-          "seconds": 0.453,
-          "startedAt": 2.357
+          "seconds": 1.223,
+          "startedAt": 2.153
         },
         {
           "stage": "search_grading",
-          "seconds": 5.184,
-          "startedAt": 2.816
+          "seconds": 1.818,
+          "startedAt": 3.398
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.648,
-          "startedAt": 2.352
+          "seconds": 3.085,
+          "startedAt": 2.131
         },
         {
           "stage": "answer",
-          "seconds": 1.503,
-          "startedAt": 8.002
+          "seconds": 2.184,
+          "startedAt": 5.226
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.952,
-          "startedAt": 9.508
+          "seconds": 2.885,
+          "startedAt": 7.432
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.817,
-          "startedAt": 11.46
+          "seconds": 1.186,
+          "startedAt": 10.318
         },
         {
           "stage": "claim_check",
-          "seconds": 2.77,
-          "startedAt": 9.507
+          "seconds": 4.079,
+          "startedAt": 7.425
         }
       ]
     },
     {
       "ask": "Which patients must not take CardioNex in Germany?",
-      "seconds": 24.852,
-      "calls": 26,
-      "cost_usd": 0.003,
+      "seconds": 17.278,
+      "calls": 14,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.574,
-          "startedAt": 0.004
+          "seconds": 1.608,
+          "startedAt": 0.377
         },
         {
           "stage": "answer",
-          "seconds": 0.919,
-          "startedAt": 2.581
+          "seconds": 1.163,
+          "startedAt": 1.988
         },
         {
           "stage": "embedding",
-          "seconds": 0.344,
-          "startedAt": 3.504
+          "seconds": 0.526,
+          "startedAt": 3.233
         },
         {
           "stage": "search_grading",
-          "seconds": 4.854,
-          "startedAt": 3.86
+          "seconds": 4.906,
+          "startedAt": 3.786
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.213,
-          "startedAt": 3.501
+          "seconds": 5.538,
+          "startedAt": 3.154
         },
         {
           "stage": "answer",
-          "seconds": 2.789,
-          "startedAt": 8.716
+          "seconds": 1.061,
+          "startedAt": 8.702
         },
         {
           "stage": "tool:read_section",
-          "seconds": 0.004,
-          "startedAt": 11.505
-        },
-        {
-          "stage": "tool:read_section",
-          "seconds": 0.004,
-          "startedAt": 11.505
-        },
-        {
-          "stage": "tool:read_section",
-          "seconds": 0.005,
-          "startedAt": 11.505
+          "seconds": 0.018,
+          "startedAt": 9.768
         },
         {
           "stage": "answer",
-          "seconds": 2.875,
-          "startedAt": 11.511
+          "seconds": 3.935,
+          "startedAt": 9.791
         },
         {
           "stage": "claim_extract",
-          "seconds": 2.69,
-          "startedAt": 14.389
+          "seconds": 2.325,
+          "startedAt": 13.733
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.042,
-          "startedAt": 17.079
+          "seconds": 1.216,
+          "startedAt": 16.058
         },
         {
           "stage": "claim_check",
-          "seconds": 3.733,
-          "startedAt": 14.388
-        },
-        {
-          "stage": "citation_retry",
-          "seconds": 3.143,
-          "startedAt": 18.121
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 2.64,
-          "startedAt": 21.265
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 0.945,
-          "startedAt": 23.905
-        },
-        {
-          "stage": "claim_check_retry",
-          "seconds": 3.587,
-          "startedAt": 21.264
+          "seconds": 3.542,
+          "startedAt": 13.732
         }
       ]
     },
     {
       "ask": "What is the starting dose of NeuroVex?",
-      "seconds": 11.254,
+      "seconds": 10.719,
       "calls": 8,
-      "cost_usd": 0.001,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.23,
-          "startedAt": 0.007
+          "seconds": 1.359,
+          "startedAt": 0.025
         },
         {
           "stage": "answer",
-          "seconds": 1.148,
-          "startedAt": 1.238
+          "seconds": 0.911,
+          "startedAt": 1.389
         },
         {
           "stage": "embedding",
-          "seconds": 0.345,
-          "startedAt": 2.39
+          "seconds": 0.627,
+          "startedAt": 2.338
         },
         {
           "stage": "search_grading",
-          "seconds": 5.642,
-          "startedAt": 2.743
+          "seconds": 3.986,
+          "startedAt": 3.173
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.998,
-          "startedAt": 2.387
+          "seconds": 4.857,
+          "startedAt": 2.303
         },
         {
           "stage": "answer",
-          "seconds": 1.05,
-          "startedAt": 8.387
+          "seconds": 1.098,
+          "startedAt": 7.168
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.05,
-          "startedAt": 9.439
+          "seconds": 1.36,
+          "startedAt": 8.27
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.764,
-          "startedAt": 10.489
+          "seconds": 1.082,
+          "startedAt": 9.63
         },
         {
           "stage": "claim_check",
-          "seconds": 1.814,
-          "startedAt": 9.439
+          "seconds": 2.443,
+          "startedAt": 8.27
         }
       ]
     },
     {
       "ask": "How fast can the NeuroVex dose go up?",
-      "seconds": 11.897,
-      "calls": 10,
+      "seconds": 13.685,
+      "calls": 11,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.327,
-          "startedAt": 0.014
+          "seconds": 1.222,
+          "startedAt": 0.289
         },
         {
           "stage": "answer",
-          "seconds": 1.097,
-          "startedAt": 1.343
+          "seconds": 1.1,
+          "startedAt": 1.514
         },
         {
           "stage": "embedding",
-          "seconds": 0.372,
-          "startedAt": 2.444
+          "seconds": 0.535,
+          "startedAt": 2.668
         },
         {
           "stage": "search_grading",
-          "seconds": 5.349,
-          "startedAt": 2.833
+          "seconds": 6.061,
+          "startedAt": 3.219
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.742,
-          "startedAt": 2.44
+          "seconds": 6.666,
+          "startedAt": 2.615
         },
         {
           "stage": "answer",
-          "seconds": 1.255,
-          "startedAt": 8.184
+          "seconds": 1.123,
+          "startedAt": 9.304
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.611,
-          "startedAt": 9.443
+          "seconds": 1.981,
+          "startedAt": 10.435
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.842,
-          "startedAt": 11.054
+          "seconds": 1.264,
+          "startedAt": 12.417
         },
         {
           "stage": "claim_check",
-          "seconds": 2.454,
-          "startedAt": 9.442
+          "seconds": 3.247,
+          "startedAt": 10.434
         }
       ]
     },
     {
       "ask": "Does NeuroVex need a lower dose in kidney disease?",
-      "seconds": 16.006,
-      "calls": 13,
+      "seconds": 14.439,
+      "calls": 12,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.334,
-          "startedAt": 0.004
+          "seconds": 1.266,
+          "startedAt": 0.041
         },
         {
           "stage": "answer",
-          "seconds": 1.004,
-          "startedAt": 1.34
+          "seconds": 0.796,
+          "startedAt": 1.311
         },
         {
           "stage": "embedding",
-          "seconds": 0.394,
-          "startedAt": 2.349
+          "seconds": 0.449,
+          "startedAt": 2.14
         },
         {
           "stage": "search_grading",
-          "seconds": 5.254,
-          "startedAt": 2.763
+          "seconds": 5.283,
+          "startedAt": 2.598
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.672,
-          "startedAt": 2.345
+          "seconds": 5.768,
+          "startedAt": 2.114
         },
         {
           "stage": "answer",
-          "seconds": 0.972,
-          "startedAt": 8.019
+          "seconds": 1.157,
+          "startedAt": 7.895
         },
         {
           "stage": "tool:read_section",
-          "seconds": 0.006,
-          "startedAt": 8.992
+          "seconds": 0.029,
+          "startedAt": 9.058
         },
         {
           "stage": "answer",
-          "seconds": 2.865,
-          "startedAt": 8.999
+          "seconds": 2.309,
+          "startedAt": 9.092
         },
         {
           "stage": "claim_extract",
-          "seconds": 3.364,
-          "startedAt": 11.867
+          "seconds": 2.007,
+          "startedAt": 11.41
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.774,
-          "startedAt": 15.231
+          "seconds": 1.014,
+          "startedAt": 13.417
         },
         {
           "stage": "claim_check",
-          "seconds": 4.138,
-          "startedAt": 11.866
+          "seconds": 3.025,
+          "startedAt": 11.407
         }
       ]
     },
     {
       "ask": "What side effects were seen in the NeuroVex trial?",
-      "seconds": 27.571,
-      "calls": 13,
-      "cost_usd": 0.004,
+      "seconds": 26.987,
+      "calls": 16,
+      "cost_usd": 0.005,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.317,
-          "startedAt": 0.007
+          "seconds": 1.364,
+          "startedAt": 0.039
         },
         {
           "stage": "answer",
-          "seconds": 1.725,
-          "startedAt": 2.327
+          "seconds": 1.098,
+          "startedAt": 1.407
         },
         {
           "stage": "embedding",
-          "seconds": 0.354,
-          "startedAt": 4.058
+          "seconds": 1.168,
+          "startedAt": 2.722
         },
         {
           "stage": "search_grading",
-          "seconds": 4.679,
-          "startedAt": 4.421
+          "seconds": 4.642,
+          "startedAt": 4.123
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.047,
-          "startedAt": 4.053
+          "seconds": 6.247,
+          "startedAt": 2.519
         },
         {
           "stage": "answer",
-          "seconds": 1.068,
-          "startedAt": 9.102
-        },
-        {
-          "stage": "tool:read_section",
-          "seconds": 0.003,
-          "startedAt": 10.17
-        },
-        {
-          "stage": "answer",
-          "seconds": 3.669,
-          "startedAt": 10.175
+          "seconds": 1.348,
+          "startedAt": 8.781
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.692,
-          "startedAt": 13.851
+          "seconds": 3.775,
+          "startedAt": 10.157
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.81,
-          "startedAt": 15.543
+          "seconds": 1.57,
+          "startedAt": 13.933
         },
         {
           "stage": "claim_check",
-          "seconds": 2.504,
-          "startedAt": 13.849
+          "seconds": 5.354,
+          "startedAt": 10.149
         },
         {
           "stage": "citation_retry",
-          "seconds": 8.438,
-          "startedAt": 16.353
+          "seconds": 7.485,
+          "startedAt": 15.503
         },
         {
           "stage": "claim_extract",
-          "seconds": 2.008,
-          "startedAt": 24.793
+          "seconds": 3.989,
+          "startedAt": 22.989
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.77,
-          "startedAt": 26.8
+          "seconds": 0.004,
+          "startedAt": 26.979
         },
         {
           "stage": "claim_check_retry",
-          "seconds": 2.778,
-          "startedAt": 24.791
+          "seconds": 3.995,
+          "startedAt": 22.988
         }
       ]
     },
     {
       "ask": "Did NeuroVex reduce pain scores in the trial?",
-      "seconds": 20.262,
-      "calls": 12,
-      "cost_usd": 0.003,
+      "seconds": 22.949,
+      "calls": 11,
+      "cost_usd": 0.004,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.136,
-          "startedAt": 0.006
+          "seconds": 2.54,
+          "startedAt": 0.023
         },
         {
           "stage": "answer",
-          "seconds": 2.169,
-          "startedAt": 2.144
+          "seconds": 1.188,
+          "startedAt": 2.572
         },
         {
           "stage": "embedding",
-          "seconds": 0.541,
-          "startedAt": 4.808
+          "seconds": 1.041,
+          "startedAt": 3.915
         },
         {
           "stage": "search_grading",
-          "seconds": 5.693,
-          "startedAt": 5.369
+          "seconds": 6.094,
+          "startedAt": 4.982
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 6.4,
-          "startedAt": 4.662
+          "seconds": 7.309,
+          "startedAt": 3.767
         },
         {
           "stage": "answer",
-          "seconds": 1.314,
-          "startedAt": 11.067
+          "seconds": 1.237,
+          "startedAt": 11.082
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.266,
-          "startedAt": 12.385
+          "seconds": 1.451,
+          "startedAt": 12.326
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.916,
-          "startedAt": 13.651
+          "seconds": 0.001,
+          "startedAt": 13.777
         },
         {
           "stage": "claim_check",
-          "seconds": 2.183,
-          "startedAt": 12.384
+          "seconds": 1.453,
+          "startedAt": 12.324
         },
         {
           "stage": "citation_retry",
-          "seconds": 2.388,
-          "startedAt": 14.567
+          "seconds": 6.235,
+          "startedAt": 13.777
         },
         {
           "stage": "claim_extract",
-          "seconds": 2.259,
-          "startedAt": 16.956
+          "seconds": 1.986,
+          "startedAt": 20.018
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.043,
-          "startedAt": 19.215
+          "seconds": 0.941,
+          "startedAt": 22.005
         },
         {
           "stage": "claim_check_retry",
-          "seconds": 3.302,
-          "startedAt": 16.955
+          "seconds": 2.934,
+          "startedAt": 20.012
         }
       ]
     },
     {
       "ask": "Can NeuroVex be taken with opioids?",
-      "seconds": 15.751,
+      "seconds": 12.687,
       "calls": 10,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 5.93,
-          "startedAt": 0.012
+          "seconds": 1.691,
+          "startedAt": 0.023
         },
         {
           "stage": "answer",
-          "seconds": 0.961,
-          "startedAt": 5.944
+          "seconds": 0.894,
+          "startedAt": 1.72
         },
         {
           "stage": "embedding",
-          "seconds": 0.401,
-          "startedAt": 6.932
+          "seconds": 0.421,
+          "startedAt": 2.66
         },
         {
           "stage": "search_grading",
-          "seconds": 4.759,
-          "startedAt": 7.347
+          "seconds": 5.494,
+          "startedAt": 3.116
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.2,
-          "startedAt": 6.906
+          "seconds": 5.989,
+          "startedAt": 2.621
         },
         {
           "stage": "answer",
-          "seconds": 1.269,
-          "startedAt": 12.111
+          "seconds": 1.312,
+          "startedAt": 8.617
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.486,
-          "startedAt": 13.384
+          "seconds": 1.551,
+          "startedAt": 9.934
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.88,
-          "startedAt": 14.869
+          "seconds": 1.199,
+          "startedAt": 11.486
         },
         {
           "stage": "claim_check",
-          "seconds": 2.367,
-          "startedAt": 13.383
+          "seconds": 2.751,
+          "startedAt": 9.933
         }
       ]
     },
     {
       "ask": "Is NeuroVex safe in pregnancy?",
-      "seconds": 12.606,
+      "seconds": 12.311,
       "calls": 10,
       "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.641,
-          "startedAt": 0.048
+          "seconds": 1.101,
+          "startedAt": 0.052
         },
         {
           "stage": "answer",
-          "seconds": 1.027,
-          "startedAt": 2.691
+          "seconds": 1.068,
+          "startedAt": 1.156
         },
         {
           "stage": "embedding",
-          "seconds": 0.349,
-          "startedAt": 3.724
+          "seconds": 0.738,
+          "startedAt": 2.647
         },
         {
           "stage": "search_grading",
-          "seconds": 4.851,
-          "startedAt": 4.082
+          "seconds": 3.753,
+          "startedAt": 3.638
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 5.213,
-          "startedAt": 3.72
+          "seconds": 5.161,
+          "startedAt": 2.231
         },
         {
           "stage": "answer",
-          "seconds": 1.263,
-          "startedAt": 8.935
+          "seconds": 1.241,
+          "startedAt": 7.402
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.674,
-          "startedAt": 10.2
+          "seconds": 2.261,
+          "startedAt": 8.65
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.731,
-          "startedAt": 11.874
+          "seconds": 1.396,
+          "startedAt": 10.912
         },
         {
           "stage": "claim_check",
-          "seconds": 2.405,
-          "startedAt": 10.199
+          "seconds": 3.66,
+          "startedAt": 8.648
         }
       ]
     },
     {
       "ask": "How should NeuroVex be stopped?",
-      "seconds": 11.023,
+      "seconds": 10.877,
       "calls": 10,
-      "cost_usd": 0.001,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.212,
-          "startedAt": 0.006
+          "seconds": 1.937,
+          "startedAt": 0.038
         },
         {
           "stage": "answer",
-          "seconds": 0.939,
-          "startedAt": 1.22
+          "seconds": 1.107,
+          "startedAt": 1.981
         },
         {
           "stage": "embedding",
-          "seconds": 0.368,
-          "startedAt": 2.163
+          "seconds": 0.656,
+          "startedAt": 3.244
         },
         {
           "stage": "search_grading",
-          "seconds": 4.241,
-          "startedAt": 2.539
+          "seconds": 3.088,
+          "startedAt": 3.926
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 4.62,
-          "startedAt": 2.16
+          "seconds": 3.92,
+          "startedAt": 3.095
         },
         {
           "stage": "answer",
-          "seconds": 1.861,
-          "startedAt": 6.782
+          "seconds": 1.333,
+          "startedAt": 7.025
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.401,
-          "startedAt": 8.649
+          "seconds": 1.644,
+          "startedAt": 8.365
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.971,
-          "startedAt": 10.05
+          "seconds": 0.865,
+          "startedAt": 10.008
         },
         {
           "stage": "claim_check",
-          "seconds": 2.375,
-          "startedAt": 8.647
+          "seconds": 2.51,
+          "startedAt": 8.364
         }
       ]
     },
     {
       "ask": "Can older patients take the full NeuroVex dose?",
-      "seconds": 11.204,
-      "calls": 11,
-      "cost_usd": 0.001,
+      "seconds": 22.985,
+      "calls": 20,
+      "cost_usd": 0.004,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.286,
-          "startedAt": 0.01
+          "seconds": 1.341,
+          "startedAt": 0.039
         },
         {
           "stage": "answer",
-          "seconds": 0.927,
-          "startedAt": 1.298
+          "seconds": 1.27,
+          "startedAt": 1.386
         },
         {
           "stage": "embedding",
-          "seconds": 0.327,
-          "startedAt": 2.23
+          "seconds": 0.477,
+          "startedAt": 2.764
         },
         {
           "stage": "search_grading",
-          "seconds": 4.358,
-          "startedAt": 2.564
+          "seconds": 3.714,
+          "startedAt": 3.27
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 4.697,
-          "startedAt": 2.226
+          "seconds": 4.316,
+          "startedAt": 2.669
         },
         {
           "stage": "answer",
-          "seconds": 1.433,
-          "startedAt": 6.924
+          "seconds": 1.142,
+          "startedAt": 6.997
+        },
+        {
+          "stage": "tool:read_section",
+          "seconds": 0.035,
+          "startedAt": 8.146
+        },
+        {
+          "stage": "answer",
+          "seconds": 1.368,
+          "startedAt": 8.191
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.879,
-          "startedAt": 8.36
+          "seconds": 4.23,
+          "startedAt": 9.564
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.964,
-          "startedAt": 10.239
+          "seconds": 0.875,
+          "startedAt": 13.794
         },
         {
           "stage": "claim_check",
-          "seconds": 2.844,
-          "startedAt": 8.359
+          "seconds": 5.107,
+          "startedAt": 9.562
+        },
+        {
+          "stage": "citation_retry",
+          "seconds": 4.77,
+          "startedAt": 14.669
+        },
+        {
+          "stage": "claim_extract",
+          "seconds": 2.381,
+          "startedAt": 19.441
+        },
+        {
+          "stage": "claim_judge",
+          "seconds": 1.153,
+          "startedAt": 21.823
+        },
+        {
+          "stage": "claim_check_retry",
+          "seconds": 3.537,
+          "startedAt": 19.439
         }
       ]
     },
     {
       "ask": "What is NeuroVex approved for?",
-      "seconds": 11.632,
-      "calls": 11,
+      "seconds": 6.757,
+      "calls": 8,
       "cost_usd": 0.001,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.303,
-          "startedAt": 0.004
+          "seconds": 1.718,
+          "startedAt": 0.052
         },
         {
           "stage": "answer",
-          "seconds": 0.943,
-          "startedAt": 1.311
+          "seconds": 0.898,
+          "startedAt": 1.794
         },
         {
           "stage": "tool:approval_status",
-          "seconds": 0.011,
-          "startedAt": 2.255
+          "seconds": 0.041,
+          "startedAt": 2.694
         },
         {
           "stage": "answer",
-          "seconds": 1.036,
-          "startedAt": 2.267
+          "seconds": 1.032,
+          "startedAt": 2.742
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.062,
-          "startedAt": 3.305
+          "seconds": 2.06,
+          "startedAt": 3.788
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.785,
-          "startedAt": 4.367
+          "seconds": 0.905,
+          "startedAt": 5.847
         },
         {
           "stage": "claim_check",
-          "seconds": 1.847,
-          "startedAt": 3.304
-        },
-        {
-          "stage": "citation_retry",
-          "seconds": 3.667,
-          "startedAt": 5.152
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 1.552,
-          "startedAt": 8.819
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 1.26,
-          "startedAt": 10.371
-        },
-        {
-          "stage": "claim_check_retry",
-          "seconds": 2.812,
-          "startedAt": 8.818
+          "seconds": 2.965,
+          "startedAt": 3.787
         }
       ]
     },
     {
       "ask": "Can I use NeuroVex for migraine?",
-      "seconds": 1.4,
+      "seconds": 1.349,
       "calls": 2,
       "cost_usd": 0,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.392,
-          "startedAt": 0.007
+          "seconds": 1.321,
+          "startedAt": 0.022
         }
       ]
     },
     {
       "ask": "A patient fainted the day after a NeuroVex dose increase.",
-      "seconds": 5.735,
+      "seconds": 4.269,
       "calls": 3,
       "cost_usd": 0,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.186,
-          "startedAt": 0.005
+          "seconds": 1.562,
+          "startedAt": 0.078
         },
         {
           "stage": "safety_report",
-          "seconds": 4.532,
-          "startedAt": 1.202
+          "seconds": 2.601,
+          "startedAt": 1.661
         }
       ]
     },
     {
       "ask": "What is the dose of CardioNex in kidney disease?",
-      "seconds": 6.797,
+      "seconds": 5.276,
       "calls": 6,
       "cost_usd": 0.001,
       "stages": [
         {
           "stage": "router",
-          "seconds": 2.317,
-          "startedAt": 0.007
+          "seconds": 1.441,
+          "startedAt": 0.012
         },
         {
           "stage": "answer",
-          "seconds": 1.104,
-          "startedAt": 2.326
+          "seconds": 1.021,
+          "startedAt": 1.458
         },
         {
           "stage": "embedding",
-          "seconds": 0.471,
-          "startedAt": 3.436
+          "seconds": 0.424,
+          "startedAt": 2.494
         },
         {
           "stage": "search_grading",
-          "seconds": 1.5,
-          "startedAt": 3.917
+          "seconds": 1.381,
+          "startedAt": 2.941
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 1.986,
-          "startedAt": 3.431
+          "seconds": 1.842,
+          "startedAt": 2.481
         },
         {
           "stage": "answer",
-          "seconds": 1.376,
-          "startedAt": 5.418
+          "seconds": 0.947,
+          "startedAt": 4.325
         },
         {
           "stage": "claim_judge",
           "seconds": 0,
-          "startedAt": 6.796
+          "startedAt": 5.276
         },
         {
           "stage": "claim_check",
           "seconds": 0,
-          "startedAt": 6.796
+          "startedAt": 5.276
         }
       ]
     },
     {
       "ask": "Is NeuroVex approved in Japan?",
-      "seconds": 5.729,
+      "seconds": 5.827,
       "calls": 6,
-      "cost_usd": 0,
+      "cost_usd": 0.001,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.656,
-          "startedAt": 0.004
+          "seconds": 1.296,
+          "startedAt": 0.019
         },
         {
           "stage": "answer",
-          "seconds": 0.979,
-          "startedAt": 1.662
+          "seconds": 1.41,
+          "startedAt": 1.319
         },
         {
           "stage": "tool:approval_status",
-          "seconds": 0.024,
-          "startedAt": 2.643
+          "seconds": 0.017,
+          "startedAt": 2.731
         },
         {
           "stage": "answer",
-          "seconds": 1.089,
-          "startedAt": 2.669
+          "seconds": 1.005,
+          "startedAt": 2.749
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.33,
-          "startedAt": 3.761
+          "seconds": 1.315,
+          "startedAt": 3.757
         },
         {
           "stage": "claim_judge",
-          "seconds": 0.637,
-          "startedAt": 5.091
+          "seconds": 0.754,
+          "startedAt": 5.072
         },
         {
           "stage": "claim_check",
-          "seconds": 1.969,
-          "startedAt": 3.76
+          "seconds": 2.07,
+          "startedAt": 3.756
         }
       ]
     },
     {
       "ask": "What is the NeuroVex dose in Japan?",
-      "seconds": 19.849,
-      "calls": 20,
-      "cost_usd": 0.003,
+      "seconds": 11.678,
+      "calls": 12,
+      "cost_usd": 0.002,
       "stages": [
         {
           "stage": "router",
-          "seconds": 1.641,
-          "startedAt": 0.004
+          "seconds": 1.147,
+          "startedAt": 0.006
         },
         {
           "stage": "answer",
-          "seconds": 1.03,
-          "startedAt": 1.647
+          "seconds": 1.163,
+          "startedAt": 1.155
         },
         {
           "stage": "embedding",
-          "seconds": 0.326,
-          "startedAt": 2.69
+          "seconds": 0.352,
+          "startedAt": 2.326
         },
         {
           "stage": "search_grading",
-          "seconds": 1.356,
-          "startedAt": 3.024
+          "seconds": 4.234,
+          "startedAt": 2.71
         },
         {
           "stage": "tool:search_labels",
-          "seconds": 1.703,
-          "startedAt": 2.677
+          "seconds": 4.624,
+          "startedAt": 2.32
         },
         {
           "stage": "answer",
-          "seconds": 1.207,
-          "startedAt": 4.384
+          "seconds": 1.505,
+          "startedAt": 6.947
         },
         {
           "stage": "claim_extract",
-          "seconds": 1.586,
-          "startedAt": 5.593
+          "seconds": 2.374,
+          "startedAt": 8.456
         },
         {
           "stage": "claim_judge",
-          "seconds": 1.172,
-          "startedAt": 7.179
+          "seconds": 0.846,
+          "startedAt": 10.83
         },
         {
           "stage": "claim_check",
-          "seconds": 2.759,
-          "startedAt": 5.592
-        },
-        {
-          "stage": "citation_retry",
-          "seconds": 7.66,
-          "startedAt": 8.351
-        },
-        {
-          "stage": "claim_extract",
-          "seconds": 2.61,
-          "startedAt": 16.013
-        },
-        {
-          "stage": "claim_judge",
-          "seconds": 1.224,
-          "startedAt": 18.623
-        },
-        {
-          "stage": "claim_check_retry",
-          "seconds": 3.837,
-          "startedAt": 16.011
+          "seconds": 3.222,
+          "startedAt": 8.454
         }
       ]
     }
@@ -1605,81 +1510,81 @@
   "stage_summary": {
     "tool:search_labels": {
       "count": 23,
-      "median_seconds": 5.213,
-      "p95_seconds": 7.548,
-      "total_seconds": 117.89
+      "median_seconds": 5.585,
+      "p95_seconds": 7.309,
+      "total_seconds": 128.51
     },
     "search_grading": {
       "count": 23,
-      "median_seconds": 4.851,
-      "p95_seconds": 7.046,
-      "total_seconds": 108.506
-    },
-    "answer": {
-      "count": 54,
-      "median_seconds": 1.036,
-      "p95_seconds": 2.875,
-      "total_seconds": 71.033
+      "median_seconds": 4.581,
+      "p95_seconds": 6.094,
+      "total_seconds": 102.547
     },
     "claim_check": {
       "count": 25,
-      "median_seconds": 2.426,
-      "p95_seconds": 3.733,
-      "total_seconds": 62.072
+      "median_seconds": 3.222,
+      "p95_seconds": 5.536,
+      "total_seconds": 85.281
+    },
+    "answer": {
+      "count": 54,
+      "median_seconds": 1.236,
+      "p95_seconds": 2.184,
+      "total_seconds": 72.337
+    },
+    "claim_extract": {
+      "count": 28,
+      "median_seconds": 2.153,
+      "p95_seconds": 3.989,
+      "total_seconds": 67.313
     },
     "router": {
       "count": 30,
-      "median_seconds": 1.401,
-      "p95_seconds": 5.884,
-      "total_seconds": 58.608
-    },
-    "claim_extract": {
-      "count": 32,
-      "median_seconds": 1.625,
-      "p95_seconds": 2.69,
-      "total_seconds": 56.365
-    },
-    "citation_retry": {
-      "count": 8,
-      "median_seconds": 6.267,
-      "p95_seconds": 8.438,
-      "total_seconds": 44.663
+      "median_seconds": 1.441,
+      "p95_seconds": 2.864,
+      "total_seconds": 52.876
     },
     "claim_judge": {
-      "count": 33,
-      "median_seconds": 0.88,
-      "p95_seconds": 1.26,
-      "total_seconds": 29.744
+      "count": 29,
+      "median_seconds": 1.153,
+      "p95_seconds": 2.047,
+      "total_seconds": 33.279
     },
-    "claim_check_retry": {
-      "count": 8,
-      "median_seconds": 2.812,
-      "p95_seconds": 3.837,
-      "total_seconds": 24.073
-    },
-    "safety_report": {
-      "count": 3,
-      "median_seconds": 2.286,
-      "p95_seconds": 4.532,
-      "total_seconds": 8.994
+    "citation_retry": {
+      "count": 4,
+      "median_seconds": 5.747,
+      "p95_seconds": 7.485,
+      "total_seconds": 24.237
     },
     "embedding": {
       "count": 23,
-      "median_seconds": 0.366,
-      "p95_seconds": 0.477,
-      "total_seconds": 8.842
+      "median_seconds": 0.656,
+      "p95_seconds": 1.325,
+      "total_seconds": 17.257
+    },
+    "claim_check_retry": {
+      "count": 4,
+      "median_seconds": 3.537,
+      "p95_seconds": 4.975,
+      "total_seconds": 15.441
+    },
+    "safety_report": {
+      "count": 2,
+      "median_seconds": 2.601,
+      "p95_seconds": 3.793,
+      "total_seconds": 6.394
     },
     "tool:approval_status": {
-      "count": 2,
-      "median_seconds": 0.011,
-      "p95_seconds": 0.024,
-      "total_seconds": 0.035
+      "count": 3,
+      "median_seconds": 0.041,
+      "p95_seconds": 1.172,
+      "total_seconds": 1.23
     },
     "tool:read_section": {
-      "count": 6,
-      "median_seconds": 0.004,
-      "p95_seconds": 0.006,
-      "total_seconds": 0.025
+      "count": 3,
+      "median_seconds": 0.029,
+      "p95_seconds": 0.035,
+      "total_seconds": 0.082
     }
   }
 }
