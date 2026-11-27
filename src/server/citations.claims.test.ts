@@ -256,6 +256,11 @@ test("a sentence that only says what the label does not state is not a claim, un
   assert.deepEqual(await reviewClaims([claim("The label doesn't say whether to take it with food.")], context, noModelCall), []);
   // The sentence the rewrite wrote on 27 Nov 2026: 30 is the eGFR the section's table names.
   assert.deepEqual(await reviewClaims([claim("For standard adult HFrEF with eGFR ≥30 mL/min, the label does not explicitly state a maximum dose.")], context, noModelCall), []);
+  // The wording rewriteFeedback asks for, and the cited section's own number (both 27 Nov 2026 rewrites).
+  assert.deepEqual(await reviewClaims([claim("For standard adults with HFrEF and eGFR ≥30 mL/min, the label sections found do not explicitly state a maximum dose.")], context, noModelCall), []);
+  assert.deepEqual(await reviewClaims([claim("Section 2.2 does not specify a separate maximum dose for standard dosing.")], context, noModelCall), []);
+  const [otherSection] = await reviewClaims([claim("Section 4.3 does not specify a maximum dose.")], context, noModelCall);
+  assert.equal(otherSection?.kind === "claim" && otherSection.reason, "quote_not_in_section");
   const [withNumber] = await reviewClaims([claim("The label does not call 80 mg the maximum daily dose.")], context, noModelCall);
   assert.equal(withNumber?.kind === "claim" && withNumber.reason, "quote_not_in_section");
   const [stated] = await reviewClaims([claim("Do not take two doses on the same day.")], context, noModelCall);
