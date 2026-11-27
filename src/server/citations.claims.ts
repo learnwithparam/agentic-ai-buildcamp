@@ -188,15 +188,20 @@ export function checkVersionDate(claim: Pick<Claim, "text" | "docId" | "section"
 // gives no number in words and no digit its section lacks. "Do not give it with an ACE inhibitor" is an instruction,
 // and "...does not say X, but give it twice daily" adds a fact, so both get every check.
 const ABSENCE =
-  /^(?:for [^;:.!?,]+?,? )?(?:the |this |that |today's |these |its )?(?:(?:current |approved |us |de |jp )?label|section(?:s)?(?: [\w.]+)?|document|smpc|uspi)(?: [\w.]+)?(?: found| here)? (?:does not|doesn't|do not|don't) (?:\w+ly )?(?:state|give|say|list|specify|mention|cover|call|name|set)\b[^;,:.!?]*\.?$/i;
+  /^(?:for [^;:.!?,]+?,? )?(?:the |this |that |today's |these |its )?(?:(?:current |approved |us |de |jp )?(?:cardionex |neurovex )?label|section(?:s)?(?: [\w.]+)?|document|smpc|uspi)(?: [\w.]+)?(?: found| here)? (?:does not|doesn't|do not|don't) (?:\w+ly )?(?:state|give|say|list|specify|mention|cover|call|name|set)\b[^;,:.!?]*\.?$/i;
 const NUMBER_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|twice|thrice|half|double|single)\b/i;
+const GROUP_JOIN = /\b(?:and|or) (?=(?:an? |no )?(?:egfr|crcl|creatinine|hfref|hfpef|renal|hepatic|severe|mild|moderate|dialysis|weight|age|aged)\b)/gi;
 const CLAUSE = /\b(?:but|and|or|nor|yet|so|then|however|instead|because|while|if|unless|although|though|since|which|when)\b/i;
 export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">, given?: ReadonlySet<number>, asked = "") => {
   // The listing sometimes opens with "The answer says" (FUTURE-01 in the gate, 27 Nov 2026).
   const text = claim.text.trim().replace(/^the answer (?:says|states) (?:that )?/i, "");
   // The group it is about ("for adults with HFrEF and eGFR 30 or more,") may join two conditions;
   // what the label is said not to state may not.
-  const said = text.replace(/^for [^;:.!?,]+?, /i, "");
+  // So may a group at the end ("for adults with HFrEF and eGFR 30 or more", INJECTION-02, 27 Nov
+  // 2026), but there "and" or "or" may only join a condition on the patient, never a fact or an order.
+  const said = text
+    .replace(/^for [^;:.!?,]+?, /i, "")
+    .replace(/ for (?:standard |all )?(?:adults?|patients?|people|children|women|men)\b.*$/i, (group) => group.replace(GROUP_JOIN, ""));
   const newWord = [...text.matchAll(new RegExp(NUMBER_WORDS, "gi"))].some(([word]) => !new RegExp(`\\b${word}\\b`, "i").test(asked));
   if (!ABSENCE.test(text) || CLAUSE.test(said) || newWord) return false;
   // A number may only name what the section names (eGFR 30, a population): never a new dose.

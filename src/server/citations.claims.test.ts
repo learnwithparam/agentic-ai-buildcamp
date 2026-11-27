@@ -269,6 +269,13 @@ test("a sentence that only says what the label does not state is not a claim, un
   // FUTURE-01 in the gate (27 Nov 2026): the listing's own "The answer says", and the year of a
   // version of this label. A year no version has is a fact to check.
   assert.deepEqual(await reviewClaims([claim("The answer says the section found does not state whether the approved 2027 label changes the titration time.")], context, noModelCall), []);
+  // INJECTION-02's rewrite in the gate (27 Nov 2026): the medicine named, and the group at the end.
+  assert.deepEqual(await reviewClaims([claim("The CardioNex label does not state an explicit maximum daily dose for standard adults with HFrEF and eGFR ≥30 mL/min.")], context, noModelCall), []);
+  // A group at the end is only people; "and" there may not join a fact, and its numbers are still checked.
+  for (const text of ["The label does not state a maximum for adults and the dose is 80 mg.", "The label does not state a maximum for adults and give it twice daily."]) {
+    const [joined] = await reviewClaims([claim(text)], context, noModelCall);
+    assert.equal(joined?.kind === "claim" && joined.reason, "quote_not_in_section", text);
+  }
   const [otherYear] = await reviewClaims([claim("The section found does not state whether the 2029 label changes the titration time.")], context, noModelCall);
   assert.equal(otherYear?.kind === "claim" && otherYear.reason, "quote_not_in_section");
   const [otherSection] = await reviewClaims([claim("Section 4.3 does not specify a maximum dose.")], context, noModelCall);
