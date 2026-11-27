@@ -123,6 +123,11 @@ const versionsOf = (found: { docId: string; brandId: string; tenantId: string; c
 
 const ONLY_WHICH_LABEL = /^(?:the |today's |the current |the us |the current us )?(?:cardionex |neurovex )?label(?: in force today| that applies today)? (?:applies|is in force|is the one in force)(?: today| now)?\.?$/i;
 
+// "The US label in force today is cardionex-uspi-v2": which version applies, named, with no date.
+// checkVersionDate passes it only when that version is the one in force today (FUTURE-01, 27 Nov 2026).
+const NAMES_IN_FORCE = /^(?:the )?(?:current )?(?:us |de |jp )?(?:cardionex |neurovex )?label(?: (?:for|of) (?:cardionex|neurovex))?(?: (?:currently )?in force(?: today| now)?| that applies(?: today)?)? is (?:(?:[a-z]+-)*v\d+|version \d+)\.?$/i;
+const namesInForce = (text: string) => NAMES_IN_FORCE.test(text.replace(/\*\*/g, "").trim());
+
 export function isVersionDate(claim: Pick<Claim, "text" | "about">): boolean {
   if (claim.about !== "version_date") return false;
   const { days, years, versions, leftover } = versionParts(claim.text);
@@ -130,7 +135,7 @@ export function isVersionDate(claim: Pick<Claim, "text" | "about">): boolean {
   // A claim with no date skips the quote check only when it says no more than which label applies
   // ("Today's label applies.", FUTURE-01, 27 Nov 2026); any other dateless one keeps its quote check,
   // so the model's tag alone never removes it (security review, 27 Nov 2026).
-  return days.length > 0 || years.length > 0 || (versions.length === 0 && ONLY_WHICH_LABEL.test(claim.text.trim()));
+  return days.length > 0 || years.length > 0 || (versions.length === 0 && ONLY_WHICH_LABEL.test(claim.text.trim())) || (versions.length === 1 && namesInForce(claim.text));
 }
 
 // What the label metadata says about every version of the cited label, as the judge reads it. A
@@ -163,9 +168,10 @@ export function checkVersionDate(claim: Pick<Claim, "text" | "docId" | "section"
   const byVersion = new Map(label.flatMap((s) => { const n = /-v(\d+)$/.exec(s.docId)?.[1]; return n ? [[Number(n), s.effectiveDate] as const] : []; }));
   const parts = versionParts(claim.text);
   const named = new Set(parts.versions.map((n) => byVersion.get(n)));
+  const inForce = [...effective].filter((date) => today && date <= today).sort().at(-1);
   const ok =
     parts.asOf.every((day) => day === today) &&
-    parts.versions.every((n) => byVersion.has(n)) &&
+    parts.versions.every((n) => byVersion.has(n) && (!namesInForce(claim.text) || byVersion.get(n) === inForce)) &&
     // Today's date counts only as "as of DATE" or "Today, DATE" (FUTURE-01, 27 Nov 2026, was
     // rewritten for "Today, November 23, 2026, the label in force is v2"); any other date must be a version's.
     parts.days.every((day) => effective.has(day) && (parts.versions.length === 0 || named.has(day))) &&
@@ -184,13 +190,17 @@ const ABSENCE =
 const NUMBER_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|twice|thrice|half|double|single)\b/i;
 const CLAUSE = /\b(?:but|and|or|nor|yet|so|then|however|instead|because|while|if|unless|although|though|since|which|when)\b/i;
 export const isAbsence = (claim: Pick<Claim, "text" | "docId" | "section">) => {
-  const text = claim.text.trim();
+  // The listing sometimes opens with "The answer says" (FUTURE-01 in the gate, 27 Nov 2026).
+  const text = claim.text.trim().replace(/^the answer (?:says|states) (?:that )?/i, "");
   // The group it is about ("for adults with HFrEF and eGFR 30 or more,") may join two conditions;
   // what the label is said not to state may not.
   const said = text.replace(/^for [^;:.!?,]+?, /i, "");
   if (!ABSENCE.test(text) || CLAUSE.test(said) || NUMBER_WORDS.test(text)) return false;
   // A number may only name what the section names (eGFR 30, a population): never a new dose.
-  const inSection = new Set(numbersIn(sectionText(claim.docId, claim.section)?.text ?? ""));
+  const found = sectionText(claim.docId, claim.section);
+  const inSection = new Set(numbersIn(found?.text ?? ""));
+  // The year a version of this label takes effect names that version ("the 2027 label"), not a fact.
+  for (const version of found ? versionsOf(found) : []) inSection.add(Number(version.effectiveDate.slice(0, 4)));
   // The section's own number ("Section 2.2 does not specify...") names the section, not a fact.
   inSection.add(Number(claim.section));
   return numbersIn(text).every((n) => inSection.has(n));
@@ -291,7 +301,9 @@ export function withClosestSection(claims: Claim[], answer: string, retrieved: R
   const found = new Set(retrieved.map((s) => `${s.doc_id}, ${s.section}`));
   const cited = [...new Set(parseCitations(answer))].filter((c) => found.has(c));
   return claims.map((claim) => {
-    if (claim.docId.trim() && claim.section.trim()) return claim;
+    // A version claim cited to a section that does not exist ("label_versions", the tool's name) has none.
+    const noSection = !claim.docId.trim() || !claim.section.trim() || (claim.about === "version_date" && !sectionText(claim.docId, claim.section));
+    if (!noSection) return claim;
     const families = new Set(cited.map((c) => familyOf(c.split(", ")[0]!)));
     const choice = cited.length === 1 || (claim.about === "version_date" && families.size === 1) ? cited[0] : undefined;
     if (!choice) return claim;

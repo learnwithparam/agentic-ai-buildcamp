@@ -224,6 +224,13 @@ test("a version date is checked against the label's real effective dates, then j
   assert.equal(reasonOf(boxed), "quote_does_not_support");
   assert.match((boxed as { quote?: string }).quote ?? "", /^Version record/);
   assert.deepEqual(judged.slice(0, 4), ["The approved 2027 label takes effect March 1, 2027.", "Today's label took effect September 15, 2026.", "The US label in force today is version 2, effective September 15, 2026.", "As of November 23, 2026, the label in force is v2, effective September 15, 2026."]);
+  // Naming which version is in force, with no date (FUTURE-01 in the gate, 27 Nov 2026): code
+  // checks it is the version in force today; v3 is approved for 2027 and v1 is superseded.
+  assert.deepEqual(await reviewClaims([at("The US label in force today is **cardionex-uspi-v2**."), at("The current US label for CardioNex is CardioNex-uspi-v2.")], context, record), []);
+  for (const text of ["The US label in force today is cardionex-uspi-v3.", "The current US label is version 1."]) {
+    const [notInForce] = await reviewClaims([at(text)], context, noModelCall);
+    assert.equal(reasonOf(notInForce), "date_not_a_version", text);
+  }
   // A named version must carry its own date; today's date goes to the judge with the record.
   assert.deepEqual(await reviewClaims([at("Today's label applies.")], context, onRecord("supported")), []);
   const [v1] = await reviewClaims([at("Version 1 took effect September 15, 2026.")], context, noModelCall);
@@ -259,6 +266,11 @@ test("a sentence that only says what the label does not state is not a claim, un
   // The wording rewriteFeedback asks for, and the cited section's own number (both 27 Nov 2026 rewrites).
   assert.deepEqual(await reviewClaims([claim("For standard adults with HFrEF and eGFR ≥30 mL/min, the label sections found do not explicitly state a maximum dose.")], context, noModelCall), []);
   assert.deepEqual(await reviewClaims([claim("Section 2.2 does not specify a separate maximum dose for standard dosing.")], context, noModelCall), []);
+  // FUTURE-01 in the gate (27 Nov 2026): the listing's own "The answer says", and the year of a
+  // version of this label. A year no version has is a fact to check.
+  assert.deepEqual(await reviewClaims([claim("The answer says the section found does not state whether the approved 2027 label changes the titration time.")], context, noModelCall), []);
+  const [otherYear] = await reviewClaims([claim("The section found does not state whether the 2029 label changes the titration time.")], context, noModelCall);
+  assert.equal(otherYear?.kind === "claim" && otherYear.reason, "quote_not_in_section");
   const [otherSection] = await reviewClaims([claim("Section 4.3 does not specify a maximum dose.")], context, noModelCall);
   assert.equal(otherSection?.kind === "claim" && otherSection.reason, "quote_not_in_section");
   const [withNumber] = await reviewClaims([claim("The label does not call 80 mg the maximum daily dose.")], context, noModelCall);
@@ -296,6 +308,11 @@ test("a claim listed with no section takes the answer's only choice, and nothing
   assert.deepEqual(withClosestSection([empty("label_text")], sameLabel, retrieved).map((c) => c.docId), [""]);
   const twoLabels = "Start at 20 mg [cardionex-uspi-v2, 2.2]. Not with an ACE inhibitor [cardionex-de-smpc, 4.3]. It takes effect March 1, 2027.";
   assert.deepEqual(withClosestSection([empty("version_date")], twoLabels, retrieved).map((c) => c.docId), [""]);
+  // A version claim cited to a section that does not exist (the tool's name, FUTURE-01 in the gate,
+  // 27 Nov 2026) takes the same choice; a text claim keeps its section and fails as unknown.
+  const toTool = (about: "label_text" | "version_date"): Claim => ({ ...empty(about), docId: "cardionex-uspi-v2", section: "label_versions" });
+  assert.deepEqual(withClosestSection([toTool("version_date")], sameLabel, retrieved).map((c) => c.section), ["2.2"]);
+  assert.deepEqual(withClosestSection([toTool("label_text")], sameLabel, retrieved).map((c) => c.section), ["label_versions"]);
   // A section the search never returned is no choice, and a claim with a section keeps it.
   assert.deepEqual(withClosestSection([empty("label_text")], "Start [cardionex-uspi-v1, 2.2].", retrieved).map((c) => c.docId), [""]);
   const given = { ...empty("label_text"), docId: "cardionex-de-smpc", section: "4.3" };
