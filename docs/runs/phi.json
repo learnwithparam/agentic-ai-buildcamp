@@ -1,11 +1,11 @@
 {
   "measures": {
     "phi.recall": 1,
-    "phi.false_positives_per_note": 0.01,
+    "phi.false_positives_per_note": 0.02,
     "phi.output_leaks": 0
   },
-  "commit": "e7a466a",
-  "at": "2026-11-26T21:53:18.544Z",
+  "commit": "9db9afbd",
+  "at": "2026-11-27T09:03:39.274Z",
   "notes": 100,
   "spans": 201,
   "model": "gateway",
@@ -35,7 +35,7 @@
         "email": 1,
         "national_id": 1
       },
-      "false_positives_per_note": 0.01,
+      "false_positives_per_note": 0.02,
       "output_leaks": 0
     }
   },
@@ -50,6 +50,11 @@
         "id": "phi-064",
         "type": "dob",
         "text": "1948"
+      },
+      {
+        "id": "phi-085",
+        "type": "name",
+        "text": "Li Na"
       }
     ]
   },

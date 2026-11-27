@@ -3,7 +3,7 @@ import type OpenAI from "openai";
 import { shortStage } from "./gateway";
 import { timed } from "./ops/meter";
 import { inForceDocuments, LABEL_SECTIONS } from "./labels";
-import { datesIn } from "./citations.dates";
+import { datesIn, splitDates } from "./citations.dates";
 import type { CitationProblem, ClaimReason, RetrievedSection } from "./citations";
 
 // Lesson 21, claim by claim. The number check in citations.ts leaves a claim with no number
@@ -100,31 +100,41 @@ export function checkClaim(claim: Claim, context: ClaimContext): ClaimReason | n
 // The model names a claim's kind, so the kind alone never skips a check. A claim is read as a
 // version date only when it gives a date and no number but that date's parts; a dose tagged
 // version_date ("raise to 80 mg") gets the quote check and the judge like any text claim.
-// "version 2" and "v2" name a version, not a dose: checkVersionDate requires that version to exist.
-const versionNumbers = (text: string) => [...text.matchAll(/\b(?:version\s+|v)(\d+)\b/gi)].map((m) => Number(m[1]));
+// What a version sentence gives: dates after "as of" (today), version numbers ("version 2", "v2"),
+// other dates, and any number left once all of those are taken out. A left-over number is a fact
+// that is not a date, so the sentence gets the quote check and the judge.
+const AS_OF = /\bas of\s+((?:[a-z]+\.? \d{1,2},? \d{4})|(?:\d{1,2} [a-z]+\.? \d{4})|(?:\d{4}-\d{2}-\d{2}))/gi;
+function versionParts(text: string) {
+  const asOf: string[] = [];
+  const versions: number[] = [];
+  let rest = text.replace(AS_OF, (_, date: string) => (asOf.push(...(datesIn(date).days.length === 1 ? datesIn(date).days : ["?"])), " "));
+  rest = rest.replace(/\b(?:version\s+|v)(\d+)\b/gi, (_, n: string) => (versions.push(Number(n)), " "));
+  const { days, years, rest: left } = splitDates(rest);
+  return { asOf, versions, days, years, leftover: numbersIn(left) };
+}
 
 export function isVersionDate(claim: Pick<Claim, "text" | "about">): boolean {
   if (claim.about !== "version_date") return false;
-  const { days, years } = datesIn(claim.text);
-  if (!days.length && !years.length) return false;
-  const dateParts = new Set([...days.flatMap((day) => day.split("-").map(Number)), ...years.map(Number), ...versionNumbers(claim.text)]);
-  return numbersIn(claim.text).every((n) => dateParts.has(n));
+  const { versions, days, years, leftover } = versionParts(claim.text);
+  return (days.length > 0 || years.length > 0 || versions.length > 0) && leftover.length === 0;
 }
 
-// Each date must be a version's effective date, or today's ("as of November 23, 2026"), and each
-// version number one the same label has.
+// Each date must be a version's effective date, a date after "as of" must be today, each version
+// number one the same label has, and a date next to a named version must be that version's date.
 export function checkVersionDate(claim: Pick<Claim, "text" | "docId" | "section">, today?: string): ClaimReason | null {
   const found = sectionText(claim.docId, claim.section);
   if (!found) return "unknown_section";
   const label = LABEL_SECTIONS.filter((s) => s.brandId === found.brandId && s.tenantId === found.tenantId && s.country === found.country);
-  const versions = new Set(label.map((s) => s.effectiveDate));
-  const years = new Set([...versions].map((date) => date.slice(0, 4)));
-  const numbered = new Set(label.flatMap((s) => /-v(\d+)$/.exec(s.docId)?.[1] ?? []).map(Number));
-  const { days, years: yearsOnly } = datesIn(claim.text);
+  const effective = new Set(label.map((s) => s.effectiveDate));
+  const years = new Set([...effective].map((date) => date.slice(0, 4)));
+  const byVersion = new Map(label.flatMap((s) => { const n = /-v(\d+)$/.exec(s.docId)?.[1]; return n ? [[Number(n), s.effectiveDate] as const] : []; }));
+  const parts = versionParts(claim.text);
+  const named = new Set(parts.versions.map((n) => byVersion.get(n)));
   const ok =
-    days.every((day) => versions.has(day) || day === today) &&
-    yearsOnly.every((year) => years.has(year)) &&
-    versionNumbers(claim.text).every((n) => numbered.has(n));
+    parts.asOf.every((day) => day === today) &&
+    parts.versions.every((n) => byVersion.has(n)) &&
+    parts.days.every((day) => effective.has(day) && (parts.versions.length === 0 || named.has(day))) &&
+    parts.years.every((year) => years.has(year));
   return ok ? null : "date_not_a_version";
 }
 

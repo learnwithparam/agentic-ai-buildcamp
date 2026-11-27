@@ -11,7 +11,7 @@ import { PHI_TYPES, type PhiType, type SpanFinder } from "./phi";
 
 export const FINDER_PROMPT = `You find patient identifiers in a message a doctor sent to a medical information desk.
 Return every identifier of these types that is still written out in the message:
-name: the name or initials of a patient or of a patient's relative or carer
+name: the name or initials of any person in the message other than the doctor writing: the patient, a relative, a carer, a driver, a neighbour, anyone
 address: a home address of a patient
 dob: a patient's date of birth
 mrn: a record, chart or patient number

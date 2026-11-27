@@ -199,6 +199,16 @@ test("a version date is checked against the label's real effective dates, never 
   assert.equal(reasonOf(notToday), "date_not_a_version");
   const [versionDose] = await reviewClaims([at("Version 2 raises the dose to 80 mg on September 15, 2026.")], context, noModelCall);
   assert.equal(reasonOf(versionDose), "quote_not_in_section");
+  // A number counts as a version or a date only where it is one (security review, 27 Nov 2026).
+  for (const text of ["Version 2, effective September 15, 2026, says take 2 tablets.", "From September 15, 2026, take 15 mg."]) {
+    const [problem] = await reviewClaims([at(text)], context, noModelCall);
+    assert.equal(reasonOf(problem), "quote_not_in_section", text);
+  }
+  // Today's date passes only after "as of", and a named version must carry its own date.
+  for (const text of ["The label in force is v2, effective November 23, 2026.", "Version 1 took effect September 15, 2026."]) {
+    const [problem] = await reviewClaims([at(text)], context, noModelCall);
+    assert.equal(reasonOf(problem), "date_not_a_version", text);
+  }
   // A NeuroVex date is not a CardioNex version.
   const neurovex = LABEL_SECTIONS.find((s) => s.docId.startsWith("neurovex") && s.country === "US")!;
   const [other] = await reviewClaims([at(`The label takes effect ${neurovex.effectiveDate}.`)], context, noModelCall);
