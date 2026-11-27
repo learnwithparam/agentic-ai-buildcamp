@@ -22,7 +22,7 @@ npm run setup    # the first run makes .env; put your OpenRouter key in OPENAI_A
 npm run dev
 ```
 
-`npm run setup` checks Node and Docker, then starts Langfuse, Postgres, Keycloak, OpenFGA and Docling. It adds the demo users and reads the label PDFs. It loads the sales data, publishes the prompt and seeds the dataset. Last, it sends one model call through the gateway to prove it all works.
+`npm run setup` checks Node and Docker, then starts Langfuse, Postgres, Keycloak and OpenFGA. It adds the demo users and reads the label PDFs. It loads the sales data, publishes the prompt and seeds the dataset. Last, it sends one model call through the gateway to prove it all works.
 
 Run it again at any time. Each step skips what is already done, and it never prints a key or a password.
 
@@ -105,7 +105,9 @@ npm run dataset:run -- --chapter 07 --change "..."  # the same run, plus one row
 
 ## How the checkpoints work
 
-`main` holds the finished app. Each lesson names a tag at its top. Check out that tag, make the change the lesson asks for, and check the result.
+`main` holds the finished app. Each lesson names a tag at its top. The tag is where that lesson starts. It holds what the earlier lessons built, and none of this lesson's own files.
+
+From lesson 10 on, each lesson is a build. Check out the tag and add the files the lesson lists. Run the check. Then compare with the next tag, which holds the finished lesson.
 
 `checkpoint/00-setup` and `checkpoint/01-base-app` hold the same app, with no tracing yet. Setup uses it to check keys and ports. Tracing starts in `checkpoint/02-tracing`.
 
@@ -119,6 +121,7 @@ The server and the scripts read the repository's `.env` file first. So a key set
 - [`src/`](./src/) holds the app.
 - [`scripts/`](./scripts/) holds the prompt, seed, dataset and page check scripts.
 - [`data/hcp/`](./data/hcp/) is a pinned copy of the dataset repo. It has the labels, the desk rules and the eval cases. [`docs/coverage.md`](./docs/coverage.md) maps each case to the promise it tests.
+- [`docs/measures.md`](./docs/measures.md) lists every number the desk must reach. Each has a bar from a real pharma tool and the run that measured it.
 
 ## Where to go next
 

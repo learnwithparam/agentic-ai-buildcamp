@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { glossaryProblems } from "./glossary";
 import { readmeProblems, shapeProblems } from "./lesson-shape";
 import { declaredStates, diagramProblems } from "./mermaid";
-import { problemsIn } from "./plain-english";
+import { problemsIn, teachProblems } from "./plain-english";
 
 // Each page check is fed one bad page and must fail on it, so a check that stops biting is red.
 // The pages here are small, made-up lessons; the real pages run in CI with `npm run check:pages`.
@@ -12,7 +12,7 @@ import { problemsIn } from "./plain-english";
 const fence = "```";
 const lesson = (parts: Partial<Record<string, string>> = {}) =>
   [
-    "# 21 Check every citation",
+    "# Check every citation",
     "## The problem", parts.problem ?? "A doctor reads a dose that was never approved.",
     "## What you build", "A check.",
     "## How it works", "The idea.",
@@ -20,7 +20,10 @@ const lesson = (parts: Partial<Record<string, string>> = {}) =>
     "### Where it sits", `${fence}mermaid\nflowchart LR\n  a --> b\n${fence}`,
     ...(parts.states ? ["### The states", parts.states] : []),
     "### Concepts", parts.concepts ?? "- [Citation](../walkthrough.md#c-citation)\n- [Held answer](../walkthrough.md#c-held-answer)",
-    "## Build it", "```bash\ngit checkout checkpoint/21-citations\n```", "### Step 1", "Run it. Each citation and each held answer shows.",
+    "## Build it", "```bash\ngit checkout checkpoint/21-citations\n```",
+    parts.add ?? "You add these files.\n\n- `src/server/citations.ts`: the check itself.",
+    "### Step 1", "Run it. Each citation and each held answer shows.",
+    "### Check your build", "```bash\nnpm run check\ngit diff --stat checkpoint/22-insights\n```",
     "## Prove it", "Cases.",
     "## Stuck points", "None.",
     "## What to watch for", "Drift.",
@@ -40,7 +43,21 @@ test("the shape check fails a missing heading, a wrong order and a product in Th
   const swapped = lesson().replace("## Results", "## TMP").replace("## What to watch for", "## Results").replace("## TMP", "## What to watch for");
   assert.match(shapeProblems(FILE, swapped).join("\n"), /out of order/);
   assert.match(shapeProblems(FILE, lesson({ problem: "Langfuse shows the trace." })).join("\n"), /"The problem" names Langfuse/);
-  assert.match(shapeProblems(FILE, lesson().replace("# 21 Check every citation", "# 21 Check citations in Langfuse")).join("\n"), /names Langfuse/);
+  assert.match(shapeProblems(FILE, lesson().replace("# Check every citation", "# Check citations in Langfuse")).join("\n"), /names Langfuse/);
+});
+
+test("a build page fails when its tag already holds a file it says you add, or the end of the build is missing", () => {
+  const already = lesson({ add: "You add these files.\n\n- `src/server/auth.ts`: the sign-in." });
+  assert.match(shapeProblems(FILE, already).join("\n"), /tag 21 already holds src\/server\/auth.ts/);
+  assert.match(shapeProblems(FILE, lesson({ add: "You add these files.\n\n- `src/server/not-a-file.ts`: nothing." })).join("\n"), /names src\/server\/not-a-file.ts/);
+  assert.match(shapeProblems(FILE, lesson({ add: "No list." })).join("\n"), /needs a line "You add"/);
+  assert.match(shapeProblems(FILE, lesson().replace("npm run check\n", "")).join("\n"), /run npm run check/);
+  assert.match(shapeProblems(FILE, lesson().replace(/git diff --stat \S+/, "git diff")).join("\n"), /compare with the next tag/);
+});
+
+test("a title that starts with a number fails: the file name carries it", () => {
+  assert.match(shapeProblems(FILE, lesson().replace("# Check every citation", "# 21 Check every citation")).join("\n"), /starts with a number/);
+  assert.deepEqual(shapeProblems(FILE, lesson()), []);
 });
 
 test("the README links each lesson once, by the page's own title", () => {
@@ -97,5 +114,26 @@ test("CI runs check:pages, and check:pages runs every page check", (t) => {
   if (!existsSync(".github/workflows/check.yml")) return t.skip("a checkpoint tag has no CI");
   assert.match(readFileSync(".github/workflows/check.yml", "utf8"), /run: npm run check:pages/);
   const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
-  for (const check of ["plain-english", "lesson-shape", "glossary", "mermaid"]) assert.match(scripts["check:pages"] ?? "", new RegExp(`scripts/${check}\\.ts`));
+  for (const check of ["plain-english", "lesson-shape", "glossary", "mermaid", "page-numbers"]) assert.match(scripts["check:pages"] ?? "", new RegExp(`scripts/${check}\\.ts`));
+});
+
+test("the prose check does not read a from-comment as words or sentences", () => {
+  const cite = (n: number, key: string) => `${n}<!-- from: docs/runs/search.json#configs.graded.all.${key} -->`;
+  const para = `Fusion alone barely moves the averages. It finds some exact words. The grader does the work. It lifts recall from ${cite(0.749 as never, "a")} to ${cite(0.952 as never, "b")}. It turns nothing into ${cite(0.95 as never, "c")}.\n`;
+  assert.deepEqual(problemsIn(FILE, para, 6), []);
+  assert.deepEqual(teachProblems(FILE, para, 6), []);
+  assert.deepEqual(problemsIn(FILE, "| Row | Result |\n| --- | --- |\n| 07 | 22/28 | <!-- from-row: docs/runs/scoreboard-07.json -->\n", 6), []);
+});
+
+test("every `npm run` a page names is a script in package.json", (t) => {
+  if (!existsSync("docs/learner")) return t.skip("no lessons here");
+  // A checkpoint tag holds main's copy of every page (lesson-files.json versions none of them), but
+  // only the scripts its lessons have reached, so page 18 on tag 05 names scripts that come later.
+  // Main checks the same text against every script.
+  if (!existsSync("scripts/sync-checkpoints.sh")) return t.skip("pages are main's copy; checked on main");
+  const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const pages = ["README.md", "docs/walkthrough.md", ...readdirSync("docs/learner", { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".md")).map((name) => `docs/learner/${name}`)];
+  for (const file of pages) {
+    for (const [, name] of readFileSync(file, "utf8").matchAll(/npm run ([a-z][\w:-]*)/g)) assert.ok(name in scripts, `${file} names npm run ${name}, which package.json lacks`);
+  }
 });
