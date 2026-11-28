@@ -18,8 +18,6 @@ type company
     # Lesson 17: the nightly sweep. It views doctors and plans steps like a rep, and decides nothing:
     # no can_decide below names it, so every step it plans waits for a person.
     define sweep_agent: [user]
-    # Lesson 22: asks the insights agent about the company's sales.
-    define analyst: [user]
 
 type country
   relations
@@ -31,10 +29,6 @@ type document
     define approved_in: [country]
     # Both must hold: your company owns it, and it is approved where you practise.
     define can_read: member from owner and doctor from approved_in
-    # The desk's lookup tools (label_versions, approval_status, read_section and the others in
-    # src/server/tools.ts) answer about the company's label in another country too, and mark it
-    # as that country's. Search stays on can_read; another company's labels stay out of both.
-    define can_read_abroad: member from owner
     # Lesson 14. The fact-checker reads every country's claims of its own company, so it can say
     # "approved in the US, not in Germany". Only the staff who send and approve emails use it;
     # a doctor does not, and another company's claims stay out.
@@ -70,10 +64,3 @@ type outreach
   relations
     define company: [company]
     define can_decide: sales_rep from company
-
-# Lesson 22. A company's sales data. Only its analysts may ask the insights agent about it: a sales
-# rep or a doctor of the same company may not. Postgres holds the same line again, by login.
-type dataset
-  relations
-    define owner: [company]
-    define can_query: analyst from owner

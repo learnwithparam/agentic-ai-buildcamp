@@ -144,20 +144,21 @@ test("the metadata names this server and Keycloak as the place to sign in", asyn
   assert.deepEqual(body.authorization_servers, [ISSUER]);
 });
 
-test("a signed-in client sees the read-only label tools", async () => {
+test("a signed-in client sees the two read-only tools", async () => {
   const client = await connect(okafor);
   const { tools } = await client.listTools();
   await client.close();
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["approval_status", "check_interaction", "label_versions", "read_section", "search_labels", "trial_results"]);
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["get_desk_rules", "search_labels"]);
   assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true));
 });
 
-test("the desk facts come from the token, as the server's instructions", async () => {
+test("the desk rules come from the token, not from anything the client sends", async () => {
   const client = await connect(okafor);
-  const instructions = client.getInstructions() ?? "";
+  const result = await client.callTool({ name: "get_desk_rules", arguments: { company: "pharma_a" } });
   await client.close();
-  assert.match(instructions, /Pharma B: NeuroVex\. The asker is in US\./);
-  assert.doesNotMatch(instructions, /cardionex|pharma a/i);
+  const rules = JSON.parse((result.content as { text: string }[])[0].text);
+  assert.equal(rules.company, "pharma_b");
+  assert.deepEqual(rules.medicines, ["NeuroVex"]);
 });
 
 test("a Pharma B doctor searching for Pharma A's medicine over MCP gets none of Pharma A's documents", async () => {
