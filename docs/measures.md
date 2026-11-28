@@ -19,8 +19,8 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 0.952 | [citations.json](runs/citations.json) |
 | Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 0.95 red | [ae.json](runs/ae.json) |
 | Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.966 | [ae.json](runs/ae.json) |
-| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.978 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.854 | [ae.json](runs/ae.json) |
+| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.981 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.871 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
 | Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
 | Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
