@@ -287,6 +287,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/a2a/a2a.test.ts
 ```
