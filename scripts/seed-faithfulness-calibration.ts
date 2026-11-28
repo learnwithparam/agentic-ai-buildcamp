@@ -103,6 +103,10 @@ async function ensureQueue() {
   return { configId: config.id, queueId: queue.id };
 }
 
+// The model that wrote the stored answers, in the 06, 07 and 09 runs. It is a fact about the set,
+// so it stays the same whichever provider the student runs the desk on.
+const ANSWERED_BY = "openai/gpt-6-luna";
+
 function seedTraces(items: SetItem[]) {
   const start = Date.now() - 30 * 60_000;
   items.forEach((item, index) => {
@@ -124,7 +128,7 @@ function seedTraces(items: SetItem[]) {
     generation.otelSpan.setAttributes({
       ...traceAttributes,
       "langfuse.observation.type": "generation",
-      "langfuse.observation.model.name": env.openaiModel,
+      "langfuse.observation.model.name": ANSWERED_BY,
       "langfuse.observation.input": JSON.stringify({ messages: item.messages }),
       "langfuse.observation.output": JSON.stringify(item.answer)
     });

@@ -1,16 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { END, MemorySaver, START, StateGraph, type BaseCheckpointSaver, type LangGraphRunnableConfig } from "@langchain/langgraph";
-import { observeOpenAI } from "@langfuse/openai";
 import { observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
-import type OpenAI from "openai";
 import { z } from "zod";
 import { aiText, type AiMessage, type ChatMessage, type StreamEvent } from "../../shared/messages";
 import { env } from "../env";
-import { modelClient } from "../gateway";
 import { readThread, State, toolsStep, userOf } from "../graph";
 import { canQuerySales } from "../permissions";
 import { definePrompt, readPrompt } from "../prompt-store";
-import { streamModelTurn, toOpenAIMessages } from "../stream-model";
+import { streamTurn, type ToolSpec } from "../gateway";
 import { TENANTS, type Identity } from "../users";
 import { SMALL_GROUP } from "./load";
 import { MAX_ROWS, PUBLISHED_TABLE, runQuery } from "./query";
@@ -93,7 +90,7 @@ const ChartSpec = z.object({
 });
 export type ChartSpec = z.infer<typeof ChartSpec>;
 
-export const TOOLS: OpenAI.Chat.Completions.ChatCompletionFunctionTool[] = [
+export const TOOLS: ToolSpec[] = [
   {
     type: "function",
     function: {
@@ -196,9 +193,8 @@ export function createInsightsAgent(checkpointer: BaseCheckpointSaver) {
           const question = [...state.messages].reverse().find((message) => message.type === "human");
           const rounds = state.messages.slice(state.messages.lastIndexOf(question!)).filter((message) => message.type === "ai").length;
           const prompt = await readPrompt(INSIGHTS);
-          const message = await streamModelTurn(
-            observeOpenAI(modelClient(), { generationName: "insights", langfusePrompt: prompt.langfusePrompt }),
-            { model: env.openaiModel, messages: toOpenAIMessages(insightsPrompt(prompt.text, userOf(config), await periodsOf(userOf(config).tenantId)), state.messages), tools: TOOLS, allowTools: rounds < MAX_TOOL_ROUNDS },
+          const message = await streamTurn(
+            { stage: "insights", name: "insights", prompt: prompt.langfusePrompt, system: insightsPrompt(prompt.text, userOf(config), await periodsOf(userOf(config).tenantId)), messages: state.messages, tools: TOOLS, allowTools: rounds < MAX_TOOL_ROUNDS },
             (partial) => config.writer?.(partial)
           );
           return { messages: [message] };

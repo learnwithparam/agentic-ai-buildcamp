@@ -1,11 +1,9 @@
 import { contentKey, type ReviewStatus } from "../reviews";
 import { Annotation, END, START, StateGraph, type LangGraphRunnableConfig } from "@langchain/langgraph";
-import { observeOpenAI } from "@langfuse/openai";
 import { getActiveTraceId, observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
-import type OpenAI from "openai";
 import { z } from "zod";
 import { env } from "../env";
-import { modelClient } from "../gateway";
+import { models, type Models, type ToolSpec } from "../gateway";
 import { inboxOf, userOf, type ReviewInbox } from "../graph";
 import type { OpenFgaClient } from "@openfga/sdk";
 import { checkableDocuments, fga, visibleHcps } from "../permissions";
@@ -34,7 +32,7 @@ export function readHcpId(query: string): string | null {
   return query.match(/\bHCP-\d{4}\b/)?.[0] ?? null;
 }
 
-export function planTool(claimIds: string[]): OpenAI.Chat.Completions.ChatCompletionFunctionTool {
+export function planTool(claimIds: string[]): ToolSpec {
   return {
     type: "function",
     function: {
@@ -94,24 +92,19 @@ function profileText(record: HcpRecord): string {
   ].join("\n");
 }
 
-async function proposeStep(openai: OpenAI, query: string, record: HcpRecord, claims: Claim[]): Promise<Proposal> {
+async function proposeStep(model: Models, query: string, record: HcpRecord, claims: Claim[]): Promise<Proposal> {
   const prompt = await readPrompt(PLAN);
-  const completion = await openai.chat.completions.create({
-    model: env.openaiModel,
-    temperature: 0,
-    messages: [
-      {
-        role: "system",
-        content: `${prompt.text}\n\nApproved claims for ${record.profile.country}:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n") || "(none)"}`
-      },
-      { role: "user", content: `Request: ${query}\n\nProfile:\n${profileText(record)}` }
-    ],
-    tools: [planTool(claims.map((claim) => claim.claimId))],
-    tool_choice: { type: "function", function: { name: "propose_step" } }
+  const tool = planTool(claims.map((claim) => claim.claimId));
+  const args = await model.structured({
+    stage: "content",
+    name: "propose-step",
+    prompt: prompt.langfusePrompt,
+    system: `${prompt.text}\n\nApproved claims for ${record.profile.country}:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n") || "(none)"}`,
+    messages: [{ role: "user", content: `Request: ${query}\n\nProfile:\n${profileText(record)}` }],
+    schemaName: tool.function.name,
+    schemaDescription: tool.function.description,
+    schema: { json: tool.function.parameters ?? {}, parse: (reply: unknown) => PlanArgs.parse(reply) }
   });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === "propose_step");
-  if (!call || call.type !== "function") throw new Error("The planner did not propose a step.");
-  const args = PlanArgs.parse(JSON.parse(call.function.arguments));
   return {
     action: args.action,
     asksForEmail: args.asks_for_email,
@@ -231,7 +224,7 @@ const PlanState = Annotation.Root({
 type PlannerState = typeof PlanState.State;
 
 // The OpenFGA client and the model client are passed in so a test can point the planner at its own store and a stand-in model.
-export function createOutreachPlanner({ client = fga, model = modelClient }: { client?: () => OpenFgaClient; model?: () => OpenAI } = {}) {
+export function createOutreachPlanner({ client = fga, model = models }: { client?: () => OpenFgaClient; model?: () => Models } = {}) {
   const graph = new StateGraph(PlanState)
     // The doctor's profile, only when OpenFGA says this company's reps call on them.
     .addNode(
@@ -254,8 +247,7 @@ export function createOutreachPlanner({ client = fga, model = modelClient }: { c
       observe(
         async (state: PlannerState) => {
           if (!state.record) return { proposal: null };
-          const openai = observeOpenAI(model(), { generationName: "propose-step" });
-          const proposal = await proposeStep(openai, state.query, state.record, state.claims);
+          const proposal = await proposeStep(model(), state.query, state.record, state.claims);
           updateActiveObservation({ output: proposal });
           return { proposal };
         },

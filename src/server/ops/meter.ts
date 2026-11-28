@@ -1,8 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-// What one turn cost and how it went, read from the model calls it made. The gateway's fetch
-// (src/server/gateway.ts) reports each response here while a turn runs; outside a turn it does
-// nothing. Cost is the gateway's own number (usage.cost), never a price table kept in this repo.
+// What one turn cost and how it went, read from the model calls it made. The gateway
+// (src/server/gateway.ts) reports each call here while a turn runs; outside a turn it does nothing.
+// Cost is OpenRouter's own number, or Claude's tokens times Langfuse's price for the model; never a
+// price table kept in this repo.
 export type TurnMetrics = {
   seconds: number;
   calls: number;
@@ -28,72 +29,15 @@ type Meter = Omit<TurnMetrics, "seconds"> & { pending: Promise<void>[]; parent?:
 
 const current = new AsyncLocalStorage<Meter>();
 
-type Call = {
+// One model call, as the gateway saw it (src/server/gateway.ts reports each one here).
+//   cost       dollars, or null when the answer carried none and no price was known
+//   structured the call asked for a typed answer (structured output, or a tool call it must make)
+//   parsed     that answer matched its schema; always true for a call that asked for none
+export type Call = {
   cost: number | null;
   structured: boolean;
   parsed: boolean;
 };
-
-// What a chat request asked for: a JSON answer, or one forced tool call.
-export function asksForStructure(request: unknown): "json" | "tool" | null {
-  const body = request as { response_format?: { type?: string }; tool_choice?: unknown } | null;
-  if (body?.response_format?.type === "json_schema" || body?.response_format?.type === "json_object") return "json";
-  const choice = body?.tool_choice;
-  if (choice && typeof choice === "object") return "tool";
-  if (choice === "required") return "tool";
-  return null;
-}
-
-const parses = (text: unknown): boolean => {
-  if (typeof text !== "string") return false;
-  try {
-    JSON.parse(text);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-type Message = { content?: unknown; tool_calls?: Array<{ function?: { arguments?: unknown } }> };
-
-function judge(kind: "json" | "tool" | null, message: Message | undefined): boolean {
-  if (kind === "json") return parses(message?.content);
-  if (kind === "tool") {
-    const calls = message?.tool_calls ?? [];
-    return calls.length > 0 && calls.every((call) => parses(call.function?.arguments));
-  }
-  return true;
-}
-
-// A non-streaming answer: choices[0].message and usage.
-export function readJsonCall(kind: "json" | "tool" | null, body: unknown): Call {
-  const { usage, choices } = (body ?? {}) as { usage?: { cost?: unknown }; choices?: Array<{ message?: Message }> };
-  return { cost: typeof usage?.cost === "number" ? usage.cost : null, structured: kind !== null, parsed: judge(kind, choices?.[0]?.message) };
-}
-
-// A streamed answer (server-sent events): join the deltas, then judge the joined message.
-export function readStreamCall(kind: "json" | "tool" | null, text: string): Call {
-  let cost: number | null = null;
-  let content = "";
-  const calls = new Map<number, string>();
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("data:")) continue;
-    const data = line.slice(5).trim();
-    if (!data || data === "[DONE]") continue;
-    let chunk: { usage?: { cost?: unknown }; choices?: Array<{ delta?: { content?: unknown; tool_calls?: Array<{ index?: number; function?: { arguments?: string } }> } }> };
-    try {
-      chunk = JSON.parse(data);
-    } catch {
-      continue;
-    }
-    if (typeof chunk.usage?.cost === "number") cost = chunk.usage.cost;
-    const delta = chunk.choices?.[0]?.delta;
-    if (typeof delta?.content === "string") content += delta.content;
-    for (const call of delta?.tool_calls ?? []) calls.set(call.index ?? 0, (calls.get(call.index ?? 0) ?? "") + (call.function?.arguments ?? ""));
-  }
-  const message: Message = { content, tool_calls: [...calls.values()].map((args) => ({ function: { arguments: args } })) };
-  return { cost, structured: kind !== null, parsed: judge(kind, message) };
-}
 
 function add(meter: Meter | undefined, call: Call) {
   if (!meter) return;
@@ -107,32 +51,14 @@ function add(meter: Meter | undefined, call: Call) {
   }
 }
 
-// Wraps a fetch so a turn's model calls are counted. The caller still gets the untouched response:
-// the copy is read in the background and the turn waits for it before it reports (measureTurn).
-export function meteredFetch(send: typeof fetch): typeof fetch {
-  return async (url, init) => {
-    const meter = current.getStore();
-    const response = await send(url, init);
-    if (!meter || !response.ok) return response;
-    let kind: ReturnType<typeof asksForStructure> = null;
-    try {
-      kind = typeof init?.body === "string" ? asksForStructure(JSON.parse(init.body)) : null;
-    } catch {
-      kind = null;
-    }
-    const copy = response.clone();
-    const streamed = (response.headers.get("content-type") ?? "").includes("text/event-stream");
-    const promise = (
-      (streamed ? copy.text().then((text) => readStreamCall(kind, text)) : copy.json().then((body) => readJsonCall(kind, body)))
-        .then((call) => add(meter, call))
-        .catch(() => {
-          // A body that is not JSON at all is a failed parse when structure was asked for.
-          add(meter, { cost: null, structured: kind !== null, parsed: false });
-        })
-    );
-    for (let at: Meter | undefined = meter; at; at = at.parent) at.pending.push(promise);
-    return response;
-  };
+// Counts one call on the turn that is running and every turn around it. Outside a turn it does
+// nothing. A call whose cost is still being worked out (a price read from Langfuse) passes a
+// promise, and the turn waits for it before it reports.
+export function recordCall(call: Call | Promise<Call>) {
+  const meter = current.getStore();
+  if (!meter) return;
+  const promise = Promise.resolve(call).then((done) => add(meter, done), () => add(meter, { cost: null, structured: false, parsed: true }));
+  for (let at: Meter | undefined = meter; at; at = at.parent) at.pending.push(promise);
 }
 
 // Runs one turn and returns what it cost. The metrics are reported even when the turn throws.

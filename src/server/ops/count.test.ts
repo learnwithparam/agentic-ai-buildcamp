@@ -3,12 +3,12 @@ import { test } from "node:test";
 
 // The count of a turn's model calls, and what each stage of a turn took. No model runs here: the
 // global fetch is the wire, and it sends back the bytes a gateway would send. Every module under
-// test reaches the wire through modelClient() in src/server/gateway.ts.
+// test reaches the wire through the gateway's own fetch in src/server/gateway.ts.
 process.env.GATEWAY_KEY_EVAL_RUNNER = "test-key";
 process.env.LANGFUSE_GATEWAY_URL = "http://gateway.test";
 
 const { measureTurn, timed } = await import("./meter");
-const { modelClient, useService, embed, OUTPUT_CAP } = await import("../gateway");
+const { text, useService, embed, STAGES } = await import("../gateway");
 const { standaloneQuery } = await import("../rag/rewrite");
 const { gradePassages } = await import("../rag/grade");
 const { judgeWithModel, verify } = await import("../verifier");
@@ -26,21 +26,21 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   if (String(url).endsWith("/embeddings")) return json({ data: [{ index: 0, embedding: new Array(1536).fill(0) }], usage: { prompt_tokens: 1, cost: 0.0001 } });
   const format = (body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name;
   const content = format === "grades" ? '{"grades":[3],"best":[1]}' : format === "verdicts" ? '{"verdicts":[{"sentence":0,"verdict":"supported"}]}' : "What is the dose?";
-  return json({ choices: [{ message: { role: "assistant", content } }], usage: { cost: 0.002 } });
+  return json({ id: "r", created: 0, model: "m", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2, cost: 0.002 } });
 }) as typeof fetch;
 test.after(() => void (globalThis.fetch = realFetch));
 
 const passage = { source: "doc", path: "1.1", text: "Start at 20 mg." };
 
-test("a call made through modelClient by any module is counted, with its cost", async () => {
+test("a call made through the gateway by any module is counted, with its cost", async () => {
   let seen: Awaited<ReturnType<typeof measureTurn>> | undefined;
   let metrics: Parameters<Parameters<typeof measureTurn>[1]>[0] | undefined;
   await measureTurn(
     async () => {
-      await modelClient().chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] });
+      await text({ stage: "ready_check", name: "count-test", system: "s", messages: [{ role: "user", content: "hi" }] });
       await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
       await gradePassages("dose?", [passage]);
-      await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
+      await judgeWithModel()([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
       await embed(["dose"]);
     },
     (m) => void (metrics = m)
@@ -56,7 +56,7 @@ test("a turn inside a turn adds its calls to the turn around it", async () => {
   let outer: Parameters<Parameters<typeof measureTurn>[1]>[0] | undefined;
   let inner: Parameters<Parameters<typeof measureTurn>[1]>[0] | undefined;
   await measureTurn(
-    () => measureTurn(() => modelClient().chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] }), (m) => void (inner = m)),
+    () => measureTurn(() => text({ stage: "ready_check", name: "count-test", system: "s", messages: [{ role: "user", content: "hi" }] }), (m) => void (inner = m)),
     (m) => void (outer = m)
   );
   assert.equal(inner!.calls, 1);
@@ -101,15 +101,15 @@ test("a stage that needs a short answer asks the model for a short answer", asyn
   sent.length = 0;
   await standaloneQuery("and for renal?", [{ role: "user", content: "CardioNex dose?" }]);
   await gradePassages("dose?", [passage]);
-  await judgeWithModel(modelClient())([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
+  await judgeWithModel()([], [{ index: 0, kind: "not_in_label", text: "The label does not say.", quotes: [] }], "");
   const caps = sent.map((s) => s.body.max_tokens ?? s.body.max_completion_tokens);
-  // Each sends its own cap from OUTPUT_CAP.
-  assert.deepEqual(caps, [OUTPUT_CAP.rewrite, OUTPUT_CAP.grade, OUTPUT_CAP.judge]);
+  // Each sends its own cap from STAGES.
+  assert.deepEqual(caps, [STAGES.rewrite.cap, STAGES.grade.cap, STAGES.judge.cap]);
 });
 
 test("an answer whose every sentence fails a code check asks no model", async () => {
   sent.length = 0;
   const answer = { outcome: "answered" as const, sentences: [{ text: "Start at 20 mg.", kind: "fact" as const, evidence: [] }] };
-  assert.deepEqual(await verify(answer, [], { today: "2026-11-27", country: "US", given: new Set(), asked: "" }, judgeWithModel(modelClient())), [{ sentence: 0, ok: false, reason: "not_in_source" }]);
+  assert.deepEqual(await verify(answer, [], { today: "2026-11-27", country: "US", given: new Set(), asked: "" }, judgeWithModel()), [{ sentence: 0, ok: false, reason: "not_in_source" }]);
   assert.equal(sent.length, 0);
 });

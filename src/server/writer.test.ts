@@ -63,9 +63,9 @@ test("a retry is told each refused sentence and why, and the evidence comes afte
   const text = feedbackText({ previous, verdict: [{ sentence: 0, ok: false, reason: "number_not_in_quote" }, { sentence: 1, ok: true, reason: null }] }, pack);
   assert.match(text, /"Start at 15mg\.": /);
   assert.doesNotMatch(text, /Take it daily/);
-  const messages = writerMessages("SYSTEM", [{ id: "q", type: "human", content: "Dose?" }], pack, { previous: null, problem: "no submit_answer call" });
-  assert.deepEqual(messages.map((m) => m.role), ["system", "user", "user"]);
-  assert.match(String(messages[2]!.content), /^Evidence found for the question above:[\s\S]*no submit_answer call/);
+  const messages = writerMessages([{ id: "q", type: "human", content: "Dose?" }], pack, { previous: null, problem: "no submit_answer call" });
+  assert.deepEqual(messages.map((m) => m.role), ["user", "user"]);
+  assert.match(String(messages[1]!.content), /^Evidence found for the question above:[\s\S]*no submit_answer call/);
 });
 
 // 27 Nov 2026: the Writer called a target maintenance dose the maximum, was told only that its

@@ -6,7 +6,7 @@ import { buildGraph, finalizeStep, fixedReply, OVER_BUDGET_REPLY, reportNotice, 
 import type { Answer, Verdict } from "./agents";
 import { PART_LEFT_OUT, WITHHELD_REPLY } from "./citations";
 import type { Route, Tier } from "./tiers";
-import { measureTurn, meteredFetch } from "./ops/meter";
+import { measureTurn, recordCall } from "./ops/meter";
 import { scriptUser } from "./users";
 
 // Lesson 13. The tiers' wiring, with stand-in nodes: no model calls. Each tier
@@ -202,8 +202,8 @@ test("an answer refused on every try is withheld, never shown", async () => {
 // The supervisor reads the turn's meter before each run of the agent. An agent that keeps asking
 // for tools is stopped at the budget, and the doctor gets the fixed over-budget reply.
 test("a turn past its budget stops before the next agent run and sends no part answer", async () => {
-  // The transport, not a model: each call is the bytes a gateway sends for a $0.01 answer.
-  const send = meteredFetch(async () => new Response(JSON.stringify({ usage: { cost: 0.01 }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } }));
+  // No model: each agent run records what the gateway records for a $0.01 call.
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
   const searching: AiMessage = { ...draft, id: "search", tool_calls: [{ id: "c1", name: "search_label", args: {} }] };
   let agentRuns = 0;
   const route: Route = { tier: "answer", reason: "test", asksForAdvice: false };
@@ -212,7 +212,7 @@ test("a turn past its budget stops before the next agent run and sends no part a
       router: () => ({ route }),
       writer: () => ({}),
       ...checked,
-      research: async () => (agentRuns++, await send("http://gateway/chat", { method: "POST", body: "{}" }), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
+      research: async () => (agentRuns++, await send(), { messages: [{ ...searching, id: `search-${agentRuns}` }] }),
       tools: () => ({}),
       submit: () => ({}),
       review: () => ({}),

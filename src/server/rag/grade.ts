@@ -1,6 +1,5 @@
-import { observeOpenAI } from "@langfuse/openai";
 import { z } from "zod";
-import { modelClient, shortStage } from "../gateway";
+import { structured, StructuredAnswerError } from "../gateway";
 import { timed } from "../ops/meter";
 import { definePrompt, readPrompt } from "../prompt-store";
 
@@ -63,14 +62,8 @@ export const retryOnMiscount = (once: Grader): Grader => async (question, passag
   }
 };
 
-// The model's reply as grades, or a GradeReplyError the caller may retry.
-export function readGrades(choice: { message: { content: string | null }; finish_reason?: string | null } | undefined, count: number) {
-  let reply: z.infer<typeof Graded>;
-  try {
-    reply = Graded.parse(JSON.parse(choice?.message.content ?? ""));
-  } catch {
-    throw new GradeReplyError(`The grader's reply was not a grade list (finish_reason ${choice?.finish_reason ?? "none"}).`);
-  }
+// The model's grades as the desk uses them, or a GradeReplyError the caller may retry.
+export function readGrades(reply: z.infer<typeof Graded>, count: number) {
   const { grades, best } = reply;
   if (grades.length !== count) throw new GradeCountError(`The grader returned ${grades.length} grades for ${count} passages.`);
   // best counts from 1, as the passages were numbered. A number that names no answering passage,
@@ -81,21 +74,18 @@ export function readGrades(choice: { message: { content: string | null }; finish
 
 const gradeOnce: Grader = async (question, passages) => {
   const prompt = await readPrompt(GRADER);
-  const openai = observeOpenAI(modelClient(), { generationName: "search-grade", langfusePrompt: prompt.langfusePrompt });
   const list = passages.map((passage, i) => `[${i + 1}] ${passage.source} > ${passage.path}\n${passage.text}`).join("\n\n");
-  const completion = await openai.chat.completions.create({
-    temperature: 0,
-    ...shortStage("grade"),
-    messages: [
-      { role: "system", content: prompt.text },
-      { role: "user", content: `Question: ${question}\n\n${passages.length} passages, so return exactly ${passages.length} grades:\n\n${list}` }
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "grades",
-        strict: true,
-        schema: {
+  let reply: z.infer<typeof Graded>;
+  try {
+    reply = await structured({
+      stage: "grade",
+      name: "search-grade",
+      prompt: prompt.langfusePrompt,
+      system: prompt.text,
+      messages: [{ role: "user", content: `Question: ${question}\n\n${passages.length} passages, so return exactly ${passages.length} grades:\n\n${list}` }],
+      schemaName: "grades",
+      schema: {
+        json: {
           type: "object",
           properties: {
             grades: { type: "array", items: { type: "integer", enum: [0, 1, 2, 3] }, minItems: passages.length, maxItems: passages.length },
@@ -103,11 +93,15 @@ const gradeOnce: Grader = async (question, passages) => {
           },
           required: ["grades", "best"],
           additionalProperties: false
-        }
+        },
+        parse: (value: unknown) => Graded.parse(value)
       }
-    }
-  });
-  return readGrades(completion.choices[0], passages.length);
+    });
+  } catch (error) {
+    if (error instanceof StructuredAnswerError) throw new GradeReplyError(`The grader's reply was not a grade list: ${error.message}`);
+    throw error;
+  }
+  return readGrades(reply, passages.length);
 };
 
 export const gradePassages: Grader = retryOnMiscount(gradeOnce);

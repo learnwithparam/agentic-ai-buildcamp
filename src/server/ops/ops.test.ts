@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { measureTurn, meteredFetch, readJsonCall, readStreamCall, asksForStructure, withinBudget, TURN_BUDGET } from "./meter";
+import { measureTurn, recordCall, withinBudget, TURN_BUDGET } from "./meter";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, OverBudget } from "./spend";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
@@ -38,76 +38,35 @@ test("the scripts that read stored answers or the dataset run on the pinned day"
   assert.match(readFileSync(".githooks/pre-push", "utf8"), new RegExp(`MEDINFO_TODAY="\\$\\{MEDINFO_TODAY:-${PINNED_DAY}\\}"`));
 });
 
-test("a request for structure is told from an ordinary one", () => {
-  assert.equal(asksForStructure({ response_format: { type: "json_schema" } }), "json");
-  assert.equal(asksForStructure({ tool_choice: { type: "function", function: { name: "route" } } }), "tool");
-  assert.equal(asksForStructure({ tool_choice: "required" }), "tool");
-  assert.equal(asksForStructure({ tool_choice: "auto", tools: [] }), null);
-  assert.equal(asksForStructure({ messages: [] }), null);
-});
-
-test("an answer is read for its cost and for whether its JSON parses", () => {
-  const good = { usage: { cost: 0.002 }, choices: [{ message: { content: '{"grades":[]}' } }] };
-  assert.deepEqual(readJsonCall("json", good), { cost: 0.002, structured: true, parsed: true });
-  assert.equal(readJsonCall("json", { choices: [{ message: { content: '{"grades":[' } }] }).parsed, false);
-  assert.equal(readJsonCall("json", { choices: [{ message: { content: "" } }] }).cost, null);
-
-  const forced = (args: string) => ({ choices: [{ message: { tool_calls: [{ function: { arguments: args } }] } }] });
-  assert.equal(readJsonCall("tool", forced('{"tier":"answer"}')).parsed, true);
-  assert.equal(readJsonCall("tool", forced('{"tier":')).parsed, false);
-  // A forced tool call that came back as plain text is a failure too.
-  assert.equal(readJsonCall("tool", { choices: [{ message: { content: "answer" } }] }).parsed, false);
-  // Nothing was asked for, so nothing can fail.
-  assert.deepEqual(readJsonCall(null, { choices: [{ message: { content: "hello" } }] }), { cost: null, structured: false, parsed: true });
-});
-
-test("a streamed answer is joined before it is judged", () => {
-  const chunk = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`;
-  const text =
-    chunk({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '{"a":' } }] } }] }) +
-    chunk({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: "1}" } }] } }] }) +
-    chunk({ choices: [], usage: { cost: 0.01 } }) +
-    "data: [DONE]\n\n";
-  assert.deepEqual(readStreamCall("tool", text), { cost: 0.01, structured: true, parsed: true });
-  assert.equal(readStreamCall("tool", text.replace("1}", "1")).parsed, false);
-});
-
-test("a turn's model calls are summed through the gateway's fetch, and nothing is counted outside a turn", async () => {
-  const answer = (cost: number, content: string) =>
-    new Response(JSON.stringify({ usage: { cost }, choices: [{ message: { content } }] }), { headers: { "content-type": "application/json" } });
-  const replies = [answer(0.01, "{}"), answer(0.02, "{bad"), answer(0.03, "{}")];
-  // The wrapped fetch is the transport, not a model: the answers above are the bytes a gateway sends.
-  const send = meteredFetch(async () => replies.shift()!);
-  const structured = JSON.stringify({ response_format: { type: "json_schema" } });
-  await send("http://gateway/chat", { method: "POST", body: "{}" });
-  assert.equal(replies.length, 2, "a call outside a turn still gets its answer");
-
+test("a turn's model calls are summed, a failed call counts with no cost, and nothing is counted outside a turn", async () => {
+  // The gateway records each call's cost and whether its answer parsed (src/server/gateway.ts traced).
+  recordCall({ cost: 0.01, structured: true, parsed: true });
   let seen: Parameters<Parameters<typeof measureTurn>[1]>[0] | undefined;
-  const body = await measureTurn(
+  const value = await measureTurn(
     async () => {
-      const first = await send("http://gateway/chat", { method: "POST", body: structured });
-      await send("http://gateway/chat", { method: "POST", body: structured });
-      return first.json();
+      recordCall({ cost: 0.02, structured: true, parsed: false });
+      recordCall(Promise.resolve({ cost: 0.03, structured: true, parsed: true }));
+      recordCall(Promise.reject(new Error("the gateway refused")));
+      return "done";
     },
     (metrics) => void (seen = metrics)
   );
-  assert.equal((body as { usage: { cost: number } }).usage.cost, 0.02, "the caller reads the body the gateway sent");
-  assert.equal(seen?.calls, 2);
+  assert.equal(value, "done");
+  assert.equal(seen?.calls, 3);
   assert.equal(seen?.structuredCalls, 2);
   assert.equal(seen?.parseFailures, 1);
-  assert.equal(seen?.callsWithoutCost, 0);
+  assert.equal(seen?.callsWithoutCost, 1);
   assert.ok(Math.abs((seen?.costUsd ?? 0) - 0.05) < 1e-9);
 });
 
 test("a turn stays within its budget of calls and dollars, read from the meter", async () => {
-  const priced = (cost: number) => new Response(JSON.stringify({ usage: { cost }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } });
-  const send = meteredFetch(async () => priced(0.01));
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
   const budget = { calls: 3, costUsd: 0.025 };
   assert.equal(await withinBudget(budget), true, "outside a turn there is nothing to count");
   const readings = await measureTurn(async () => {
     const seen: boolean[] = [await withinBudget(budget)];
     for (let i = 0; i < 3; i += 1) {
-      await send("http://gateway/chat", { method: "POST", body: "{}" });
+      await send();
       seen.push(await withinBudget(budget));
     }
     return seen;
@@ -117,8 +76,7 @@ test("a turn stays within its budget of calls and dollars, read from the meter",
 });
 
 test("a budgeted script stops at its cap and writes what it spent to the ledger", async () => {
-  const priced = () => new Response(JSON.stringify({ usage: { cost: 0.01 }, choices: [{ message: { content: "ok" } }] }), { headers: { "content-type": "application/json" } });
-  const send = meteredFetch(async () => priced());
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
   const dir = mkdtempSync(path.join(tmpdir(), "spend-"));
   const ledger = path.join(dir, "spend.jsonl");
   try {
@@ -127,7 +85,7 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
       for (let i = 0; i < 10; i += 1) {
         await checkBudget();
         // A case is a turn of its own; its calls still reach the script's meter.
-        await measureTurn(() => send("http://gateway/chat", { method: "POST", body: "{}" }), () => {});
+        await measureTurn(() => send(), () => {});
         cases += 1;
       }
     });
@@ -146,8 +104,8 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
       for (let i = 0; i < 5; i += 1) {
         await measureTurn(async () => {
           await checkBudget();
-          await send("http://gateway/chat", { method: "POST", body: "{}" });
-          await send("http://gateway/chat", { method: "POST", body: "{}" });
+          await send();
+          await send();
         }, () => {});
         nested += 1;
       }

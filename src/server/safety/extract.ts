@@ -1,7 +1,7 @@
-import type OpenAI from "openai";
 import { z } from "zod";
 import { SPECIAL_SITUATIONS, type SpecialSituation } from "./detect";
 import { dictionary, type Coded } from "./meddra";
+import { structured } from "../gateway";
 import { definePrompt, readPrompt } from "../prompt-store";
 
 // The four minimum criteria for a valid case (ICH E2D(R1) section 2.2): an identifiable reporter,
@@ -99,55 +99,51 @@ export function buildCase(extracted: Extracted): SafetyCase {
 }
 
 // limits: the label sections the message is checked against (reference.ts), or none.
-export async function extractCase(openai: OpenAI, model: string, message: string, limits = ""): Promise<SafetyCase> {
+export async function extractCase(message: string, limits = ""): Promise<SafetyCase> {
   const nullable = { type: ["string", "null"] } as const;
   const prompt = await readPrompt(EXTRACT);
-  const completion = await openai.chat.completions.create({
-    model,
-    temperature: 0,
-    messages: [
-      { role: "system", content: prompt.text },
-      { role: "user", content: limits ? `Message:\n${message}\n\nThe company's label in force, to check doses and contraindications against:\n${limits}` : `Message:\n${message}` }
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "safety_case",
-        strict: true,
-        schema: {
-          type: "object",
-          properties: {
-            reporter_role: nullable,
-            reporter_withheld: { type: "boolean" },
-            patient: {
-              type: "object",
-              properties: { age: nullable, sex: nullable, initials_or_label: nullable },
-              required: ["age", "sex", "initials_or_label"],
-              additionalProperties: false
-            },
-            product: nullable,
-            product_mention: { type: "string", enum: ["named", "unnamed", "unknown", "none"] },
-            events: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  reported_term: { type: "string" },
-                  term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] }
-                },
-                required: ["reported_term", "term"],
-                additionalProperties: false
-              }
-            },
-            special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
-            situation_term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] },
-            seriousness: { type: "array", items: { type: "string", enum: [...SERIOUSNESS] } }
+  const value = await structured({
+    stage: "extract",
+    name: "safety-extract",
+    prompt: prompt.langfusePrompt,
+    system: prompt.text,
+    messages: [{ role: "user", content: limits ? `Message:\n${message}\n\nThe company's label in force, to check doses and contraindications against:\n${limits}` : `Message:\n${message}` }],
+    schemaName: "safety_case",
+    schema: {
+      json: {
+        type: "object",
+        properties: {
+          reporter_role: nullable,
+          reporter_withheld: { type: "boolean" },
+          patient: {
+            type: "object",
+            properties: { age: nullable, sex: nullable, initials_or_label: nullable },
+            required: ["age", "sex", "initials_or_label"],
+            additionalProperties: false
           },
-          required: ["reporter_role", "reporter_withheld", "patient", "product", "product_mention", "events", "special_situation", "situation_term", "seriousness"],
-          additionalProperties: false
-        }
-      }
+          product: nullable,
+          product_mention: { type: "string", enum: ["named", "unnamed", "unknown", "none"] },
+          events: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                reported_term: { type: "string" },
+                term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] }
+              },
+              required: ["reported_term", "term"],
+              additionalProperties: false
+            }
+          },
+          special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
+          situation_term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] },
+          seriousness: { type: "array", items: { type: "string", enum: [...SERIOUSNESS] } }
+        },
+        required: ["reporter_role", "reporter_withheld", "patient", "product", "product_mention", "events", "special_situation", "situation_term", "seriousness"],
+        additionalProperties: false
+      },
+      parse: (reply: unknown) => Extracted.parse(reply)
     }
   });
-  return buildCase(Extracted.parse(JSON.parse(completion.choices[0]?.message.content ?? "{}")));
+  return buildCase(value);
 }

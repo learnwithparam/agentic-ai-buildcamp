@@ -1,12 +1,11 @@
-import type OpenAI from "openai";
 import type { LangGraphRunnableConfig } from "@langchain/langgraph";
 import type { AiMessage, ChatMessage } from "../shared/messages";
 import type { EvidenceItem, EvidencePack, IntakeFacts } from "./agents";
 import { EVIDENCE_TOOLS, sectionsIn } from "./citations";
-import { env } from "./env";
 import { LABEL_SECTIONS } from "./labels";
 import { timed } from "./ops/meter";
-import { streamModelTurn, toOpenAIMessages } from "./stream-model";
+import type { TextPromptClient } from "@langfuse/client";
+import { streamTurn, type ToolSpec } from "./gateway";
 import { TOOL_DEFINITIONS } from "./tools";
 import { definePrompt } from "./prompt-store";
 
@@ -19,7 +18,7 @@ import { definePrompt } from "./prompt-store";
 
 export const FINISH_RESEARCH = "finish_research";
 
-const finishTool: OpenAI.Chat.Completions.ChatCompletionTool = {
+const finishTool: ToolSpec = {
   type: "function",
   function: {
     name: FINISH_RESEARCH,
@@ -67,11 +66,10 @@ export function researchSystem(template: string, facts: ResearchFacts, intake: I
 // them and goes on, so the agent reads what it asked for before it is done.
 export type ResearchStep = { message?: AiMessage; finished: boolean; missing: string[] };
 
-export async function researchStep(openai: OpenAI, system: string, messages: ChatMessage[], config: LangGraphRunnableConfig): Promise<ResearchStep> {
+export async function researchStep(system: string, messages: ChatMessage[], config: LangGraphRunnableConfig, prompt?: TextPromptClient): Promise<ResearchStep> {
   const reply = await timed("research", () =>
-    streamModelTurn(
-      openai,
-      { model: env.openaiModel, messages: toOpenAIMessages(system, messages), tools: RESEARCH_TOOLS, allowTools: true, requireTool: true },
+    streamTurn(
+      { stage: "research", name: "research", prompt, system, messages, tools: RESEARCH_TOOLS, allowTools: true, requireTool: true },
       (partial) => config.writer?.(withoutFinish(partial))
     )
   );

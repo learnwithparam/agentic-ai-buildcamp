@@ -18,7 +18,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient } from "../src/server/gateway";
 import { toolsStep, type GraphState } from "../src/server/graph";
 import { measureTurn, TURN_BUDGET, withinBudget } from "../src/server/ops/meter";
 import { connectLabelIndex } from "../src/server/rag/search";
@@ -75,7 +74,7 @@ async function research(gold: Gold): Promise<Row> {
       // The supervisor's loop for Research alone: a step, its lookups, and the budget before each step.
       while (await withinBudget(TURN_BUDGET)) {
         steps++;
-        const step = await researchStep(modelClient(), system, state.messages, {});
+        const step = await researchStep(system, state.messages, {});
         if (!step.message) {
           finished = true;
           missing = step.missing;

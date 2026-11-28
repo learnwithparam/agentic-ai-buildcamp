@@ -31,7 +31,6 @@ import { mapLimit, runMain } from "./run-main";
 import type pg from "pg";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient, STAGE_MODEL } from "../src/server/gateway";
 import { LABEL_SECTIONS, TODAY } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
@@ -125,14 +124,13 @@ export function predictFromLabels(golds: Gold[]): Prediction[] {
 
 // --- The real model, through the gateway.
 async function predictWithModel(gold: Gold): Promise<Prediction> {
-  const openai = modelClient();
   const text = scrubPhi(gold.message).text;
   const readable = new Set(LABEL_SECTIONS.filter((section) => section.tenantId === gold.tenant_id).map((section) => section.docId));
   const [facts, seen, extracted] = await Promise.all([
-    readIntake(openai, [{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS), TENANTS[gold.tenant_id]?.medicines ?? []),
-    detectEvent(openai, STAGE_MODEL, text),
+    readIntake([{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS), TENANTS[gold.tenant_id]?.medicines ?? []),
+    detectEvent(text),
     // The rows are reports to each company's US desk, on the day the measure pins.
-    extractCase(openai, env.openaiModel, text, limitsText(labelLimits(readable, "US", TODAY)))
+    extractCase(text, limitsText(labelLimits(readable, "US", TODAY)))
   ]);
   return {
     // Intake alone: the tier its facts give with no Safety reading, safety or a report opened.

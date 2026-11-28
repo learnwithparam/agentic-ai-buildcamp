@@ -15,7 +15,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapLimit, runMain } from "./run-main";
-import { modelClient, STAGE_MODEL } from "../src/server/gateway";
 import { LABEL_SECTIONS } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
@@ -36,7 +35,6 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 export const tierAccuracy = (rows: Row[]) => (rows.length ? round(rows.filter(isRight).length / rows.length) : 1);
 
 async function readCase(item: CaseItem): Promise<Row> {
-  const openai = modelClient();
   const { tenantId } = item.input;
   const readable = new Set(LABEL_SECTIONS.filter((section) => section.tenantId === tenantId).map((section) => section.docId));
   // The desk scrubs patient details before any model reads the message (runTurn); so does this.
@@ -47,8 +45,8 @@ async function readCase(item: CaseItem): Promise<Row> {
   );
   const latest = [...messages].reverse().find((message) => message.type === "human");
   const { route, askFirst } = await readMessage(
-    readIntake(openai, messages, approvedUses(readable, LABEL_SECTIONS), TENANTS[tenantId]?.medicines ?? []),
-    detectEvent(openai, STAGE_MODEL, String(latest?.content ?? ""))
+    readIntake(messages, approvedUses(readable, LABEL_SECTIONS), TENANTS[tenantId]?.medicines ?? []),
+    detectEvent(String(latest?.content ?? ""))
   );
   return {
     id: item.metadata.caseId,

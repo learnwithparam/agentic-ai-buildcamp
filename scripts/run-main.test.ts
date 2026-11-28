@@ -74,15 +74,15 @@ test("every script that calls models through the eval key runs on a budget", () 
 test("mapLimit checks the run's budget before each case and stops at the cap", async () => {
   const { mapLimit } = await import("./run-main");
   const { budgetedRun, OverBudget } = await import("../src/server/ops/spend");
-  const { meteredFetch } = await import("../src/server/ops/meter");
-  const send = meteredFetch(async () => new Response(JSON.stringify({ usage: { cost: 0.01 } }), { headers: { "content-type": "application/json" } }));
+  const { recordCall } = await import("../src/server/ops/meter");
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
   const dir = mkdtempSync(path.join(os.tmpdir(), "maplimit-"));
   const ledger = path.join(dir, "spend.jsonl");
   let ran = 0;
   try {
     const run = budgetedRun({ script: "maplimit", budget: { calls: 3, costUsd: 1 }, ledger }, () =>
       mapLimit([1, 2, 3, 4, 5, 6], 1, async () => {
-        await send("http://gateway/chat", { method: "POST", body: "{}" });
+        await send();
         ran += 1;
       })
     );

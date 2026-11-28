@@ -1,5 +1,4 @@
-import { observeOpenAI } from "@langfuse/openai";
-import { modelClient, shortStage } from "../gateway";
+import { text } from "../gateway";
 import { timed } from "../ops/meter";
 import { definePrompt, readPrompt } from "../prompt-store";
 
@@ -22,19 +21,18 @@ export async function standaloneQuery(query: string, earlier: Turn[]): Promise<s
   const said = earlier.filter((turn) => turn.content.trim()).slice(-6);
   if (!said.length) return query;
   const prompt = await readPrompt(REWRITE);
-  const openai = observeOpenAI(modelClient(), { generationName: "search-rewrite", langfusePrompt: prompt.langfusePrompt });
-  const completion = await timed("query_rewrite", () => openai.chat.completions.create({
-    temperature: 0,
-    ...shortStage("rewrite"),
+  const rewritten = (await timed("query_rewrite", () => text({
+    stage: "rewrite",
+    name: "search-rewrite",
+    prompt: prompt.langfusePrompt,
+    system: prompt.text,
     messages: [
-      { role: "system", content: prompt.text },
       {
         role: "user",
         content: `Earlier turns:\n${said.map((turn) => `${turn.role === "user" ? "Doctor" : "Desk"}: ${turn.content}`).join("\n")}\n\nLatest question: ${query}`
       }
     ]
-  }));
-  const rewritten = completion.choices[0]?.message.content?.trim();
+  }))).trim();
   if (!rewritten) throw new Error("The search rewriter returned nothing.");
   return rewritten;
 }

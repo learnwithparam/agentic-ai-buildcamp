@@ -175,10 +175,10 @@ async function main() {
     judge = labelJudge(gold);
   } else {
     await import("../src/server/load-env");
-    const { modelClient, useService } = await import("../src/server/gateway");
+    const { useService } = await import("../src/server/gateway");
     const { judgeWithModel } = await import("../src/server/verifier");
     await evalRunner();
-    judge = judgeWithModel(modelClient());
+    judge = judgeWithModel();
   }
   const results = await mapLimit(rows, 4, (row) => runRow(row, judge));
   const scored = score(results);

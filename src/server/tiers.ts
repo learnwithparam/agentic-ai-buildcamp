@@ -1,9 +1,7 @@
-import type OpenAI from "openai";
-import { z } from "zod";
 import { intakeFactsSchema, type IntakeFacts } from "./agents";
 import type { ChatMessage } from "../shared/messages";
 import { aiText } from "../shared/messages";
-import { shortStage } from "./gateway";
+import { structured } from "./gateway";
 import type { LabelSection } from "./labels";
 import type { Detection, SpecialSituation } from "./safety/detect";
 import { definePrompt, readPrompt } from "./prompt-store";
@@ -55,26 +53,21 @@ A medicine that is not in the list is "other", and use_outside_label is about th
 // checkpoint-sync:end intake-prompt
 export const INTAKE = definePrompt("hcp-intake", INTAKE_PROMPT);
 
-export async function readIntake(openai: OpenAI, messages: ChatMessage[], uses: LabelSection[], medicines: readonly string[]): Promise<IntakeFacts> {
-  const schema = intakeFactsSchema(medicines, uses.map(cite));
-  const { $schema: _schema, ...parameters } = z.toJSONSchema(schema) as Record<string, unknown>;
+export async function readIntake(messages: ChatMessage[], uses: LabelSection[], medicines: readonly string[]): Promise<IntakeFacts> {
   const useList = uses.length
     ? uses.map((section) => `[${cite(section)}] ${section.text}`).join("\n")
     : "(none: this desk has no label in force for this user)";
   const prompt = await readPrompt(INTAKE);
-  const completion = await openai.chat.completions.create({
-    temperature: 0,
-    ...shortStage("intake"),
-    messages: [
-      { role: "system", content: `${prompt.text}\n\nListed medicines: ${medicines.join(", ")}\n\nApproved uses:\n${useList}` },
-      { role: "user", content: routerInput(messages) }
-    ],
-    tools: [{ type: "function", function: { name: "facts", description: "Record the facts of the message.", parameters } }],
-    tool_choice: { type: "function", function: { name: "facts" } }
+  return structured({
+    stage: "intake",
+    name: "intake",
+    prompt: prompt.langfusePrompt,
+    system: `${prompt.text}\n\nListed medicines: ${medicines.join(", ")}\n\nApproved uses:\n${useList}`,
+    messages: [{ role: "user", content: routerInput(messages) }],
+    schema: intakeFactsSchema(medicines, uses.map(cite)),
+    schemaName: "facts",
+    schemaDescription: "Record the facts of the message."
   });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === "facts");
-  if (!call || call.type !== "function") throw new Error("The Intake agent recorded no facts.");
-  return schema.parse(JSON.parse(call.function.arguments));
 }
 
 // The supervisor's first rule: the tier, from Intake's facts and the Safety agent's independent

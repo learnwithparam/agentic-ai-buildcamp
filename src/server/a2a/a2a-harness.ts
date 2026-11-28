@@ -3,10 +3,10 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { ClientFactory } from "@a2a-js/sdk/client";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTPayload } from "jose";
-import type OpenAI from "openai";
 import { createTestStore } from "../../../scripts/fga-model";
 import { createApp } from "../app";
 import { createAuth } from "../auth";
+import type { Models } from "../gateway";
 import { createFactChecker } from "../content/fact-check";
 import { createOutreachPlanner } from "../content/outreach";
 import { createPool, migrate } from "../db";
@@ -33,7 +33,7 @@ export type Handoff = { contextId: string; agent: string | null; tasks: Array<{ 
 
 // labels: the live hand-offs search the label index (lesson 20), as the server does at start. The
 // code-only tests refuse before any search, and CI has no index, so they leave it out.
-export async function startA2aApp(model: () => OpenAI, options: { labels?: boolean } = {}) {
+export async function startA2aApp(model: () => Models, options: { labels?: boolean } = {}) {
   if (!env.testDatabaseUrl) throw new Error("TEST_DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
   if (!env.fgaApiToken) throw new Error("FGA_API_TOKEN is not set. Run npm run identity:setup (lesson 11).");
 

@@ -1,9 +1,9 @@
-import type OpenAI from "openai";
 import { z } from "zod";
 import { aiText, type ChatMessage } from "../shared/messages";
 import { OUTCOMES, SENTENCE_KINDS, type Answer, type EvidencePack, type Verdict } from "./agents";
 import { CLAIM_REASONS, quantities } from "./citations";
-import { writerStage } from "./gateway";
+import type { TextPromptClient } from "@langfuse/client";
+import { structured, StructuredAnswerError, type Turn } from "./gateway";
 import { checkedSentences, isVersionItem, quoteFrom, sentencesOf } from "./verifier";
 
 // The Writer (docs/adr/0001-desk-agents.md). It has no tools: it reads the conversation and the
@@ -68,8 +68,8 @@ function placesOf(sentence: string, pack: EvidencePack): string {
 
 // The conversation the Writer reads: the doctor's turns and the desk's earlier answers as text,
 // then the evidence. Tool calls and results stay out: the pack is the one place evidence comes from.
-export function writerMessages(system: string, messages: ChatMessage[], pack: EvidencePack, feedback?: WriterFeedback): OpenAI.Chat.Completions.ChatCompletionMessageParam[] {
-  const turns = messages.flatMap((message): OpenAI.Chat.Completions.ChatCompletionMessageParam[] => {
+export function writerMessages(messages: ChatMessage[], pack: EvidencePack, feedback?: WriterFeedback): Turn[] {
+  const turns = messages.flatMap((message): Turn[] => {
     if (message.type === "human") return [{ role: "user", content: message.content }];
     if (message.type === "ai") {
       const text = aiText(message);
@@ -78,7 +78,7 @@ export function writerMessages(system: string, messages: ChatMessage[], pack: Ev
     return [];
   });
   const evidence = `Evidence found for the question above:\n\n${numberedPack(pack)}${feedback ? `\n\n${feedbackText(feedback, pack)}` : ""}`;
-  return [{ role: "system", content: system }, ...turns, { role: "user", content: evidence }];
+  return [...turns, { role: "user", content: evidence }];
 }
 
 // The model's answer as an Answer: each item number becomes its document and section, and each
@@ -108,23 +108,24 @@ export function unusable(answer: Answer): string | null {
 
 export type WriterResult = { answer: Answer; problem: null } | { answer: null; problem: string };
 
-// openai is the gateway's client, already wrapped for the trace by the caller.
-export async function writeAnswer(openai: OpenAI, system: string, messages: ChatMessage[], pack: EvidencePack, feedback?: WriterFeedback): Promise<WriterResult> {
-  const { $schema: _schema, ...parameters } = z.toJSONSchema(writtenSchema);
-  const completion = await openai.chat.completions.create({
-      temperature: 0,
-      ...writerStage(),
-      messages: writerMessages(system, messages, pack, feedback),
-      tools: [{ type: "function", function: { name: SUBMIT_ANSWER, description: "Give the answer to the doctor.", parameters } }],
-      tool_choice: { type: "function", function: { name: SUBMIT_ANSWER } }
-    });
-  const call = completion.choices[0]?.message.tool_calls?.find((each) => each.type === "function" && each.function.name === SUBMIT_ANSWER);
-  if (!call || call.type !== "function") return { answer: null, problem: "no submit_answer call" };
+// One structured call: the model fills in writtenSchema, the answer to the doctor. prompt links the
+// call's trace to the Langfuse prompt the system text came from.
+export async function writeAnswer(system: string, messages: ChatMessage[], pack: EvidencePack, feedback?: WriterFeedback, prompt?: TextPromptClient): Promise<WriterResult> {
   let written: Written;
   try {
-    written = writtenSchema.parse(JSON.parse(call.function.arguments));
-  } catch {
-    return { answer: null, problem: "submit_answer did not match its schema" };
+    written = await structured({
+      stage: "writer",
+      name: "writer",
+      prompt,
+      system,
+      messages: writerMessages(messages, pack, feedback),
+      schema: writtenSchema,
+      schemaName: SUBMIT_ANSWER,
+      schemaDescription: "Give the answer to the doctor."
+    });
+  } catch (error) {
+    if (error instanceof StructuredAnswerError) return { answer: null, problem: "the answer did not match its schema" };
+    throw error;
   }
   const answer = toAnswer(written, pack);
   const problem = unusable(answer);

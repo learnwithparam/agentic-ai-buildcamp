@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { env } from "./env";
-import { modelClient } from "./gateway";
+import { structured } from "./gateway";
 import { PHI_TYPES, type PhiType, type SpanFinder } from "./phi";
 import { definePrompt, readPrompt } from "./prompt-store";
 
@@ -28,37 +27,33 @@ const Found = z.object({ spans: z.array(z.object({ text: z.string(), type: z.enu
 export function modelSpanFinder(): SpanFinder {
   return async (scrubbed) => {
     const prompt = await readPrompt(FINDER);
-    const completion = await modelClient().chat.completions.create({
-      model: env.openaiModel,
-      temperature: 0,
-      messages: [
-        { role: "system", content: prompt.text },
-        { role: "user", content: scrubbed }
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "identifiers",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              spans: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: { text: { type: "string" }, type: { type: "string", enum: [...PHI_TYPES] } },
-                  required: ["text", "type"],
-                  additionalProperties: false
-                }
+    const found = await structured({
+      stage: "phi",
+      name: "phi-finder",
+      trace: false,
+      system: prompt.text,
+      messages: [{ role: "user", content: scrubbed }],
+      schemaName: "identifiers",
+      schema: {
+        json: {
+          type: "object",
+          properties: {
+            spans: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { text: { type: "string" }, type: { type: "string", enum: [...PHI_TYPES] } },
+                required: ["text", "type"],
+                additionalProperties: false
               }
-            },
-            required: ["spans"],
-            additionalProperties: false
-          }
-        }
+            }
+          },
+          required: ["spans"],
+          additionalProperties: false
+        },
+        parse: (reply: unknown) => Found.parse(reply)
       }
     });
-    return Found.parse(JSON.parse(completion.choices[0]?.message.content ?? '{"spans":[]}')).spans;
+    return found.spans;
   };
 }

@@ -1,7 +1,5 @@
-import { observeOpenAI } from "@langfuse/openai";
-import type OpenAI from "openai";
 import type { Answer, EvidenceItem, EvidencePack, Verdict, VerdictReason } from "./agents";
-import { shortStage } from "./gateway";
+import { structured, StructuredAnswerError } from "./gateway";
 import { inForceDocuments, isLabel, LABEL_SECTIONS } from "./labels";
 import { timed } from "./ops/meter";
 import { definePrompt, readPrompt } from "./prompt-store";
@@ -210,22 +208,26 @@ export function readVerdict(content: string, asked: ReadonlySet<number>): Map<nu
   return out;
 }
 
-export function judgeWithModel(client: OpenAI): SupportJudge {
+// The judge as a model call. An answer that does not match VERDICT_SCHEMA judges nothing, so every
+// sentence it was asked about fails, as readVerdict does with a reply it cannot read.
+export function judgeWithModel(): SupportJudge {
   return async (pack, sentences, asked) => {
     const prompt = await readPrompt(JUDGE);
-    const openai = observeOpenAI(client, { generationName: "support-judge", langfusePrompt: prompt.langfusePrompt });
-    const completion = await timed("judge", () =>
-      openai.chat.completions.create({
-        temperature: 0,
-        ...shortStage("judge"),
-        messages: [
-          { role: "system", content: prompt.text },
-          { role: "user", content: judgeMessage(pack, sentences, asked) }
-        ],
-        response_format: { type: "json_schema", json_schema: { name: "verdicts", strict: true, schema: VERDICT_SCHEMA } }
+    const reply = await timed("judge", () =>
+      structured({
+        stage: "judge",
+        name: "support-judge",
+        prompt: prompt.langfusePrompt,
+        system: prompt.text,
+        messages: [{ role: "user", content: judgeMessage(pack, sentences, asked) }],
+        schemaName: "verdicts",
+        schema: { json: VERDICT_SCHEMA, parse: (value: unknown) => value }
+      }).catch((error: unknown) => {
+        if (error instanceof StructuredAnswerError) return null;
+        throw error;
       })
     );
-    return readVerdict(completion.choices[0]?.message.content ?? "", new Set(sentences.map((s) => s.index)));
+    return readVerdict(reply === null ? "" : JSON.stringify(reply), new Set(sentences.map((s) => s.index)));
   };
 }
 

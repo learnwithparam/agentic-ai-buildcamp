@@ -1,4 +1,3 @@
-import type OpenAI from "openai";
 import { buildE2bDraft } from "./e2b";
 import { extractCase } from "./extract";
 
@@ -6,8 +5,8 @@ import { extractCase } from "./extract";
 // meets and lacks, the coded events, and the E2B(R3)-shaped draft. The reviewer checks it and
 // files the case; nothing here is sent anywhere.
 // limits: the label sections to check doses and contraindications against (reference.ts).
-export async function reviewerDraft(openai: OpenAI, model: string, message: string, caseId: string, limits = "", now: Date = new Date()): Promise<string> {
-  const safety = await extractCase(openai, model, message, limits);
+export async function reviewerDraft(message: string, caseId: string, limits = "", now: Date = new Date()): Promise<string> {
+  const safety = await extractCase(message, limits);
   const draft = buildE2bDraft(safety, { caseId, receivedAt: now, createdAt: now, narrative: message });
   const coded = safety.events.map((event) => `${event.reportedTerm} -> ${event.coded ? `${event.coded.pt.name} (PT ${event.coded.pt.code})` : "no code in the dictionary"}`);
   return [

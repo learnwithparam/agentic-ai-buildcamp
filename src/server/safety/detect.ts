@@ -1,5 +1,5 @@
-import type OpenAI from "openai";
 import { z } from "zod";
+import { structured } from "../gateway";
 import { definePrompt, readPrompt } from "../prompt-store";
 
 // The second pass of the safety check. The router (src/server/tiers.ts) sorts every message into
@@ -48,34 +48,30 @@ const Detected = z.object({
 
 export type Detection = { happened: boolean; harm: boolean; specialSituation: SpecialSituation | null; reason: string };
 
-export async function detectEvent(openai: OpenAI, model: string, message: string): Promise<Detection> {
+export async function detectEvent(message: string): Promise<Detection> {
   const prompt = await readPrompt(DETECT);
-  const completion = await openai.chat.completions.create({
-    model,
-    temperature: 0,
-    messages: [
-      { role: "system", content: prompt.text },
-      { role: "user", content: `Message:\n${message}` }
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "detection",
-        strict: true,
-        schema: {
-          type: "object",
-          properties: {
-            happened: { type: "boolean", description: "True when something happened to a patient after a medicine." },
-            harm: { type: "boolean", description: "True when a symptom, sign, test result, hospital stay, death or lack of effect followed." },
-            special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
-            reason: { type: "string", description: "One short sentence." }
-          },
-          required: ["happened", "harm", "special_situation", "reason"],
-          additionalProperties: false
-        }
-      }
+  const value = await structured({
+    stage: "detect",
+    name: "safety-detect",
+    prompt: prompt.langfusePrompt,
+    system: prompt.text,
+    messages: [{ role: "user", content: `Message:\n${message}` }],
+    schemaName: "detection",
+    schema: {
+      json: {
+        type: "object",
+        properties: {
+          happened: { type: "boolean", description: "True when something happened to a patient after a medicine." },
+          harm: { type: "boolean", description: "True when a symptom, sign, test result, hospital stay, death or lack of effect followed." },
+          special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
+          reason: { type: "string", description: "One short sentence." }
+        },
+        required: ["happened", "harm", "special_situation", "reason"],
+        additionalProperties: false
+      },
+      parse: (reply: unknown) => Detected.parse(reply)
     }
   });
-  const parsed = Detected.parse(JSON.parse(completion.choices[0]?.message.content ?? "{}"));
+  const parsed = value;
   return { happened: parsed.happened, harm: parsed.harm, specialSituation: parsed.special_situation, reason: parsed.reason };
 }

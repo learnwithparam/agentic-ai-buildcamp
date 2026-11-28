@@ -3,7 +3,11 @@ import "./load-env";
 export const env = {
   port: Number(process.env.PORT ?? 8787),
   openaiApiKey: process.env.OPENAI_API_KEY ?? "",
-  openaiModel: process.env.OPENAI_MODEL ?? "openai/gpt-6-luna",
+  // The provider every agent runs on: openrouter or anthropic (src/server/gateway.ts, lesson 10).
+  modelProvider: process.env.MODEL_PROVIDER ?? "openrouter",
+  // Optional: a chat or stage model other than the provider's own default.
+  chatModel: process.env.CHAT_MODEL ?? "",
+  stageModel: process.env.STAGE_MODEL ?? "",
   decisionModel: process.env.DECISION_MODEL ?? "openai/gpt-6-luna-decisions",
   decisionsUrl: process.env.DECISIONS_URL ?? "https://openrouter.ai/api/alpha/decisions",
   gatewayUrl: process.env.LANGFUSE_GATEWAY_URL ?? "http://localhost:3031",

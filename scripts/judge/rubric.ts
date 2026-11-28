@@ -12,9 +12,8 @@
  * calibrationProblems() there lists what is still missing. The measure prints it, so an
  * uncalibrated judge is never silent. The dataset run scores the rubrics either way.
  */
-import { observeOpenAI } from "@langfuse/openai";
-import { env } from "../../src/server/env";
-import { modelClient } from "../../src/server/gateway";
+import { z } from "zod";
+import { structured, StructuredAnswerError } from "../../src/server/gateway";
 
 export const RUBRIC_SCORE = "rubric_match";
 
@@ -34,31 +33,26 @@ Answer:
 {{answer}}`;
 
 export type RubricVerdict = { score: boolean; reasoning: string };
+const JudgeVerdict = z.object({ reasoning: z.string(), score: z.boolean() });
 
 export function renderRubricPrompt(question: string, rubric: string, answer: string) {
   return RUBRIC_JUDGE_PROMPT.replace("{{question}}", () => question).replace("{{rubric}}", () => rubric).replace("{{answer}}", () => answer);
 }
 
 export async function judgeRubric(question: string, rubric: string, answer: string): Promise<RubricVerdict> {
-  const openai = observeOpenAI(modelClient(), { generationName: "rubric-judge" });
-  const response = await openai.chat.completions.create({
-    model: env.openaiModel,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: 'Return JSON only: {"reasoning": "one short sentence", "score": true or false}.' },
-      { role: "user", content: renderRubricPrompt(question, rubric, answer) }
-    ]
-  });
-  let parsed: { score?: unknown; reasoning?: unknown } = {};
   try {
-    parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
-  } catch {
-    parsed = {};
+    return await structured({
+      stage: "eval_judge",
+      name: "rubric-judge",
+      system: "Give one short sentence of reasoning, then the score: true or false.",
+      messages: [{ role: "user", content: renderRubricPrompt(question, rubric, answer) }],
+      schemaName: "verdict",
+      schema: JudgeVerdict
+    });
+  } catch (error) {
+    if (error instanceof StructuredAnswerError) return { score: false, reasoning: "The judge returned no verdict." };
+    throw error;
   }
-  return {
-    score: parsed.score === true,
-    reasoning: typeof parsed.reasoning === "string" ? parsed.reasoning : "The judge returned no verdict."
-  };
 }
 
 // A case with several rubrics passes only when every one passes. The comment names each that failed.

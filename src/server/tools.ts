@@ -1,4 +1,4 @@
-import type OpenAI from "openai";
+import type { ToolSpec } from "./gateway";
 import { observe, updateActiveObservation } from "@langfuse/tracing";
 import {
   approvalStatus,
@@ -33,7 +33,7 @@ function lookupTool(name: string, description: string, properties: Record<string
   ];
 }
 
-export const TOOL_DEFINITIONS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
+export const TOOL_DEFINITIONS: ToolSpec[] = [
   {
     type: "function",
     function: {

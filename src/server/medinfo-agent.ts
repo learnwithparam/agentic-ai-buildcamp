@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { MemorySaver, type BaseCheckpointSaver, type LangGraphRunnableConfig } from "@langchain/langgraph";
-import { observeOpenAI } from "@langfuse/openai";
 import { getActiveTraceId, observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
 import { LangfuseClient } from "@langfuse/client";
 import { aiText, type AiMessage, type ChatMessage, type StreamEvent } from "../shared/messages";
 import { env } from "./env";
-import { checkInput, modelClient, STAGE_MODEL } from "./gateway";
+import { checkInput } from "./gateway";
 import {
   buildGraph,
   finalizeStep,
@@ -174,8 +173,8 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
           const question = latestQuestion(state.messages);
           const { facts, route, askFirst } = await timed("router", () =>
             readMessage(
-              readIntake(observeOpenAI(modelClient(), { generationName: "intake" }), state.messages, approvedUses(readable, LABEL_SECTIONS), TENANTS[user.tenantId]?.medicines ?? []),
-              detectEvent(observeOpenAI(modelClient(), { generationName: "safety-second-pass" }), STAGE_MODEL, question)
+              readIntake(state.messages, approvedUses(readable, LABEL_SECTIONS), TENANTS[user.tenantId]?.medicines ?? []),
+              detectEvent(question)
             )
           );
           updateActiveObservation({ output: { facts, route } });
@@ -201,7 +200,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
           const desk = deskFacts(userOf(config), state.today);
           const prompt = await readPrompt(RESEARCH);
           const system = researchSystem(prompt.text, { company: desk.company, medicines: desk.medicines, country: desk.country, today: state.today }, state.facts, state.gaps);
-          const step = await researchStep(observeOpenAI(modelClient(), { generationName: "research", langfusePrompt: prompt.langfusePrompt }), system, state.messages, config);
+          const step = await researchStep(system, state.messages, config, prompt.langfusePrompt);
           if (step.message) return { messages: [step.message], researched: false };
           const evidence = evidencePack(state.messages, state.today);
           updateActiveObservation({ output: { evidence: evidence.map((item) => `${item.doc_id} ${item.section}`), missing: step.missing } });
@@ -213,9 +212,8 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         async (state, config) => {
           updateActiveObservation({ input: { question: latestQuestion(state.messages), evidence: state.evidence.length, tries: state.tries, today: state.today } });
           const langfusePrompt = await getPrompt();
-          const openai = observeOpenAI(modelClient(), { generationName: "writer", ...(langfusePrompt ? { langfusePrompt } : {}) });
           const system = fillDeskPrompt(langfusePrompt?.prompt ?? DESK_PROMPT, deskFacts(userOf(config), state.today));
-          const update = await writerStep((current, feedback) => writeAnswer(openai, system, current.messages, current.evidence, feedback), state);
+          const update = await writerStep((current, feedback) => writeAnswer(system, current.messages, current.evidence, feedback, langfusePrompt ?? undefined), state);
           updateActiveObservation({ output: { answer: update.answer, problem: update.writeProblem } });
           return update;
         },
@@ -224,7 +222,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
       verify: observe(
         async (state, config) => {
           const context = { today: state.today, country: state.facts?.country ?? userOf(config).country, given: givenNumbers(state.messages), asked: doctorWords(state.messages) };
-          const update = await verifyStep((answer, pack) => verify(answer, pack, context, judgeWithModel(modelClient())), state);
+          const update = await verifyStep((answer, pack) => verify(answer, pack, context, judgeWithModel()), state);
           updateActiveObservation({ input: { answer: state.answer, sections: state.evidence.map((item) => `${item.doc_id} ${item.section}`) }, output: { verdict: update.verdict, next: update.next } });
           return update;
         },
@@ -255,7 +253,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
         async (state, config) => {
           const readable = await readableDocuments(userOf(config));
           const draft = await timed("safety_report", () =>
-            reviewerDraft(observeOpenAI(modelClient(), { generationName: "safety-extract" }), env.openaiModel, latestQuestion(state.messages), `ae-${String(config.configurable?.thread_id ?? "unknown")}`, limitsText(labelLimits(readable, userOf(config).country, state.today))).catch((error: Error) => `CASE DRAFT NOT MADE: ${error.message}`)
+            reviewerDraft(latestQuestion(state.messages), `ae-${String(config.configurable?.thread_id ?? "unknown")}`, limitsText(labelLimits(readable, userOf(config).country, state.today))).catch((error: Error) => `CASE DRAFT NOT MADE: ${error.message}`)
           );
           return reportStep(state, config, draft, getActiveTraceId());
         },
@@ -272,7 +270,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
           });
           await timed("safety_report", async () => {
             // A failed extraction never stops the report: the reviewer then reads the doctor's words alone.
-            const draft = await reviewerDraft(observeOpenAI(modelClient(), { generationName: "safety-extract" }), env.openaiModel, latestQuestion(state.messages), `ae-${String(config.configurable?.thread_id ?? "unknown")}`, limitsText(labelLimits(readable, userOf(config).country, state.today))).catch((error: Error) => `CASE DRAFT NOT MADE: ${error.message}`);
+            const draft = await reviewerDraft(latestQuestion(state.messages), `ae-${String(config.configurable?.thread_id ?? "unknown")}`, limitsText(labelLimits(readable, userOf(config).country, state.today))).catch((error: Error) => `CASE DRAFT NOT MADE: ${error.message}`);
             await submitAdverseEvent(state, config, `${reply}\n\n${draft}`, getActiveTraceId());
           });
           return withRun(state, fixedReply(state, reply));
