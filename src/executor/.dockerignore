@@ -1,6 +1,0 @@
-*
-!package.json
-!package-lock.json
-!sandbox.ts
-!server.ts
-!worker.ts
