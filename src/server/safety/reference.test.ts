@@ -20,3 +20,18 @@ test("the extraction checks against the label in force: its boxed warning, dosin
 test("another company's labels are never in the check", () => {
   assert.ok(!labelLimits(companyA, "US", "2026-11-23").some((section) => section.tenantId !== "pharma_a"));
 });
+
+// S7. Every country's label numbers its sections its own way: Japan's contraindications are 4.1,
+// Germany's are 4.3. The limits are found by the SPL code of what a section is
+// (data/hcp/sections.json), so a report from Japan or Germany is checked against the right text.
+test("in Japan and Germany too, the check holds that label's dosing and contraindications", () => {
+  const japan = labelLimits(companyA, "JP", "2026-11-23").map((section) => section.section);
+  assert.ok(japan.includes("4.1"), "Japan's contraindications");
+  assert.ok(japan.includes("1"), "Japan's warnings");
+  assert.ok(japan.includes("2.2"), "Japan's dosage");
+  assert.ok(!japan.includes("3.1"), "not the approved use");
+  const germany = labelLimits(companyA, "DE", "2026-11-23").map((section) => section.section);
+  assert.ok(germany.includes("4.3"), "Germany's contraindications");
+  assert.ok(germany.includes("4.2"), "Germany's posology");
+  assert.ok(!germany.includes("4.1"), "not the therapeutic indications");
+});

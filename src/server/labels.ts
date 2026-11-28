@@ -18,6 +18,10 @@ export type LabelSection = {
   status: string;
   effectiveDate: string;
   country: string;
+  // S7. The LOINC code SPL gives this kind of section (data/hcp/sections.json), for example
+  // 34070-3 for the contraindications, whatever number this country's label gives them. Only a
+  // prescribing label's sections have one.
+  code?: string;
   // Fix 4. How well the section answers the question, so a reader can see why it was found:
   // the model's grade (0 to 3) in the hybrid search, the count of shared words in word search.
   score?: number;
@@ -58,12 +62,18 @@ export function parseLabelDoc(raw: string): LabelSection[] {
     });
 }
 
+const SECTION_CODES = JSON.parse(readFileSync(path.join(DATA_DIR, "sections.json"), "utf8")) as Record<string, Record<string, string>>;
+
 export const LABEL_SECTIONS: LabelSection[] = readdirSync(DOCS_DIR)
   .filter((name) => name.endsWith(".md"))
   .sort()
   .flatMap((name) => {
     const full = path.join(LABELS_DIR, name);
     return parseLabelDoc(readFileSync(existsSync(full) ? full : path.join(DOCS_DIR, name), "utf8"));
+  })
+  .map((section) => {
+    const code = SECTION_CODES[section.docId]?.[section.section];
+    return code ? { ...section, code } : section;
   });
 
 // "Today" is the real date. Tests and the dataset runner set MEDINFO_TODAY (src/server/ops/today.ts)
