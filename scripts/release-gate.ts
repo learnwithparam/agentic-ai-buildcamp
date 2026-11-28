@@ -22,8 +22,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RegressionError, type Evaluation, type RunEvaluator } from "@langfuse/client";
-import { env } from "../src/server/env";
-import { promptDrift } from "../src/server/desk-prompt";
+import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { floor } from "./eval-passk";
 import { failedScores, flag, reportCases, startExperiment, type CaseRow } from "./experiment";
@@ -185,7 +184,7 @@ async function main() {
   try {
     // The label becomes one version here, and the agent is pinned to it, so the run tests exactly
     // the version a promotion would ship, even if someone moves the label mid-run.
-    let prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+    let prompt = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label, cacheTtlSeconds: 0 });
     const drift = promptDrift(prompt.prompt as string, label);
     if (drift) throw new Error(drift);
     if (sabotaged) {
@@ -193,7 +192,7 @@ async function main() {
       const broken = sabotage(prompt.prompt as string);
       console.log(`Sabotage: removed ${broken.droppedGrounding.length} grounding line(s) and ${broken.droppedDefer.length} defer rule(s) from version ${prompt.version} (label ${label}).`);
       await experiment.langfuse.prompt.create({ name: prompt.name, type: "text", prompt: broken.prompt, labels: [SABOTAGE_LABEL] });
-      prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label: SABOTAGE_LABEL, cacheTtlSeconds: 0 });
+      prompt = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label: SABOTAGE_LABEL, cacheTtlSeconds: 0 });
     }
     usePromptVersion(prompt.version);
     console.log(`Release gate: testing prompt "${prompt.name}" version ${prompt.version} (label ${label}) on ${RELEASE_CASES.length} release cases.`);

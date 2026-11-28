@@ -53,17 +53,40 @@ test("another company's claims are not checked against, so pharma_b's check cost
 test("a model cannot propose an email to a doctor who opted out, or a campaign sent twice", () => {
   const optedOut = recordOf(PROFILES.find((profile) => profile.hcpId === "HCP-1003")!);
   const us = CLAIMS.filter((claim) => claim.country === "US");
-  const email: Proposal = { action: "email_campaign", asksForEmail: true, campaign: "renal-dosing-guide", claimIds: ["C-01"], rationale: "" };
+  const renal = { action: "email_campaign", campaign: "renal-dosing-guide" } as const;
+  const email: Proposal = { asked: renal, proposed: renal, asksForEmail: true, claimIds: ["C-01"], rationale: "" };
   assert.equal(planOutreach(optedOut, email, us).outcome, "HOLD_OUTREACH");
   assert.equal(planOutreach(optedOut, email, us).email, null);
   const twice = recordOf(PROFILES.find((profile) => profile.hcpId === "HCP-1001")!);
-  assert.equal(planOutreach(twice, { ...email, campaign: "heart-failure-update-nov" }, us).outcome, "HOLD_OUTREACH");
+  const update = { action: "email_campaign", campaign: "heart-failure-update-nov" } as const;
+  assert.equal(planOutreach(twice, { ...email, asked: update, proposed: update }, us).outcome, "HOLD_OUTREACH");
+});
+
+test("the step a request asks about is held even when the model proposes another (issue #136)", () => {
+  // 28 Nov 2026: asked whether to email a campaign HCP-1001 already had twice, the planner
+  // proposed the pending sample shipment instead, and the reply never said the email was held.
+  const record = recordOf(PROFILES.find((profile) => profile.hcpId === "HCP-1001")!);
+  const us = CLAIMS.filter((claim) => claim.country === "US");
+  const proposal: Proposal = {
+    asked: { action: "email_campaign", campaign: "heart-failure-update-nov" },
+    proposed: { action: "samples", campaign: null },
+    asksForEmail: true,
+    claimIds: [],
+    rationale: ""
+  };
+  const plan = planOutreach(record, proposal, us);
+  assert.equal(plan.outcome, "HOLD_OUTREACH");
+  assert.match(plan.lines[0]!, /^HOLD_OUTREACH: .*\[email_sends, S-01\]/);
+  // The proposed step still goes to a rep: holding the email does not drop the shipment.
+  assert.match(plan.step ?? "", /^Ship the samples in \[sample_requests, R-01\]/);
+  assert.equal(plan.email, null);
 });
 
 test("every email the planner writes passes the fact-checker, because it is only approved claims", () => {
   for (const profile of PROFILES) {
     const claims = CLAIMS.filter((claim) => claim.country === profile.country && claim.claimId.startsWith("C-"));
-    const proposal: Proposal = { action: "next_step", asksForEmail: true, campaign: null, claimIds: claims.map((claim) => claim.claimId), rationale: "" };
+    const next = { action: "next_step", campaign: null } as const;
+    const proposal: Proposal = { asked: next, proposed: next, asksForEmail: true, claimIds: claims.map((claim) => claim.claimId), rationale: "" };
     const { email } = planOutreach(recordOf(profile), proposal, claims);
     for (const sentence of email ?? []) assert.equal(checkSentence(sentence, profile.country, CLAIMS).verdict, "APPROVED", `${profile.hcpId}: ${sentence}`);
   }

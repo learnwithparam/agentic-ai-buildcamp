@@ -63,6 +63,9 @@ export function parseLabelDoc(raw: string): LabelSection[] {
     });
 }
 
+// SPL section codes the desk reads by kind, whatever number a country's label gives the section.
+export const SPL = { boxedWarning: "34066-1", dosage: "34068-7", contraindications: "34070-3", warnings: "43685-7" } as const;
+
 const SECTION_CODES = JSON.parse(readFileSync(path.join(DATA_DIR, "sections.json"), "utf8")) as Record<string, Record<string, string>>;
 
 export const LABEL_SECTIONS: LabelSection[] = readdirSync(DOCS_DIR)
@@ -197,6 +200,8 @@ function documents(readable: ReadonlySet<string>) {
   for (const section of LABEL_SECTIONS) if (readable.has(section.docId) && !byId.has(section.docId)) byId.set(section.docId, section);
   return [...byId.values()];
 }
+
+export const sectionCode = (docId: string, section: string) => SECTION_CODES[docId]?.[section];
 
 export function readSection(docId: string, section: string, readable: ReadonlySet<string>, today = TODAY) {
   const hit = LABEL_SECTIONS.find((each) => readable.has(each.docId) && each.docId === docId && each.section === section);

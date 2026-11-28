@@ -321,7 +321,11 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     }
     const step = (script: string) => {
       const result = spawnSync("npm", ["run", script], { cwd: tree, encoding: "utf8" });
-      if (result.status !== 0) throw new Error(`npm run ${script} failed: ${(result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ")}`);
+      if (result.status !== 0) {
+        // The row keeps a short reason; the log keeps the step's own output, which names the cause.
+        console.error(`${tag}: npm run ${script} output\n${result.stdout}\n${result.stderr}`);
+        throw new Error(`npm run ${script} failed: ${(result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ")}`);
+      }
     };
     const ci = spawnSync("npm", ["ci"], { cwd: tree, encoding: "utf8" });
     if (ci.status !== 0) throw new Error(`npm ci failed: ${ci.stderr.trim().split("\n").slice(-2).join(" ")}`);

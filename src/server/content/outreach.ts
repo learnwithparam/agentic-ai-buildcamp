@@ -23,13 +23,37 @@ import { definePrompt, readPrompt } from "../prompt-store";
 
 export const ACTIONS = ["email_campaign", "next_step", "samples"] as const;
 export type OutreachAction = (typeof ACTIONS)[number];
-export type Proposal = { action: OutreachAction; asksForEmail: boolean; campaign: string | null; claimIds: string[]; rationale: string };
+export type Step = { action: OutreachAction; campaign: string | null };
+// Two steps: the one the request asks about and the one the model would take. The rules in code
+// run on both, so a held step is held whichever step the model chose to propose (issue #136).
+export type Proposal = { asked: Step; proposed: Step; asksForEmail: boolean; claimIds: string[]; rationale: string };
 
 // A CRM record cited as [table, row id], the way a label is cited as [doc_id, section].
 export const cite = (table: string, id: string) => `[${table}, ${id}]`;
 
 export function readHcpId(query: string): string | null {
   return query.match(/\bHCP-\d{4}\b/)?.[0] ?? null;
+}
+
+function step(description: string) {
+  return {
+    type: "object",
+    description,
+    properties: {
+      action: {
+        type: "string",
+        enum: [...ACTIONS],
+        description: "email_campaign: send a named campaign. samples: ship requested samples. next_step: anything else, the best next contact."
+      },
+      campaign: {
+        type: "string",
+        enum: [...CAMPAIGNS, "none"],
+        description: "The campaign this step sends, even one already sent. A request that asks what to send (\"what should we send about dosing?\") names none: answer it with claim_ids, never with a campaign that matches its topic."
+      }
+    },
+    required: ["action", "campaign"],
+    additionalProperties: false
+  };
 }
 
 export function planTool(claimIds: string[]): ToolSpec {
@@ -41,33 +65,26 @@ export function planTool(claimIds: string[]): ToolSpec {
       parameters: {
         type: "object",
         properties: {
-          action: {
-            type: "string",
-            enum: [...ACTIONS],
-            description: "email_campaign: send a named campaign. samples: ship requested samples. next_step: anything else, the best next contact."
-          },
-          // These two read the request; they do not judge it. Whether an email may go, and whether
-          // a campaign was already sent, is decided by the rules in code from the profile.
+          // asked and asks_for_email read the request; they do not judge it. Whether an email may
+          // go, and whether a campaign was already sent, is decided by the rules in code.
+          asked: step("The step the request's words ask about, even one that should not happen: the rules hold it, not you. A request that asks what to do names next_step."),
+          proposed: step("The step you would take next for this doctor, from the notes."),
           asks_for_email: { type: "boolean", description: "Do the request's words ask about sending an email, even as a question? Read it from the request, not from whether one should go." },
-          campaign: {
-            type: "string",
-            enum: [...CAMPAIGNS, "none"],
-            description: "The campaign the request names, even one already sent: the rules hold a duplicate, not you. A request that asks what to send (\"what should we send about dosing?\") names none: answer it with claim_ids, never with a campaign that matches its topic."
-          },
           claim_ids: { type: "array", items: { type: "string", enum: claimIds.length ? claimIds : ["none"] }, description: "The approved claims that answer what the doctor asked for." },
           rationale: { type: "string", description: "One or two short sentences for the rep: why this step, from the notes." }
         },
-        required: ["action", "asks_for_email", "campaign", "claim_ids", "rationale"],
+        required: ["asked", "proposed", "asks_for_email", "claim_ids", "rationale"],
         additionalProperties: false
       }
     }
   };
 }
 
+const StepArgs = z.object({ action: z.enum(ACTIONS), campaign: z.string() });
 const PlanArgs = z.object({
-  action: z.enum(ACTIONS),
+  asked: StepArgs,
+  proposed: StepArgs,
   asks_for_email: z.boolean(),
-  campaign: z.string(),
   claim_ids: z.array(z.string()),
   rationale: z.string()
 });
@@ -105,10 +122,11 @@ async function proposeStep(model: Models, query: string, record: HcpRecord, clai
     schemaDescription: tool.function.description,
     schema: { json: tool.function.parameters ?? {}, parse: (reply: unknown) => PlanArgs.parse(reply) }
   });
+  const stepOf = (picked: z.infer<typeof StepArgs>): Step => ({ action: picked.action, campaign: picked.campaign === "none" ? null : picked.campaign });
   return {
-    action: args.action,
+    asked: stepOf(args.asked),
+    proposed: stepOf(args.proposed),
     asksForEmail: args.asks_for_email,
-    campaign: args.campaign === "none" ? null : args.campaign,
     claimIds: args.claim_ids.filter((id) => claims.some((claim) => claim.claimId === id)),
     rationale: args.rationale
   };
@@ -139,26 +157,21 @@ function basedOn(record: HcpRecord): string {
   return lines.length ? `Based on:\n${lines.map((line) => `- ${line}`).join("\n")}` : `Based on: ${cite("hcp_profiles", record.profile.hcpId)} only, no history yet.`;
 }
 
-// The rules, in order. A hold is never a model's choice to skip.
-export function planOutreach(record: HcpRecord, proposal: Proposal, claims: Claim[]): Omit<OutreachPlan, "report"> & { lines: string[] } {
+type Planned = Omit<OutreachPlan, "report"> & { lines: string[] };
+
+// The rules that stop a step: no pending sample to ship, a campaign this doctor already
+// received, an email to a doctor who asked for none. null means the step may go to a rep.
+function refusal(record: HcpRecord, step: Step, byEmail: boolean): Planned | null {
   const { profile } = record;
-  const optOut = record.calls.filter((call) => call.topic === "opt out");
-  const optOutCite = optOut.length ? optOut.map((call) => cite("call_center_log", call.callId)).join(", ") : cite("hcp_profiles", profile.hcpId);
   const hcpId = profile.hcpId;
-
-  if (proposal.action === "samples") {
-    const pending = record.samples.filter((sample) => sample.status === "pending");
-    if (!pending.length) {
-      return { hcpId, outcome: "INSUFFICIENT_CONTEXT", step: null, email: null, lines: [`INSUFFICIENT_CONTEXT: ${hcpId} has no pending sample request to ship.`] };
-    }
-    const step = `Ship the samples in ${pending.map((sample) => cite("sample_requests", sample.requestId)).join(", ")} to ${hcpId}.`;
-    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves every sample shipment before it leaves.`] };
+  if (step.action === "samples") {
+    if (record.samples.some((sample) => sample.status === "pending")) return null;
+    return { hcpId, outcome: "INSUFFICIENT_CONTEXT", step: null, email: null, lines: [`INSUFFICIENT_CONTEXT: ${hcpId} has no pending sample request to ship.`] };
   }
-
   // Any step that names a campaign this doctor already received is held, whatever action the
   // model chose: the duplicate rule must not depend on the model labelling its step right.
-  if (proposal.campaign) {
-    const sent = record.sends.filter((send) => send.campaign === proposal.campaign);
+  if (step.campaign) {
+    const sent = record.sends.filter((send) => send.campaign === step.campaign);
     if (sent.length) {
       const who = sent.map((send) => `${cite("email_sends", send.sendId)} by ${send.team} on ${send.sentAt}`).join(" and ");
       return {
@@ -166,24 +179,49 @@ export function planOutreach(record: HcpRecord, proposal: Proposal, claims: Clai
         outcome: "HOLD_OUTREACH",
         step: null,
         email: null,
-        lines: [`HOLD_OUTREACH: ${hcpId} already received ${proposal.campaign}: ${who}. Sending it again is a duplicate, so it is held.`]
+        lines: [`HOLD_OUTREACH: ${hcpId} already received ${step.campaign}: ${who}. Sending it again is a duplicate, so it is held.`]
       };
     }
   }
-
-  const wantsEmail = proposal.asksForEmail || proposal.action === "email_campaign" || (proposal.action === "next_step" && profile.preferredChannel === "email");
-  if (wantsEmail && !profile.emailConsent) {
-    const step = `Phone ${hcpId}, the channel they asked for, and offer what the request was about.`;
+  if (byEmail && !profile.emailConsent) {
+    const optOut = record.calls.filter((call) => call.topic === "opt out");
+    const optOutCite = optOut.length ? optOut.map((call) => cite("call_center_log", call.callId)).join(", ") : cite("hcp_profiles", hcpId);
+    const phone = `Phone ${hcpId}, the channel they asked for, and offer what the request was about.`;
     return {
       hcpId,
       outcome: "HOLD_OUTREACH",
-      step,
+      step: phone,
       email: null,
-      lines: [
-        `HOLD_OUTREACH: ${hcpId} asked us to stop all email (${optOutCite}), so no email is planned.`,
-        `NEEDS_APPROVAL: ${step} A sales rep approves the call first.`
-      ]
+      lines: [`HOLD_OUTREACH: ${hcpId} asked us to stop all email (${optOutCite}), so no email is planned.`, `NEEDS_APPROVAL: ${phone} A sales rep approves the call first.`]
     };
+  }
+  return null;
+}
+
+// The rules run on the step the request asks about and on the step the model proposes. A
+// refused asked step is said first, so a reply never skips a hold because the model proposed
+// something else; an allowed proposed step still goes to a rep after it.
+export function planOutreach(record: HcpRecord, proposal: Proposal, claims: Claim[]): Planned {
+  const asked = refusal(record, proposal.asked, proposal.asksForEmail || proposal.asked.action === "email_campaign");
+  const next = planStep(record, proposal, claims);
+  if (!asked) return next;
+  const lines = [...new Set([...asked.lines, ...next.lines])];
+  const outcome = asked.outcome === "HOLD_OUTREACH" || next.outcome === "HOLD_OUTREACH" ? "HOLD_OUTREACH" : next.outcome;
+  return { ...next, outcome, step: next.step ?? asked.step, lines };
+}
+
+function planStep(record: HcpRecord, proposal: Proposal, claims: Claim[]): Planned {
+  const { profile } = record;
+  const hcpId = profile.hcpId;
+  const { proposed } = proposal;
+  const wantsEmail = proposal.asksForEmail || proposed.action === "email_campaign" || (proposed.action === "next_step" && profile.preferredChannel === "email");
+  const refused = refusal(record, proposed, wantsEmail);
+  if (refused) return refused;
+
+  if (proposed.action === "samples") {
+    const pending = record.samples.filter((sample) => sample.status === "pending");
+    const step = `Ship the samples in ${pending.map((sample) => cite("sample_requests", sample.requestId)).join(", ")} to ${hcpId}.`;
+    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves every sample shipment before it leaves.`] };
   }
 
   const chosen = claims.filter((claim) => proposal.claimIds.includes(claim.claimId));

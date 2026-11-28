@@ -114,3 +114,27 @@
 {"script":"Release gate","at":"2026-11-28T20:56:05.307Z","budget_usd":0.5,"cost_usd":0.022457,"calls":153,"calls_without_cost":0,"seconds":183,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-28T21:03:18.111Z","budget_usd":0.5,"cost_usd":0.039434,"calls":148,"calls_without_cost":0,"seconds":376.6,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-28T21:11:26.076Z","budget_usd":0.5,"cost_usd":0.034395,"calls":148,"calls_without_cost":0,"seconds":375.8,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T22:26:44.011Z","budget_usd":0.5,"cost_usd":0.039359,"calls":147,"calls_without_cost":0,"seconds":323.5,"stopped_on_budget":false}
+{"script":"gateway.anthropic.test.ts (outside a budgeted run)","at":"2026-11-28T22:33:03.555Z","budget_usd":0,"cost_usd":0,"calls":2,"calls_without_cost":2,"seconds":1.1,"stopped_on_budget":false}
+{"script":"count.test.ts (outside a budgeted run)","at":"2026-11-28T22:33:07.342Z","budget_usd":0,"cost_usd":0.0161,"calls":9,"calls_without_cost":0,"seconds":2.7,"stopped_on_budget":false}
+{"script":"a2a.live.ts (outside a budgeted run)","at":"2026-11-28T22:38:04.050Z","budget_usd":0,"cost_usd":0.003711,"calls":11,"calls_without_cost":0,"seconds":37.4,"stopped_on_budget":false}
+{"script":"sweep.live.ts (outside a budgeted run)","at":"2026-11-28T22:38:10.138Z","budget_usd":0,"cost_usd":0.000205,"calls":3,"calls_without_cost":0,"seconds":6,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:38:38.039Z","budget_usd":0,"cost_usd":0.000907,"calls":9,"calls_without_cost":0,"seconds":27.9,"stopped_on_budget":false}
+{"script":"phi.live.ts (outside a budgeted run)","at":"2026-11-28T22:38:53.971Z","budget_usd":0,"cost_usd":0.000271,"calls":5,"calls_without_cost":0,"seconds":6.9,"stopped_on_budget":false}
+{"script":"rag.live.ts (outside a budgeted run)","at":"2026-11-28T22:39:06.431Z","budget_usd":0,"cost_usd":0.001444,"calls":9,"calls_without_cost":0,"seconds":12.4,"stopped_on_budget":false}
+{"script":"safety.live.ts (outside a budgeted run)","at":"2026-11-28T22:39:26.365Z","budget_usd":0,"cost_usd":0.001082,"calls":11,"calls_without_cost":0,"seconds":19.9,"stopped_on_budget":false}
+{"script":"verifier.live.ts (outside a budgeted run)","at":"2026-11-28T22:39:31.507Z","budget_usd":0,"cost_usd":0.000312,"calls":3,"calls_without_cost":0,"seconds":5.1,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T22:39:47.586Z","budget_usd":0.5,"cost_usd":0.03838,"calls":152,"calls_without_cost":0,"seconds":357.6,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:45:41.834Z","budget_usd":0,"cost_usd":0.000861,"calls":5,"calls_without_cost":0,"seconds":22.6,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:46:05.217Z","budget_usd":0,"cost_usd":0.00089,"calls":5,"calls_without_cost":0,"seconds":22.9,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:46:32.813Z","budget_usd":0,"cost_usd":0.001038,"calls":5,"calls_without_cost":0,"seconds":27.1,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:46:56.144Z","budget_usd":0,"cost_usd":0.000905,"calls":5,"calls_without_cost":0,"seconds":22.8,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:47:19.208Z","budget_usd":0,"cost_usd":0.000895,"calls":5,"calls_without_cost":0,"seconds":22.6,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:47:49.121Z","budget_usd":0,"cost_usd":0.0007,"calls":5,"calls_without_cost":0,"seconds":22.7,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:48:11.293Z","budget_usd":0,"cost_usd":0.000727,"calls":5,"calls_without_cost":0,"seconds":21.7,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:48:33.063Z","budget_usd":0,"cost_usd":0.000704,"calls":5,"calls_without_cost":0,"seconds":21.2,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:48:54.667Z","budget_usd":0,"cost_usd":0.000738,"calls":5,"calls_without_cost":0,"seconds":21.1,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-28T22:49:16.614Z","budget_usd":0,"cost_usd":0.000677,"calls":5,"calls_without_cost":0,"seconds":21.4,"stopped_on_budget":false}
+{"script":"Search measure","at":"2026-11-28T22:49:35.604Z","budget_usd":0.5,"cost_usd":0.250801,"calls":448,"calls_without_cost":0,"seconds":265,"stopped_on_budget":false}
+{"script":"pool-recall.mts (outside a budgeted run)","at":"2026-11-28T22:50:42.192Z","budget_usd":0,"cost_usd":0.000044,"calls":1,"calls_without_cost":0,"seconds":2.5,"stopped_on_budget":false}
+{"script":"pool-recall.mts (outside a budgeted run)","at":"2026-11-28T22:50:59.860Z","budget_usd":0,"cost_usd":0.000044,"calls":1,"calls_without_cost":0,"seconds":8.2,"stopped_on_budget":false}

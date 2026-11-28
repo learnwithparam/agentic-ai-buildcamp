@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { measureTurn, recordCall, withinBudget, TURN_BUDGET } from "./meter";
 import { scoreTurn } from "./metrics";
-import { budgetedRun, OverBudget } from "./spend";
+import { budgetedRun, flushOutsideSpend, OverBudget } from "./spend";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -115,6 +115,34 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
     unlinkSync(ledger);
     await budgetedRun({ script: "fake-run", budget: { calls: 1, costUsd: 0.01 }, ledger }, async () => {});
     assert.equal(existsSync(ledger), false, "a run with no model call writes no line");
+  } finally {
+    if (existsSync(ledger)) unlinkSync(ledger);
+    rmdirSync(dir);
+  }
+});
+
+test("a call made outside every budgeted run still reaches the ledger, once (issue #126)", async () => {
+  // App turns and the live tests call models with no budgeted run around them. On 28 Nov 2026 the
+  // ledger missed $0.0058 of one gate's window that way: the check:live child calls models too.
+  const dir = mkdtempSync(path.join(tmpdir(), "outside-"));
+  const ledger = path.join(dir, "spend.jsonl");
+  const send = (cost: number) => recordCall({ cost, structured: false, parsed: true });
+  try {
+    flushOutsideSpend(ledger);
+    if (existsSync(ledger)) unlinkSync(ledger);
+    send(0.01);
+    await measureTurn(async () => send(0.02), () => {});
+    recordCall(Promise.reject(new Error("the gateway refused")));
+    await budgetedRun({ script: "inside", budget: { calls: 10, costUsd: 1 }, ledger }, async () => send(0.04));
+    await new Promise((resolve) => setImmediate(resolve));
+    flushOutsideSpend(ledger, "app");
+    flushOutsideSpend(ledger, "app");
+    const lines = readFileSync(ledger, "utf8").trim().split("\n").map((text) => JSON.parse(text));
+    assert.deepEqual(lines.map((line) => line.script), ["inside", "app (outside a budgeted run)"]);
+    assert.equal(lines[1].calls, 3);
+    assert.equal(lines[1].calls_without_cost, 1);
+    assert.ok(Math.abs(lines[1].cost_usd - 0.03) < 1e-9, "the budgeted run's $0.04 is not counted twice");
+    assert.equal(lines[1].budget_usd, 0);
   } finally {
     if (existsSync(ledger)) unlinkSync(ledger);
     rmdirSync(dir);

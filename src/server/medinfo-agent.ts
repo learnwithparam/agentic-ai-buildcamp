@@ -36,7 +36,7 @@ import type { Turn as SearchTurn } from "./rag/rewrite";
 import { executeTool } from "./tools";
 import type { ReviewItem } from "./reviews";
 import { scriptUser, TENANTS, type Identity } from "./users";
-import { DESK_PROMPT, deskFacts, fillDeskPrompt } from "./desk-prompt";
+import { DESK_PROMPT, deskFacts, fillDeskPrompt, WRITER_PROMPT_NAME } from "./desk-prompt";
 import { judgeWithModel, numbersIn, verify } from "./verifier";
 import { writeAnswer } from "./writer";
 import { evidencePack, RESEARCH, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
@@ -72,8 +72,8 @@ export function usePromptVersion(version: number) {
 }
 
 async function getPrompt() {
-  if (pinnedVersion !== undefined) return langfuse.prompt.get(env.langfusePromptName, { version: pinnedVersion });
-  try { return await langfuse.prompt.get(env.langfusePromptName, { label: env.langfusePromptLabel }); }
+  if (pinnedVersion !== undefined) return langfuse.prompt.get(WRITER_PROMPT_NAME, { version: pinnedVersion });
+  try { return await langfuse.prompt.get(WRITER_PROMPT_NAME, { label: env.langfusePromptLabel }); }
   catch { return null; }
 }
 

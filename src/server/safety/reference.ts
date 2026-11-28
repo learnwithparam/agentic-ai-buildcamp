@@ -1,4 +1,4 @@
-import { inForceDocuments, isLabel, LABEL_SECTIONS, type LabelSection } from "../labels";
+import { inForceDocuments, isLabel, LABEL_SECTIONS, SPL, type LabelSection } from "../labels";
 
 // Two special situations depend on the label, not on the message: a dose above what the label
 // allows for this patient (Wrong dose), and a medicine the label says must not be given with it or
@@ -9,10 +9,8 @@ import { inForceDocuments, isLabel, LABEL_SECTIONS, type LabelSection } from "..
 
 // The boxed warning, every dosing section, and the contraindications, by their SPL section codes:
 // the numbers differ by country (contraindications are 4 in the US, 4.1 in Japan, 4.3 in Germany).
-const BOXED_WARNING = "34066-1";
-const DOSAGE = "34068-7";
-const CONTRAINDICATIONS = "34070-3";
-const LIMITS = (section: LabelSection) => [BOXED_WARNING, DOSAGE, CONTRAINDICATIONS].includes(section.code ?? "");
+const LIMIT_CODES: readonly string[] = [SPL.boxedWarning, SPL.dosage, SPL.contraindications];
+const LIMITS = (section: LabelSection) => LIMIT_CODES.includes(section.code ?? "");
 
 export function labelLimits(readable: ReadonlySet<string>, country: string, today: string): LabelSection[] {
   const docs = inForceDocuments(new Set([...readable].filter((id) => isLabel(id))), today);
