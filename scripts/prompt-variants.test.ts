@@ -72,3 +72,21 @@ test("the production prompt names the one tool the Writer is given, and no other
   const fields = ["doc_id", "effective_date", "not_in_label", "follow_up", "draft_for_review"];
   assert.deepEqual([...new Set(named)].filter((name) => name !== SUBMIT_ANSWER && !fields.includes(name)), []);
 });
+
+// 28 Nov 2026: setup published the Writer's text under the name tags 03 to 22 read, so tag 21's
+// one desk agent was told to call a submit_answer tool it does not have and replied with nothing.
+test("the Writer's prompt never shares a Langfuse name with the one desk agent's prompt", async () => {
+  const { env } = await import("../src/server/env");
+  const { WRITER_PROMPT_NAME } = await import("../src/server/desk-prompt");
+  const { promptNameOf } = PROMPT_VARIANTS_MODULE;
+  assert.notEqual(WRITER_PROMPT_NAME, env.langfusePromptName);
+  for (const variant of Object.keys(PROMPT_VARIANTS) as Array<keyof typeof PROMPT_VARIANTS>) {
+    const writer = PROMPT_VARIANTS[variant].includes("submit_answer");
+    assert.equal(promptNameOf(variant), writer ? WRITER_PROMPT_NAME : env.langfusePromptName, variant);
+  }
+  // Every reader of the Writer's prompt asks for it by its own name.
+  for (const file of ["../src/server/medinfo-agent.ts", "./release-gate.ts", "./run-dataset.ts", "./eval-agents.ts", "./heldout-eval.ts", "./publish-prompt.ts"]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /prompt\.get\(env\.langfusePromptName/, file);
+  }
+});

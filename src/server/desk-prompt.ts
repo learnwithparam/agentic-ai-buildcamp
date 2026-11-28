@@ -1,3 +1,4 @@
+import { env } from "./env";
 import { LABEL_SECTIONS, labelInForce } from "./labels";
 import { TENANTS, type Identity } from "./users";
 
@@ -27,6 +28,12 @@ Rules:
 Desk facts: this is {{company}}'s desk. Doctors and pharmacists ask about {{company}}'s medicines: {{medicines}}.
 Today is {{today}}. The asker is in {{country}}. {{approval}}
 `;
+
+// The Writer's prompt has its own name in Langfuse. Tags 03 to 22 run one desk agent that reads
+// LANGFUSE_PROMPT_NAME at the production label from the same Langfuse; the Writer has no tools and
+// answers through submit_answer, so its text under that name broke every earlier tag's agent
+// (28 Nov 2026: tag 21 replied "the submit_answer tool isn't available").
+export const WRITER_PROMPT_NAME = `${env.langfusePromptName}-writer`;
 
 export type DeskFacts = { company: string; medicines: string; country: string; today: string; approval: string };
 

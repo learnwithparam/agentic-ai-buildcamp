@@ -3,8 +3,7 @@
  * and the scripted one, which calls no model (scripts/eval-scripted.ts).
  */
 import type { Evaluation } from "@langfuse/client";
-import { env } from "../src/server/env";
-import { promptDrift } from "../src/server/desk-prompt";
+import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { PROMPT_VARIANTS } from "./prompt-variants";
 import type { Agent, CaseRun } from "./eval-passk";
@@ -67,7 +66,7 @@ export function scriptedAgent(prompt: string = PROMPT_VARIANTS["per-company"]): 
 export async function realAgent(): Promise<Agent> {
   const experiment = await startExperiment();
   const label = process.argv.includes("--label") ? process.argv[process.argv.indexOf("--label") + 1]! : "production";
-  const prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+  const prompt = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label, cacheTtlSeconds: 0 });
   const drift = promptDrift(prompt.prompt, label);
   if (drift) throw new Error(drift);
   usePromptVersion(prompt.version);
@@ -91,7 +90,7 @@ export async function realAgent(): Promise<Agent> {
     async sabotageCaught() {
       const broken = sabotage(prompt.prompt as string);
       await experiment.langfuse.prompt.create({ name: prompt.name, type: "text", prompt: broken.prompt, labels: [SABOTAGE_LABEL] });
-      const bad = await experiment.langfuse.prompt.get(env.langfusePromptName, { label: SABOTAGE_LABEL, cacheTtlSeconds: 0 });
+      const bad = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label: SABOTAGE_LABEL, cacheTtlSeconds: 0 });
       usePromptVersion(bad.version);
       try {
         const result = await runReleaseCases(experiment, bad, SABOTAGE_LABEL);

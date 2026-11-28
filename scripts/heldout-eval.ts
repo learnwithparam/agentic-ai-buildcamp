@@ -10,8 +10,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { env } from "../src/server/env";
-import { promptDrift } from "../src/server/desk-prompt";
+import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { measureLabel } from "./agent-prompts";
 import { reportCases, startExperiment } from "./experiment";
@@ -30,7 +29,7 @@ async function main() {
   const experiment = await startExperiment();
   try {
     const label = measureLabel(process.argv);
-    const prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+    const prompt = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label, cacheTtlSeconds: 0 });
     const drift = promptDrift(prompt.prompt as string, label);
     if (drift) throw new Error(drift);
     usePromptVersion(prompt.version);

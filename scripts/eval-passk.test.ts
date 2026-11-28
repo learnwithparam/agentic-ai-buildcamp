@@ -123,7 +123,7 @@ test("a measure of production refuses a prompt that is not the code's desk promp
 test("every script that reads the desk prompt from Langfuse checks it for drift", () => {
   const dir = path.dirname(new URL(import.meta.url).pathname);
   const source = (file: string) => readFileSync(path.join(dir, file), "utf8");
-  const readers = readdirSync(dir).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && source(file).includes("langfuse.prompt.get(env.langfusePromptName"));
+  const readers = readdirSync(dir).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && /langfuse\.prompt\.get\((WRITER_PROMPT_NAME|env\.langfusePromptName)/.test(source(file)));
   assert.ok(readers.includes("release-gate.ts"), "the scan finds the release gate");
   assert.deepEqual(readers.filter((file) => !source(file).includes("promptDrift(")), []);
 });

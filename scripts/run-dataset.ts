@@ -12,8 +12,7 @@
 import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { env } from "../src/server/env";
-import { promptDrift } from "../src/server/desk-prompt";
+import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { flag, reportCases, startExperiment } from "./experiment";
 import { appendScoreboardRow, buildScoreboard, LEARNER_SCOREBOARD_FILE, loadRuns, SCOREBOARD_FILE, scoreboardRow, writeRunFile } from "./scoreboard";
@@ -26,7 +25,7 @@ async function main() {
     // anything serves it. Without --label the agent reads LANGFUSE_PROMPT_LABEL as the app does.
     const label = flag("--label");
     if (label) {
-      const prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+      const prompt = await experiment.langfuse.prompt.get(WRITER_PROMPT_NAME, { label, cacheTtlSeconds: 0 });
       const drift = promptDrift(prompt.prompt, label);
       if (drift) throw new Error(drift);
       usePromptVersion(prompt.version);
