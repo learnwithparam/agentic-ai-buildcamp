@@ -107,3 +107,7 @@
 {"script":"Held-out measure","at":"2026-11-28T19:31:36.504Z","budget_usd":0.25,"cost_usd":0.014806,"calls":79,"calls_without_cost":0,"seconds":100.2,"stopped_on_budget":false}
 {"script":"Adverse event measure","at":"2026-11-28T19:35:08.640Z","budget_usd":0.5,"cost_usd":0.030246,"calls":237,"calls_without_cost":0,"seconds":58.4,"stopped_on_budget":false}
 {"script":"Held-out measure","at":"2026-11-28T19:37:28.461Z","budget_usd":0.25,"cost_usd":0.012752,"calls":80,"calls_without_cost":0,"seconds":101.2,"stopped_on_budget":false}
+{"script":"Adverse event measure","at":"2026-11-28T20:32:34.041Z","budget_usd":0.5,"cost_usd":0.052441,"calls":237,"calls_without_cost":0,"seconds":53.9,"stopped_on_budget":false}
+{"script":"Adverse event measure","at":"2026-11-28T20:34:00.584Z","budget_usd":0.5,"cost_usd":0.030793,"calls":237,"calls_without_cost":0,"seconds":58.1,"stopped_on_budget":false}
+{"script":"Adverse event measure","at":"2026-11-28T20:35:58.741Z","budget_usd":0.5,"cost_usd":0.0302,"calls":237,"calls_without_cost":0,"seconds":53.4,"stopped_on_budget":false}
+{"script":"Adverse event measure","at":"2026-11-28T20:36:57.623Z","budget_usd":0.5,"cost_usd":0.03062,"calls":237,"calls_without_cost":0,"seconds":58,"stopped_on_budget":false}
