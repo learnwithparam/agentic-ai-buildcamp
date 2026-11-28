@@ -150,6 +150,11 @@ open(target_path, "w").write(target)
 PY
 }
 
+# git show writes the content only, so an executable file (the pre-push hook) would lose its mode.
+keep_mode() {
+  if [[ "$(git ls-tree "$1" -- "$2" | cut -d' ' -f1)" == "100755" ]]; then chmod +x "$STAGE/tree/$2"; fi
+}
+
 # The last tag's plan: where the newest version any tag holds of each file comes from.
 LAST_TAG="${TAGS[${#TAGS[@]}-1]#checkpoint/}"
 LAST_PLAN="$(npx tsx "$STAGE/source/scripts/lesson-tags.ts" plan "$((10#${LAST_TAG:0:2}))" "$STAGE/source/scripts/lesson-files.json")"
@@ -196,6 +201,7 @@ for tag in "${TAGS[@]}"; do
           exit 1
         fi
         git show "HEAD:$file" >"$STAGE/tree/$file"
+        keep_mode "HEAD" "$file"
         older="$older $file"
         ;;
       commit\ *)
@@ -204,6 +210,7 @@ for tag in "${TAGS[@]}"; do
           echo "$tag: $file is not in $ref. Fetch the full history (git fetch --unshallow), or fix scripts/lesson-files.json." >&2
           exit 1
         fi
+        keep_mode "$ref" "$file"
         older="$older $file"
         ;;
     esac
