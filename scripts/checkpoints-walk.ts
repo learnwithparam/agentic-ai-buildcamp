@@ -13,7 +13,8 @@
 //   3. captures docs/flows/<tag>/*.json (scripts/flows-capture.ts);
 //   4. stops the app and any stack it started, and removes the worktree, also on Ctrl-C.
 // It then writes one row per tag to docs/checkpoint-walk.md. scripts/check-repo.ts fails when a tag
-// has no row, or its row names an older commit than the tag.
+// has no row, or its row names other files than the tag holds. A row names the tag's tree, not its
+// commit: the sync makes a new commit on every machine that runs it, while the same files keep one tree.
 //
 // A walk block is a fenced block tagged `walk`, one JSON object per line:
 //   { "user": "ana.rivera@pharma-a.example.com", "ask": "...", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
@@ -29,12 +30,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const WALK_FILE = "docs/checkpoint-walk.md";
-const HEADER = "| Tag | Commit | Date | Questions | Run blocks | Traces | First failure |";
+const HEADER = "| Tag | Tree | Date | Questions | Run blocks | Traces | First failure |";
 const COLUMNS = 7;
 
 export type WalkAsk = { user: string; ask: string; route: string; sections: string[]; cites: boolean };
 export type RunBlock = { line: number; command: string; quoted?: string };
-export type WalkRow = { tag: string; commit: string; date: string; questions: [number, number]; runs: [number, number]; traces: string[]; failure: string };
+export type WalkRow = { tag: string; tree: string; date: string; questions: [number, number]; runs: [number, number]; traces: string[]; failure: string };
 
 // ---- reading the lesson page ----
 
@@ -129,13 +130,13 @@ export function compareOutput(quoted: string, real: string): string[] {
 // ---- the table ----
 
 export function formatRow(row: WalkRow): string {
-  const cells = [row.tag, row.commit.slice(0, 12), row.date, `${row.questions[0]} of ${row.questions[1]}`, `${row.runs[0]} of ${row.runs[1]}`, row.traces.join(", ") || "none", row.failure || "none"];
+  const cells = [row.tag, row.tree.slice(0, 12), row.date, `${row.questions[0]} of ${row.questions[1]}`, `${row.runs[0]} of ${row.runs[1]}`, row.traces.join(", ") || "none", row.failure || "none"];
   return `| ${cells.map((cell) => cell.replace(/\|/g, "/").replace(/\s+/g, " ")).join(" | ")} |`;
 }
 
 const tagNumber = (cells: string[]) => Number(/checkpoint\/(\d+)/.exec(cells[0] ?? "")?.[1] ?? 999);
 
-export type StoredRow = { tag: string; commit: string; green: boolean };
+export type StoredRow = { tag: string; tree: string; green: boolean };
 
 export function parseRows(text: string): StoredRow[] {
   const lines = text.split("\n");
@@ -145,7 +146,7 @@ export function parseRows(text: string): StoredRow[] {
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith("|")) break;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    rows.push({ tag: cells[0], commit: cells[1], green: cells[6] === "none" });
+    rows.push({ tag: cells[0], tree: cells[1], green: cells[6] === "none" });
   }
   return rows;
 }
@@ -165,34 +166,34 @@ export function syncTags(script: string): string[] {
   return [...script.matchAll(/^\s+(checkpoint\/[\w.-]+)\s*$/gm)].map((match) => match[1]);
 }
 
-// check-repo's check. A tag the repo cannot resolve (commitOf returns undefined) is skipped: a clone
+// check-repo's check. A tag the repo cannot resolve (treeOf returns undefined) is skipped: a clone
 // without tags has nothing to compare. Before the file exists, "not walked yet" is a problem only on a release.
-// The tags whose row passed at the tag's current commit: docs/measures.md checkpoints.tags_walked_green.
-export function walkedGreen(options: { text: string; tags: string[]; commitOf: (tag: string) => string | undefined }): number {
+// The tags whose row passed on the files the tag holds now: docs/measures.md checkpoints.tags_walked_green.
+export function walkedGreen(options: { text: string; tags: string[]; treeOf: (tag: string) => string | undefined }): number {
   const rows = new Map(parseRows(options.text).map((row) => [row.tag, row]));
   return options.tags.filter((tag) => {
     const row = rows.get(tag);
-    const tip = options.commitOf(tag);
-    return Boolean(row?.green && tip?.startsWith(row.commit));
+    const tip = options.treeOf(tag);
+    return Boolean(row?.green && tip?.startsWith(row.tree));
   }).length;
 }
 
 export const WALK_RUN = "docs/runs/checkpoints.json";
 
 // `measured` is the count in WALK_RUN, which must agree with the rows.
-export function checkWalk(options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean; measured?: number }): string[] {
+export function checkWalk(options: { text?: string; tags: string[]; treeOf: (tag: string) => string | undefined; release?: boolean; measured?: number }): string[] {
   if (options.text === undefined) return options.release ? [`${WALK_FILE}: not walked yet. Run npm run walk -- --all before a release.`] : [];
-  const rows = new Map(parseRows(options.text).map((row) => [row.tag, row.commit]));
+  const rows = new Map(parseRows(options.text).map((row) => [row.tag, row.tree]));
   const problems: string[] = [];
   for (const tag of options.tags) {
-    const tip = options.commitOf(tag);
+    const tip = options.treeOf(tag);
     if (!tip) continue;
     const walked = rows.get(tag);
     if (!walked) problems.push(`${WALK_FILE}: ${tag} has no row. Run npm run walk -- ${tag}.`);
-    else if (!tip.startsWith(walked)) problems.push(`${WALK_FILE}: the row for ${tag} names ${walked}, the tag is at ${tip.slice(0, walked.length)}. Walk it again.`);
+    else if (!tip.startsWith(walked)) problems.push(`${WALK_FILE}: the row for ${tag} names ${walked}, the tag holds ${tip.slice(0, walked.length)}. Walk it again.`);
   }
   if (options.measured !== undefined) {
-    const green = walkedGreen({ text: options.text, tags: options.tags, commitOf: options.commitOf });
+    const green = walkedGreen({ text: options.text, tags: options.tags, treeOf: options.treeOf });
     if (green !== options.measured) problems.push(`${WALK_RUN} says ${options.measured} tags walked green, the rows say ${green}. Run npm run walk -- --all.`);
   }
   return problems;
@@ -290,9 +291,16 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
   return exists("src/server/auth.ts");
 }
 
+// The id a row names: the hash of the files the tag holds.
+export function tagTree(tag: string, cwd: string): string | undefined {
+  const found = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${tag}^{tree}`], { cwd, encoding: "utf8" });
+  return found.status === 0 ? found.stdout.trim() : undefined;
+}
+
 export async function walkTag(tag: string): Promise<WalkRow> {
   const name = tag.replace("checkpoint/", "");
-  const commit = run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
+  const files = tagTree(tag, ROOT);
+  if (!files) throw new Error(`${tag} is not a tag in this repo. Run ./scripts/sync-checkpoints.sh first.`);
   const failures: string[] = [];
   const traces: string[] = [];
   let asked = 0;
@@ -376,7 +384,7 @@ export async function walkTag(tag: string): Promise<WalkRow> {
   } finally {
     cleanUp();
   }
-  return { tag, commit, date: new Date().toISOString().slice(0, 10), questions: [right, asked], runs: [ranRight, ran], traces, failure: failures[0] ?? "" };
+  return { tag, tree: files, date: new Date().toISOString().slice(0, 10), questions: [right, asked], runs: [ranRight, ran], traces, failure: failures[0] ?? "" };
 }
 
 async function main() {
@@ -409,8 +417,8 @@ async function main() {
   // The measure is counted over every tag the sync publishes, from the rows just written.
   const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
   const text = readFileSync(path.join(ROOT, WALK_FILE), "utf8");
-  const commitOf = (tag: string) => run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
-  const green = walkedGreen({ text, tags: all, commitOf });
+  const treeOf = (tag: string) => tagTree(tag, ROOT);
+  const green = walkedGreen({ text, tags: all, treeOf });
   const record = { measures: { "checkpoints.tags_walked_green": green }, commit: run("git", ["rev-parse", "--short=8", "HEAD"], ROOT), at: new Date().toISOString(), tags: all.length };
   writeFileSync(path.join(ROOT, WALK_RUN), `${JSON.stringify(record, null, 2)}\n`);
   console.log(`${green} of ${all.length} tags walked green; wrote ${WALK_RUN}`);

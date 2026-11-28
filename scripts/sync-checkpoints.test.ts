@@ -16,6 +16,7 @@ import {
   referencedFiles,
   sourceOf,
   tagCoverage,
+  tagMeasures,
   tagFiles,
   tagLock,
   tagPackage,
@@ -265,4 +266,32 @@ test("the sync refuses an empty plan and a staged node_modules", { skip: !onMain
   const script = read("scripts/sync-checkpoints.sh");
   assert.match(script, /if \[\[ -z "\$plan" \]\]; then[\s\S]*?exit 1/);
   assert.match(script, /git diff --cached --name-only -- node_modules[\s\S]*?exit 1/);
+});
+
+// Measured 28 Nov 2026: tag 23 held docs/measures.md with the walk's own row, so writing the walk's
+// result changed tag 23's files and made its walked row stale. A row whose run file the tag lacks
+// is dropped, pending or not, so the tag's files never depend on that run.
+test("a measures row whose run file stays off the tag is dropped, pending or measured", () => {
+  const table = [
+    "| Part | Measure | Bar | Target | Measured | Run |",
+    "| --- | --- | --- | --- | --- | --- |",
+    "| PHI | phi.output_leaks | leaks | = 0 | 0 | [phi.json](runs/phi.json) |",
+    "| Checkpoints | checkpoints.tags_walked_green | live | = 24 | pending | [checkpoints.json](runs/checkpoints.json) |",
+    "| Search | search.recall | recall | >= 0.9 | pending | |",
+    "",
+  ].join("\n");
+  const present = new Set(["docs/measures.md", "docs/runs/phi.json"]);
+  const pending = tagMeasures(table, present);
+  assert.doesNotMatch(pending, /checkpoints\./);
+  assert.match(pending, /phi\.output_leaks/);
+  assert.match(pending, /search\.recall/, "a pending row with no run file yet stays");
+  const measured = tagMeasures(table.replace("| pending | [checkpoints", "| 24 | [checkpoints"), present);
+  assert.equal(measured, pending, "the tag's file is the same before and after the walk is measured");
+});
+
+test("on main the walk row names its run file, so no tag carries it", { skip: !onMain }, () => {
+  const row = read("docs/measures.md").split("\n").find((line) => line.includes("checkpoints.tags_walked_green")) ?? "";
+  assert.match(row, /\]\(runs\/checkpoints\.json\)/);
+  const manifest = loadManifest();
+  for (const tag of LESSONS) assert.ok(!tagFiles(manifest, tag).includes("docs/runs/checkpoints.json"), `tag ${tag} carries the walk's run file`);
 });

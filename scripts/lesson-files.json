@@ -300,7 +300,7 @@
     "docs/runs/scoreboard-22.json": 23,
     "docs/runs/scoreboard-23.json": 23,
     "docs/runs/search.json": 23,
-    "docs/runs/spend.jsonl": 0,
+    "docs/runs/spend.jsonl": "main",
     "docs/scoreboard.md": [6, 9, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23],
     "docs/walkthrough.md": 0,
     "index.html": 0,
