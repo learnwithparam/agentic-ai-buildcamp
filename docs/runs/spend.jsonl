@@ -99,3 +99,4 @@
 {"script":"Held-out measure","at":"2026-11-28T17:26:16.618Z","budget_usd":0.25,"cost_usd":0.070191,"calls":43,"calls_without_cost":0,"seconds":75.9,"stopped_on_budget":false}
 {"script":"Held-out measure","at":"2026-11-28T17:30:47.708Z","budget_usd":0.25,"cost_usd":0.127045,"calls":105,"calls_without_cost":0,"seconds":182,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-28T17:49:32.041Z","budget_usd":0.5,"cost_usd":0.344237,"calls":156,"calls_without_cost":0,"seconds":537.4,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T18:27:39.084Z","budget_usd":0.5,"cost_usd":0.039054,"calls":145,"calls_without_cost":0,"seconds":338.4,"stopped_on_budget":false}
