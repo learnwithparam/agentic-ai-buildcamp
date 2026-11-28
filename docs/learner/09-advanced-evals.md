@@ -272,6 +272,8 @@ The matches dropped from 691 to 128 in the preview, and three in four of those a
 
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test scripts/judge/faithfulness.test.ts
 ```

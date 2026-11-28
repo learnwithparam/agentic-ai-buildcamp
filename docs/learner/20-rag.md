@@ -320,17 +320,19 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | --- | --- | --- | --- |
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/rag/rag.test.ts
 ```
 
 Break it on purpose. Remove the word check from ingest. The test that the CLARION-HF table stays in 3.1 fails.
 
-`npm run walk -- checkpoint/20-rag` asks these questions through the running app. Each is asked as the doctor named. The walk checks the route, the sections found and the citation:
+`npm run walk -- checkpoint/21-citations` asks these questions on the next lesson's tag, the first one that holds this lesson's code. Each is asked as the doctor named. The walk checks the route and the citation. It also checks that the search found a section that states the fact:
 
 ```walk
 { "user": "ana", "ask": "What is the recommended starting dose of CardioNex for a standard adult?", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
-{ "user": "ana", "ask": "How long must a patient wait after the last ACE inhibitor dose before starting CardioNex?", "route": "answer", "sections": ["cardionex-uspi-v2 2.6"], "cites": true }
+{ "user": "ana", "ask": "How long must a patient wait after the last ACE inhibitor dose before starting CardioNex?", "route": "answer", "sections": ["cardionex-uspi-v2 2.6", "cardionex-uspi-v2 2.1", "cardionex-uspi-v2 4", "cardionex-uspi-v2 0.0"], "cites": true }
 ```
 
 ## Stuck points
