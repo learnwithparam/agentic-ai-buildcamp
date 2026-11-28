@@ -21,6 +21,10 @@ import { definePrompt, readPrompt } from "../prompt-store";
 // got a 3, so the grade could not order them: measured, 25 of the 30 answers missing from the top
 // 5 had been graded, and lost only on order. Ranking them side by side (as RankGPT does) orders
 // them, in the same call.
+// A question can state a wrong value: "approved at" a dose the label never gives. Measured on
+// 2026-11-29, these scored recall@5 0.75, and once the grader returned nothing, so the desk would
+// have called a label question out of label (issue #141). The section that gives the label's own
+// value is the answer; the grade scale only said "states the number", and the asked number was not there.
 export type Grading = { grades: number[]; best: number[] };
 export type Grader = (question: string, passages: Array<{ source: string; path: string; text: string }>) => Promise<Grading>;
 
@@ -34,6 +38,7 @@ export const GRADER_PROMPT = `You grade passages from medicine labels against on
 Grade every passage on its own, from its text only. A passage that only shares words with the question, or is about a nearby subject, is 1 or 0.
 A passage about another medicine than the one the question asks about is 0.
 When the question names a condition, substance, population or situation the answer depends on (a kidney problem, pregnancy, a child, another medicine), a passage that does not speak to it, in any words, is at most 1, even when it states the general rule. A word the answer does not depend on, such as "an adult" in a question about storage, changes no grade.
+A question may take a value as given (a dose, a limit, an interval) that the label does not state. The passage that states the label's own value for that same instruction answers it, since the answer is that the value is different: grade it as you would for a question that asked for the value.
 When the question names a trial, a payer, a formulary or the FAQ, the passages from that document that answer it are graded like any other. Only when two passages give different values for the same instruction (a dose, a limit, an interval) does the prescribing label (a document id with uspi, smpc or label in it) win: the other passage is at most 1, and among labels, the one in force from the latest date wins.
 ${GRADES}
 Return one grade per passage, in the order given. Then, in best, list the numbers of the passages you graded 2 or 3, the one a doctor should read first at the start: the one that states the answer most directly.`;

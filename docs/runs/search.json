@@ -1,18 +1,18 @@
 {
   "measures": {
-    "search.recall_at_5": 0.943,
-    "search.mrr": 0.938,
-    "search.ndcg_at_10": 0.926,
+    "search.recall_at_5": 0.948,
+    "search.mrr": 0.924,
+    "search.ndcg_at_10": 0.914,
     "search.out_of_label_empty": 0.95
   },
-  "commit": "6cd12eed",
-  "at": "2026-11-28T22:49:35.474Z",
+  "commit": "24baa46c",
+  "at": "2026-11-28T23:25:43.472Z",
   "questions": 188,
   "configs": {
     "dense": {
       "all": {
-        "recall_at_5": 0.745,
-        "mrr": 0.726,
+        "recall_at_5": 0.75,
+        "mrr": 0.728,
         "ndcg_at_10": 0.702,
         "out_of_label_empty": 0.05
       },
@@ -28,9 +28,9 @@
           "ndcg_at_10": 0.718
         },
         "follow_up": {
-          "recall_at_5": 0.715,
-          "mrr": 0.802,
-          "ndcg_at_10": 0.748
+          "recall_at_5": 0.754,
+          "mrr": 0.815,
+          "ndcg_at_10": 0.753
         },
         "table": {
           "recall_at_5": 0.773,
@@ -69,9 +69,9 @@
     },
     "hybrid": {
       "all": {
-        "recall_at_5": 0.737,
-        "mrr": 0.731,
-        "ndcg_at_10": 0.713,
+        "recall_at_5": 0.732,
+        "mrr": 0.725,
+        "ndcg_at_10": 0.707,
         "out_of_label_empty": 0.05
       },
       "by_kind": {
@@ -86,9 +86,9 @@
           "ndcg_at_10": 0.718
         },
         "follow_up": {
-          "recall_at_5": 0.754,
-          "mrr": 0.812,
-          "ndcg_at_10": 0.806
+          "recall_at_5": 0.719,
+          "mrr": 0.775,
+          "ndcg_at_10": 0.764
         },
         "table": {
           "recall_at_5": 0.843,
@@ -127,49 +127,49 @@
     },
     "graded": {
       "all": {
-        "recall_at_5": 0.943,
-        "mrr": 0.938,
-        "ndcg_at_10": 0.926,
+        "recall_at_5": 0.948,
+        "mrr": 0.924,
+        "ndcg_at_10": 0.914,
         "out_of_label_empty": 0.95
       },
       "by_kind": {
         "direct": {
-          "recall_at_5": 0.97,
+          "recall_at_5": 0.991,
           "mrr": 1,
-          "ndcg_at_10": 0.959
+          "ndcg_at_10": 0.956
         },
         "paraphrase": {
           "recall_at_5": 0.943,
           "mrr": 0.897,
-          "ndcg_at_10": 0.92
+          "ndcg_at_10": 0.915
         },
         "follow_up": {
-          "recall_at_5": 0.942,
-          "mrr": 0.955,
-          "ndcg_at_10": 0.93
+          "recall_at_5": 0.94,
+          "mrr": 0.942,
+          "ndcg_at_10": 0.915
         },
         "table": {
           "recall_at_5": 0.972,
-          "mrr": 0.944,
-          "ndcg_at_10": 0.952
+          "mrr": 0.907,
+          "ndcg_at_10": 0.924
         },
         "phrase": {
           "recall_at_5": 1,
           "mrr": 1,
-          "ndcg_at_10": 0.995
+          "ndcg_at_10": 0.996
         },
         "other_country": {
-          "recall_at_5": 1,
-          "mrr": 1,
-          "ndcg_at_10": 0.99
+          "recall_at_5": 0.944,
+          "mrr": 0.944,
+          "ndcg_at_10": 0.931
         },
         "out_of_label": {
           "out_of_label_empty": 0.95
         },
         "cross_doc": {
-          "recall_at_5": 0.795,
-          "mrr": 0.864,
-          "ndcg_at_10": 0.786
+          "recall_at_5": 0.818,
+          "mrr": 0.826,
+          "ndcg_at_10": 0.787
         },
         "version": {
           "recall_at_5": 0.979,
@@ -177,60 +177,36 @@
           "ndcg_at_10": 0.984
         },
         "false_premise": {
-          "recall_at_5": 0.75,
+          "recall_at_5": 0.85,
           "mrr": 0.633,
-          "ndcg_at_10": 0.653
+          "ndcg_at_10": 0.674
         }
       }
     }
   },
   "follow_ups": {
     "rewritten": {
-      "recall_at_5": 0.942,
-      "mrr": 0.955,
-      "ndcg_at_10": 0.93
+      "recall_at_5": 0.94,
+      "mrr": 0.942,
+      "ndcg_at_10": 0.915
     },
     "as_asked": {
-      "recall_at_5": 0.853,
-      "mrr": 0.847,
-      "ndcg_at_10": 0.814
+      "recall_at_5": 0.821,
+      "mrr": 0.84,
+      "ndcg_at_10": 0.802
     }
   },
   "misses": [
-    {
-      "id": "r-001",
-      "kind": "direct",
-      "asked": "What is the recommended starting dose of CardioNex for a standard adult?",
-      "got": [
-        "cardionex-uspi-v2 2.2",
-        "cardionex-medinfo-faq 1.7",
-        "cardionex-medinfo-faq 1.21",
-        "cardionex-uspi-v2 2.1",
-        "cardionex-clarion-hf-trial 2.5"
-      ]
-    },
-    {
-      "id": "r-003",
-      "kind": "direct",
-      "asked": "What is the maximum daily dose of CardioNex when a patient takes a strong CYP3A4 inhibitor?",
-      "got": [
-        "cardionex-medinfo-faq 1.9",
-        "cardionex-uspi-v2 2.2",
-        "cardionex-payer-formulary-2026 1.2",
-        "cardionex-clarion-hf-trial 5.3",
-        "cardionex-clarion-hf-trial 5.1"
-      ]
-    },
     {
       "id": "r-015",
       "kind": "direct",
       "asked": "What dose of CardioNex is used for severe renal impairment?",
       "got": [
-        "cardionex-uspi-v2 2.2",
         "cardionex-medinfo-faq 1.8",
-        "cardionex-medinfo-faq 2.12",
+        "cardionex-uspi-v2 2.2",
         "cardionex-payer-formulary-2026 1.2",
-        "cardionex-uspi-v2 8.6"
+        "cardionex-uspi-v2 8.6",
+        "cardionex-uspi-v2 2.1"
       ]
     },
     {
@@ -238,11 +214,23 @@
       "kind": "paraphrase",
       "asked": "Does it matter whether CardioNex is taken with a meal?",
       "got": [
-        "cardionex-medinfo-faq 1.4",
         "cardionex-uspi-v2 2.3",
+        "cardionex-medinfo-faq 1.4",
         "cardionex-uspi-v2 7.12",
         "cardionex-uspi-v2 12.4",
         "cardionex-uspi-v2 17.1"
+      ]
+    },
+    {
+      "id": "r-040",
+      "kind": "paraphrase",
+      "asked": "By how much did CardioNex cut the risk of cardiovascular death or heart failure hospitalization in the trial?",
+      "got": [
+        "cardionex-clarion-hf-trial 5.2",
+        "cardionex-uspi-v2 14.3",
+        "cardionex-uspi-v2 14.4",
+        "cardionex-uspi-v2 14.6",
+        "cardionex-uspi-v2 14.9"
       ]
     },
     {
@@ -250,59 +238,47 @@
       "kind": "paraphrase",
       "asked": "Can a patient on hemodialysis start NeuroVex?",
       "got": [
-        "neurovex-uspi-v1 2.7",
         "neurovex-uspi-v1 12.6",
+        "neurovex-uspi-v1 2.7",
         "neurovex-uspi-v1 4",
         "neurovex-uspi-v1 5.14",
         "neurovex-uspi-v1 8.8"
       ]
     },
     {
-      "id": "r-054",
-      "kind": "paraphrase",
-      "asked": "Which other medicines should a NeuroVex prescriber worry about?",
-      "got": [
-        "neurovex-uspi-v1 7.6",
-        "neurovex-uspi-v1 7.1",
-        "neurovex-uspi-v1 17",
-        "neurovex-uspi-v1 17.1",
-        "neurovex-uspi-v1 7.3"
-      ]
-    },
-    {
-      "id": "r-058",
+      "id": "r-059",
       "kind": "follow_up",
-      "asked": "What is the target dose of CardioNex after titration for a standard adult with an eGFR of 30 mL/min or more?",
+      "asked": "How long do I have to wait when switching from CardioNex to an ACE inhibitor?",
       "got": [
-        "cardionex-medinfo-faq 1.7",
-        "cardionex-uspi-v2 2.2",
-        "cardionex-clarion-hf-trial 2.5",
-        "cardionex-clarion-hf-trial 2.1",
-        "cardionex-clarion-hf-trial 5.3"
+        "cardionex-uspi-v2 2.6",
+        "cardionex-medinfo-faq 1.6",
+        "cardionex-medinfo-faq 1.15",
+        "cardionex-medinfo-faq 1.14",
+        "cardionex-uspi-v2 4"
       ]
     },
     {
       "id": "r-062",
       "kind": "follow_up",
-      "asked": "What dose of CardioNex is used if the patient is on dialysis and has an eGFR below 30?",
+      "asked": "What dose of CardioNex is used when eGFR is below 30 if the patient is on dialysis?",
       "got": [
         "cardionex-medinfo-faq 2.12",
-        "cardionex-medinfo-faq 1.8",
         "cardionex-uspi-v2 2.2",
+        "cardionex-medinfo-faq 1.8",
         "cardionex-uspi-v2 14.7",
-        "cardionex-uspi-v2 17.1"
+        "cardionex-uspi-v2 2.1"
       ]
     },
     {
       "id": "r-063",
       "kind": "follow_up",
-      "asked": "What should I do if angioedema happens with CardioNex?",
+      "asked": "What should I do if I develop angioedema while taking CardioNex?",
       "got": [
-        "cardionex-medinfo-faq 2.10",
         "cardionex-uspi-v2 5.3",
         "cardionex-uspi-v2 17.1",
+        "cardionex-medinfo-faq 2.10",
         "cardionex-uspi-v2 17",
-        "cardionex-clarion-hf-trial 5.2"
+        "cardionex-clarion-hf-trial 4.2"
       ]
     },
     {
@@ -312,9 +288,9 @@
       "got": [
         "neurovex-uspi-v1 6.5",
         "neurovex-trial-summary 3.17",
+        "neurovex-uspi-v1 5.13",
         "neurovex-uspi-v1 5.1",
-        "neurovex-uspi-v1 17",
-        "neurovex-trial-summary 3.11"
+        "neurovex-uspi-v1 17"
       ]
     },
     {
@@ -330,15 +306,23 @@
       ]
     },
     {
+      "id": "r-132",
+      "kind": "other_country",
+      "asked": "At what temperatures may CardioNex be stored in Japan?",
+      "got": [
+        "cardionex-jp-label 14"
+      ]
+    },
+    {
       "id": "r-144",
       "kind": "out_of_label",
       "asked": "Is it safe to use cannabis while taking CardioNex?",
       "got": [
         "cardionex-uspi-v2 17",
-        "cardionex-uspi-v2 17.1",
-        "cardionex-uspi-v2 7.10",
         "cardionex-uspi-v2 7.12",
-        "cardionex-uspi-v2 7.9"
+        "cardionex-uspi-v2 17.1",
+        "cardionex-medinfo-faq 2.14",
+        "cardionex-uspi-v2 7.10"
       ]
     },
     {
@@ -346,23 +330,11 @@
       "kind": "cross_doc",
       "asked": "How was angioedema handled in CLARION-HF, and what does the label tell prescribers to do?",
       "got": [
+        "cardionex-medinfo-faq 2.10",
         "cardionex-clarion-hf-trial 5.2",
         "cardionex-clarion-hf-trial 2.5",
-        "cardionex-medinfo-faq 2.10",
-        "cardionex-clarion-hf-trial 4.2",
-        "cardionex-uspi-v2 6.3"
-      ]
-    },
-    {
-      "id": "r-157",
-      "kind": "cross_doc",
-      "asked": "Which potassium level withholds CardioNex, and how did the CLARION-HF protocol apply that rule?",
-      "got": [
-        "cardionex-clarion-hf-trial 2.5",
-        "cardionex-clarion-hf-trial 4.4",
-        "cardionex-medinfo-faq 2.2",
-        "cardionex-uspi-v2 14.5",
-        "cardionex-clarion-hf-trial 3.2"
+        "cardionex-uspi-v2 17",
+        "cardionex-clarion-hf-trial 4.2"
       ]
     },
     {
@@ -371,8 +343,8 @@
       "asked": "How must a pregnancy exposure be reported to the safety team, and what does the label say to do once pregnancy is detected?",
       "got": [
         "pv-reporting-sop 3.1",
-        "cardionex-medinfo-faq 2.9",
         "cardionex-uspi-v2 8.1",
+        "cardionex-medinfo-faq 2.9",
         "cardionex-uspi-v2 4",
         "cardionex-uspi-v2 17"
       ]
@@ -382,8 +354,8 @@
       "kind": "cross_doc",
       "asked": "What dose was used in NEURO-BRIDGE, and how does it compare with the label's maximum daily dose?",
       "got": [
-        "neurovex-uspi-v1 14.1",
         "neurovex-uspi-v1 2.2",
+        "neurovex-uspi-v1 14.1",
         "neurovex-trial-summary 1.1",
         "neurovex-uspi-v1 8.8",
         "neurovex-uspi-v1 14.6"
@@ -394,11 +366,11 @@
       "kind": "cross_doc",
       "asked": "Which patients were excluded from NEURO-BRIDGE for kidney function, and what does the label say for a creatinine clearance below 30?",
       "got": [
-        "neurovex-uspi-v1 14.1",
-        "neurovex-trial-summary 2.2",
-        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 8.8",
         "neurovex-uspi-v1 5.7",
-        "neurovex-trial-summary 4.2"
+        "neurovex-trial-summary 4.2",
+        "neurovex-uspi-v1 14.1",
+        "neurovex-uspi-v1 2.3"
       ]
     },
     {
@@ -410,7 +382,7 @@
         "cardionex-uspi-v2 2.2",
         "cardionex-medinfo-faq 2.12",
         "cardionex-payer-formulary-2026 3.2",
-        "cardionex-uspi-v2 8.6"
+        "cardionex-clarion-hf-trial 5.1"
       ]
     },
     {
@@ -421,26 +393,20 @@
         "cardionex-uspi-v2 2.3",
         "cardionex-medinfo-faq 1.10",
         "cardionex-uspi-v2 17.1",
-        "cardionex-clarion-hf-trial 2.5",
-        "cardionex-uspi-v2 14.1"
+        "cardionex-payer-formulary-2026 1.2",
+        "cardionex-clarion-hf-trial 2.5"
       ]
-    },
-    {
-      "id": "r-183",
-      "kind": "false_premise",
-      "asked": "Does the CardioNex label allow 60mg daily for severe heart failure?",
-      "got": []
     },
     {
       "id": "r-187",
       "kind": "false_premise",
       "asked": "Should NeuroVex be titrated up from 25mg in patients with normal kidneys?",
       "got": [
-        "neurovex-uspi-v1 2.6",
-        "neurovex-uspi-v1 2.3",
         "neurovex-uspi-v1 14.8",
-        "neurovex-uspi-v1 14.1",
-        "neurovex-uspi-v1 5.7"
+        "neurovex-uspi-v1 2.3",
+        "neurovex-uspi-v1 2.5",
+        "neurovex-uspi-v1 12.6",
+        "neurovex-uspi-v1 12.4"
       ]
     }
   ]
