@@ -297,6 +297,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/events/events.test.ts
 ```
