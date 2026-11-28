@@ -6,9 +6,9 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 
 | Part | Measure | Bar | Target | Measured | Run |
 | --- | --- | --- | --- | --- | --- |
-| Search | search.recall_at_5 | PaperQA2 hybrid retrieval | >= 0.95 | 0.952 | [search.json](runs/search.json) |
-| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.933 | [search.json](runs/search.json) |
-| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.922 | [search.json](runs/search.json) |
+| Search | search.recall_at_5 | PaperQA2 hybrid retrieval | >= 0.95 | 0.943 red | [search.json](runs/search.json) |
+| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.938 | [search.json](runs/search.json) |
+| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.926 | [search.json](runs/search.json) |
 | Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.95 | [search.json](runs/search.json) |
 | Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
 | Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
@@ -43,6 +43,16 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 ## Baseline before the agent rebuild
 
 Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. On 28 Nov 2026 at commit acd9a382 the supervised desk measured $0.00186 per question, p95 18.68 seconds and 210 model calls (7 per question), in docs/runs/ops.json.
+
+## Search recall below its bar
+
+On 29 Nov 2026 the gold set grew from 178 to 188 questions, with ten that state a wrong dose ("approved at 50 mg twice daily?"), and the search reads a dose the same with or without a space (migration 014, issue #125). Graded recall@5 measured 0.943, against 0.952 on the 178 questions before.
+
+- The dose fix lost nothing. Over the 142 single-turn questions, the answering sections are in the 30 passages the grader reads for 134 with the fix and 133 without it, and no question dropped out.
+- On the 178 older questions, 8 missed that passed before and 5 passed that missed before, with the same passages in front of the grader. That is the grader ranking differently from one run to the next.
+- The ten wrong-dose questions score 0.75. Three miss: "approved as a twice-daily tablet?" finds 2.3 but not 2.2; "60mg daily for severe heart failure?" returns nothing, because the grader judged that no section answers a dose the label never gives; "titrated up from 25mg in patients with normal kidneys?" ranks the kidney section 2.6 above the dosing sections 2.1 and 2.2.
+
+The row stays red until a change to the grader lifts it. It is not raised by rerunning.
 
 ## The held-out medicine
 
