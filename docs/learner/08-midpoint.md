@@ -166,6 +166,8 @@ This lesson has no new code, so its proof is in the rows you already have.
 
 One test keeps the lesson pages honest:
 
+<!-- run -->
+
 ```bash
 npx tsx --test scripts/scoreboard.test.ts
 ```
