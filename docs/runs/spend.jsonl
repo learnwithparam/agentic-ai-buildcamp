@@ -114,3 +114,6 @@
 {"script":"Release gate","at":"2026-11-28T20:56:05.307Z","budget_usd":0.5,"cost_usd":0.022457,"calls":153,"calls_without_cost":0,"seconds":183,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-28T21:03:18.111Z","budget_usd":0.5,"cost_usd":0.039434,"calls":148,"calls_without_cost":0,"seconds":376.6,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-28T21:11:26.076Z","budget_usd":0.5,"cost_usd":0.034395,"calls":148,"calls_without_cost":0,"seconds":375.8,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T22:26:44.011Z","budget_usd":0.5,"cost_usd":0.039359,"calls":147,"calls_without_cost":0,"seconds":323.5,"stopped_on_budget":false}
+{"script":"gateway.anthropic.test.ts (outside a budgeted run)","at":"2026-11-28T22:33:03.555Z","budget_usd":0,"cost_usd":0,"calls":2,"calls_without_cost":2,"seconds":1.1,"stopped_on_budget":false}
+{"script":"count.test.ts (outside a budgeted run)","at":"2026-11-28T22:33:07.342Z","budget_usd":0,"cost_usd":0.0161,"calls":9,"calls_without_cost":0,"seconds":2.7,"stopped_on_budget":false}

@@ -542,6 +542,7 @@
     "src/server/ops/metrics.ts": 23,
     "src/server/ops/ops-db.test.ts": 23,
     "src/server/ops/ops.test.ts": 23,
+    "src/server/ops/spend.live.ts": 23,
     "src/server/ops/review-events.ts": 23,
     "src/server/ops/spend.ts": 0,
     "src/server/ops/today.ts": 23,
