@@ -124,10 +124,12 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
   // A file a script writes on its first full run. The walk's own check fails a release while it is
   // missing (checkWalk with --release). The promoted run is written by the first --promote, and
   // until then the gate holds only the floor: the first release has nothing to compare with.
-  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/release.json"]);
+  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/checkpoints.json", "docs/runs/release.json", "docs/runs/spend.jsonl"]);
   // The files the checkpoint sync strips from every tag. On a tag (no sync script) naming one is
   // fine; on main they must exist, and the walk check below reads the sync script.
   const MAIN_ONLY = new Set(["scripts/sync-checkpoints.sh", "scripts/align-scoreboard.ts"]);
+  // Settings files only a learner's own clone holds: npm run setup writes them and git ignores them.
+  const CLONE_ONLY = new Set(["langfuse/.env"]);
   const onTag = !existsSync("scripts/sync-checkpoints.sh");
   const known = new Set(tracked.flatMap((path) => path.split("/").map((_, index, parts) => parts.slice(0, index + 1).join("/"))));
   for (const [path, body] of bodies) {
@@ -138,7 +140,7 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
       const target = raw.startsWith(".") ? posix.normalize(posix.join(posix.dirname(path), raw)) : raw;
       const clean = target.replace(/\/$/, "");
       const exists = ["", ".ts", ".tsx", ".json", "/index.ts"].some((ending) => known.has(clean + ending));
-      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !(onTag && MAIN_ONLY.has(clean))) problems.push(`${path}: names ${raw}, which does not exist.`);
+      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !CLONE_ONLY.has(clean) && !(onTag && MAIN_ONLY.has(clean))) problems.push(`${path}: names ${raw}, which does not exist.`);
     }
   }
 
@@ -244,16 +246,20 @@ async function walkProblems(release: boolean): Promise<string[]> {
     }
   };
   if (git("describe", "--exact-match", "--tags", "HEAD")?.startsWith("checkpoint/")) return [];
-  const { checkWalk, syncTags, WALK_FILE } = (await import(pathToFileURL(file).href)) as {
-    checkWalk: (options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean }) => string[];
+  const { checkWalk, syncTags, tagTree, WALK_FILE, WALK_RUN } = (await import(pathToFileURL(file).href)) as {
+    tagTree: (tag: string, cwd: string) => string | undefined;
+    checkWalk: (options: { text?: string; tags: string[]; treeOf: (tag: string) => string | undefined; release?: boolean; measured?: number }) => string[];
     syncTags: (script: string) => string[];
     WALK_FILE: string;
+    WALK_RUN?: string;
   };
+  const measured = WALK_RUN && existsSync(WALK_RUN) ? (JSON.parse(readFileSync(WALK_RUN, "utf8")) as { measures: Record<string, number> }).measures["checkpoints.tags_walked_green"] : undefined;
   return checkWalk({
     text: existsSync(WALK_FILE) ? readFileSync(WALK_FILE, "utf8") : undefined,
     tags: syncTags(readFileSync("scripts/sync-checkpoints.sh", "utf8")),
-    commitOf: (tag) => git("rev-parse", "--verify", "--quiet", `${tag}^{commit}`) || undefined,
-    release
+    treeOf: (tag) => tagTree(tag, process.cwd()),
+    release,
+    measured
   });
 }
 
