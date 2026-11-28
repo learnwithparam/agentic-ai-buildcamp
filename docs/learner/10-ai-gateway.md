@@ -187,6 +187,8 @@ To read what was asked, use the `hcp-medinfo` trace. To see what a key spent, us
 
 The test that keeps it that way:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/gateway.test.ts
 ```
@@ -256,6 +258,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | A model the key does not list | One key must not reach every model | Any key could call any model | 403 `model_not_allowed`, no provider called |
 | A spent budget | The doctor must not see a raw error | A runaway script spends without limit | 429, then one plain sentence in the chat |
 | A stray model client in the code | A call outside the door is invisible | Nothing checked it | `gateway.test.ts` fails and names the file |
+
+<!-- run -->
 
 ```bash
 npx tsx --test src/server/gateway.test.ts
