@@ -51,7 +51,7 @@ test("a label version is evidence in the same shape as a section", () => {
   assert.equal(pack.length, 1);
   assert.equal(pack[0]!.section, "version");
   assert.equal(pack[0]!.effective_date, section.effectiveDate);
-  assert.ok(pack[0]!.text.includes(`(${section.effectiveDate})`), pack[0]!.text);
+  assert.ok(pack[0]!.text.includes(`takes effect on ${section.effectiveDate}.`), pack[0]!.text);
 });
 
 test("the research prompt names no medicine, and finish_research is one of its tools", () => {

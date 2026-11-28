@@ -89,10 +89,6 @@ function withoutFinish(message: AiMessage): AiMessage {
   return { ...message, content: message.content.filter((part) => part.type === "reasoning"), tool_calls: message.tool_calls.filter((call) => call.name !== FINISH_RESEARCH) };
 }
 
-// "2027-03-01" as a doctor writes it, "March 1, 2027", so a sentence that gives the date in words
-// finds its numbers in the record.
-const spoken = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-
 type VersionOut = { doc_id: string; status: string; effective_date: string; reason: string };
 type ToolOutput = Parameters<typeof sectionsIn>[0] & { versions?: VersionOut[] };
 
@@ -131,7 +127,7 @@ export function evidencePack(messages: ChatMessage[], today: string): EvidencePa
       pack.set(`${version.doc_id} version`, {
         doc_id: version.doc_id,
         section: "version",
-        text: `On ${today} this label is ${version.status}. It takes effect on ${spoken(version.effective_date)} (${version.effective_date}). ${version.reason}`,
+        text: `On ${today} this label is ${version.status}. It takes effect on ${version.effective_date}. ${version.reason}`,
         status: version.status,
         country: known.country,
         effective_date: version.effective_date,

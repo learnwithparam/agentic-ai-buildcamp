@@ -120,18 +120,12 @@ export function checkSentence(sentence: CheckedSentence, pack: EvidencePack, con
     if (reason) return reason;
   }
   // An item's effective date is in its header, which the Writer and the judge both read, so a
-  // sentence may give the date of an item it cites, written whole. Its parts never pass alone.
-  const dates = sentence.evidence.map((ref) => pack.find((item) => item.doc_id === ref.doc_id && item.section === ref.section)?.effective_date ?? "");
-  const rest = dates.flatMap(writtenDates).reduce((text, date) => text.split(date).join(" "), sentence.text);
+  // sentence may repeat the date of an item it cites exactly as the header writes it. Its parts
+  // never pass alone. A date respelled in words is not matched: code cannot know every language's
+  // way to write a date, so that sentence fails here, and the page shows it as a known limit.
+  const dates = sentence.evidence.map((ref) => pack.find((item) => item.doc_id === ref.doc_id && item.section === ref.section)?.effective_date ?? "").filter(Boolean);
+  const rest = dates.reduce((text, date) => text.split(date).join(" "), sentence.text);
   return known(new Set(sentence.evidence.flatMap((ref) => numbersIn(ref.quote))), rest);
-}
-
-// The ways a sentence may write an ISO date: as given, "March 1, 2027" and "1 March 2027".
-function writtenDates(iso: string): string[] {
-  const [year, month, day] = iso.split("-").map(Number);
-  if (!year || !month || !day) return [];
-  const name = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
-  return [iso, `${name} ${day}, ${year}`, `${day} ${name} ${year}`];
 }
 
 // --- The support judge: one call for every sentence of one answer.

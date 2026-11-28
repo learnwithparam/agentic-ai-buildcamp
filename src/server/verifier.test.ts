@@ -149,17 +149,18 @@ test("a fact may give the effective date of the item it cites, and no other item
 // 27 Nov 2026 security review: the parts of a cited item's date were allowed one by one, so a
 // "3" or a "1" anywhere in the sentence passed when the date was 2026-03-01. A date passes only
 // when the sentence writes the whole date.
-test("only the whole effective date passes, never its parts as other numbers", () => {
+test("only the whole effective date passes, never its parts, and a date respelled in words is a known limit", () => {
   const us = packOf([{ doc_id: "cardionex-uspi-v2", section: "2.3" }], TODAY);
   const quote = sentencesOf(us[0]!.text)[0]!;
   const usa = { ...japan, country: "US" };
   const cites = (text: string) => fact(text, { doc_id: "cardionex-uspi-v2", section: "2.3", quote });
   const [year, month, day] = us[0]!.effective_date.split("-").map(Number) as [number, number, number];
-  const named = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-  assert.equal(checkSentence(cites(`In force since ${named}, take it once daily.`), us, usa), null, named);
   const stray = [month, day, year].find((n) => !numbersIn(quote).includes(n) && !usa.given.has(n));
   assert.ok(stray !== undefined, "the date has a part the quote lacks");
   assert.equal(checkSentence(cites(`Take ${stray} tablets once daily.`), us, usa), "number_not_in_quote");
+  // The code check holds no list of date spellings, in English or any other language.
+  const named = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  assert.equal(checkSentence(cites(`In force since ${named}, take it once daily.`), us, usa), "number_not_in_quote", named);
 });
 
 // The same review: a quote was matched against the cut sentences joined into one text, so it

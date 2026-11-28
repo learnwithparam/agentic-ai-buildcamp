@@ -98,6 +98,7 @@
     "data/hcp/sql/pharma_a_territory_rx.csv": 22,
     "data/hcp/sql/pharma_b_dispenses.csv": 22,
     "docs/adr/0001-desk-agents.md": "main",
+    "docs/adr/0002-agents-that-decide.md": "main",
     "docs/coverage.md": 0,
     "docs/flows/main/child.json": 0,
     "docs/flows/main/dose.json": 0,

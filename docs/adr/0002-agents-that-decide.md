@@ -87,10 +87,15 @@ shown, and they are why the judge exists. They are not patched with a list of da
 
 ## Consequences
 
-- `verifier.ts` loses the rules fitted to our data: date spellings (`writtenDates`), table rows
-  rebuilt into sentences, and the CYP3A4 exception. The cases they fixed go back to red at lesson
-  21's naive step. Each one is either fixed by the judge in the critic loop, or listed as a known
-  limit.
+- Each code rule was read against the test "does it hold for a label we have never seen?":
+  - The list of English date spellings (`writtenDates` in `verifier.ts`, `spoken` in `research.ts`)
+    fails it, because a German or Japanese label needs another list. It is removed. A sentence may
+    repeat a cited item's date only as its header writes it. A date respelled in words is a red case
+    and a known limit. Lesson 21 shows it.
+  - Attaching a table's column names to each row passes, because every Markdown table has a header.
+    It stays, and it is taught as the fix step of lesson 21, not built into the naive step.
+  - Treating a digit inside a word (CYP3A4) as part of a name passes, because it is how any
+    identifier is written. It stays.
 - `scripts/release-gate.ts` compares against the last promoted run and the bars in `measures.md`.
 - `docs/scoreboard.md` keeps red cells. A lesson page explains its red cells, never hides them.
 - The held-out medicine measures whether a fix is general. A fix that helps on dev and hurts on
