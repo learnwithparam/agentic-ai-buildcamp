@@ -3,13 +3,15 @@
 //   a page's "The flow" holds a sequence diagram, and "Where it sits" a flowchart;
 //   a sequence diagram shows at least one refusal or failure path, not only the happy one;
 //   a state diagram that names its source, "%% states: <file> <name>", has exactly the states the
-//   code declares there. When the code gains or loses a state, the diagram fails.
+//   code declares there, in the file as the page's own lesson left it. When that code gains or
+//   loses a state, the diagram fails.
 // Rendering uses mmdc, the same tool live-labs uses: npm i -g @mermaid-js/mermaid-cli.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { lessonFiles, sectionOf } from "./lesson-shape";
+import { lessonEndSource, loadManifest } from "./lesson-tags";
 import { withoutFrontMatter } from "./plain-english";
 
 export const WALKTHROUGH = "docs/walkthrough.md";
@@ -113,6 +115,18 @@ export function renderProblems(file: string, markdown: string): string[] {
 
 const readIfThere = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : null);
 
+// A lesson page's state diagram is read against the code as its lesson left it (lessonEndSource).
+const MANIFEST = loadManifest();
+function readerFor(file: string): (path: string) => string | null {
+  const lesson = Number(basename(file).match(/^(\d+)-/)?.[1] ?? Number.NaN);
+  if (Number.isNaN(lesson)) return readIfThere;
+  return (path) => {
+    const source = lessonEndSource(MANIFEST, path, lesson);
+    if (source?.kind !== "commit") return readIfThere(path);
+    return execFileSync("git", ["show", `${source.ref}:${path}`], { encoding: "utf8", maxBuffer: 1 << 26 });
+  };
+}
+
 if (import.meta.main) {
   try {
     execFileSync("mmdc", ["--version"], { stdio: "pipe" });
@@ -123,7 +137,7 @@ if (import.meta.main) {
   const pages = [...lessonFiles().map((file) => ({ file, isLesson: true })), { file: WALKTHROUGH, isLesson: false }];
   const problems = pages.flatMap(({ file, isLesson }) => {
     const page = readFileSync(file, "utf8");
-    return [...diagramProblems(file, page, readIfThere, isLesson), ...renderProblems(file, page)];
+    return [...diagramProblems(file, page, readerFor(file), isLesson), ...renderProblems(file, page)];
   });
   for (const problem of problems) console.error(problem);
   if (problems.length) {

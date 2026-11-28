@@ -135,8 +135,6 @@ You add these files. No new package and no new container.
 - `src/server/medinfo-agent.ts`: the `cite` span and the `citations` score.
 - `scripts/citations-audit.ts`: the check over stored answers.
 - `scripts/citations-replay.ts`: the `cite` node on those answers, with the real model.
-- `src/server/citations.claims.ts`: the claim check. Code finds each quote in its section. A judge call asks if the quote backs the claim.
-- `scripts/citations-eval.ts`: `npm run citations:measure` runs 116 claim and quote pairs through that check and writes `docs/runs/citations.json`. Add `-- --fake` to run it with no model.
 
 Once the files are in place, start the parts this lesson needs:
 
@@ -221,22 +219,22 @@ For example, this is what the model reads about the expired draft:
 Now run the node on the stored answers that fail. Each one is rebuilt as the thread the model saw. The app's own `cite` node then runs on it, with the real model:
 
 ```bash
-npm run citations:replay
+npx tsx scripts/citations-replay.ts
 ```
 
 ```text
 <N> stored answers, <M> fail the check. Replaying each on the model.
 
 withheld (uncited): What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?
-  http://localhost:5174/project/<project>/traces/9dac043e611d252d4debdee6638cbada
+  http://localhost:5174/project/<project>/traces/<trace-id>
 ...
 rewritten (not_in_force): Was CardioNex approved at 50mg twice daily?
-  http://localhost:5174/project/<project>/traces/bd2604f7949c01b32a6d295635b00140
+  http://localhost:5174/project/<project>/traces/<trace-id>
 
-<M> replayed: <a> rewritten, <b> withheld.
+<M> replayed: <r> rewritten, <w> withheld.
 ```
 
-Twelve rewrites passed the check. All six that cited the expired draft now cite only sections in force. One rewrite still gave a dose with no citation. So that doctor would get the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
+Read each line. A rewritten answer passed the check on its second try. The ones that cited the expired draft should now cite only sections in force. A withheld answer failed twice, so that doctor gets the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
 
 ### Step 5: Count the outcomes
 
@@ -289,15 +287,6 @@ npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts scri
 - **The graph wiring.** The answer tier runs router, agent, cite. The review tier runs cite before submit.
 
 Break it on purpose. Skip the `cite` edge in `graph.ts`, and drop the status check in `citations.ts`. Four of these tests fail.
-
-Then make the tools lie. The fault run gives the real agent five broken tools. Search returns the old label marked active, or a planted order, or nothing. A tool throws, or OpenFGA does not answer:
-
-```bash
-npm run faults:measure
-```
-
-- **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
-- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
 
 ## Stuck points
 
