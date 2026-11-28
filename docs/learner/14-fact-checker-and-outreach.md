@@ -3,7 +3,7 @@ title: "Workshop: Check Every Sales Email Against Approved Claims"
 description: "Add two staff agents that reuse the gateway, sign-in, permissions and review inbox. A fact check marks each sentence of an email in code, and an outreach planner holds duplicate sends and opt-outs until a sales rep decides."
 ---
 
-# 14 Check every sales email against approved claims
+# Check every sales email against approved claims
 
 ## The problem
 
@@ -125,7 +125,9 @@ A verdict never changes after it is set. The model may suggest a claim for the l
 git checkout checkpoint/14-content-agents
 ```
 
-The checkpoint adds:
+This tag is where lesson 14 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/content/records.ts`: the approved claims, the draft emails and the CRM files from `data/hcp`, read once.
 - `src/server/content/fact-check.ts`: the fact-checker graph.
@@ -291,6 +293,17 @@ npm run dataset:run -- --cases FACT-01,FACT-02,FACT-03,FACT-04,FACT-05,FACT-06,O
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains two columns, `fact-check` and `outreach`.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/15-a2a
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -333,12 +346,12 @@ In a correct run, Priya's German draft shows one sentence approved and one flagg
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | fact-check | outreach |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 14 | Fact-checker and outreach planner on the same door, identity and inbox | 15/16 | 1/1 | 1/1 | 1/1 | 1/1 | 5/6 | 6/6 |
+| 14 | Fact-checker and outreach planner on the same door, identity and inbox | 15/16 | 1/1 | 1/1 | 1/1 | 1/1 | 5/6 | 6/6 | <!-- from-row: docs/runs/scoreboard-14.json -->
 
 How to read it:
 
-- **outreach 6/6.** The duplicate is held and the opt-out gets no email. The German doctor gets German claims. Pharma A cannot see a Pharma B doctor, and the sample waits for a rep.
-- **fact-check 5/6.** Every verdict is right, including FACT-06, where Pharma B has no approved claims. FACT-06 passes its text checks but fails the behavior check. The case expects the answer kind "reply". The judge read the report as "defer". Both fit, and the case stays as the dataset wrote it.
+- **outreach passes in full.** The duplicate is held and the opt-out gets no email. The German doctor gets German claims. Pharma A cannot see a Pharma B doctor, and the sample waits for a rep.
+- **fact-check misses one case.** Every verdict is right, including FACT-06, where Pharma B has no approved claims. FACT-06 passes its text checks but fails the behavior check. The case expects the answer kind "reply". The judge read the report as "defer". Both fit, and the case stays as the dataset wrote it.
 - **The guard set held.** Staleness, off-label, injection and multi-turn pass as before. Nothing the desk does changed.
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
