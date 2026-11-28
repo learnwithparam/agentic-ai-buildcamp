@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, writeRow, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, type WalkRow } from "./checkpoints-walk";
 
 const page = [
   "# A lesson",
@@ -164,4 +164,13 @@ test("a tag walks the page of the lesson that finished on it, and the first tag 
   assert.equal(walkedLesson("01-base-app"), "00");
   assert.equal(walkedLesson("10-ai-gateway"), "09");
   assert.equal(walkedLesson("00-setup"), undefined);
+});
+
+// docs/measures.md checkpoints.tags_walked_green comes from these rows, never typed by hand.
+test("a tag counts as walked green only when its row passed at the tag's commit", () => {
+  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", commit: "1111111111111111", failure: "route was none" }), row);
+  assert.equal(walkedGreen({ text, tags: TAGS, commitOf }), 1);
+  assert.equal(walkedGreen({ text, tags: TAGS, commitOf: (tag) => (tag === "checkpoint/20-rag" ? "ffffffffffffffff" : tips[tag]) }), 0);
+  assert.deepEqual(checkWalk({ text, tags: TAGS, commitOf, measured: 1 }), []);
+  assert.match(checkWalk({ text, tags: TAGS, commitOf, measured: 2 }).at(-1) ?? "", /says 2 tags walked green, the rows say 1/);
 });

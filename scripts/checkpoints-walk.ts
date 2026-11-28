@@ -133,7 +133,7 @@ export function formatRow(row: WalkRow): string {
 
 const tagNumber = (cells: string[]) => Number(/checkpoint\/(\d+)/.exec(cells[0] ?? "")?.[1] ?? 999);
 
-export type StoredRow = { tag: string; commit: string };
+export type StoredRow = { tag: string; commit: string; green: boolean };
 
 export function parseRows(text: string): StoredRow[] {
   const lines = text.split("\n");
@@ -143,7 +143,7 @@ export function parseRows(text: string): StoredRow[] {
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith("|")) break;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    rows.push({ tag: cells[0], commit: cells[1] });
+    rows.push({ tag: cells[0], commit: cells[1], green: cells[6] === "none" });
   }
   return rows;
 }
@@ -165,7 +165,20 @@ export function syncTags(script: string): string[] {
 
 // check-repo's check. A tag the repo cannot resolve (commitOf returns undefined) is skipped: a clone
 // without tags has nothing to compare. Before the file exists, "not walked yet" is a problem only on a release.
-export function checkWalk(options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean }): string[] {
+// The tags whose row passed at the tag's current commit: docs/measures.md checkpoints.tags_walked_green.
+export function walkedGreen(options: { text: string; tags: string[]; commitOf: (tag: string) => string | undefined }): number {
+  const rows = new Map(parseRows(options.text).map((row) => [row.tag, row]));
+  return options.tags.filter((tag) => {
+    const row = rows.get(tag);
+    const tip = options.commitOf(tag);
+    return Boolean(row?.green && tip?.startsWith(row.commit));
+  }).length;
+}
+
+export const WALK_RUN = "docs/runs/checkpoints.json";
+
+// `measured` is the count in WALK_RUN, which must agree with the rows.
+export function checkWalk(options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean; measured?: number }): string[] {
   if (options.text === undefined) return options.release ? [`${WALK_FILE}: not walked yet. Run npm run walk -- --all before a release.`] : [];
   const rows = new Map(parseRows(options.text).map((row) => [row.tag, row.commit]));
   const problems: string[] = [];
@@ -175,6 +188,10 @@ export function checkWalk(options: { text?: string; tags: string[]; commitOf: (t
     const walked = rows.get(tag);
     if (!walked) problems.push(`${WALK_FILE}: ${tag} has no row. Run npm run walk -- ${tag}.`);
     else if (!tip.startsWith(walked)) problems.push(`${WALK_FILE}: the row for ${tag} names ${walked}, the tag is at ${tip.slice(0, walked.length)}. Walk it again.`);
+  }
+  if (options.measured !== undefined) {
+    const green = walkedGreen({ text: options.text, tags: options.tags, commitOf: options.commitOf });
+    if (green !== options.measured) problems.push(`${WALK_RUN} says ${options.measured} tags walked green, the rows say ${green}. Run npm run walk -- --all.`);
   }
   return problems;
 }
@@ -368,6 +385,14 @@ async function main() {
     console.log(formatRow(row));
     if (row.failure) failed++;
   }
+  // The measure is counted over every tag the sync publishes, from the rows just written.
+  const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
+  const text = readFileSync(path.join(ROOT, WALK_FILE), "utf8");
+  const commitOf = (tag: string) => run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
+  const green = walkedGreen({ text, tags: all, commitOf });
+  const record = { measures: { "checkpoints.tags_walked_green": green }, commit: run("git", ["rev-parse", "--short=8", "HEAD"], ROOT), at: new Date().toISOString(), tags: all.length };
+  writeFileSync(path.join(ROOT, WALK_RUN), `${JSON.stringify(record, null, 2)}\n`);
+  console.log(`${green} of ${all.length} tags walked green; wrote ${WALK_RUN}`);
   process.exitCode = failed ? 1 : 0;
 }
 

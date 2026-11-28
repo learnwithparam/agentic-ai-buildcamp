@@ -244,16 +244,19 @@ async function walkProblems(release: boolean): Promise<string[]> {
     }
   };
   if (git("describe", "--exact-match", "--tags", "HEAD")?.startsWith("checkpoint/")) return [];
-  const { checkWalk, syncTags, WALK_FILE } = (await import(pathToFileURL(file).href)) as {
-    checkWalk: (options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean }) => string[];
+  const { checkWalk, syncTags, WALK_FILE, WALK_RUN } = (await import(pathToFileURL(file).href)) as {
+    checkWalk: (options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean; measured?: number }) => string[];
     syncTags: (script: string) => string[];
     WALK_FILE: string;
+    WALK_RUN?: string;
   };
+  const measured = WALK_RUN && existsSync(WALK_RUN) ? (JSON.parse(readFileSync(WALK_RUN, "utf8")) as { measures: Record<string, number> }).measures["checkpoints.tags_walked_green"] : undefined;
   return checkWalk({
     text: existsSync(WALK_FILE) ? readFileSync(WALK_FILE, "utf8") : undefined,
     tags: syncTags(readFileSync("scripts/sync-checkpoints.sh", "utf8")),
     commitOf: (tag) => git("rev-parse", "--verify", "--quiet", `${tag}^{commit}`) || undefined,
-    release
+    release,
+    measured
   });
 }
 
