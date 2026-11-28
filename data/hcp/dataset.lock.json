@@ -1,6 +1,6 @@
 {
   "repo": "learnwithparam/dataset",
-  "commit": "db18162f792e546a61c74624177d84a586d57997",
+  "commit": "cb271459eca409d35314b633d77898ec23d84fd1",
   "files": {
     "docs/cardionex-clarion-hf-trial.md": "9578badfdd75af407bf993a2e6ca204dc357084befe4a0b98e2c3480ed0c908c",
     "docs/cardionex-de-smpc-2026.md": "708a1eaf1d6b12dea46f94b089099c68e93d4a3e4db685d36b479de700525d39",
@@ -11,10 +11,9 @@
     "docs/cardionex-uspi-2025-v1.md": "3cc2ec68eceb2cf5bd30ba85abcd578b4a632d7a3dd9f2e7336b14dea99cc7e1",
     "docs/cardionex-uspi-2026-v2.md": "88bcbd8f87f5c1a56e7bf618baf29ed275e8520b01e6325fd69d2db0edaf1f5f",
     "docs/cardionex-uspi-2027-v3.md": "3e101998f9ce05d5779a173c8d152a2477c92a8b9ff18aeea0af0dfccc5d8e9e",
-    "docs/neurovex-jp-label-2026.md": "91848b0d54fc21e96c2e90ae7b11be229400a6a65c64422f3c0302e908b59e7c",
     "docs/neurovex-trial-summary.md": "9d8956a3e92c7eb8904160ea0d98870137660aafd77a01f98b3fd017686eed2d",
     "docs/neurovex-uspi-2026-v1.md": "54624da552ba7744b4b95b85ee195fbaa6c1e90dea9ebe6818d0b6b9585e644f",
     "docs/pv-reporting-sop.md": "9bd0fc74628a34429cdc47930104be4268fb015316152a84f340f229b6109bef",
-    "evals/medinfo.yaml": "ce98661422098fcf8b2d1cf30709f4c72d3f54d46c28c4ca9ec51173529f01bd"
+    "evals/medinfo.yaml": "32518573ab0d31451fb4fc50109a5ddec123275462a4167dab9e21e2289116f8"
   }
 }
