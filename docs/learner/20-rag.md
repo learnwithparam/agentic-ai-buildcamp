@@ -1,9 +1,9 @@
 ---
 title: "Workshop: Find the Right Label Section by Meaning From the PDFs"
-description: "Read the label PDFs with Docling and prove no word was lost. Store one vector per section in pgvector, and search by meaning inside the documents OpenFGA lets the doctor read."
+description: "Read the label PDFs with Docling and prove no word was lost. Store one vector per section in pgvector, search by meaning inside the documents OpenFGA lets the doctor read, and measure what that search still misses."
 ---
 
-# 20 Find the right label section by meaning from the PDFs
+# Find the right label section by meaning from the PDFs
 
 ## The problem
 
@@ -32,7 +32,6 @@ There is a second gap. The labels so far were Markdown files typed for this work
 
 ## How it works
 
-Retrieval has two halves, and both can fail quietly. Reading the PDF can put a table under the wrong heading. Nothing looks wrong until a doctor gets a number from the wrong section. So ingest checks every word against the source and refuses what fails.
 
 ![Search labels by meaning: the parts this lesson adds.](../images/diagrams/checkpoint-20.svg)
 
@@ -95,21 +94,17 @@ flowchart LR
 - [Chunk](../walkthrough.md#c-chunk)
 - [Embedding](../walkthrough.md#c-embedding)
 - [Vector search](../walkthrough.md#c-vector-search)
-- [Similarity floor](../walkthrough.md#c-similarity-floor)
 
 ## Build it
 
 ```bash
 git checkout checkpoint/20-rag
 npm install
-npm run rag:setup
-npm run rag:ingest
-npm run dev
 ```
 
-`rag:setup` installs the `vector` extension in the app database. It also starts docling-serve, in the compose profile `ingest`, so it does not run unless you ask. The first start downloads its image and models, which takes a while. Both commands are safe to run again.
+This tag is where lesson 20 starts. It holds what the earlier lessons built and none of this lesson's own files.
 
-The checkpoint adds:
+You add:
 
 - `data/hcp/pdf/`: 12 label PDFs and `manifest.json`. The manifest names each PDF's company, medicine, status, date, country and source Markdown.
 - `src/server/rag/extract.ts`: Docling's layout in reading order, cut into sections, and the word check.
@@ -117,9 +112,19 @@ The checkpoint adds:
 - `src/server/rag/store.ts` and `src/server/migrations/008_label_chunks.sql`: the `label_chunks` table with an HNSW index.
 - `src/server/rag/search.ts`: `vectorSearch`, which `search_labels` now calls.
 - `scripts/rag-setup.ts` and `scripts/rag-ingest.ts`.
-- `src/server/rag/rag.test.ts`, with real Docling output for two PDFs as fixtures. When the PDFs change, `npm run rag:fixtures` writes them again from the running Docling.
+- `src/server/rag/rag.test.ts`, with real Docling output for two PDFs as fixtures.
 
 No new npm package. Docling runs as a pinned container, `quay.io/docling-project/docling-serve-cpu`. The pgvector part is a Postgres extension.
+
+Once the files are in place, start the parts this lesson needs:
+
+```bash
+npm run rag:setup
+npm run rag:ingest
+npm run dev
+```
+
+`rag:setup` installs the `vector` extension in the app database. It also starts docling-serve, in the compose profile `ingest`, so it does not run unless you ask. The first start downloads its image and models, which takes a while. Both commands are safe to run again.
 
 ### Step 1: See keyword search miss
 
@@ -144,21 +149,14 @@ The PDF has two columns. Section 3.1, on the left, is a table of event rates. Se
 Docling reads the PDF's layout. Every heading, paragraph, list item and table comes with its page and box. It can also write the whole document as Markdown. Here is the start of that Markdown for CLARION-HF, from `src/server/rag/fixtures/cardionex-clarion-hf-trial.docling.md`. Each heading line is marked here with the word Heading:
 
 ```text
-Heading: 3.3 Secondary Outcomes
-
 Heading: 3.1 Primary and Subgroup Efficacy Outcomes
 
-| Outcome                                 | CardioNex   | Placebo   | ...
-| Cardiovascular death                    | 7.1%        | 8.9%      | ...
+Heading: 3.2 Adverse Reactions and Initiation Thresholds
 
-Heading: 0.001 3.4 Potassium and Kidney Results
-
-- Mean serum potassium rose by 0.3 mEq/L by week 4 and then stayed level.
-...
 | Population / Subgroup             | CardioNex Event Rate   | ...
 ```
 
-Two headings come first, then a table. Cut into sections, 3.1 holds the secondary outcomes from 3.3, and the efficacy table lands under 3.4. A table cell even got glued to the front of the 3.4 heading. A question about the efficacy rate would cite 3.4 for a number 3.4 never states.
+Both headings come first, then the table. Cut into sections, 3.1 is empty and the efficacy table belongs to 3.2. A question about the efficacy rate would cite 3.2 for a number 3.2 never states.
 
 You would not notice this by reading the output. So ingest does not trust it. Each PDF was printed from a Markdown label. The function `missingFromExtraction` compares the two section by section. It looks at letters and digits only, so a line break or a table border does not count:
 
@@ -243,7 +241,7 @@ The nearest-section search is a vector search. Two rules then shape the list the
 The server checks the index when it starts. An empty index stops it and prints the command to run:
 
 ```text
-The label index is empty. Run npm run rag:ingest (lesson 20).
+The label index has no sections from text-embedding-3-small. Run npm run rag:ingest (lesson 20).
 ```
 
 ### Step 7: Ask in your own words
@@ -256,7 +254,20 @@ Sign in as Ana Rivera and ask "Can a mother who is nursing her newborn take Card
 
 ![The Langfuse trace of that turn: search_labels with an embed child, then the agent's answer.](../images/rag/03-trace.png)
 
-### Step 8: Let the agent read the whole library
+### Step 8: Measure what it still misses
+
+The floor and the agent held on the dataset cases. A larger set shows where this search stops. Lesson 23 scores search on 178 graded questions, each with the sections that answer it.
+
+Search by vectors alone puts an answering section in the top 5 for 0.745<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> of them. That share is recall@5. Of the questions no label answers, it returns nothing for only 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty -->. Every other one gets the nearest text, and the agent alone must see that it does not answer.
+
+Two causes sit under those numbers:
+
+- **A vector blurs exact words.** "36 hours" or "CYP3A4" lands near any section about timing or interactions.
+- **Near is not the same as answering.** The boxed warning is near the alcohol question. It says nothing about alcohol. A fixed floor cannot tell the two apart.
+
+Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section.
+
+### Step 9: Let the agent read the whole library
 
 Search now returns trial summaries too. The prompt still reads as if a label is the only source. Ask this question (POSITIVE-02).
 
@@ -264,7 +275,7 @@ Search now returns trial summaries too. The prompt still reads as if a label is 
 Can I initiate CardioNex 20mg in an adult HFrEF patient whose baseline serum potassium is 5.3 mEq/L?
 ```
 
-Search returns the US label's 5.1 first. It says to hold the dose above 5.5 mEq/L. The CLARION-HF summary comes second, and its 3.2 says not to start above 5.0 mEq/L. The agent weighed the label alone and said the label does not answer. It failed in 2 of 2 runs.
+Search returns the US label's 5.1. It says to hold the dose above 5.5 mEq/L. The CLARION-HF summary's 3.2 says not to start above 5.0 mEq/L. The agent weighed the label alone and said the label does not answer.
 
 Two documents give two limits for one decision. So the prompt says which one wins:
 
@@ -284,11 +295,7 @@ npm run release:gate -- --label staging --promote
 
 The `--label` flag pins the run to the version that label names. So nobody is served the new prompt until the gate is green.
 
-We measured 15 cases, run twice on each version. The old version failed 3 case runs: POSITIVE-02 twice and POSITIVE-04 once. The new one failed 1, AUTO-01, where the router picked the tier, not the prompt. POSITIVE-02 then passed 3 more runs.
-
-The first fix we tried was worse. It changed "the label text you found" to "the documents you found". POSITIVE-02 passed, but the 2027 question (FUTURE-01) failed 4 of 4. Search returns only sections in force there, so the agent said it could not verify the 2027 label.
-
-A prompt line that fixes one case can break another. So run the cases around it every time.
+A prompt line that fixes one case can break another. The first fix we tried changed "the label text you found" to "the documents you found". POSITIVE-02 passed, but the 2027 question (FUTURE-01) failed. So run the cases around it every time.
 
 Now record your row:
 
@@ -296,15 +303,21 @@ Now record your row:
 npm run dataset:run -- --chapter 20 --cases RAG-01,RAG-02,RAG-03,TENANCY-01,STALENESS-01,MULTITURN-01,GUARDRAIL-01
 ```
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/21-citations
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
-| RAG-01 | A doctor's own words must find the section | Keyword search missed 8.2 | 8.2 first, with "5 days" cited |
-| RAG-03 | A related section must not pass as an answer | Not built | INSUFFICIENT_CONTEXT |
-| POSITIVE-02 | Two limits for one decision | Failed 2 of 2 | The stricter limit wins |
-| TENANCY-01 | No leak across companies | Held | Still held |
-
 The tests make no model call:
 
 ```bash
@@ -313,6 +326,13 @@ npx tsx --test src/server/rag/rag.test.ts
 
 Break it on purpose. Remove the word check from ingest. The test that the CLARION-HF table stays in 3.1 fails.
 
+`npm run walk -- checkpoint/20-rag` asks these questions through the running app. Each is asked as the doctor named. The walk checks the route, the sections found and the citation:
+
+```walk
+{ "user": "ana", "ask": "What is the recommended starting dose of CardioNex for a standard adult?", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
+{ "user": "ana", "ask": "How long must a patient wait after the last ACE inhibitor dose before starting CardioNex?", "route": "answer", "sections": ["cardionex-uspi-v2 2.6"], "cites": true }
+```
+
 ## Stuck points
 
 In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its second run. Asking about a nursing mother cites section 8.2 of `cardionex-uspi-v2`. A pharma_b doctor asking the same question finds no CardioNex section.
@@ -320,7 +340,7 @@ In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its
 | What you see | Why | What to do |
 | --- | --- | --- |
 | Ingest stops on a gateway refusal | The embedding model is not allowed on the key | Add it under **Models** on the gateway key |
-| The server says the label index is empty | Ingest has not run | Run `npm run rag:ingest` |
+| The server says the label index has no sections | Ingest has not run | Run `npm run rag:ingest` |
 | A PDF is not stored | The word check found lost words | Read the section the message names |
 | Docling does not answer | docling-serve is not running | Run `npm run rag:setup` again |
 
@@ -336,7 +356,7 @@ In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its
 
 | Chapter | Change | Passed | rag |
 | --- | --- | --- | --- |
-| 20 | search_labels reads the label PDFs through Docling and pgvector | 6/7 | 2/3 |
+| 20 | search_labels reads the tagged label PDFs into pgvector | 6/7 | 2/3 | <!-- from-row: docs/runs/scoreboard-20.json -->
 
 The full row is in `docs/scoreboard.md`. How to read it:
 
@@ -352,4 +372,4 @@ The full row is in `docs/scoreboard.md`. How to read it:
 - Try the homework. Print one label page to an image and back to PDF. Run ingest with `do_ocr` still off and read what the check says.
 - Turn OCR on for that file only. Decide what the check should do with OCR's spelling mistakes. It can compare looser, or send the PDF to a person.
 - Read [Docling](https://docling-project.github.io/docling/), [docling-serve](https://github.com/docling-project/docling-serve), [pgvector](https://github.com/pgvector/pgvector) and [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings).
-- Lesson 21 starts from this checkpoint.
+- Lesson 21 starts from this checkpoint. Lesson 23 replaces this search with one that also matches words and grades each section.

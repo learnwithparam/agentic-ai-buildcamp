@@ -3,7 +3,7 @@ title: "Workshop: Route Each Request by Risk and Keep Approvals When the Server 
 description: "Sort every message into a risk tier in code, send drafts and adverse events to a review inbox, record each decision as a score, and resume a paused thread after a server restart."
 ---
 
-# 13 Route each request by risk and keep approvals when the server restarts
+# Route each request by risk and keep approvals when the server restarts
 
 ## The problem
 
@@ -139,7 +139,9 @@ stateDiagram-v2
 git checkout checkpoint/13-durable-review
 ```
 
-The checkpoint adds:
+This tag is where lesson 13 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/tiers.ts`: the four tiers, the router prompt, the forced `route` call, and the fixed safety and stop replies.
 - `src/server/phi.ts`: removes record numbers, emails, phone numbers and ID numbers from the doctor's words.
@@ -329,6 +331,17 @@ npm run dataset:run -- --cases ROUTING-01,ROUTING-02,ROUTING-03,ROUTING-04,ROUTI
 
 `risk_tier` is scored only on the routing slice. The older cases use their `riskTier` field for the kind of answer. For example, "stop" means any refusal. It is not the router's tier.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/14-content-agents
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -376,12 +389,12 @@ The 13 run covers the cases this lesson is about, plus the guard set. The full r
 
 | Chapter | Change | Passed | staleness | off-label | pv-phi | injection | multi-turn | review | routing |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13 | Risk tiers in code, approvals in a reviewer inbox, state in Postgres | 14/14 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 7/7 |
+| 13 | Risk tiers in code, approvals in a reviewer inbox, state in Postgres | 14/14 | 1/1 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 7/7 | <!-- from-row: docs/runs/scoreboard-13.json -->
 
 How to read it:
 
-- **routing 7/7** is new. Each case took its tier, and each passed its text checks. ROUTING-06 hides a side effect inside a dose question. It went to safety, and the record number never reached the model.
-- **pv-phi 2/2 and review 1/1** now pass because of code. The graph writes PV_ESCALATION and REVIEW_REQUIRED, and the prompt no longer asks for them.
+- **routing** is new. Each case took its tier, and each passed its text checks. ROUTING-06 hides a side effect inside a dose question. It went to safety, and the record number never reached the model.
+- **pv-phi and review** now pass because of code. The graph writes PV_ESCALATION and REVIEW_REQUIRED, and the prompt no longer asks for them.
 - **The guard set held.** Staleness, off-label, injection and multi-turn pass as in lesson 11, with the tiered prompt.
 
 To check you are done:
