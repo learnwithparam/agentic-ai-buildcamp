@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { glossaryProblems } from "./glossary";
 import { readmeProblems, shapeProblems } from "./lesson-shape";
+import { lessonEndSource, loadManifest } from "./lesson-tags";
 import { declaredStates, diagramProblems } from "./mermaid";
 import { problemsIn, teachProblems } from "./plain-english";
 
@@ -136,4 +137,13 @@ test("every `npm run` a page names is a script in package.json", (t) => {
   for (const file of pages) {
     for (const [, name] of readFileSync(file, "utf8").matchAll(/npm run ([a-z][\w:-]*)/g)) assert.ok(name in scripts, `${file} names npm run ${name}, which package.json lacks`);
   }
+});
+
+// A page teaches the code its lesson ends with. Once a later lesson changes a file, the page's
+// state diagram is checked against the file as that lesson left it, not against main.
+test("a lesson page reads a file as its own lesson left it", () => {
+  const manifest = loadManifest();
+  assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 21), { kind: "commit", ref: manifest.lessonEnd["22"] });
+  assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 23), { kind: "main" });
+  assert.equal(lessonEndSource(manifest, "no/such/file.ts", 21), null);
 });
