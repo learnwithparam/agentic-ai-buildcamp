@@ -54,6 +54,8 @@ test("every tracked file on main has an owner lesson, and the manifest names no 
   assert.deepEqual(unowned, [], `no lesson owns: ${unowned.join(", ")}. Add them to scripts/lesson-files.json.`);
   const gone = Object.keys(manifest.files).filter((file) => !tracked.has(file));
   assert.deepEqual(gone, [], `the manifest names files that are not tracked: ${gone.join(", ")}`);
+  const back = Object.keys(manifest.removed ?? {}).filter((file) => tracked.has(file));
+  assert.deepEqual(back, [], `"removed" names files main still tracks: ${back.join(", ")}`);
 });
 
 test("a file's lessons rise, and each is a lesson that exists", () => {
@@ -109,6 +111,32 @@ function textOn(file: string, tag: number): string | undefined {
   return textCache.get(key);
 }
 
+// The files in the tree tag N's copy of a file comes from: main's checkout, or the older commit.
+const treeCache = new Map<string, Set<string>>();
+function treeOf(file: string, tag: number): Set<string> {
+  const source = sourceOf(manifest, file, tag);
+  const ref = source.kind === "commit" ? source.ref : "HEAD";
+  if (!treeCache.has(ref)) {
+    const listed = source.kind === "commit" ? execFileSync("git", ["ls-tree", "-r", "--name-only", ref], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }) : execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
+    treeCache.set(ref, new Set(listed.split("\n")));
+  }
+  return treeCache.get(ref)!;
+}
+
+// The sync copies an older version from the commit lessonEnd names, and stops when the file is not
+// in that commit. A file added after that commit cannot have an older version: its first owner is
+// the lesson that really added it.
+test("every older version a tag reads exists in the commit it is read from", { skip: !onMain }, () => {
+  const missing = new Set<string>();
+  for (const lesson of LESSONS) {
+    for (const file of tagFiles(manifest, lesson)) {
+      const source = sourceOf(manifest, file, lesson);
+      if (source.kind === "commit" && textOn(file, lesson) === undefined) missing.add(`${file} is not in ${source.ref} (tag ${lesson})`);
+    }
+  }
+  assert.deepEqual([...missing], []);
+});
+
 // A file on a tag needs every file it imports on that tag too. A tag's copy of a file is an older
 // version when a later lesson changes it, so what it imports is read from that version.
 test("on every tag, a file imports only files the tag holds", { skip: !onMain }, () => {
@@ -121,8 +149,12 @@ test("on every tag, a file imports only files the tag holds", { skip: !onMain },
       if (body === undefined) continue;
       for (const match of body.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
         const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1]));
-        const target = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((name) => name in manifest.files);
-        if (target && !held.has(target)) problems.push(`tag ${lesson}: ${file} imports ${target}, which the tag lacks`);
+        const names = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`];
+        const target = names.find((name) => name in manifest.files || name in (manifest.removed ?? {}));
+        // A file main deleted is in no entry unless "removed" names it, so its tag would lack it.
+        const unnamed = names.find((name) => treeOf(file, lesson).has(name));
+        if (!target && unnamed) problems.push(`tag ${lesson}: ${file} imports ${unnamed}, which no manifest entry names`);
+        else if (target && !held.has(target)) problems.push(`tag ${lesson}: ${file} imports ${target}, which the tag lacks`);
       }
     }
   }
