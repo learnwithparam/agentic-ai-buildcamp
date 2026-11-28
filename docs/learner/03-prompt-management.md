@@ -223,6 +223,8 @@ Only comments and the order of imports should differ.
 
 One test holds the rule you wrote. It checks that this page shows the ask-first line exactly as the publish script sends it:
 
+<!-- run -->
+
 ```bash
 npx tsx --test scripts/prompt-variants.test.ts
 ```
