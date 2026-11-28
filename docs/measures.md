@@ -50,7 +50,7 @@ Xanoridel (data/hcp/labels/xanoridel-uspi-2026-v1.md) was added after every agen
 
 First run, 28 Nov 2026, on Anthropic, $0.13: 7 of 10. The first try scored 2 of 10 because the new label had no OpenFGA read facts, so every turn refused it; experiments now sync those facts before they run. The three that still fail, as the answers show them:
 
-- HELDOUT-05, a flare on treatment: the desk opens a safety report and answers nothing else. The same cause as the pregnancy case RAG-02: a report with a question must also get the answer.
+- HELDOUT-05, a flare on treatment: the desk reads a harm, so it opens a safety report and answers nothing else. The case expects the label's answer (do not stop it, section 2.5). The design sends a harm to safety alone and gives a special situation with no harm both (RAG-02 passes since S4), so this is a policy question for the design (#132), not a fix to fit the case.
 - HELDOUT-04, a trial table: the Writer's sentence with the 79% was withheld, because the Verifier could not tie it to section 14.1.
 - HELDOUT-06, a use the label rules out: the reply is right in substance (it cites 1.1 and gives no dose), but Intake did not mark the use as outside the label, so the reply carries no OFF_LABEL_REFUSAL.
 
