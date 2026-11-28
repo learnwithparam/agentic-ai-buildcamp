@@ -240,6 +240,18 @@ function stopTree(child: ChildProcess) {
   }
 }
 
+// The setup a learner runs on a tag is the one the tag's package.json holds: `npm run setup` arrives
+// with lesson 22, and a tag before it starts with `npm ci` and the dev server alone.
+export function setupSteps(scripts: Record<string, string>): string[] {
+  return scripts.setup ? ["setup"] : [];
+}
+
+// The capture asks each canvas question as a signed-in doctor, so it runs from the tag whose app
+// has sign-in (lesson 11 adds src/server/auth.ts). An earlier tag is walked without flows.
+export function capturesFlows(exists: (file: string) => boolean): boolean {
+  return exists("src/server/auth.ts");
+}
+
 export async function walkTag(tag: string): Promise<WalkRow> {
   const name = tag.replace("checkpoint/", "");
   const number = name.slice(0, 2);
@@ -267,9 +279,8 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     };
     const ci = spawnSync("npm", ["ci"], { cwd: tree, encoding: "utf8" });
     if (ci.status !== 0) throw new Error(`npm ci failed: ${ci.stderr.trim().split("\n").slice(-2).join(" ")}`);
-    step("setup");
-
     const scripts = (JSON.parse(readFileSync(path.join(tree, "package.json"), "utf8")).scripts ?? {}) as Record<string, string>;
+    for (const script of setupSteps(scripts)) step(script);
     const app = (process.env.APP_URL ?? "http://127.0.0.1:3333").replace(/\/$/, "");
     // The stack (Postgres, Keycloak, OpenFGA) is started only when none runs, and stopped only then.
     if (scripts["infra:up"] && !run("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "ps", "-q"], tree)) {
@@ -313,11 +324,13 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       else ranRight++;
     }
 
-    try {
-      const { captureFlows } = await import("./flows-capture");
-      for (const flow of await captureFlows(name, undefined, ROOT)) if (flow.trace) traces.push(flow.trace);
-    } catch (error) {
-      failures.push(`flows capture: ${(error as Error).message}`);
+    if (capturesFlows((file) => existsSync(path.join(tree, file)))) {
+      try {
+        const { captureFlows } = await import("./flows-capture");
+        for (const flow of await captureFlows(name, undefined, ROOT)) if (flow.trace) traces.push(flow.trace);
+      } catch (error) {
+        failures.push(`flows capture: ${(error as Error).message}`);
+      }
     }
   } catch (error) {
     failures.push((error as Error).message);

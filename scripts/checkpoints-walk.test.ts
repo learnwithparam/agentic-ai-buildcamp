@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, syncTags, writeRow, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, syncTags, writeRow, type WalkRow } from "./checkpoints-walk";
 
 const page = [
   "# A lesson",
@@ -136,4 +136,14 @@ test("a demo user is an email or a first name", () => {
 test("the tags come from the sync script's list", () => {
   const tags = syncTags("TAGS=(\n  checkpoint/00-setup\n  checkpoint/01-base-app\n)\nfoo checkpoint/x\n");
   assert.deepEqual(tags, ["checkpoint/00-setup", "checkpoint/01-base-app"]);
+});
+
+test("a tag runs only the setup steps its own package.json holds, as a learner on that tag would", () => {
+  assert.deepEqual(setupSteps({ dev: "vite", check: "tsx --test" }), []);
+  assert.deepEqual(setupSteps({ setup: "tsx scripts/setup.ts", dev: "vite" }), ["setup"]);
+});
+
+test("flows are captured only on a tag whose app has sign-in, because the capture asks as a signed-in doctor", () => {
+  assert.equal(capturesFlows((file) => file === "src/server/app.ts"), false);
+  assert.equal(capturesFlows((file) => file === "src/server/auth.ts"), true);
 });
