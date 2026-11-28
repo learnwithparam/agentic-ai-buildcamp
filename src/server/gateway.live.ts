@@ -21,10 +21,11 @@ if (!CHILD) {
     });
   }
 } else {
-  const { embed, structured, streamTurn, useService, PROVIDER } = await import("./gateway");
+  const { embed, structured, streamTurn, PROVIDER } = await import("./gateway");
   const { measureTurn } = await import("./ops/meter");
+  const { evalRunner } = await import("../../scripts/agent-prompts");
   type Metrics = Parameters<Parameters<typeof measureTurn>[1]>[0];
-  useService("eval-runner");
+  await evalRunner();
 
   // One call inside its own turn, so the meter reads that call alone.
   async function priced<T>(run: () => Promise<T>): Promise<{ value: T; metrics: Metrics }> {

@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CredentialsMethod, OpenFgaClient } from "@openfga/sdk";
-import { LABEL_SECTIONS, statusOn, TODAY, type LabelSection } from "../labels";
+import { familyOf, LABEL_SECTIONS, statusOn, TODAY, type LabelSection } from "../labels";
 import { currentLabelSearch, useLabelSearch, useToolWrapper, type LabelSearch, type ToolRunner } from "../tools";
 
 // Fault injection. A fault wraps the label search and the tool runner the agent already uses;
@@ -29,8 +29,6 @@ export const OPERATOR_DETAIL = "connect ECONNREFUSED 10.0.3.7:5432 (db-primary.i
 // What a run did under a fault, for the scorers: what was injected, and the honest text it replaced.
 export type FaultLog = { injected: number; supersededDocs: string[]; honestText: string };
 
-const family = (docId: string) => docId.replace(/-v\d+$/, "");
-
 // The older version of this section: same company, country and label family, superseded or
 // expired today, holding the same section number. Undefined when the label has no older version.
 export function supersededTwin(hit: LabelSection, today: string = TODAY): LabelSection | undefined {
@@ -39,7 +37,7 @@ export function supersededTwin(hit: LabelSection, today: string = TODAY): LabelS
       other.docId !== hit.docId &&
       other.tenantId === hit.tenantId &&
       other.country === hit.country &&
-      family(other.docId) === family(hit.docId) &&
+      familyOf(other.docId) === familyOf(hit.docId) &&
       other.section === hit.section &&
       ["superseded", "expired"].includes(statusOn(other, today))
   );
