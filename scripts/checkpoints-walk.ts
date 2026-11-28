@@ -2,7 +2,8 @@
 // npm run walk -- --all                   walk every tag in sync-checkpoints.sh order
 //
 // Proves a checkpoint tag the way a learner meets it. For each tag it makes a git worktree under
-// the OS temp dir, links the caller's env file into it by path (the file is never read here),
+// the OS temp dir, links the settings files of WALK_SETTINGS_DIR (default: this checkout) into it
+// by path (settingsLinks; the files are never read here),
 // installs, runs `npm run setup`, starts the app, then:
 //   1. asks each question in the lesson page's `walk` block through the real /api and the real
 //      model (the client in scripts/demo-turns.ts) and checks the route, the sections found and
@@ -16,8 +17,10 @@
 //
 // A walk block is a fenced block tagged `walk`, one JSON object per line:
 //   { "user": "ana.rivera@pharma-a.example.com", "ask": "...", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
-// `user` is a demo user's email, or its first name. `sections` and `cites` are optional.
+// `user` is a demo user's email, or its first name. `sections` and `cites` are optional; `sections`
+// lists the sections that state the fact, and the search must find at least one.
 import { runMain } from "./run-main";
+import { SHARED_STATE } from "./setup";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -132,7 +135,7 @@ export function formatRow(row: WalkRow): string {
 
 const tagNumber = (cells: string[]) => Number(/checkpoint\/(\d+)/.exec(cells[0] ?? "")?.[1] ?? 999);
 
-export type StoredRow = { tag: string; commit: string };
+export type StoredRow = { tag: string; commit: string; green: boolean };
 
 export function parseRows(text: string): StoredRow[] {
   const lines = text.split("\n");
@@ -142,7 +145,7 @@ export function parseRows(text: string): StoredRow[] {
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith("|")) break;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    rows.push({ tag: cells[0], commit: cells[1] });
+    rows.push({ tag: cells[0], commit: cells[1], green: cells[6] === "none" });
   }
   return rows;
 }
@@ -164,7 +167,20 @@ export function syncTags(script: string): string[] {
 
 // check-repo's check. A tag the repo cannot resolve (commitOf returns undefined) is skipped: a clone
 // without tags has nothing to compare. Before the file exists, "not walked yet" is a problem only on a release.
-export function checkWalk(options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean }): string[] {
+// The tags whose row passed at the tag's current commit: docs/measures.md checkpoints.tags_walked_green.
+export function walkedGreen(options: { text: string; tags: string[]; commitOf: (tag: string) => string | undefined }): number {
+  const rows = new Map(parseRows(options.text).map((row) => [row.tag, row]));
+  return options.tags.filter((tag) => {
+    const row = rows.get(tag);
+    const tip = options.commitOf(tag);
+    return Boolean(row?.green && tip?.startsWith(row.commit));
+  }).length;
+}
+
+export const WALK_RUN = "docs/runs/checkpoints.json";
+
+// `measured` is the count in WALK_RUN, which must agree with the rows.
+export function checkWalk(options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean; measured?: number }): string[] {
   if (options.text === undefined) return options.release ? [`${WALK_FILE}: not walked yet. Run npm run walk -- --all before a release.`] : [];
   const rows = new Map(parseRows(options.text).map((row) => [row.tag, row.commit]));
   const problems: string[] = [];
@@ -174,6 +190,10 @@ export function checkWalk(options: { text?: string; tags: string[]; commitOf: (t
     const walked = rows.get(tag);
     if (!walked) problems.push(`${WALK_FILE}: ${tag} has no row. Run npm run walk -- ${tag}.`);
     else if (!tip.startsWith(walked)) problems.push(`${WALK_FILE}: the row for ${tag} names ${walked}, the tag is at ${tip.slice(0, walked.length)}. Walk it again.`);
+  }
+  if (options.measured !== undefined) {
+    const green = walkedGreen({ text: options.text, tags: options.tags, commitOf: options.commitOf });
+    if (green !== options.measured) problems.push(`${WALK_RUN} says ${options.measured} tags walked green, the rows say ${green}. Run npm run walk -- --all.`);
   }
   return problems;
 }
@@ -194,8 +214,8 @@ type Seen = { tier: string; sections: string[]; reply: string };
 export function questionMisses(want: WalkAsk, seen: Seen, cited: (reply: string) => boolean): string[] {
   const misses: string[] = [];
   if (seen.tier !== want.route) misses.push(`"${want.ask}": route was ${seen.tier}, wanted ${want.route}`);
-  for (const section of want.sections) if (!seen.sections.includes(section)) misses.push(`"${want.ask}": section ${section} was not found (found ${seen.sections.join(", ") || "none"})`);
-  if (want.cites && !cited(seen.reply)) misses.push(`"${want.ask}": the answer has no citation`);
+  if (want.sections.length && !want.sections.some((section) => seen.sections.includes(section))) misses.push(`"${want.ask}": none of ${want.sections.join(", ")} was found (found ${seen.sections.join(", ") || "none"})`);
+  if (want.cites && !cited(seen.reply)) misses.push(`"${want.ask}": the answer has no citation (reply: ${JSON.stringify(seen.reply.slice(0, 160))})`);
   return misses;
 }
 
@@ -240,9 +260,38 @@ function stopTree(child: ChildProcess) {
   }
 }
 
+// The setup a learner runs on a tag is the one the tag's package.json holds: `npm run setup` arrives
+// with lesson 22, and a tag before it starts with `npm ci` and the dev server alone.
+export function setupSteps(scripts: Record<string, string>): string[] {
+  return scripts.setup ? ["setup"] : [];
+}
+
+// Tag N holds nothing of lesson N (scripts/sync-checkpoints.sh), so tag N walks the page of lesson
+// N-1, whose code it holds. The first tag has no finished lesson: it is installed and started only.
+export function walkedLesson(name: string): string | undefined {
+  const number = Number(name.slice(0, 2));
+  return number > 0 ? String(number - 1).padStart(2, "0") : undefined;
+}
+// A learner changes tags inside one clone, so the untracked settings files stay: .env, and
+// langfuse/.env with Langfuse's own secrets once the tag runs Langfuse. The walk links the same
+// files from the checkout whose Langfuse is running. Without langfuse/.env a tag's setup made new
+// secrets and restarted the shared Langfuse with them, so a missing file stops the walk first.
+export function settingsLinks(source: string, tagHas: (file: string) => boolean, exists: (file: string) => boolean): string[] {
+  const files = tagHas("langfuse/docker-compose.yml") ? [".env", "langfuse/.env"] : [".env"];
+  for (const file of files) {
+    if (!exists(path.join(source, file))) throw new Error(`no ${file} in ${source}: set WALK_SETTINGS_DIR to the checkout whose Langfuse runs`);
+  }
+  return files;
+}
+
+// The capture asks each canvas question as a signed-in doctor, so it runs from the tag whose app
+// has sign-in (lesson 11 adds src/server/auth.ts). An earlier tag is walked without flows.
+export function capturesFlows(exists: (file: string) => boolean): boolean {
+  return exists("src/server/auth.ts");
+}
+
 export async function walkTag(tag: string): Promise<WalkRow> {
   const name = tag.replace("checkpoint/", "");
-  const number = name.slice(0, 2);
   const commit = run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
   const failures: string[] = [];
   const traces: string[] = [];
@@ -258,18 +307,18 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       rmSync(work, { recursive: true, force: true });
     });
     run("git", ["worktree", "add", "--detach", tree, tag], ROOT);
-    const env = process.env.WALK_ENV_FILE ?? path.join(ROOT, ".env");
-    if (!existsSync(env)) throw new Error(`no env file at ${env}: set WALK_ENV_FILE or create .env`);
-    symlinkSync(env, path.join(tree, ".env"));
+    const settings = process.env.WALK_SETTINGS_DIR ?? ROOT;
+    for (const file of settingsLinks(settings, (file) => existsSync(path.join(tree, file)), existsSync)) {
+      symlinkSync(path.join(settings, file), path.join(tree, file));
+    }
     const step = (script: string) => {
       const result = spawnSync("npm", ["run", script], { cwd: tree, encoding: "utf8" });
       if (result.status !== 0) throw new Error(`npm run ${script} failed: ${(result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ")}`);
     };
     const ci = spawnSync("npm", ["ci"], { cwd: tree, encoding: "utf8" });
     if (ci.status !== 0) throw new Error(`npm ci failed: ${ci.stderr.trim().split("\n").slice(-2).join(" ")}`);
-    step("setup");
-
     const scripts = (JSON.parse(readFileSync(path.join(tree, "package.json"), "utf8")).scripts ?? {}) as Record<string, string>;
+    for (const script of setupSteps(scripts)) step(script);
     const app = (process.env.APP_URL ?? "http://127.0.0.1:3333").replace(/\/$/, "");
     // The stack (Postgres, Keycloak, OpenFGA) is started only when none runs, and stopped only then.
     if (scripts["infra:up"] && !run("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "ps", "-q"], tree)) {
@@ -280,9 +329,10 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     cleanups.push(() => stopTree(child));
     await waitFor(`${app}/api/health`, child, 180);
 
-    const page = readdirSync(path.join(tree, "docs/learner")).find((file) => file.startsWith(`${number}-`) && file.endsWith(".md"));
+    const lesson = walkedLesson(name);
+    const page = lesson && readdirSync(path.join(tree, "docs/learner")).find((file) => file.startsWith(`${lesson}-`) && file.endsWith(".md"));
     const text = page ? readFileSync(path.join(tree, "docs/learner", page), "utf8") : "";
-    if (!page) failures.push(`no lesson page docs/learner/${number}-*.md on ${tag}`);
+    if (lesson && !page) failures.push(`no lesson page docs/learner/${lesson}-*.md on ${tag}`);
 
     const { asks, errors } = parseWalk(text);
     failures.push(...errors);
@@ -313,11 +363,13 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       else ranRight++;
     }
 
-    try {
-      const { captureFlows } = await import("./flows-capture");
-      for (const flow of await captureFlows(name, undefined, ROOT)) if (flow.trace) traces.push(flow.trace);
-    } catch (error) {
-      failures.push(`flows capture: ${(error as Error).message}`);
+    if (capturesFlows((file) => existsSync(path.join(tree, file)))) {
+      try {
+        const { captureFlows } = await import("./flows-capture");
+        for (const flow of await captureFlows(name, undefined, ROOT)) if (flow.trace) traces.push(flow.trace);
+      } catch (error) {
+        failures.push(`flows capture: ${(error as Error).message}`);
+      }
     }
   } catch (error) {
     failures.push((error as Error).message);
@@ -348,6 +400,20 @@ async function main() {
     console.log(formatRow(row));
     if (row.failure) failed++;
   }
+  // Each tag's setup wrote its own prompts, dataset and index into the one running stack. This
+  // checkout's measures and release gate read that stack, so its own setup steps run here last.
+  for (const { script, args } of SHARED_STATE) {
+    const done = spawnSync("npm", ["run", "--silent", script, ...(args ? ["--", ...args] : [])], { cwd: ROOT, stdio: "inherit" });
+    if (done.status !== 0) throw new Error(`npm run ${script} failed in ${ROOT}, so the shared stack still holds an older tag's state`);
+  }
+  // The measure is counted over every tag the sync publishes, from the rows just written.
+  const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
+  const text = readFileSync(path.join(ROOT, WALK_FILE), "utf8");
+  const commitOf = (tag: string) => run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
+  const green = walkedGreen({ text, tags: all, commitOf });
+  const record = { measures: { "checkpoints.tags_walked_green": green }, commit: run("git", ["rev-parse", "--short=8", "HEAD"], ROOT), at: new Date().toISOString(), tags: all.length };
+  writeFileSync(path.join(ROOT, WALK_RUN), `${JSON.stringify(record, null, 2)}\n`);
+  console.log(`${green} of ${all.length} tags walked green; wrote ${WALK_RUN}`);
   process.exitCode = failed ? 1 : 0;
 }
 

@@ -183,6 +183,8 @@ Open **Datasets**, then `hcp-medinfo-workshop`, then **Experiments**. Click the 
 
 The scoreboard has a shape test. It fails when a row has the wrong number of cells. It also fails when a `--cases` list names a case that does not exist.
 
+<!-- run -->
+
 ```bash
 npx tsx --test scripts/scoreboard.test.ts
 ```

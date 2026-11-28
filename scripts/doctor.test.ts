@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CHECK_IDS, GUIDE, composeMajor, parseComposePs, portsToTry, unhealthy } from "./doctor";
+import { CHECK_IDS, GUIDE, composeMajor, parseComposePs, portsToTry, stackReadFailure, unhealthy } from "./doctor";
+
+// Measured 28 Nov 2026: a checkout without langfuse/.env made compose stop on a missing variable,
+// and the doctor said "Start Docker first" while Docker ran, then called port 5174 taken.
+test("a stack that cannot be read names compose's reason, and only a stopped Docker says start Docker", () => {
+  const missing = stackReadFailure("langfuse", "error while interpolating services.langfuse-web.environment.X: required variable X is missing a value: run npm run langfuse:code-eval\n");
+  assert.match(missing.detail, /langfuse settings have no X/);
+  assert.equal(missing.fix, "Run npm run setup. It writes the Langfuse settings.");
+  assert.equal(missing.allDown, false, "the containers' state is unknown, so no port is called taken");
+  const stopped = stackReadFailure("infra", "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?");
+  assert.equal(stopped.fix, "Start Docker first, then run this again.");
+  assert.equal(stopped.allDown, true);
+  const other = stackReadFailure("infra", "yaml: line 3: mapping values are not allowed\nmore");
+  assert.match(other.detail, /could not read the infra containers: yaml: line 3/);
+  assert.equal(other.allDown, false);
+});
 
 test("every doctor check has its own section in the troubleshooting page", () => {
   const guide = readFileSync(GUIDE, "utf8");

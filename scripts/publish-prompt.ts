@@ -53,6 +53,12 @@ async function main() {
   }
 
   const name = env.langfusePromptName || "hcp-medinfo-agent";
+  // Setup runs this every time, so a label that already holds this text gets no new version.
+  const current = await langfuse.prompt.get(name, { label, cacheTtlSeconds: 0 }).catch(() => null);
+  if (current?.prompt === variant.prompt) {
+    console.log(`Prompt "${name}" at label "${label}" is already the ${variant.name} variant.`);
+    return;
+  }
 
   await langfuse.prompt.create({
     name,

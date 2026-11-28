@@ -59,11 +59,11 @@ test("the second pass asks one question and names the special situations", () =>
 
 // Measured on 2026-11-26: "what share stopped because of dizziness?" was raised as an adverse
 // event, twice in 66 messages. A rate across patients or a trial is a question, not a report.
-// ICH E2D(R1): a report of patients the doctor has seen is followed up even when they are not
-// counted, while a rate from a trial or the label is not a case.
+// ICH E2D(R1): an event in the doctor's own patients is followed up even when the details are
+// incomplete, while a rate from a trial or the label is not a case.
 test("the second pass treats a trial or label rate as no report, and the doctor's own patients as a report", () => {
   assert.match(DETECT_PROMPT, /in a trial or what the label lists/);
-  assert.match(DETECT_PROMPT, /Patients the doctor has seen are yes, one or several/);
+  assert.match(DETECT_PROMPT, /An event in the doctor's own patients is yes/);
 });
 
 // Issue #122. EU GVP Module VI: a pregnancy exposure with the patient well is reported, and the

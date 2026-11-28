@@ -77,6 +77,7 @@ Langfuse is several containers. There is the web app, a worker and the AI gatewa
 
 - Right after a start, a container can say "starting" for a minute or two. Wait, then run the doctor again.
 - If one says "exited", run `npm run setup`. It starts them all again.
+- If the doctor says the Langfuse settings have no value for a name, run `npm run setup`. It writes `langfuse/.env`, which only your own clone has.
 - If one keeps stopping, the doctor prints the command that shows its log. The last lines say why. Too little memory is the usual reason.
 
 <a id="infra-stack"></a>
