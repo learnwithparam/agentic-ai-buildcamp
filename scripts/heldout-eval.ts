@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { env } from "../src/server/env";
 import { promptDrift } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
+import { measureLabel } from "./agent-prompts";
 import { reportCases, startExperiment } from "./experiment";
 import { loadAllCases } from "./hcp-cases";
 import { runMain } from "./run-main";
@@ -28,8 +29,9 @@ async function main() {
   if (!ids.length) throw new Error("No case has split heldout: the dataset has no held-out medicine.");
   const experiment = await startExperiment();
   try {
-    const prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label: "production", cacheTtlSeconds: 0 });
-    const drift = promptDrift(prompt.prompt as string, "production");
+    const label = measureLabel(process.argv);
+    const prompt = await experiment.langfuse.prompt.get(env.langfusePromptName, { label, cacheTtlSeconds: 0 });
+    const drift = promptDrift(prompt.prompt as string, label);
     if (drift) throw new Error(drift);
     usePromptVersion(prompt.version);
     console.log(`Held-out: prompt "${prompt.name}" version ${prompt.version} on ${ids.length} cases.`);

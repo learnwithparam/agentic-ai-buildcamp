@@ -45,6 +45,12 @@ test("an event with no harm and no special situation named goes to a safety revi
   assert.equal(tierOf(facts(), { happened: true, harm: false, specialSituation: null, reason: "something after a dose" }).route.tier, "safety");
 });
 
+test("an event Intake names as a special situation opens that report on the answer path, not a safety handoff", () => {
+  const route = tierOf(facts({ special_situation: "pregnancy_exposure" }), { happened: true, harm: false, specialSituation: null, reason: "taken while pregnant" }).route;
+  assert.equal(route.tier, "answer");
+  assert.equal(route.report, "pregnancy_exposure");
+});
+
 test("the second pass asks one question and names the special situations", () => {
   assert.match(DETECT_PROMPT, /happened to a patient after a medicine/);
   for (const text of ["pregnan", "overdose", "medication error", "lack of effect"]) assert.ok(DETECT_PROMPT.includes(text), text);
