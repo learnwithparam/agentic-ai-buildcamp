@@ -6,41 +6,19 @@ This file tells agents and maintainers how to change the Langfuse workshop repos
 
 ### Rule 1: Propagate changes across checkpoints
 
-`main` alone is not enough. Learners check out `checkpoint/*` tags during the workshop. If you change something those checkouts need, update every affected checkpoint tag before considering the work done.
+`main` alone is not enough. Learners check out `checkpoint/*` tags during the workshop. Tag N is the start of lesson N: it holds the files the lessons before N added, each at the version those lessons left, and none of lesson N's own files. If you change something those checkouts need, update every affected checkpoint tag before considering the work done.
 
-Canonical checkpoint tags:
+Canonical checkpoint tags: `checkpoint/00-setup` to `checkpoint/23-full-run`, one per lesson page in `docs/learner/`. The list is `TAGS` in `scripts/sync-checkpoints.sh`.
 
-- `checkpoint/00-setup`
-- `checkpoint/01-base-app`
-- `checkpoint/02-tracing`
-- `checkpoint/03-prompt-management`
-- `checkpoint/04-monitoring`
-- `checkpoint/05-dataset`
-- `checkpoint/06-experiments`
-- `checkpoint/07-evaluation`
-- `checkpoint/08-midpoint`
-- `checkpoint/09-advanced-evals`
-- `checkpoint/10-ai-gateway`
-- `checkpoint/11-sign-in`
-- `checkpoint/12-mcp-sandbox`
-- `checkpoint/13-durable-review`
-- `checkpoint/14-content-agents`
-- `checkpoint/15-a2a`
-- `checkpoint/16-events`
-- `checkpoint/17-autonomy`
-- `checkpoint/18-release-gate`
-- `checkpoint/19-cli`
-- `checkpoint/20-rag`
-- `checkpoint/21-citations`
-- `checkpoint/22-insights`
-
-What to propagate:
+`scripts/lesson-files.json` is the one list of who owns what. For every tracked file on main it gives the lesson that adds it. A file that later lessons change lists them too, for example `[0, 2, 3, 10, 13]`: added by lesson 0, changed by lessons 2, 3, 10 and 13. Lesson 0 is the starting repo, on every tag. `"main"` means the file stays off the tags (`.github/`, the sync script and its test, the scoreboard alignment, `docs/cloud/`).
 
 | Change type | Propagate to checkpoints? | How |
 | --- | --- | --- |
-| Anything outside the milestone files (`docs/`, `README.md`, `AGENTS.md`, `package.json`, `scripts/`, `data/`, client code, shared server code) | Yes: every tag | Automatic: the `Sync checkpoint tags` action copies `main` onto every tag |
-| Shared content inside a milestone file (for example the `SYSTEM_PROMPT`) | Yes: every tag | Keep it between `// checkpoint-sync:begin <name>` and `// checkpoint-sync:end <name>`; the sync copies that region |
-| Milestone-only app code (for example tracing wrappers that only exist from `02-tracing` onward) | Only tags that already contain that code path | Lives in the milestone files, which the sync leaves alone; patch those tags by hand and do not invent the feature on earlier milestones |
+| A new file | Yes, from the tag after its lesson | Add it to `scripts/lesson-files.json` with its lesson. `scripts/sync-checkpoints.test.ts` fails on a file with no owner. |
+| An edit to a file one lesson owns, or to its newest version | Yes: every tag after that lesson | Automatic: the `Sync checkpoint tags` action copies `main` onto each tag that holds the newest version. |
+| A lesson changes a file an earlier lesson added | Only tags after that lesson get the new version | Add the lesson to the file's list. Tags before it keep the version the earlier lessons left: the file as `main` stood when the lesson before the change ended (`lessonEnd` in the manifest). |
+| Shared content inside an older version (for example the `SYSTEM_PROMPT`) | Yes: every tag that holds it | Keep it between `// checkpoint-sync:begin <name>` and `// checkpoint-sync:end <name>`; the sync copies that region. |
+| Docs, `README.md`, `AGENTS.md`, `scripts/` tooling, `data/` | Every tag that holds the file | Owner 0 or the lesson that adds it; the action copies `main`. |
 
 Do not stop at a PR to `main` when checkpoints still carry the old shared state. After the merge, check that the action run succeeded. Document force-moved tag tips in the PR when you update tags by hand.
 
@@ -91,9 +69,16 @@ Canonical progression:
 - `17-autonomy`: a nightly sweep (`src/server/auto/`) that works with nobody watching inside three limits code enforces. Scope: it runs as `sweepWorker` (role `sweep-agent`, which no Keycloak token carries; OpenFGA `sweep_agent` may view doctors and check claims and decides nothing), and hands each piece to the desk or the outreach planner, so every draft and step waits in the inbox. Budget: before every step `langfuseSpend` asks the Langfuse metrics API for today's `totalCost` of observations whose user id starts with `sweep-<tenant>-`, and an unreadable spend stops the sweep. Off switch: the `agent_controls` row (migration 007) is read before every step, so a pause stops a run at its next step; any reviewer or rep may pause, only a sales rep or medical reviewer may resume or run. pg-boss schedules `hcp-sweep` at `0 2 * * *` UTC, one job per company; `sweep_runs` is the run log with each trace id. `/sweep` is the staff page. The dataset loads `autonomy.yaml` and runs it through `scripts/sweep-runner.ts` (the case fixes the limits and the spend so far).
 - `18-release-gate`: the scoreboard becomes a gate (`scripts/release-gate.ts`). It runs the 8 `RELEASE_CASES` through the experiment runner in `scripts/experiment.ts` (shared with `run-dataset.ts`) with the run evaluator `release_pass_rate`, and raises Langfuse's `RegressionError` unless every case ran and passed, so a case the SDK skipped on a provider error is red. `--label staging --promote` resolves the label to one version, pins the agent to it (`usePromptVersion`; a pinned prompt never falls back to `SYSTEM_PROMPT`) and moves `production` onto that version only when green. `.githooks/pre-push` (turned on by the `prepare` script) runs it on the production prompt when a push changes a `GATED_PATHS` file; tags, deletes, docs and the web client skip it. Unpinned, the app reads `LANGFUSE_PROMPT_LABEL`.
 - `19-cli`: `medinfo`, a terminal client (`src/cli/`, Ink and commander) on the same API, sign-in and permissions as the web app. `medinfo login` reads `GET /.well-known/oauth-protected-resource/api` (RFC 9728, `src/server/auth.ts`, public) to find Keycloak, then signs in through the public `medinfo-cli` client (PKCE S256, redirect `http://127.0.0.1:33419/callback`, made by `identity:setup`) with a one-shot listener that refuses a wrong `state`. Tokens live in the system keychain (`@napi-rs/keyring`), never a file; a token with under 30 s left is refreshed, `invalid_grant` signs the CLI out, Keycloak being down does not. `ask` reads the same SSE stream as the chat page (`src/shared/sse.ts`, shared with `src/client/chat/api.ts`) through the pure reducer `src/cli/turn.ts`; a draft that waits for review shows the inbox item, never the draft text. `inbox` and `decide` call the lesson 13 routes, so OpenFGA decides who may decide. Without a TTY, or with `--json`, output is plain. `npm run medinfo` runs it from source; `npm run build:cli` (part of `build`) writes `dist/cli/index.js`, the package `bin`.
-- `20-rag`: `search_labels` reads the label PDFs (`data/hcp/pdf`, the manifest names each PDF's tenant, brand, status, date, country and source Markdown). `npm run rag:setup` creates the `vector` extension and starts docling-serve (compose profile `ingest`); `npm run rag:ingest` converts each PDF to Docling JSON, `readingOrder` (`src/server/rag/extract.ts`) orders the layout boxes column by column (Docling's own Markdown files a side-by-side table under the wrong section), cuts one chunk per numbered section, and `missingFromExtraction` fails the PDF unless every word of every source section came out; a failed PDF is not stored and nothing is removed. Chunks are embedded with `EMBEDDING_MODEL` (default `openai/text-embedding-3-small`, 1536 numbers, the size of the vector column) through the gateway and stored in `label_chunks` (migration 008, pgvector HNSW cosine), keyed by PDF sha256 and model, so an unchanged PDF makes no model call. `vectorSearch` (`src/server/rag/search.ts`) filters to the documents OpenFGA lets the asker read inside the query (`hnsw.iterative_scan = strict_order`) and drops hits under `MIN_SIMILARITY` 0.35 (measured: real questions 0.48 and up, the scraper request 0.26), puts sections in force first, and adds the other sections of a short document in force (`SHORT_DOCUMENT_WORDS`) after its hit (ROUTING-05: the reporting procedure's 1.2 only arrives with 1.1). The prompt variant `library` adds one rule, the stricter of two limits wins and is cited (POSITIVE-02: the label holds above 5.5 mEq/L, CLARION-HF does not start above 5.0), and asks for one bracket per section; `prompt:publish -- --label staging` and `dataset:run -- --label staging` try it before the gate promotes it. The server and the dataset runner call `connectLabelIndex` at start and stop on an empty index with the command to run. Tests: `src/server/rag/rag.test.ts` on real Docling output for two PDFs, and `src/server/rag/rag.live.ts` for ingest and search on the real embedding model.
+- `20-rag`: `search_labels` reads the label PDFs (`data/hcp/pdf`, the manifest names each PDF's tenant, brand, status, date, country and source Markdown). The PDFs are tagged (PDF/UA-1, printed by the dataset repo's `build-pdfs.mjs`). `npm run rag:setup` creates the `vector` extension; `npm run rag:ingest` reads each PDF in process with `pdfToMarkdown` (`src/server/rag/extract.ts`, unpdf's PDF.js): it walks each page's tag tree in order, writes headings, paragraphs, list items (marker moved to the front) and tables row by row (a table split across pages is joined, its repeated header dropped), and refuses an untagged PDF, since reading positions scrambles wrapped table cells. It then cuts the numbered sections (`4.2.1` included), and `missingFromExtraction` fails the PDF unless every word of every source section came out; a failed PDF is not stored and nothing is removed. `src/server/rag/chunk.ts` cuts each section into passages of at most `MAX_PASSAGE_WORDS` (300), never splitting a table, each with its section path; `CHUNKER` names the rules, so changing them re-cuts every PDF. Passages are embedded with `EMBEDDING_MODEL` through the gateway and stored in `label_chunks` (migrations 008 and 011: pgvector HNSW cosine, and a `terms` tsvector with `term_count` for BM25), keyed by PDF sha256, model and chunker. `hybridSearch` (`src/server/rag/search.ts`) searches only the documents in force on the day among those OpenFGA lets the asker read, runs pgvector and BM25 (`LabelChunkStore.keyword`, in SQL) inside that filter, fuses them by reciprocal rank (k 60) per passage and keeps each section's best passage, then `gradePassages` (`grade.ts`, one json_schema call through the gateway) grades 30 sections from 0 to 3, and lists the answers most direct first (`best`, which sets the order); no grade of 2 or more returns nothing. The 30 are the top 15 sections of each search (`candidatePool`), not the fused top 30: when BM25 matches nearly every passage, fusion ranks a section only the vector search found below all of them. A follow-up is first written out in full by `standaloneQuery` (`rewrite.ts`), only when earlier turns exist. `find_label_text` finds a doctor's exact quoted words. There is no fallback: with no index `search_labels` throws, and the server and the dataset runner call `connectLabelIndex` at start and stop on an empty index with the command to run. `npm run search:measure` (`scripts/search-eval.ts`) scores dense, hybrid and graded search on `data/hcp/gold/retrieval.jsonl` and writes `docs/runs/search.json`, which `docs/measures.md` reads. The prompt variant `library` adds one rule, the stricter of two limits wins and is cited (POSITIVE-02: the label holds above 5.5 mEq/L, CLARION-HF does not start above 5.0), and asks for one bracket per section; `prompt:publish -- --label staging` and `dataset:run -- --label staging` try it before the gate promotes it. Tests: `src/server/rag/rag.test.ts` on all the real PDFs in `data/hcp/pdf`, and `src/server/rag/rag.live.ts` for ingest and search on the real models.
 - `21-citations`: every answer the agent writes is checked in code before it is final (`src/server/citations.ts`, the `cite` node in `src/server/graph.ts` after the agent and before `submit`). Each `[doc_id, section]` must be a section `search_labels` returned in this thread and `status` `active`; each dose, wait or rate (`quantities`) must appear in the text of the sections its sentence cites (else its paragraph's, else the answer's); a number the doctor gave is skipped. A failing answer gets one rewrite with the problems as feedback and no tools, streamed under the same message id; a second failure is replaced by `WITHHELD_REPLY`. The `cite` span's output and a CATEGORICAL `citations` score (passed, rewritten, withheld) are on the trace. `npm run citations:audit` replays stored answers from Langfuse through the check with no model calls (405 checked, 13 stopped when written). Tests: `src/server/citations.test.ts` on four real stored answers (`citations.fixtures.json`), `scripts/citations-audit.test.ts`, and `scripts/citations-replay.test.ts` on the outcomes `npm run citations:replay` recorded from the real model (`data/evidence/citations-replay.json`).
 - `22-insights`: an analyst asks a business question about their company's sales, and the insights agent (`src/server/bi/agent.ts`, graph access, agent, tools) writes SQL. `src/server/bi/query.ts` decides whether it runs: libpg-query must read one SELECT on `bi.territory_rx` with only allowed functions, then it runs read only, capped at 501 rows, on the company's own login (`bi_pharma_a`, `bi_pharma_b`: NOINHERIT, NOBYPASSRLS, read only, 3 s timeout), where a FORCE row rule shows only that company's rows. Migration 009 and `npm run bi:setup` publish weekly and monthly totals and drop groups under 11 prescribers. DATE values stay text, and the prompt names the periods the table holds. OpenFGA `can_query` needs the `analyst` role; a doctor gets the fixed refusal with no model call. `query_sales` is an MCP tool for analysts only. `/insights` draws `show_chart` with Recharts. Tests: `src/server/bi/bi.test.ts` (no model call). Reference row 4/7, label checks 7/7.
+
+Production basics (`src/server/ops/`, no lesson page yet):
+
+- `TODAY` in `src/server/labels.ts` is the real UTC date, or `MEDINFO_TODAY` when set (`ops/today.ts`). `package.json` pins it to `2026-11-23` for `check`, `check:live`, `dataset:run`, `release:gate`, `judge:calibrate`, `citations:audit`, `citations:replay` and `ops:measure`, and `.githooks/pre-push` pins it for the gate; a script run straight with `tsx` must set it too. A `MEDINFO_TODAY` line in `.env` beats the one a script passes, so leave it out of `.env`.
+- Every review decision writes one row to `review_events` (migration 013), in the same statement that updates `review_items`: who, the action, the item's state before and after, and the time. A trigger makes Postgres refuse UPDATE, DELETE and TRUNCATE on it.
+- `ChatLimiter` (`ops/limits.ts`, table `chat_turns`) allows 10 chat turns a minute and 200 a day per signed-in user on the two chat streams, and answers 429 with one plain sentence and a `Retry-After` header.
+- Each turn's latency, cost (the gateway's `usage.cost`) and structured-output parse failures are Langfuse scores on its trace (`latency_seconds`, `cost_usd`, `parse_failures`). `npm run ops:measure` (`scripts/ops-eval.ts`) runs the demo questions and writes `docs/runs/ops.json`; with `--fake` it only proves the arithmetic.
 
 What makes the checkpoints stitchable:
 
@@ -111,32 +96,19 @@ Recommended jump patterns:
 
 ## Syncing checkpoint tags
 
-Every `checkpoint/*` tag is `main`'s tree except for its milestone files: the files whose code the next lesson changes. `scripts/sync-checkpoints.sh` sets this list in `milestone_files()`:
+`scripts/sync-checkpoints.sh` builds every `checkpoint/*` tag from `scripts/lesson-files.json` (see Rule 1). `scripts/lesson-tags.ts` turns the manifest into a plan per tag. For tag N it:
 
-| Tags | Milestone files (kept from the tag) |
-| --- | --- |
-| `00-setup`, `01-base-app`, `02-tracing` | the untraced app (`index.ts`, `medinfo-agent.ts`, `tools.ts`), the runner, and the lesson 10 to 21 files |
-| `03-prompt-management` | `medinfo-agent.ts` with no Langfuse prompt fetch, the runner, and the lesson 10 to 21 files |
-| `04-monitoring` to `09-advanced-evals` | `medinfo-agent.ts`, the runner, and the lesson 10 to 21 files |
-| `10-ai-gateway` | the lesson 11 to 22 files |
-| `11-sign-in` | the lesson 12 to 22 files |
-| `12-mcp-sandbox` | the lesson 13 to 22 files |
-| `13-durable-review` | the lesson 14 to 22 files |
-| `14-content-agents` | the lesson 15 to 22 files |
-| `15-a2a` | the lesson 16 to 22 files |
-| `16-events` | the lesson 17 to 22 files |
-| `17-autonomy` | the lesson 18 to 22 files |
-| `18-release-gate` | the lesson 19 to 22 files |
-| `19-cli` | the lesson 20 to 22 files |
-| `20-rag` | the lesson 21 and 22 files |
-| `21-citations` | the lesson 22 files |
-| `22-insights` | none (equal to `main`) |
+- keeps the files owned by lesson 0 or by a lesson before N, and leaves out the rest;
+- reads each kept file at the version the lessons before N left. The newest version is `main`'s file. An older version is read from the commit named in `lessonEnd`, the last commit of the lesson before the next change. The untraced app of lessons 0 to 2 has no commit, so a tag keeps the copy it has;
+- cuts `package.json` down to the scripts whose files the tag holds (a `&&` step goes alone), and drops `bin` when `build:cli` goes;
+- lists in `data/hcp/dataset.lock.json` and `docs/coverage.md` only the files and cases the tag holds. Eval cases follow their file: `medinfo.yaml` comes with lesson 5 and each other agent's file with its own lesson;
+- runs `scripts/align-scoreboard.ts` on the tag's own `docs/scoreboard.md`: a slice added by a later lesson becomes a column of dashes there.
 
-The lesson 10 files are `GATEWAY_FILES` in the script, the lesson 11 files are `AUTH_FILES`, the lesson 12 files are `MCP_FILES`, the lesson 13 files are `TIER_FILES`, the lesson 14 files are `CONTENT_FILES`, the lesson 15 files are `A2A_FILES`, the lesson 16 files are `EVENT_FILES`, the lesson 17 files are `AUTO_FILES`, the lesson 18 files are `GATE_FILES`, the lesson 19 files are `CLI_FILES`, the lesson 20 files are `RAG_FILES`, the lesson 21 files are `CITE_FILES`, and the lesson 22 files are `BI_FILES`. A tag keeps its own `docs/scoreboard.md`, so the sync runs `scripts/align-scoreboard.ts` on it: a slice added by a later lesson becomes a column of dashes there. A milestone file a tag does not have stays absent on it, which is why `npm run check` finds its tests by glob, not by name.
+A file a tag does not hold stays absent on it, which is why `npm run check` finds its tests by glob, not by name, and why `scripts/check-repo.ts` runs the scoreboard and measures checks only when those modules exist. Inside an older version, regions marked `// checkpoint-sync:begin <name>` / `// checkpoint-sync:end <name>` still come from `main`. The sync fails if `main` has a region that an older version lacks.
 
-Inside a milestone file, regions marked `// checkpoint-sync:begin <name>` / `// checkpoint-sync:end <name>` still come from `main`. The sync fails if `main` has a region that a tag's milestone file lacks. When a new lesson starts editing a file, add it to `milestone_files()` for the earlier tags.
+`scripts/sync-checkpoints.test.ts` holds the offline proofs: every tracked file has an owner, every npm script on every tag names only files the tag holds, every import on every tag resolves to a file the tag holds, each lesson page's "You add" files are not on its own tag and are on the next, and no tag holds an eval file of a later lesson. `npm run check:pages` fails a page from lesson 10 on whose tag already holds a file the page says you add. The sync needs the full history (`git fetch --unshallow`), because an older version is read from a commit.
 
-The `Sync checkpoint tags` GitHub Action (`.github/workflows/sync-checkpoints.yml`) runs on every push to `main` (and by hand). It runs `npm ci`, then `./scripts/sync-checkpoints.sh --verify --push`. With `--verify`, every tag must pass `npm run check`, moved or not. Each changed tag gets one commit and is force-moved. With no `SOURCE_REF`, the script fetches and uses `origin/main`, never a local `main` that may be behind. All moved tags are pushed together, and only once every tag has passed. `.github/`, `scripts/sync-checkpoints.sh` and `scripts/align-scoreboard*.ts` stay on `main` only.
+The `Sync checkpoint tags` GitHub Action (`.github/workflows/sync-checkpoints.yml`) runs on every push to `main` (and by hand). It runs `npm ci`, then `./scripts/sync-checkpoints.sh --verify --push`. With `--verify`, every tag must pass `npm run check`, moved or not. Each changed tag gets one commit and is force-moved. With no `SOURCE_REF`, the script fetches and uses `origin/main`, never a local `main` that may be behind. All moved tags are pushed together, and only once every tag has passed. `.github/`, `scripts/sync-checkpoints.sh`, its test and `scripts/align-scoreboard*.ts` stay on `main` only.
 
 To run it locally (clean working tree required):
 
