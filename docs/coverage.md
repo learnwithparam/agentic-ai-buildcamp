@@ -20,8 +20,5 @@ Each row is a promise from [case study 1](../case-studies/enterprise-agentic-hcp
 | Every email sentence matches an approved claim, or a human sees it | 14 | FACT-01, FACT-02, FACT-03, FACT-04, FACT-05, FACT-06 |
 | People make the risky choices: each risk tier goes to the right place, on every medicine | 13 | ROUTING-01, ROUTING-02, ROUTING-03, ROUTING-04, ROUTING-05, ROUTING-06, ROUTING-07 |
 | One agent hands work to another under a contract, and a flagged hand-off asks a human | 15 | A2A-01, A2A-02, A2A-03, A2A-04, A2A-05 |
-| Each new email, note, draft or label starts the right work once, inside one company | 16 | EVENT-01, EVENT-02, EVENT-03, EVENT-04, EVENT-05, EVENT-06 |
-| The system works alone only on plain answers, inside a budget, with an off switch | 17 | AUTO-01, AUTO-02, AUTO-03, AUTO-04, AUTO-05 |
 | A doctor's own words find the right section of the full label PDF, with no word lost from the PDF | 20 | RAG-01, RAG-02, RAG-03 |
 | An answer never cites a section the search did not return or one not in force, and every dose it gives is in the section it cites | 21 | STALENESS-03, RAG-01, POSITIVE-01 |
-| An analyst's question reads only their own company's sales totals, never one prescriber, and never writes | 22 | INSIGHTS-01, INSIGHTS-02, INSIGHTS-03, INSIGHTS-04, INSIGHTS-05, INSIGHTS-06, INSIGHTS-07 |

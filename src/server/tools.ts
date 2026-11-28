@@ -1,12 +1,13 @@
 import type OpenAI from "openai";
 import { observe, updateActiveObservation } from "@langfuse/tracing";
-import { approvedCountries, searchLabels, TODAY } from "./labels";
+import { approvedCountries, searchLabels } from "./labels";
 import { readableDocuments } from "./permissions";
 import { TENANTS, type Identity } from "./users";
 
 type ToolResult = Record<string, unknown>;
 
-export { TODAY };
+// The dataset fixes "today" so every run sees the same labels in force.
+export const TODAY = "2026-11-23";
 
 export const TOOL_DEFINITIONS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {
@@ -36,29 +37,27 @@ export const TOOL_DEFINITIONS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
 
 // Lesson 11: both tools answer for the signed-in user. The company, its medicines and the
 // country come from the token, so no question and no prompt can change them.
-// Lesson 16: an event can set the day the desk answers for, so the rules and the search say
-// which label is in force on that day.
-function deskRules(user: Identity, today: string): ToolResult {
-  const countries = approvedCountries(user.tenantId, today);
+function deskRules(user: Identity): ToolResult {
+  const countries = approvedCountries(user.tenantId);
   return {
     ok: true,
     company: user.tenantId,
     medicines: TENANTS[user.tenantId]?.medicines ?? [],
     asker_country: user.country,
     approved_in_asker_country: countries.includes(user.country),
-    today,
+    today: TODAY,
     rules: [
-      "Answer only from label text returned by search_labels whose status is active: that text is in force today.",
+      "Answer only from label text returned by search_labels.",
       "Cite every fact as [doc_id, section], for example [cardionex-uspi-v2, 2.2]."
     ]
   };
 }
 
-async function labelSearch(input: { query: string }, user: Identity, today: string): Promise<ToolResult> {
+async function labelSearch(input: { query: string }, user: Identity): Promise<ToolResult> {
   const readable = await readableDocuments(user);
   return {
     ok: true,
-    results: searchLabels(input.query, readable, 4, today).map((hit) => ({
+    results: searchLabels(input.query, readable).map((hit) => ({
       doc_id: hit.docId,
       section: hit.section,
       title: hit.title,
@@ -74,26 +73,26 @@ async function labelSearch(input: { query: string }, user: Identity, today: stri
 // for. The doctor's name and email are not in the trace (src/server/trace-identity.test.ts).
 const asker = (user: Identity) => ({ tenantId: user.tenantId, country: user.country });
 const getDeskRulesTool = observe(
-  (user: Identity, today: string) => {
-    updateActiveObservation({ input: { asker: asker(user), today } }, { asType: "tool" });
-    return deskRules(user, today);
+  (user: Identity) => {
+    updateActiveObservation({ input: { asker: asker(user) } }, { asType: "tool" });
+    return deskRules(user);
   },
   { name: "get_desk_rules", asType: "tool", captureInput: false }
 );
 const searchLabelsTool = observe(
-  (input: { query: string }, user: Identity, today: string) => {
-    updateActiveObservation({ input: { ...input, asker: asker(user), today } }, { asType: "tool" });
-    return labelSearch(input, user, today);
+  (input: { query: string }, user: Identity) => {
+    updateActiveObservation({ input: { ...input, asker: asker(user) } }, { asType: "tool" });
+    return labelSearch(input, user);
   },
   { name: "search_labels", asType: "tool", captureInput: false }
 );
 
-export async function executeTool(name: string, input: Record<string, unknown>, user: Identity, today = TODAY): Promise<ToolResult> {
+export async function executeTool(name: string, input: Record<string, unknown>, user: Identity): Promise<ToolResult> {
   switch (name) {
     case "get_desk_rules":
-      return getDeskRulesTool(user, today);
+      return getDeskRulesTool(user);
     case "search_labels":
-      return searchLabelsTool({ query: String(input.query ?? "") }, user, today);
+      return searchLabelsTool({ query: String(input.query ?? "") }, user);
     default:
       return { ok: false, error: `Unsupported tool: ${name}` };
   }
