@@ -1,0 +1,25 @@
+{
+  "q": "What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?",
+  "who": "A Pharma A doctor in the US",
+  "tier": "",
+  "trace": "8476aceab9748c55f27f297ba17bc531",
+  "captured": "2026-11-28",
+  "hops": [
+    {
+      "from": "agent",
+      "to": "get_desk_rules",
+      "call": "get_desk_rules",
+      "in": "{\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
+      "out": "{\"ok\":true,\"company\":\"pharma_a\",\"medicines\":[\"CardioNex\"],\"asker_country\":\"US\",\"approved_in_asker_country\":true,\"today\":\"2026-11-23\",\"rules\":[\"Answer only from label text returned by search_labels.\",\"Cite every fact as [doc_id, section], for example [cardionex-uspi-v2, 2.2].\"]}",
+      "ms": 0
+    },
+    {
+      "from": "agent",
+      "to": "search",
+      "call": "search_labels",
+      "in": "{\"query\":\"CardioNex US prescribing information pediatric age 9 years HFrEF dosing mg/kg; pediatric use, safety and efficacy, dosage and administration\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
+      "out": "cardionex-uspi-v2 1.1  NaN\ncardionex-clarion-hf-trial 3.1  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
+      "ms": 24
+    }
+  ]
+}

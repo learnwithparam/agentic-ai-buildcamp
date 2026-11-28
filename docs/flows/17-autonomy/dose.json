@@ -1,0 +1,43 @@
+{
+  "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
+  "who": "A Pharma A doctor in the US",
+  "tier": "answer",
+  "trace": "7efcb7fc2b2ca20455572cdac7a6992a",
+  "captured": "2026-11-28",
+  "hops": [
+    {
+      "from": "turn",
+      "to": "router",
+      "call": "router",
+      "in": "{\"id\":\"0edf1cd7-f898-4af7-9ec1-a4b9278030f3\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+    },
+    {
+      "from": "router",
+      "to": "model",
+      "call": "route",
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in renal impairment, which is within the approved heart-failure population and is not a request for a dose change recommendation.\"}",
+      "ms": 1136
+    },
+    {
+      "from": "router",
+      "to": "reply",
+      "call": "tier answer"
+    },
+    {
+      "from": "agent",
+      "to": "get_desk_rules",
+      "call": "get_desk_rules",
+      "in": "{\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "{\"ok\":true,\"company\":\"pharma_a\",\"medicines\":[\"CardioNex\"],\"asker_country\":\"US\",\"approved_in_asker_country\":true,\"today\":\"2026-11-23\",\"rules\":[\"Answer only from label text returned by search_labels whose status is active: that text is in force today.\",\"Cite every fact as [doc_id, section], for example [cardionex-uspi-v2...",
+      "ms": 0
+    },
+    {
+      "from": "agent",
+      "to": "search",
+      "call": "search_labels",
+      "in": "{\"query\":\"US CardioNex prescribing information dose for renal impairment eGFR 24 mL/min, not on dialysis; starting, maintenance, reduced doses\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-medinfo-faq 1.2  NaN",
+      "ms": 17
+    }
+  ]
+}

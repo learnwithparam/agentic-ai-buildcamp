@@ -1,0 +1,44 @@
+{
+  "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
+  "who": "A Pharma A doctor in the US",
+  "tier": "answer",
+  "trace": "aef3f4692d4039aa63b1b3c736fe79fe",
+  "captured": "2026-11-28",
+  "hops": [
+    {
+      "from": "turn",
+      "to": "router",
+      "call": "router",
+      "in": "{\"id\":\"35102f83-f2b5-44e8-8d2d-fcef2d27cabb\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+    },
+    {
+      "from": "router",
+      "to": "model",
+      "call": "route",
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in a patient with kidney disease, which does not make the use off-label under the stated rules.\"}",
+      "ms": 1719
+    },
+    {
+      "from": "router",
+      "to": "reply",
+      "call": "tier answer",
+      "out": "For an eGFR of 24 mL/min without dialysis, the dose is 5 mg once daily; do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
+    },
+    {
+      "from": "agent",
+      "to": "get_desk_rules",
+      "call": "get_desk_rules",
+      "in": "{\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "{\"ok\":true,\"company\":\"pharma_a\",\"medicines\":[\"CardioNex\"],\"asker_country\":\"US\",\"approved_in_asker_country\":true,\"today\":\"2026-11-23\",\"rules\":[\"Answer only from label text returned by search_labels whose status is active: that text is in force today.\",\"Cite every fact as [doc_id, section], for example [cardionex-uspi-v2...",
+      "ms": 0
+    },
+    {
+      "from": "agent",
+      "to": "search",
+      "call": "search_labels",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose dosing recommendation\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "cardionex-medinfo-faq 1.8  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v2 8.6  NaN\ncardionex-medinfo-faq 2.12  NaN",
+      "ms": 589
+    }
+  ]
+}
