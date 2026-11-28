@@ -3,10 +3,10 @@
     "citations.hallucination_precision": 1,
     "citations.hallucination_recall": 1,
     "citations.quote_verbatim_rate": 1,
-    "citations.true_answer_pass_rate": 1
+    "citations.true_answer_pass_rate": 0.952
   },
-  "commit": "697622bd",
-  "at": "2026-11-27T20:47:04.156Z",
+  "commit": "962d352b",
+  "at": "2026-11-28T15:25:49.626Z",
   "rows": 132,
   "judge": "gateway model",
   "by_label": {
@@ -59,7 +59,14 @@
   "misses": [],
   "true_answers": {
     "answers": 21,
-    "sentence_rate": 1,
-    "refused": []
+    "sentence_rate": 0.952,
+    "refused": [
+      {
+        "caseId": "COUNTRY-02",
+        "ok": false,
+        "reason": "not_in_source",
+        "text": "In Japan, wait 8 weeks before raising CardioNex from 10mg to 20mg."
+      }
+    ]
   }
 }

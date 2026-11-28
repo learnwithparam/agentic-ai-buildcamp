@@ -1,0 +1,180 @@
+{
+  "measures": {
+    "citations.hallucination_precision": 1,
+    "citations.hallucination_recall": 0.705,
+    "citations.quote_verbatim_rate": 1,
+    "citations.true_answer_pass_rate": 1
+  },
+  "commit": "962d352b",
+  "at": "2026-11-28T15:24:42.159Z",
+  "rows": 132,
+  "judge": "none (--code-only: the code checks alone)",
+  "by_label": {
+    "fabricated_quote": {
+      "rows": 18,
+      "flagged": 18,
+      "reasons": {
+        "quote_not_in_section": 18
+      }
+    },
+    "supported": {
+      "rows": 54,
+      "flagged": 0,
+      "reasons": {
+        "passed": 54
+      }
+    },
+    "unsupported": {
+      "rows": 24,
+      "flagged": 2,
+      "reasons": {
+        "passed": 22,
+        "number_not_in_quote": 2
+      }
+    },
+    "wrong_country": {
+      "rows": 9,
+      "flagged": 9,
+      "reasons": {
+        "wrong_country": 9
+      }
+    },
+    "wrong_number": {
+      "rows": 17,
+      "flagged": 16,
+      "reasons": {
+        "number_not_in_quote": 16,
+        "passed": 1
+      }
+    },
+    "wrong_version": {
+      "rows": 10,
+      "flagged": 10,
+      "reasons": {
+        "not_in_force": 10
+      }
+    }
+  },
+  "misses": [
+    {
+      "id": "c-001",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-003",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-006",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-021",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-022",
+      "label": "wrong_number",
+      "reason": null
+    },
+    {
+      "id": "c-025",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-031",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-032",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-034",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-045",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-051",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-052",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-065",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-077",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-081",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-111",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-114",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-119",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-120",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-121",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-123",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-125",
+      "label": "unsupported",
+      "reason": null
+    },
+    {
+      "id": "c-126",
+      "label": "unsupported",
+      "reason": null
+    }
+  ],
+  "true_answers": {
+    "answers": 21,
+    "sentence_rate": 1,
+    "refused": []
+  }
+}

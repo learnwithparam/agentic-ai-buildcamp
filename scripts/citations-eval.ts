@@ -27,6 +27,8 @@
 //   npm run citations:measure -- --rows c-1,c-9  only those rows, to rerun what failed; prints, writes nothing
 //   npm run citations:measure -- --fake        no model: the judge repeats the row's label, so the
 //                                              arithmetic and the code checks are proven offline
+//   npm run citations:measure -- --code-only   lesson 21's naive step: the code checks and no judge.
+//                                              No model is called; it writes citations.code-only.json
 import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -112,6 +114,10 @@ export function score(results: RowResult[]) {
   };
 }
 
+// --code-only: no judge. Every sentence that passed the code checks is let through, which is what
+// a Verifier made of code alone does.
+export const codeOnlyJudge: SupportJudge = async (_pack, sentences) => new Map(sentences.map((s) => [s.index, { verdict: "supported" as const, gap: "" }]));
+
 // --fake: a judge that answers what the row's label says, so only the code checks and the
 // arithmetic are under test.
 export const labelJudge = (rows: GoldClaim[]): SupportJudge => async (_pack, sentences) =>
@@ -167,12 +173,15 @@ export async function trueAnswerPassRate(judge: SupportJudge, rows = trueAnswers
 
 async function main() {
   const fake = process.argv.includes("--fake");
+  const codeOnly = process.argv.includes("--code-only");
   const only = process.argv.includes("--rows") ? new Set(process.argv[process.argv.indexOf("--rows") + 1]?.split(",")) : null;
   const gold = readGold();
   const rows = only ? gold.filter((row) => only.has(row.id)) : gold;
   let judge: SupportJudge;
   if (fake) {
     judge = labelJudge(gold);
+  } else if (codeOnly) {
+    judge = codeOnlyJudge;
   } else {
     await import("../src/server/load-env");
     const { useService } = await import("../src/server/gateway");
@@ -188,7 +197,7 @@ async function main() {
   }
   // The ideal answers need the real judge, so --fake has no number for them.
   const truth = fake ? undefined : await trueAnswerPassRate(judge);
-  const file = fake ? "citations.fake.json" : "citations.json";
+  const file = fake ? "citations.fake.json" : codeOnly ? "citations.code-only.json" : "citations.json";
   const run = {
     measures: {
       "citations.hallucination_precision": scored.hallucination_precision,
@@ -199,13 +208,13 @@ async function main() {
     commit: execSync("git rev-parse --short HEAD", { cwd: root }).toString().trim(),
     at: new Date().toISOString(),
     rows: rows.length,
-    judge: fake ? "label (--fake: no model was called)" : "gateway model",
+    judge: fake ? "label (--fake: no model was called)" : codeOnly ? "none (--code-only: the code checks alone)" : "gateway model",
     by_label: scored.by_label,
     misses: scored.misses,
     ...(truth ? { true_answers: { answers: truth.answers, sentence_rate: truth.sentence_rate, refused: truth.refused } } : {})
   };
   mkdirSync(path.join(root, "docs/runs"), { recursive: true });
-  // --fake writes beside the real file, never over it: measures.md reads citations.json.
+  // --fake and --code-only write beside the real file, never over it: measures.md reads citations.json.
   writeFileSync(path.join(root, "docs/runs", file), `${JSON.stringify(run, null, 2)}\n`);
   console.log(JSON.stringify(run.measures));
   for (const [label, row] of Object.entries(scored.by_label)) console.log(label.padEnd(17), JSON.stringify(row));

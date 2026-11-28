@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { labelJudge, readGold, runRow, score, trueAnswers, type RowResult } from "./citations-eval";
+import { codeOnlyJudge, labelJudge, readGold, runRow, score, trueAnswers, type RowResult } from "./citations-eval";
 
 // The arithmetic of npm run citations:measure, proven with no model: the judge repeats each row's
 // label (--fake), and score() is checked by hand on a small set.
@@ -37,6 +37,16 @@ test("over the gold file with the label judge, the code checks alone cost no pre
   // The code checks catch every fabricated, wrong-version and wrong-country row without the judge.
   const byCode = { fabricated_quote: "quote_not_in_section", wrong_version: "not_in_force", wrong_country: "wrong_country" };
   for (const [label, reason] of Object.entries(byCode)) assert.deepEqual(Object.keys(scored.by_label[label]!.reasons), [reason], label);
+});
+
+// Lesson 21's naive step: the code checks with no judge. Code reads structure, not meaning, so a
+// sentence that misreads a real quote with no wrong number passes it. That gap is why the judge exists.
+test("code alone, with no judge, misses the sentences that misread a real quote", async () => {
+  const rows = readGold();
+  const scored = score(await Promise.all(rows.map((r) => runRow(r, codeOnlyJudge))));
+  assert.equal(scored.hallucination_precision, 1, "code never refuses a supported sentence");
+  assert.ok(scored.hallucination_recall < 1, "code alone catches every unsupported sentence: then the judge would teach nothing");
+  assert.ok((scored.by_label.unsupported!.reasons.passed ?? 0) > 0, "some unsupported sentence passes the code checks");
 });
 
 test("the ideal answers become checkable sentences: a title is not an ending, a mid-sentence citation is left out, and the doctor's numbers are given", () => {
