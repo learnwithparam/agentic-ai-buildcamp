@@ -1,20 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { Role, TaskState, type AgentCard, type Message, type Part, type Task } from "@a2a-js/sdk";
 import { ClientFactory, DefaultAgentCardResolver } from "@a2a-js/sdk/client";
-import { observeOpenAI } from "@langfuse/openai";
 import { observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
 import { context, propagation } from "@opentelemetry/api";
 import type { OpenFgaClient } from "@openfga/sdk";
-import type OpenAI from "openai";
 import { z } from "zod";
 import { approvedClaims, submitEmail, type SentenceCheck } from "../content/fact-check";
 import { env } from "../env";
-import { modelClient } from "../gateway";
+import { models, type Models, type ToolSpec } from "../gateway";
 import { fga } from "../permissions";
 import { executeTool } from "../tools";
 import type { Identity } from "../users";
 import { A2A_AGENTS, a2aPath, SKILLS, type A2aAgentName } from "./cards";
 import { dataOf, textOf, threadFor, type Awaiting, type CheckDetails, type TaskInbox } from "./executors";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 15. The agent a rep talks to, handing work to the other two over A2A. It knows them only
 // by their Agent Cards: the model picks a skill from the cards, and the code sends the task with
@@ -33,6 +32,7 @@ Drafting an email is your own job, not another agent's. When the rep asks for an
 drafted and fact-checked, the skill is the fact-checking one: leave text_to_check empty, and say in
 label_query what the email must state, so it can be looked up in the product label.
 When the rep gives sentences to check, copy them exactly into text_to_check.`;
+export const ROUTE = definePrompt("hcp-a2a-route", ROUTE_PROMPT);
 
 export const DRAFT_PROMPT = `You draft the claim sentences of an email from a pharmaceutical company to a doctor.
 Write one sentence for each point the rep asks the email to make, and nothing else: no point the
@@ -43,8 +43,9 @@ For each point, in this order:
 3. Where neither does, write the point as the rep asked. A fact-checker checks every sentence after
    you, so do not drop or soften it.
 No greeting, no sign-off, no other sentences: the email template adds those.`;
+export const DRAFT = definePrompt("hcp-a2a-draft", DRAFT_PROMPT);
 
-export function routeTool(skills: string[]): OpenAI.Chat.Completions.ChatCompletionFunctionTool {
+export function routeTool(skills: string[]): ToolSpec {
   return {
     type: "function",
     function: {
@@ -64,7 +65,7 @@ export function routeTool(skills: string[]): OpenAI.Chat.Completions.ChatComplet
   };
 }
 
-const DRAFT_TOOL: OpenAI.Chat.Completions.ChatCompletionFunctionTool = {
+const DRAFT_TOOL: ToolSpec = {
   type: "function",
   function: {
     name: "draft_email",
@@ -81,20 +82,16 @@ const DRAFT_TOOL: OpenAI.Chat.Completions.ChatCompletionFunctionTool = {
 const RouteArgs = z.object({ skill: z.string(), text_to_check: z.string(), label_query: z.string() });
 const DraftArgs = z.object({ sentences: z.array(z.string()).min(1) });
 
-async function forced<T>(openai: OpenAI, schema: z.ZodType<T>, tool: OpenAI.Chat.Completions.ChatCompletionFunctionTool, system: string, user: string): Promise<T> {
-  const completion = await openai.chat.completions.create({
-    model: env.openaiModel,
-    temperature: 0,
-    messages: [
-      { role: "system", content: system },
-      { role: "user", content: user }
-    ],
-    tools: [tool],
-    tool_choice: { type: "function", function: { name: tool.function.name } }
+async function forced<T>(model: Models, schema: z.ZodType<T>, tool: ToolSpec, system: string, user: string): Promise<T> {
+  return model.structured({
+    stage: "handoff",
+    name: "handoff",
+    system,
+    messages: [{ role: "user", content: user }],
+    schemaName: tool.function.name,
+    schemaDescription: tool.function.description,
+    schema: { json: tool.function.parameters ?? {}, parse: (reply: unknown) => schema.parse(reply) }
   });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === tool.function.name);
-  if (!call || call.type !== "function") throw new Error(`The hand-off agent did not call ${tool.function.name}.`);
-  return schema.parse(JSON.parse(call.function.arguments));
 }
 
 // The state as the A2A spec names it, without the protocol's prefix: INPUT_REQUIRED, COMPLETED.
@@ -127,7 +124,7 @@ export const AGENT_DRAFTED =
 
 export type HandoffResult = { contextId: string; agent: A2aAgentName | null; tasks: Array<{ id: string; state: string }>; itemId: string | null; report: string };
 
-export function createHandoffAgent({ model = modelClient, permissions = fga, fetchImpl }: { model?: () => OpenAI; permissions?: () => OpenFgaClient; fetchImpl?: typeof fetch } = {}) {
+export function createHandoffAgent({ model = models, permissions = fga, fetchImpl }: { model?: () => Models; permissions?: () => OpenFgaClient; fetchImpl?: typeof fetch } = {}) {
   const resolver = new DefaultAgentCardResolver(fetchImpl ? { fetchImpl } : undefined);
   const factory = new ClientFactory();
 
@@ -156,14 +153,13 @@ export function createHandoffAgent({ model = modelClient, permissions = fga, fet
   );
 
   async function handOff(input: { query: string; user: Identity; token: string; baseUrl: string; inbox?: TaskInbox["inbox"] }, contextId: string): Promise<HandoffResult> {
-    const openai = () => observeOpenAI(model(), { generationName: "handoff" });
     const cards = new Map<string, { name: A2aAgentName; card: AgentCard }>();
     for (const name of A2A_AGENTS) {
       const card = await resolver.resolve(new URL(`${a2aPath(name)}/`, input.baseUrl).href);
       for (const skill of card.skills) cards.set(skill.id, { name, card });
     }
     const listing = [...cards.entries()].map(([id, { card }]) => `- ${id} (agent ${card.name}): ${card.description} ${card.skills.find((skill) => skill.id === id)?.description ?? ""}`).join("\n");
-    const route = await forced(openai(), RouteArgs, routeTool([...cards.keys()]), `${ROUTE_PROMPT}\n\nSkills:\n${listing}`, input.query);
+    const route = await forced(model(), RouteArgs, routeTool([...cards.keys()]), `${(await readPrompt(ROUTE)).text}\n\nSkills:\n${listing}`, input.query);
     const chosen = cards.get(route.skill);
     if (!chosen) {
       return { contextId, agent: null, tasks: [], itemId: null, report: "INSUFFICIENT_CONTEXT: none of the agents this desk can hand work to does this. Ask the medical information desk." };
@@ -198,7 +194,7 @@ export function createHandoffAgent({ model = modelClient, permissions = fga, fet
       const claims = await approvedClaims(input.user, input.user.country, permissions());
       const labels = await executeTool("search_labels", { query: route.label_query || input.query }, input.user);
       const sources = `Approved claims:\n${claims.map((claim) => `- ${claim.text}`).join("\n") || "- none"}\n\nLabel excerpts:\n${JSON.stringify(labels)}`;
-      ({ sentences } = await forced(openai(), DraftArgs, DRAFT_TOOL, `${DRAFT_PROMPT}\n\n${sources}`, input.query));
+      ({ sentences } = await forced(model(), DraftArgs, DRAFT_TOOL, `${(await readPrompt(DRAFT)).text}\n\n${sources}`, input.query));
       timeline.push(`Drafted ${sentences.length} sentence${sentences.length === 1 ? "" : "s"} from the approved claims and the product label.`);
     }
     const parts = (lines: string[]) => [text(lines.join("\n")), data({ country: input.user.country })];

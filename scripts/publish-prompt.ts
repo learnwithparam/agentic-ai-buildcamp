@@ -1,6 +1,7 @@
 import "../src/server/load-env";
 import { LangfuseClient } from "@langfuse/client";
 import { env } from "../src/server/env";
+import { publishAgentPrompts } from "./agent-prompts";
 import { PROMPT_VARIANTS } from "./prompt-variants";
 import { runMain } from "./run-main";
 
@@ -24,7 +25,9 @@ function resolvePromptVariant(variantName: string): {
 }
 
 async function main() {
-  const variant = resolvePromptVariant(env.workshopPromptVariant);
+  // A variant for one publish is a flag, since the env file wins over the shell.
+  const variantFlag = process.argv.indexOf("--variant");
+  const variant = resolvePromptVariant((variantFlag >= 0 ? process.argv[variantFlag + 1] : "") || env.workshopPromptVariant);
 
   if (!env.langfusePublicKey || !env.langfuseSecretKey) {
     throw new Error("Langfuse credentials are required to publish prompts.");
@@ -36,11 +39,20 @@ async function main() {
     baseUrl: env.langfuseBaseUrl
   });
 
-  const name = env.langfusePromptName || "hcp-medinfo-agent";
   // .env wins over the shell (load-env overrides), so a label for one publish is a flag:
   // `npm run prompt:publish -- --label staging` leaves production where it is.
   const flag = process.argv.indexOf("--label");
   const label = (flag >= 0 ? process.argv[flag + 1] : "") || env.langfusePromptLabel || "production";
+
+  // --agents publishes every other agent's prompt (src/server/prompt-store.ts), each under its own
+  // name, and only those whose text changed.
+  if (process.argv.includes("--agents")) {
+    const published = await publishAgentPrompts(langfuse, label);
+    console.log(published.length ? `Published ${published.join(", ")} with label "${label}".` : `Every agent prompt already matches the code at label "${label}".`);
+    return;
+  }
+
+  const name = env.langfusePromptName || "hcp-medinfo-agent";
 
   await langfuse.prompt.create({
     name,

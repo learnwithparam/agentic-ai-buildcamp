@@ -59,16 +59,16 @@ test("the library prompt is the tiered prompt plus the stricter-limit rule", () 
   assert.ok(page.includes("WORKSHOP_PROMPT_VARIANT=library npm run prompt:publish -- --label staging"), "docs/learner/20-rag.md does not show how to publish it");
 });
 
-// Fix 0 and fix 3. The production prompt names every tool the model is given, so a tool added to
-// src/server/tools.ts is never one the prompt does not tell the model about, and it names no tool
-// the model is not given.
-test("the production prompt names every tool, and only those", async () => {
-  const { TOOL_DEFINITIONS } = await import("../src/server/tools");
+// The production prompt is the Writer's, and the Writer is given one tool, submit_answer. Its
+// prompt names that tool and no lookup: searching is the Research agent's job, and a prompt that
+// told the Writer to call a tool it does not have would be a rule it cannot follow.
+test("the production prompt names the one tool the Writer is given, and no other", async () => {
+  const { SUBMIT_ANSWER } = await import("../src/server/writer");
   const { PRODUCTION_VARIANT } = await import("./setup");
   assert.equal(PRODUCTION_VARIANT, "per-company");
   const prompt = PROMPT_VARIANTS[PRODUCTION_VARIANT];
-  const names = TOOL_DEFINITIONS.flatMap((tool) => (tool.type === "function" ? [tool.function.name] : []));
-  assert.deepEqual(names.filter((name) => !prompt.includes(name)), []);
-  const named = [...prompt.matchAll(/\b([a-z]+_[a-z_]+)\b/g)].map(([, name]) => name).filter((name) => !["doc_id", "effective_date"].includes(name));
-  assert.deepEqual([...new Set(named)].filter((name) => !names.includes(name)), []);
+  assert.ok(prompt.includes(SUBMIT_ANSWER));
+  const named = [...prompt.matchAll(/\b([a-z]+_[a-z_]+)\b/g)].map(([, name]) => name);
+  const fields = ["doc_id", "effective_date", "not_in_label", "follow_up", "draft_for_review"];
+  assert.deepEqual([...new Set(named)].filter((name) => name !== SUBMIT_ANSWER && !fields.includes(name)), []);
 });

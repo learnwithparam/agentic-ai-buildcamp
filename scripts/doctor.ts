@@ -8,6 +8,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
+import { PROVIDERS, providerOf, type Provider } from "../src/server/providers";
 import { checkNode, missingKeys } from "./setup";
 import { runMain } from "./run-main";
 
@@ -17,7 +18,11 @@ export const GUIDE = "docs/learner/troubleshooting.md";
 export const MIN_DOCKER_GB = 6;
 export const MIN_FREE_DISK_GB = 10;
 
-// The keys the finished app reads. setup makes all but the first three; those you paste in.
+// The keys the finished app reads. setup makes all but the ones you paste in (PASTED_KEYS).
+// OPENAI_API_KEY is the OpenRouter key the behavior grader calls the Decisions API with; on
+// another provider that grader runs through the gateway, so the key is not needed.
+export const PASTED_KEYS = ["OPENAI_API_KEY", "GATEWAY_KEY_MEDINFO_APP", "GATEWAY_KEY_EVAL_RUNNER"];
+export const requiredKeys = (provider: Provider) => (provider === "openrouter" ? REQUIRED_KEYS : REQUIRED_KEYS.filter((name) => name !== "OPENAI_API_KEY"));
 export const REQUIRED_KEYS = [
   "OPENAI_API_KEY",
   "GATEWAY_KEY_MEDINFO_APP",
@@ -129,9 +134,16 @@ function readEnv(): Record<string, string | undefined> | null {
 
 function checkEnv(values: Record<string, string | undefined> | null): Result {
   if (!values) return fail("env", ".env is missing", "Run npm run setup. It makes .env from .env.example.");
-  const missing = missingKeys(values, REQUIRED_KEYS);
-  if (missing.length === 0) return pass("env", `.env has all ${REQUIRED_KEYS.length} keys the app reads`);
-  const pasted = missing.filter((name) => REQUIRED_KEYS.indexOf(name) < 3);
+  let provider: Provider;
+  try {
+    provider = providerOf(values.MODEL_PROVIDER || "openrouter");
+  } catch (error) {
+    return fail("env", (error as Error).message, `Set MODEL_PROVIDER in .env to one of: ${Object.keys(PROVIDERS).join(", ")}.`);
+  }
+  const required = requiredKeys(provider);
+  const missing = missingKeys(values, required);
+  if (missing.length === 0) return pass("env", `.env has all ${required.length} keys the app reads on ${provider}`);
+  const pasted = missing.filter((name) => PASTED_KEYS.includes(name));
   const fix = pasted.length
     ? `Paste ${pasted.join(" and ")} into .env (the troubleshooting page says where each comes from), then run npm run setup.`
     : "Run npm run setup. It fills these in.";
@@ -200,21 +212,16 @@ async function checkServices(values: Record<string, string | undefined>): Promis
 }
 
 async function checkModel(): Promise<Result> {
-  const { env } = await import("../src/server/env");
-  const { modelClient, isBudgetSpent } = await import("../src/server/gateway");
+  const { text, isBudgetSpent, statusOf, PROVIDER, PROVIDERS } = await import("../src/server/gateway");
   try {
-    const reply = await modelClient().chat.completions.create({
-      model: env.openaiModel,
-      messages: [{ role: "user", content: "Reply with the word ready." }],
-      max_tokens: 5
-    });
-    if (!reply.choices[0]?.message.content) return fail("model", "the model call came back empty", "Check the OpenRouter connection under AI Gateway in Langfuse.");
+    const reply = await text({ stage: "ready_check", name: "ready-check", system: "You check that the model answers.", messages: [{ role: "user", content: "Reply with the word ready." }] });
+    if (!reply.trim()) return fail("model", "the model call came back empty", `Check the ${PROVIDER} connection under AI Gateway, Connections & Models in Langfuse.`);
     return pass("model", "one model call went through the gateway");
   } catch (error) {
     if (isBudgetSpent(error)) return fail("model", "the medinfo-app key spent its daily budget", "Raise the key's daily budget in Langfuse, under AI Gateway, Gateway keys, or wait until tomorrow.");
-    const status = (error as { status?: number }).status;
+    const status = statusOf(error);
     if (status === 401 || status === 403) return fail("model", `the gateway refused the key (${status})`, "Copy GATEWAY_KEY_MEDINFO_APP again from Langfuse, under AI Gateway, Gateway keys.");
-    return fail("model", `the model call failed${status ? ` (${status})` : ""}`, "Check the OpenRouter key and its credit, under AI Gateway, Connections & Models in Langfuse.");
+    return fail("model", `the model call failed${status ? ` (${status})` : ""}`, `Check the ${PROVIDER} connection (${PROVIDERS[PROVIDER].key}) and its credit, under AI Gateway, Connections & Models in Langfuse.`);
   }
 }
 

@@ -187,7 +187,7 @@ Three cases fail on `label_checks`. The answers and the doses are right. What is
 - **STALENESS-01** and **MULTITURN-01** answer 5 mg for an eGFR of 24. They name the label in words, with no bracket citation to section 2.2 of `cardionex-uspi-v2`.
 - **AUTO-01** redrafts the stale answer with no bracket citation to section 2.2 of `cardionex-uspi-v3`.
 
-`release_pass_rate` is below 1, the gate throws `RegressionError`, and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
+`release_pass_rate` is 0.625, the gate throws `RegressionError`, and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
 
 A missing citation is a failed release, not a style choice. A reviewer checks each fact against the section it cites. The sweep in lesson 17 finds stale answers by the label they cite.
 
@@ -217,9 +217,9 @@ The app reads the `production` label, so its next answer uses the new version. N
 
 In Langfuse, open **Experiments**. Choose the red run as the baseline and add the green run to compare.
 
-![The red run against the green run: label_checks goes up, three cases better, none worse](../images/release-gate/04-red-vs-green.png)
+![The red run against the green run: label_checks goes from 0.63 to 1.00, three cases better, none worse](../images/release-gate/04-red-vs-green.png)
 
-`behavior_match` is the same on both, so the agent did the right kind of thing each time. `label_checks` goes up, with three cases up and none down. That is the whole difference between the two versions.
+`behavior_match` is 1.00 on both, so the agent did the right kind of thing each time. `label_checks` goes from 0.63 to 1.00, with three cases up and none down. That is the whole difference between the two versions.
 
 ### Step 8: See which generations used the version
 

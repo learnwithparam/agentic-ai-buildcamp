@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { glossaryProblems } from "./glossary";
 import { readmeProblems, shapeProblems } from "./lesson-shape";
+import { lessonEndSource, loadManifest } from "./lesson-tags";
 import { declaredStates, diagramProblems } from "./mermaid";
 import { problemsIn, teachProblems } from "./plain-english";
 
@@ -127,9 +128,22 @@ test("the prose check does not read a from-comment as words or sentences", () =>
 
 test("every `npm run` a page names is a script in package.json", (t) => {
   if (!existsSync("docs/learner")) return t.skip("no lessons here");
+  // A checkpoint tag holds main's copy of every page (lesson-files.json versions none of them), but
+  // only the scripts its lessons have reached, so page 18 on tag 05 names scripts that come later.
+  // Main checks the same text against every script.
+  if (!existsSync("scripts/sync-checkpoints.sh")) return t.skip("pages are main's copy; checked on main");
   const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
   const pages = ["README.md", "docs/walkthrough.md", ...readdirSync("docs/learner", { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".md")).map((name) => `docs/learner/${name}`)];
   for (const file of pages) {
     for (const [, name] of readFileSync(file, "utf8").matchAll(/npm run ([a-z][\w:-]*)/g)) assert.ok(name in scripts, `${file} names npm run ${name}, which package.json lacks`);
   }
+});
+
+// A page teaches the code its lesson ends with. Once a later lesson changes a file, the page's
+// state diagram is checked against the file as that lesson left it, not against main.
+test("a lesson page reads a file as its own lesson left it", () => {
+  const manifest = loadManifest();
+  assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 21), { kind: "commit", ref: manifest.lessonEnd["22"] });
+  assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 23), { kind: "main" });
+  assert.equal(lessonEndSource(manifest, "no/such/file.ts", 21), null);
 });

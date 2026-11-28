@@ -3,11 +3,11 @@
 import { stopTracing } from "../../scripts/live-spans";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { useService } from "./gateway";
 import { PhiVault, findOnly, findSpans, pseudonymise } from "./phi";
 import { modelSpanFinder } from "./phi.model";
+import { evalRunner } from "../../scripts/agent-prompts";
 
-useService("eval-runner");
+await evalRunner();
 after(stopTracing);
 const find = modelSpanFinder();
 

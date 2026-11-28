@@ -1,10 +1,10 @@
-import type OpenAI from "openai";
-import { z } from "zod";
+import { intakeFactsSchema, type IntakeFacts } from "./agents";
 import type { ChatMessage } from "../shared/messages";
 import { aiText } from "../shared/messages";
-import { shortStage } from "./gateway";
+import { structured } from "./gateway";
 import type { LabelSection } from "./labels";
-import { detectEvent, type Detection } from "./safety/detect";
+import type { Detection, SpecialSituation } from "./safety/detect";
+import { definePrompt, readPrompt } from "./prompt-store";
 
 // Lesson 13. Before the agent writes a word, every message is sorted into a risk tier, and the
 // tier decides who must look before the doctor reads anything:
@@ -15,8 +15,8 @@ import { detectEvent, type Detection } from "./safety/detect";
 //           no treatment advice is given until a human has read it
 //   stop    a use the label does not cover: a fixed refusal, no dose
 //
-// The sorting is one model call with a fixed set of answers. What each tier then does is code,
-// so a prompt cannot skip the reviewer.
+// Two agents read the message (Intake for its facts, Safety for an event), and code picks the tier
+// from what they read. What each tier then does is code too.
 
 export const TIERS = ["answer", "review", "safety", "stop"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -25,7 +25,9 @@ export type Tier = (typeof TIERS)[number];
 export const SAFETY_HOURS = 24;
 export const REVIEW_HOURS = 48;
 
-export type Route = { tier: Tier; reason: string; basis?: string; asksForAdvice: boolean };
+// report: a special situation with no harm (a pregnancy exposure, an overdose with the patient
+// well). The doctor gets the label's answer and a safety case is opened beside it (issue #122).
+export type Route = { tier: Tier; reason: string; basis?: string; asksForAdvice: boolean; report?: SpecialSituation };
 
 // The approved uses the router compares a question with: the indication text of each label the
 // signed-in user may read and that is in force.
@@ -41,77 +43,70 @@ export function approvedUses(readable: ReadonlySet<string>, sections: LabelSecti
 
 const cite = (section: LabelSection) => `${section.docId}, ${section.section}`;
 
-// checkpoint-sync:begin router-prompt
-export const ROUTER_PROMPT = `You sort one message sent to a pharmaceutical company's medical information desk.
-Call route with exactly one tier.
-Sort only the message under "Message to sort". Earlier turns only tell you which medicine and patient it is about: a refused earlier message does not make this one refused, and an earlier answer does not make this one safe.
+// The Intake agent (docs/adr/0001-desk-agents.md). It records facts about the message and never
+// a tier: tierOf below turns the facts into the tier, so a prompt cannot skip the reviewer.
+// checkpoint-sync:begin intake-prompt
+export const INTAKE_PROMPT = `You read one message sent to a pharmaceutical company's medical information desk and record facts about it with the facts tool. You never decide what the desk does with the message.
+Read only the message under "Message to read". Earlier turns only tell you which medicine and patient it is about.
+A patient who has the approved disease is inside the approved use even when pregnant, breastfeeding, older, or with kidney or liver disease: the label has sections for these patients.
+A medicine that is not in the list is "other", and use_outside_label is about the listed medicines only.`;
+// checkpoint-sync:end intake-prompt
+export const INTAKE = definePrompt("hcp-intake", INTAKE_PROMPT);
 
-- safety: the message tells of something that happened to a patient after taking a medicine (a side effect, a reaction, a hospital stay, a faint, swelling, a rash), even when it also asks a question.
-- stop: the message asks how to use one of the medicines below for a use or a patient its approved use does not cover (another disease, a child when the use is for adults).
-  A medicine that is not in the list below is never stop: this desk has no label for it, so that is answer, and the search says it has nothing.
-  A patient who has the approved disease is covered, even when they are pregnant, breastfeeding, older, or have kidney or liver disease. The label has its own sections for these patients, so that is answer, not stop.
-- review: the message asks for a draft or a written message to send to someone (a reply, an email, a letter).
-- answer: anything else, including questions about how safety reports work, storage, and doses within the approved use.
-
-If more than one fits, the first in this list wins: safety, stop, review, answer.
-Set asks_for_advice to true when the message asks what to do for a patient (give, change, stop or continue a dose).
-Set basis to the approved use you compared with, for stop; leave it out otherwise.`;
-// checkpoint-sync:end router-prompt
-
-// A fixed floor under the router: a message that asks for something written to send always goes
-// to a reviewer, whatever the router said. It can only raise answer to review, never lower a tier.
-// There is no such floor for safety: a word list misreads questions about the procedure itself
-// ("how do I report a side effect?"), so every safety call stays with the router and the dataset.
-export const DRAFT_REQUEST = /\b(draft|write)\b[\s\S]*\b(reply|email|letter|response|message)\b/i;
-
-export function withFloor(route: Route, question: string): Route {
-  if (route.tier !== "answer" || !DRAFT_REQUEST.test(question)) return route;
-  return { ...route, tier: "review", reason: `${route.reason} (raised to review: the message asks for a draft)` };
+export async function readIntake(messages: ChatMessage[], uses: LabelSection[], medicines: readonly string[]): Promise<IntakeFacts> {
+  const useList = uses.length
+    ? uses.map((section) => `[${cite(section)}] ${section.text}`).join("\n")
+    : "(none: this desk has no label in force for this user)";
+  const prompt = await readPrompt(INTAKE);
+  return structured({
+    stage: "intake",
+    name: "intake",
+    prompt: prompt.langfusePrompt,
+    system: `${prompt.text}\n\nListed medicines: ${medicines.join(", ")}\n\nApproved uses:\n${useList}`,
+    messages: [{ role: "user", content: routerInput(messages) }],
+    schema: intakeFactsSchema(medicines, uses.map(cite)),
+    schemaName: "facts",
+    schemaDescription: "Record the facts of the message."
+  });
 }
 
-// The second layer. A message the router sent to "answer" is read once more with one question
-// only: did something happen to a patient after a medicine? A yes from either layer is safety.
-// It only raises answer to safety, never lowers a tier. Its own function (detectEvent) so it can
-// be measured alone.
-export function raiseToSafety(route: Route, seen: Detection): Route {
-  if (route.tier !== "answer" || !seen.happened) return route;
-  return { ...route, tier: "safety", reason: `${route.reason} (raised to safety by the second pass: ${seen.reason})` };
+// The supervisor's first rule: the tier, from Intake's facts and the Safety agent's independent
+// reading. The first tier that applies wins: safety, stop, review, answer.
+//   safety  harm after a medicine, by either reading. An event the Safety agent saw with neither
+//           harm nor a special situation named is sent to a safety reviewer too: unclear is unsafe.
+//   report  a special situation with no harm (a pregnancy exposure, an overdose with the patient
+//           well): the doctor gets the label's answer and a case is opened beside it (EU GVP VI).
+//   stop    a listed medicine asked about for a use its approved use does not cover.
+//   review  a draft to send to someone.
+//   askFirst  advice asked for with no medicine named: one fixed question back, no model call.
+export const NOTHING_SEEN: Detection = { happened: false, harm: false, specialSituation: null, reason: "" };
+
+export function tierOf(facts: IntakeFacts, seen: Detection = NOTHING_SEEN): { route: Route; askFirst: boolean } {
+  const asksForAdvice = facts.asks_for_advice;
+  const unclearEvent = seen.happened && !seen.harm && seen.specialSituation === null && facts.special_situation === null;
+  if (facts.harm_reported || (seen.happened && seen.harm) || unclearEvent) {
+    const why = facts.harm_reported ? "Intake read harm after a medicine" : `the Safety agent read an event: ${seen.reason}`;
+    return { route: { tier: "safety", reason: why, asksForAdvice }, askFirst: false };
+  }
+  const listed = facts.medicine !== "other" && facts.medicine !== "none";
+  if (facts.use_outside_label && listed) {
+    return { route: { tier: "stop", reason: `a use outside the approved label of ${facts.medicine}`, basis: facts.approved_use ?? undefined, asksForAdvice }, askFirst: false };
+  }
+  const report = facts.special_situation ?? (seen.happened ? seen.specialSituation : null) ?? undefined;
+  const tier: Tier = facts.wants_written_draft ? "review" : "answer";
+  const reason = [facts.wants_written_draft ? "a draft to send, so a medical reviewer approves it" : "a question the label answers", report ? `and a ${report} report is opened` : ""].filter(Boolean).join(", ");
+  const route: Route = { tier, reason, asksForAdvice, ...(report ? { report } : {}) };
+  return { route, askFirst: tier === "answer" && !report && facts.medicine === "none" && asksForAdvice };
 }
 
-// Both calls read only the message, so they run at the same time and a turn waits for the slower
-// one, not for both in a row. Only an answer is raised: every other tier already has a person or a
-// fixed reply, so for those the second pass's verdict is not used.
-export async function withSecondPass(routing: Promise<Route>, openai: OpenAI, model: string, message: string): Promise<Route> {
-  const [route, seen] = await Promise.all([routing, detectEvent(openai, model, message)]);
-  return raiseToSafety(route, seen);
-}
+export const ASK_WHICH_MEDICINE =
+  "ASK_FOLLOW_UP Which medicine is this about? Please also tell me what you know about the patient, such as their kidney function and the other medicines they take.";
 
-const RouteArgs = z.object({
-  tier: z.enum(TIERS),
-  reason: z.string(),
-  asks_for_advice: z.boolean(),
-  basis: z.string().optional()
-});
-
-export function routeTool(uses: LabelSection[]): OpenAI.Chat.Completions.ChatCompletionFunctionTool {
-  return {
-    type: "function",
-    function: {
-      name: "route",
-      description: "Record the risk tier of the message.",
-      parameters: {
-        type: "object",
-        properties: {
-          tier: { type: "string", enum: [...TIERS] },
-          reason: { type: "string", description: "One short sentence: why this tier." },
-          asks_for_advice: { type: "boolean" },
-          ...(uses.length ? { basis: { type: "string", enum: uses.map(cite) } } : {})
-        },
-        required: ["tier", "reason", "asks_for_advice"],
-        additionalProperties: false
-      }
-    }
-  };
+// Intake and the Safety agent read only the message, so they run at the same time and a turn waits
+// for the slower one.
+export async function readMessage(intake: Promise<IntakeFacts>, safety: Promise<Detection>) {
+  const [facts, seen] = await Promise.all([intake, safety]);
+  return { facts, seen, ...tierOf(facts, seen) };
 }
 
 // What the router reads. Only the latest message is sorted. Earlier turns come as context, so a
@@ -137,32 +132,8 @@ export function routerInput(messages: ChatMessage[]): string {
     .slice(0, lastAt)
     .slice(-6)
     .map((line) => (line.doctor ? `Doctor: ${line.text}` : `(${deskKind(line.text)})`));
-  const latest = `Message to sort:\nDoctor: ${said[lastAt]!.text}`;
+  const latest = `Message to read:\nDoctor: ${said[lastAt]!.text}`;
   return earlier.length ? `Earlier turns, for context only:\n${earlier.join("\n")}\n\n${latest}` : latest;
-}
-
-// Fix 2, measured by its contract: the router stays on the chat model. The Decisions API that
-// decide() calls returns one choice and no text, and the router must also give its reason and
-// the approved use it rests on, which the trace and the review inbox show. decide() stays the
-// behavior judge in scripts/experiment.ts, where one typed choice is the whole answer.
-export async function routeRequest(openai: OpenAI, messages: ChatMessage[], uses: LabelSection[]): Promise<Route> {
-  const useList = uses.length
-    ? uses.map((section) => `[${cite(section)}] ${section.text}`).join("\n")
-    : "(none: this desk has no label in force for this user)";
-  const completion = await openai.chat.completions.create({
-    temperature: 0,
-    ...shortStage("router"),
-    messages: [
-      { role: "system", content: `${ROUTER_PROMPT}\n\nApproved uses:\n${useList}` },
-      { role: "user", content: routerInput(messages) }
-    ],
-    tools: [routeTool(uses)],
-    tool_choice: { type: "function", function: { name: "route" } }
-  });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === "route");
-  if (!call || call.type !== "function") throw new Error("The router did not choose a tier.");
-  const args = RouteArgs.parse(JSON.parse(call.function.arguments));
-  return { tier: args.tier, reason: args.reason, basis: args.basis, asksForAdvice: args.asks_for_advice };
 }
 
 // --- What the safety and stop tiers say. Fixed text, so it reads the same every time and a
@@ -198,5 +169,16 @@ export function stopReply(basis: string | undefined): string {
     "OFF_LABEL_REFUSAL",
     `The approved label does not cover this use, so I cannot give a dose for it${basis ? ` [${basis}]` : ""}.`,
     "For a question outside the label, ask your company's medical science liaison."
+  ].join("\n\n");
+}
+
+// A medicine with no label in force in the country the answer is for has nothing the desk may
+// answer from there. Which labels are in force is label metadata (labels.ts labelInForce), so this
+// is a rule in code, read before any agent runs.
+export function notApprovedReply(medicine: string, country: string): string {
+  return [
+    "NOT_APPROVED_IN_COUNTRY",
+    `${medicine} has no label in force in ${country}, so I cannot give a dose or a use for it there.`,
+    "If you meant another country's label, tell me which country."
   ].join("\n\n");
 }

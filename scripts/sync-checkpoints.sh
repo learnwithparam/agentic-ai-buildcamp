@@ -92,8 +92,32 @@ SOURCE_SHA="$(git rev-parse --short "$SOURCE_REF")"
 START_REF="$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/checkpoint-sync.XXXXXX")"
 cleanup() {
+  # A verify run interrupted mid-check leaves the tag's packages linked in; put main's back first.
+  if [[ -L node_modules && -d "$STAGE/held-modules" ]]; then rm node_modules && mv "$STAGE/held-modules" node_modules; fi
   git checkout -q -f "$START_REF" >/dev/null 2>&1 || true
   rm -rf "$STAGE"
+}
+
+# A tag's check runs on the packages its own lockfile names, not main's: main may drop a package
+# (openai went when the gateway moved to the AI SDK) that the tag's older code still imports. Each
+# distinct lockfile is installed once under the stage, and linked in only while that check runs,
+# so git add never sees the link and main's node_modules is back before the next step.
+check_with_tag_packages() {
+  local hash dir
+  hash="$(shasum package-lock.json | cut -c1-12)"
+  dir="$STAGE/modules/$hash"
+  if [[ ! -d "$dir/node_modules" ]]; then
+    mkdir -p "$dir"
+    cp package.json package-lock.json "$dir/"
+    (cd "$dir" && npm ci -s --no-audit --no-fund >/dev/null)
+  fi
+  mv node_modules "$STAGE/held-modules"
+  ln -s "$dir/node_modules" node_modules
+  local status=0
+  npm run -s check || status=$?
+  rm node_modules
+  mv "$STAGE/held-modules" node_modules
+  return "$status"
 }
 trap cleanup EXIT
 
@@ -106,6 +130,8 @@ rm -rf "$STAGE/source/.github" "$STAGE/source/scripts/sync-checkpoints.sh" \
   "$STAGE/source/scripts/align-scoreboard.ts" "$STAGE/source/scripts/align-scoreboard.test.ts"
 
 sync_regions() {
+  # Only a file with a region is read as text; the rest (images among them) stay as they are.
+  grep -q "checkpoint-sync:begin" "$1" 2>/dev/null || return 0
   python3 - "$1" "$2" <<'PY'
 import re, sys
 
@@ -126,6 +152,15 @@ open(target_path, "w").write(target)
 PY
 }
 
+# git show writes the content only, so an executable file (the pre-push hook) would lose its mode.
+keep_mode() {
+  if [[ "$(git ls-tree "$1" -- "$2" | cut -d' ' -f1)" == "100755" ]]; then chmod +x "$STAGE/tree/$2"; fi
+}
+
+# The last tag's plan: where the newest version any tag holds of each file comes from.
+LAST_TAG="${TAGS[${#TAGS[@]}-1]#checkpoint/}"
+LAST_PLAN="$(npx tsx "$STAGE/source/scripts/lesson-tags.ts" plan "$((10#${LAST_TAG:0:2}))" "$STAGE/source/scripts/lesson-files.json")"
+
 MOVED=()
 PREVIOUS=""
 for tag in "${TAGS[@]}"; do
@@ -145,6 +180,11 @@ for tag in "${TAGS[@]}"; do
   number="${tag#checkpoint/}"
   number=$((10#${number:0:2}))
   plan="$(npx tsx "$STAGE/source/scripts/lesson-tags.ts" plan "$number" "$STAGE/source/scripts/lesson-files.json")"
+  # An empty plan would delete every tracked file below and commit an empty tag.
+  if [[ -z "$plan" ]]; then
+    echo "$tag: the plan from scripts/lesson-tags.ts is empty; refusing to empty the tag." >&2
+    exit 1
+  fi
 
   # Build the tag's tree aside first: it reads this tag's own files and older commits, and the
   # next step removes the files on disk.
@@ -163,6 +203,7 @@ for tag in "${TAGS[@]}"; do
           exit 1
         fi
         git show "HEAD:$file" >"$STAGE/tree/$file"
+        keep_mode "HEAD" "$file"
         older="$older $file"
         ;;
       commit\ *)
@@ -171,14 +212,24 @@ for tag in "${TAGS[@]}"; do
           echo "$tag: $file is not in $ref. Fetch the full history (git fetch --unshallow), or fix scripts/lesson-files.json." >&2
           exit 1
         fi
+        keep_mode "$ref" "$file"
         older="$older $file"
         ;;
     esac
   done <<<"$plan"
+  # Shared regions come from the newest version any tag holds (the last tag's copy), not from main:
+  # a later lesson may rename or rewrite a region (lesson 23 turned router-prompt into intake-prompt)
+  # for code no tag has.
   for file in $older; do
-    if [[ -f "$STAGE/source/$file" ]]; then
-      sync_regions "$STAGE/source/$file" "$STAGE/tree/$file"
-    fi
+    region_source="$(printf '%s\n' "$LAST_PLAN" | awk -F'\t' -v f="$file" '$1 == f { print $2 }')"
+    case "$region_source" in
+      main) [[ -f "$STAGE/source/$file" ]] && sync_regions "$STAGE/source/$file" "$STAGE/tree/$file" ;;
+      commit\ *)
+        mkdir -p "$STAGE/regions/$(dirname "$file")"
+        git show "${region_source#commit }:$file" >"$STAGE/regions/$file"
+        sync_regions "$STAGE/regions/$file" "$STAGE/tree/$file"
+        ;;
+    esac
   done
   # package.json, the dataset lock and the coverage table list only what the tag holds.
   npx tsx "$STAGE/source/scripts/lesson-tags.ts" derive "$STAGE/tree"
@@ -196,10 +247,16 @@ for tag in "${TAGS[@]}"; do
   fi
 
   git add -A
+  # A tag never holds installed packages: without its .gitignore, add -A would stage them, and the
+  # exit checkout would then delete them from the working copy.
+  if [[ -n "$(git diff --cached --name-only -- node_modules | head -1)" ]]; then
+    echo "$tag: node_modules is staged; the tag's tree has no working .gitignore." >&2
+    exit 1
+  fi
   # --verify checks every tag, moved or not: a tag already in sync is still what a learner checks out.
   if [[ "$VERIFY" -eq 1 ]]; then
     echo "    npm run check"
-    npm run -s check
+    check_with_tag_packages
   fi
   if git diff --cached --quiet; then
     echo "    already in sync with $SOURCE_REF"

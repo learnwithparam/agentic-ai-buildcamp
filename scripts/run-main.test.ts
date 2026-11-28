@@ -3,7 +3,7 @@
 // 2. Behavioral: a tiny script that throws, started through the helper, exits non-zero.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -59,4 +59,37 @@ test("a real script that throws through runMain exits non-zero", () => {
   const result = spawnSync(process.execPath, ["--import", "tsx", script], { encoding: "utf8", cwd: path.join(here, "..") });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Tiny: did not finish/);
+});
+
+test("every script that calls models through the eval key runs on a budget", () => {
+  const unbudgeted = readdirSync(here)
+    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+    .filter((file) => {
+      const source = readFileSync(path.join(here, file), "utf8");
+      return source.includes('useService("eval-runner")') && /runMain\(main/.test(source) && !/runMain\(main, \{[^}]*budget: SCRIPT_BUDGETS\./.test(source);
+    });
+  assert.deepEqual(unbudgeted, []);
+});
+
+test("mapLimit checks the run's budget before each case and stops at the cap", async () => {
+  const { mapLimit } = await import("./run-main");
+  const { budgetedRun, OverBudget } = await import("../src/server/ops/spend");
+  const { recordCall } = await import("../src/server/ops/meter");
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
+  const dir = mkdtempSync(path.join(os.tmpdir(), "maplimit-"));
+  const ledger = path.join(dir, "spend.jsonl");
+  let ran = 0;
+  try {
+    const run = budgetedRun({ script: "maplimit", budget: { calls: 3, costUsd: 1 }, ledger }, () =>
+      mapLimit([1, 2, 3, 4, 5, 6], 1, async () => {
+        await send();
+        ran += 1;
+      })
+    );
+    await assert.rejects(run, OverBudget);
+    assert.equal(ran, 3, "the fourth case would start at the 3-call cap");
+  } finally {
+    unlinkSync(ledger);
+    rmdirSync(dir);
+  }
 });

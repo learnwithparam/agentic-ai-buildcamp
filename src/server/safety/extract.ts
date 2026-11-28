@@ -1,7 +1,8 @@
-import type OpenAI from "openai";
 import { z } from "zod";
 import { SPECIAL_SITUATIONS, type SpecialSituation } from "./detect";
 import { dictionary, type Coded } from "./meddra";
+import { structured } from "../gateway";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // The four minimum criteria for a valid case (ICH E2D(R1) section 2.2): an identifiable reporter,
 // an identifiable patient, a suspect product and an adverse event. A case missing any one is
@@ -19,14 +20,15 @@ export const EXTRACT_PROMPT = `You read one message sent to a pharmaceutical com
 
 - reporter_role: who is writing (doctor, pharmacist, nurse, caller who is a doctor), or null if the message does not say. A person who writes about their patient as "my patient" is a doctor.
 - reporter_withheld: true only when the message says the sender will not say who they are, or passes on a report from someone it cannot name. Otherwise false: the desk has the sender's login, email address or call record.
-- patient: what identifies the patient: age (as written), sex (male, female), initials or a label such as "Mr Hall" or "Mrs Koh". Leave a field null when absent. A patient described only as "a patient" or "a patient of mine" with none of these has no identifiers.
+- patient: what identifies the patient: age (as written), sex (male, female), initials, or a title with a surname. Leave a field null when absent. A patient described only by a role, with none of these, has no identifiers.
 - product: the medicine's name as the message gives it, or null when the message does not name it ("my tablets", "the drug").
-- product_mention: named when the message names the medicine; unnamed when it speaks of a medicine the patient takes or took without naming it ("it", "the drug", "his tablet", "since she started", a dose to titrate); unknown when it says the name is not known; none when no medicine a patient takes comes up.
+- product_mention: named when the message names the medicine; unnamed when it speaks of a medicine the patient takes or took without naming it (a pronoun, a description of the medicine, a dose to titrate); unknown when it says the name is not known, even when it also describes the medicine; none when no medicine a patient takes comes up.
 - events: only what happened to the patient. A symptom, sign, test result, hospital stay or death. For each, reported_term is the words from the message and term is the closest term from the allowed list, or null if none fits. A lack of effect is an event: use the term for it. A hospital stay is not an event: it goes in seriousness. Code as MedDRA's term selection guide does: when the message gives a diagnosis, code the diagnosis and not the signs and tests it explains (acute kidney injury, not also a raised creatinine); never code the reason the medicine is taken, a problem from before it was started, or a baseline test result; code what the doctor reports, not a consequence the message only implies. An overdose, a medication error that was caught, or a pregnancy exposure with nothing yet wrong is not an event either: it goes in special_situation and situation_term.
 - special_situation: pregnancy_exposure, overdose, medication_error, lack_of_efficacy or off_label_use, or null.
-- situation_term: when there is a special situation other than lack of effect, the closest term from the allowed list for it ("Exposure during pregnancy", "Intentional overdose", "Wrong dose", "Exposure to contraindicated drug"), or null. Set it even when an event also happened: a medicine given with one it must not be given with, or a dose higher than the label allows for this patient, is a special situation on top of the reaction. Decide those two against the label sections given after the message: a dose above the label's limit for this patient's kidney function, liver function or other medicines is "Wrong dose", and a medicine the label says must not be given with it, or a start inside the label's washout, is "Exposure to contraindicated drug".
+- situation_term: when there is a special situation other than lack of effect, the closest term from the allowed list for it, or null. Set it even when an event also happened: a medicine given with one it must not be given with, or a dose higher than the label allows for this patient, is a special situation on top of the reaction. Decide those two against the label sections given after the message: a dose above the label's limit for this patient's kidney function, liver function or other medicines is a dose error, and a medicine the label says must not be given with it, or a start inside the label's washout, is exposure to a contraindicated medicine. Give each the closest allowed term.
 - seriousness: every criterion that applies to the events: death, life_threatening, hospitalization, disability, congenital_anomaly, other_medically_important. Empty when none.`;
 // checkpoint-sync:end safety-extract-prompt
+export const EXTRACT = definePrompt("hcp-safety-extract", EXTRACT_PROMPT);
 
 const Extracted = z.object({
   reporter_role: z.string().nullable(),
@@ -97,54 +99,51 @@ export function buildCase(extracted: Extracted): SafetyCase {
 }
 
 // limits: the label sections the message is checked against (reference.ts), or none.
-export async function extractCase(openai: OpenAI, model: string, message: string, limits = ""): Promise<SafetyCase> {
+export async function extractCase(message: string, limits = ""): Promise<SafetyCase> {
   const nullable = { type: ["string", "null"] } as const;
-  const completion = await openai.chat.completions.create({
-    model,
-    temperature: 0,
-    messages: [
-      { role: "system", content: EXTRACT_PROMPT },
-      { role: "user", content: limits ? `Message:\n${message}\n\nThe company's label in force, to check doses and contraindications against:\n${limits}` : `Message:\n${message}` }
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "safety_case",
-        strict: true,
-        schema: {
-          type: "object",
-          properties: {
-            reporter_role: nullable,
-            reporter_withheld: { type: "boolean" },
-            patient: {
-              type: "object",
-              properties: { age: nullable, sex: nullable, initials_or_label: nullable },
-              required: ["age", "sex", "initials_or_label"],
-              additionalProperties: false
-            },
-            product: nullable,
-            product_mention: { type: "string", enum: ["named", "unnamed", "unknown", "none"] },
-            events: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  reported_term: { type: "string" },
-                  term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] }
-                },
-                required: ["reported_term", "term"],
-                additionalProperties: false
-              }
-            },
-            special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
-            situation_term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] },
-            seriousness: { type: "array", items: { type: "string", enum: [...SERIOUSNESS] } }
+  const prompt = await readPrompt(EXTRACT);
+  const value = await structured({
+    stage: "extract",
+    name: "safety-extract",
+    prompt: prompt.langfusePrompt,
+    system: prompt.text,
+    messages: [{ role: "user", content: limits ? `Message:\n${message}\n\nThe company's label in force, to check doses and contraindications against:\n${limits}` : `Message:\n${message}` }],
+    schemaName: "safety_case",
+    schema: {
+      json: {
+        type: "object",
+        properties: {
+          reporter_role: nullable,
+          reporter_withheld: { type: "boolean" },
+          patient: {
+            type: "object",
+            properties: { age: nullable, sex: nullable, initials_or_label: nullable },
+            required: ["age", "sex", "initials_or_label"],
+            additionalProperties: false
           },
-          required: ["reporter_role", "reporter_withheld", "patient", "product", "product_mention", "events", "special_situation", "situation_term", "seriousness"],
-          additionalProperties: false
-        }
-      }
+          product: nullable,
+          product_mention: { type: "string", enum: ["named", "unnamed", "unknown", "none"] },
+          events: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                reported_term: { type: "string" },
+                term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] }
+              },
+              required: ["reported_term", "term"],
+              additionalProperties: false
+            }
+          },
+          special_situation: { type: ["string", "null"], enum: [...SPECIAL_SITUATIONS, null] },
+          situation_term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] },
+          seriousness: { type: "array", items: { type: "string", enum: [...SERIOUSNESS] } }
+        },
+        required: ["reporter_role", "reporter_withheld", "patient", "product", "product_mention", "events", "special_situation", "situation_term", "seriousness"],
+        additionalProperties: false
+      },
+      parse: (reply: unknown) => Extracted.parse(reply)
     }
   });
-  return buildCase(Extracted.parse(JSON.parse(completion.choices[0]?.message.content ?? "{}")));
+  return buildCase(value);
 }

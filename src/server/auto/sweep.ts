@@ -1,16 +1,15 @@
-import { observeOpenAI } from "@langfuse/openai";
 import { getActiveTraceId, observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
 import type { OpenFgaClient } from "@openfga/sdk";
-import type OpenAI from "openai";
 import { z } from "zod";
 import { PROFILES, recordOf, type HcpProfile } from "../content/records";
 import { env } from "../env";
 import { redraftAnswer, staleAnswers, type EventDesk } from "../events/handlers";
-import { modelClient } from "../gateway";
+import { models, type Models, type ToolSpec } from "../gateway";
 import { fga, visibleHcps } from "../permissions";
 import { scrubPhi } from "../phi";
 import { sweepWorker, TENANTS } from "../users";
 import { startOfDay, type AgentControls, type SpendReader } from "./limits";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 17. The nightly sweep: an agent that works with nobody watching. Autonomy here is three
 // limits, each enforced by code, never by asking the model to behave:
@@ -33,7 +32,7 @@ export type SweepDeps = {
   desk: EventDesk;
   controls: AgentControls;
   spend: SpendReader;
-  model?: () => OpenAI;
+  model?: () => Models;
   client?: () => OpenFgaClient;
   now?: () => Date;
 };
@@ -47,6 +46,7 @@ Each line is one doctor in the company's CRM: specialty, country, whether they a
 Choose by what the instruction names: a specialty, a country, a doctor's CRM id, a sample request or a campaign. Choose only from the list.
 Do not leave a doctor out because a rule might stop the step: the planner checks every rule and holds what must not be sent.
 If the instruction is about no doctor on the list, choose none.`;
+export const PICK = definePrompt("hcp-sweep-pick", PICK_PROMPT);
 
 // What the picker reads of one doctor: facts from the CRM files, never a judgement.
 export function doctorLine(profile: HcpProfile) {
@@ -58,42 +58,34 @@ export function doctorLine(profile: HcpProfile) {
 
 // The one model call the sweep makes itself: which of the company's doctors an instruction covers.
 // The ids it may return are the doctors OpenFGA lets the company see, so it cannot reach past them.
-async function pickDoctors(openai: OpenAI, instruction: string, doctors: HcpProfile[]): Promise<{ ids: string[]; reason: string }> {
-  const completion = await openai.chat.completions.create({
-    model: env.openaiModel,
-    temperature: 0,
-    messages: [
-      { role: "system", content: PICK_PROMPT },
-      { role: "user", content: `Instruction: ${instruction}\n\nDoctors:\n${doctors.map(doctorLine).join("\n")}` }
-    ],
-    tools: [
-      {
-        type: "function",
-        function: {
-          name: "pick_doctors",
-          description: "The doctors the instruction is about.",
-          parameters: {
-            type: "object",
-            properties: {
-              hcp_ids: { type: "array", items: { type: "string", enum: doctors.map((doctor) => doctor.hcpId) } },
-              reason: { type: "string", description: "One sentence: why these doctors." }
-            },
-            required: ["hcp_ids", "reason"],
-            additionalProperties: false
-          }
-        }
-      }
-    ],
-    tool_choice: { type: "function", function: { name: "pick_doctors" } }
+async function pickDoctors(model: Models, instruction: string, doctors: HcpProfile[]): Promise<{ ids: string[]; reason: string }> {
+  const prompt = await readPrompt(PICK);
+  const args = await model.structured({
+    stage: "sweep",
+    name: "pick-doctors",
+    prompt: prompt.langfusePrompt,
+    system: prompt.text,
+    messages: [{ role: "user", content: `Instruction: ${instruction}\n\nDoctors:\n${doctors.map(doctorLine).join("\n")}` }],
+    schemaName: "pick_doctors",
+    schemaDescription: "The doctors the instruction is about.",
+    schema: {
+      json: {
+        type: "object",
+        properties: {
+          hcp_ids: { type: "array", items: { type: "string", enum: doctors.map((doctor) => doctor.hcpId) } },
+          reason: { type: "string", description: "One sentence: why these doctors." }
+        },
+        required: ["hcp_ids", "reason"],
+        additionalProperties: false
+      },
+      parse: (reply: unknown) => PickArgs.parse(reply)
+    }
   });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === "pick_doctors");
-  if (!call || call.type !== "function") throw new Error("The sweep did not pick any doctors.");
-  const args = PickArgs.parse(JSON.parse(call.function.arguments));
   const known = new Set(doctors.map((doctor) => doctor.hcpId));
   return { ids: [...new Set(args.hcp_ids)].filter((id) => known.has(id)), reason: args.reason };
 }
 
-export function createSweep({ desk, controls, spend, model = modelClient, client = fga, now = () => new Date() }: SweepDeps) {
+export function createSweep({ desk, controls, spend, model = models, client = fga, now = () => new Date() }: SweepDeps) {
   return observe(
     async (input: SweepInput): Promise<SweepResult> => {
       // A person types the instruction, so identifiers leave it before the model, the trace or the
@@ -147,8 +139,7 @@ export function createSweep({ desk, controls, spend, model = modelClient, client
               run: async () => {
                 const visible = await visibleHcps(sweepWorker(tenantId, "US"), client());
                 const doctors = PROFILES.filter((profile) => profile.tenantId === tenantId && visible.has(profile.hcpId));
-                const openai = observeOpenAI(model(), { generationName: "pick-doctors" });
-                const picked = doctors.length ? await pickDoctors(openai, instruction, doctors) : { ids: [], reason: "Your company's CRM has no doctors." };
+                const picked = doctors.length ? await pickDoctors(model(), instruction, doctors) : { ids: [], reason: "Your company's CRM has no doctors." };
                 lines.push(`INSTRUCTION: "${instruction}" covers ${picked.ids.length ? picked.ids.join(", ") : "no doctor"}. ${picked.reason}`);
                 // Each doctor is one more step, so the limits are read again before each plan.
                 for (const hcpId of picked.ids) {

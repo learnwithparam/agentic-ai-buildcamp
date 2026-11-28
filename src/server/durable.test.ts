@@ -5,7 +5,7 @@ import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import { aiText, type AiMessage } from "../shared/messages";
 import { createPool } from "./db";
 import { env } from "./env";
-import { buildGraph, fixedReply, readThread, reviewStep, runGraph, submitDraftStep } from "./graph";
+import { buildGraph, fixedReply, readThread, reviewStep, runGraph, submitDraftStep, finalizeStep, withholdStep } from "./graph";
 import { scriptUser } from "./users";
 
 // Lesson 13. A restart is a new process with a new graph object. The only thing the two share is
@@ -22,18 +22,20 @@ after(async () => {
   await pool.end();
 });
 
-const draft: AiMessage = { id: "draft", type: "ai", content: [{ type: "text", text: "Give 5mg once daily." }], tool_calls: [] };
-
 // A fresh graph each call, the way a restarted server builds one.
 function serverGraph(checkpointer: BaseCheckpointSaver) {
   return buildGraph(
     {
       router: () => ({ route: { tier: "review", reason: "test", asksForAdvice: false } }),
-      agent: () => ({ messages: [draft] }),
+      research: () => ({ researched: true }),
+      writer: () => ({ answer: { outcome: "answered" as const, sentences: [{ text: "Give 5mg once daily.", kind: "fact" as const, evidence: [] }] }, tries: 1 }),
       tools: () => ({}),
-      cite: () => ({}),
+      verify: () => ({ next: "review" as const }),
+      finalize: finalizeStep,
+      withhold: withholdStep,
       submit: (state, config) => submitDraftStep(state, config),
       review: reviewStep,
+      report: () => ({}),
       safety: (state) => fixedReply(state, ""),
       stop: (state) => fixedReply(state, "")
     },

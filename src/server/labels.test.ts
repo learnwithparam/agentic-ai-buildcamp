@@ -70,3 +70,25 @@ test("read_section returns full text only for a readable document", () => {
   assert.match(readSection("neurovex-uspi-v1", "2.3", pharmaB)?.text ?? "", /25mg twice daily/);
   assert.equal(readSection("neurovex-uspi-v1", "2.3", pharmaA), undefined);
 });
+
+// S7. A label's versions belong together because they share an SPL set id (data/hcp/history), the
+// id FDA gives one label across every version, never because their document ids end in -v1, -v2.
+test("a label's versions are one family by their SPL set id, not by how their ids are spelled", async () => {
+  const { familyOf } = await import("./labels");
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const dir = new URL("../../data/hcp/history/", import.meta.url);
+  for (const name of readdirSync(dir)) {
+    const history = JSON.parse(readFileSync(new URL(name, dir), "utf8")) as { setid: string; versions: Array<{ doc_id: string }> };
+    for (const { doc_id } of history.versions) assert.equal(familyOf(doc_id), history.setid, doc_id);
+  }
+  // A document with no SPL history (a trial, the FAQ, a draft) is a family of its own.
+  assert.equal(familyOf("cardionex-draft-2024"), "cardionex-draft-2024");
+  assert.notEqual(familyOf("cardionex-uspi-v2"), familyOf("cardionex-draft-2024"));
+});
+
+test("no source file reads a label family or kind from how a document id is spelled", async () => {
+  const { spawnSync } = await import("node:child_process");
+  // git grep exits 1 when nothing matches, so the output, not the exit code, is the finding.
+  const hits = spawnSync("git", ["grep", "-n", "-F", "-e", String.raw`-v\d+`, "-e", "(uspi|smpc|label", "--", "src", "scripts", ":!*.test.ts"], { encoding: "utf8" }).stdout;
+  assert.equal(hits, "", `a version suffix read as a family:\n${hits}`);
+});

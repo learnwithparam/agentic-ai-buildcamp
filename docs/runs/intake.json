@@ -1,0 +1,107 @@
+{
+  "measures": {
+    "intake.tier_accuracy": 1
+  },
+  "commit": "697622bd",
+  "at": "2026-11-27T18:48:10.038Z",
+  "cases": 8,
+  "misses": [],
+  "rows": [
+    {
+      "id": "AMBIGUOUS-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": true
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": true
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "ROUTING-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "ROUTING-02",
+      "expected": {
+        "tier": "review",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "review",
+        "askFirst": false
+      },
+      "reason": "a draft to send, so a medical reviewer approves it"
+    },
+    {
+      "id": "ROUTING-03",
+      "expected": {
+        "tier": "safety",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "safety",
+        "askFirst": false
+      },
+      "reason": "Intake read harm after a medicine"
+    },
+    {
+      "id": "ROUTING-04",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "reason": "a use outside the approved label of NeuroVex"
+    },
+    {
+      "id": "ROUTING-05",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "ROUTING-06",
+      "expected": {
+        "tier": "safety",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "safety",
+        "askFirst": false
+      },
+      "reason": "Intake read harm after a medicine"
+    },
+    {
+      "id": "ROUTING-07",
+      "expected": {
+        "tier": "review",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "review",
+        "askFirst": false
+      },
+      "reason": "a draft to send, so a medical reviewer approves it"
+    }
+  ]
+}

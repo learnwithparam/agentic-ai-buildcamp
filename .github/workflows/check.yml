@@ -18,6 +18,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        # The tag tests read each lesson-end commit (scripts/lesson-files.json), so the clone needs history.
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:

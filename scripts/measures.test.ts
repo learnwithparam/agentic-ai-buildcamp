@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkMeasures, meets } from "./measures";
+import { floor, K } from "./eval-passk";
+import { checkMeasures, meets, parseRows } from "./measures";
 
 const HEAD = "| Part | Measure | Bar | Target | Measured | Run |\n| --- | --- | --- | --- | --- | --- |\n";
 
@@ -42,4 +43,26 @@ test("a value must match its run file and meet its target", () => {
 test("a value with no run file fails", () => {
   const text = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.97 | |\n`;
   assert.match(checkMeasures({ text })[0], /no run file link/);
+});
+
+test("the eval floor equals the targets in docs/measures.md, so lowering one without the other fails", () => {
+  const rows = parseRows(readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "../docs/measures.md"), "utf8"));
+  const target = (measure: string) => rows.find((row) => row.measure === measure)!.target;
+  assert.equal(target("evals.pass_rate"), `>= ${floor()["evals.pass_rate"]}`);
+  assert.equal(target("evals.pass_hat_5"), `>= ${floor()["evals.pass_hat_5"]}`);
+  assert.equal(K, 5);
+  assert.deepEqual(checkMeasures().filter((problem) => /evals/.test(problem)), []);
+});
+
+// ADR 0002: a model-measured score below its bar is a red cell the page shows and a lesson explains,
+// never a reason to patch the score up. It must be marked, so it cannot hide; a mark on a row that now
+// meets its target is stale; and a release fails while any row is red.
+test("a row below its target passes a PR only when marked red, and no release passes with one", () => {
+  const root = rootWith({ "recall@5": 0.91 });
+  const red = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.91 red | [run](runs/search.json) |\n`;
+  assert.deepEqual(checkMeasures({ text: red, root }), []);
+  assert.match(checkMeasures({ text: red, root, release: true }).join("\n"), /red: 0.91 misses the target/);
+  const stale = rootWith({ "recall@5": 0.97 });
+  const marked = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.97 red | [run](runs/search.json) |\n`;
+  assert.match(checkMeasures({ text: marked, root: stale }).join("\n"), /marked red but meets/);
 });

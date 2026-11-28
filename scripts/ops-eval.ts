@@ -10,6 +10,7 @@
 // --fake runs no turn. It feeds fixed turn records to the same summary, so the arithmetic and the
 // file shape can be tested offline (scripts/ops-eval.test.ts). Its numbers prove nothing about the
 // desk, so it writes docs/runs/ops.fake.json unless --out says otherwise, never docs/runs/ops.json.
+import { checkBudget, SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { runMain } from "./run-main";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
@@ -19,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { measureTurn, type StageTiming, type TurnMetrics } from "../src/server/ops/meter";
 import { percentile, summarize } from "../src/server/ops/metrics";
 import { OPEN_QUESTIONS, type OpenQuestion } from "./open-questions";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -98,7 +100,7 @@ async function realTurns(questions: OpenQuestion[]): Promise<TurnMetrics[]> {
     import("../src/server/users")
   ]);
   if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
-  useService("eval-runner");
+  await evalRunner();
   const pool = createPool(env.databaseUrl);
   try {
     await migrate(pool);
@@ -107,6 +109,7 @@ async function realTurns(questions: OpenQuestion[]): Promise<TurnMetrics[]> {
     for (const [index, question] of questions.entries()) {
       const doctor = users.SEED_USERS.find((seed) => seed.email === question.email);
       if (!doctor) throw new Error(`${question.email} is not a seeded doctor.`);
+      await checkBudget();
       let metrics: TurnMetrics | undefined;
       const messages = [{ id: `ops-${index}`, type: "human" as const, content: question.ask }];
       await measureTurn(
@@ -142,4 +145,4 @@ async function main() {
   for (const [stage, s] of Object.entries(run.stage_summary)) console.log(`${stage.padEnd(22)} ${String(s.count).padStart(3)} ${s.median_seconds.toFixed(1).padStart(7)} ${s.p95_seconds.toFixed(1).padStart(6)} ${s.total_seconds.toFixed(1).padStart(7)}`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Operations measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Operations measure", budget: SCRIPT_BUDGETS.ops });

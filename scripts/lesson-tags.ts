@@ -7,16 +7,28 @@
 //
 // Nothing here reads git or the network. The sync script (scripts/sync-checkpoints.sh) calls the
 // "plan" command below; the tests in scripts/sync-checkpoints.test.ts call the functions.
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export type Entry = number | number[] | "main";
-export type Manifest = { lessonEnd: Record<string, string>; files: Record<string, Entry> };
+// removed: a file a lesson deletes from main, with the lessons that add and change it, then the
+// lesson that deletes it. Tags up to that lesson hold it, read from the commit before the deletion.
+export type Manifest = { lessonEnd: Record<string, string>; files: Record<string, Entry>; removed?: Record<string, number[]> };
 
 export const LESSONS = Array.from({ length: 24 }, (_, lesson) => lesson);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const MANIFEST_FILE = path.join(HERE, "lesson-files.json");
+
+// The command this file was run with, or null when it is imported. Real paths on both sides: the sync
+// runs this file from $TMPDIR, which on macOS is a symlink (/var -> /private/var), and a plain
+// comparison there never matched, so "plan" printed nothing and the sync emptied the tag.
+export function commandOf(argv: string[], self: string): string | null {
+  if (!argv[1] || realpathSync(argv[1]) !== realpathSync(self)) return null;
+  if (argv[2] !== "plan" && argv[2] !== "derive") throw new Error(`lesson-tags: unknown command "${argv[2]}", expected plan or derive`);
+  return argv[2];
+}
+const RUN_AS = commandOf(process.argv, fileURLToPath(import.meta.url));
 
 export function loadManifest(file = MANIFEST_FILE): Manifest {
   return JSON.parse(readFileSync(file, "utf8")) as Manifest;
@@ -41,9 +53,22 @@ export function versionOn(entry: Entry, tag: number): number | null {
   return Math.max(...seen);
 }
 
+// A tracked file's entry, or a removed file's. Every function below reads entries through this.
+export function entryOf(manifest: Manifest, file: string): Entry {
+  const entry = manifest.files[file] ?? manifest.removed?.[file];
+  if (entry === undefined) throw new Error(`${file} is not in the manifest`);
+  return entry;
+}
+
+function onTag(manifest: Manifest, file: string, tag: number): boolean {
+  const removed = manifest.removed?.[file];
+  if (removed) return holds(removed, tag) && tag <= removed[removed.length - 1]!;
+  return holds(manifest.files[file], tag);
+}
+
 export function tagFiles(manifest: Manifest, tag: number): string[] {
-  return Object.keys(manifest.files)
-    .filter((file) => holds(manifest.files[file], tag))
+  return [...Object.keys(manifest.files), ...Object.keys(manifest.removed ?? {})]
+    .filter((file) => onTag(manifest, file, tag))
     .sort();
 }
 
@@ -53,14 +78,21 @@ export type Source = { kind: "main" } | { kind: "commit"; ref: string } | { kind
 // the file as main stood when the lesson before the next change ended. Before lesson 8 no commit
 // holds a version of its own (the untraced app was cut by hand), so the tag keeps the copy it has.
 export function sourceOf(manifest: Manifest, file: string, tag: number): Source {
-  const entry = manifest.files[file];
-  const version = versionOn(entry, tag);
+  const entry = entryOf(manifest, file);
+  const version = onTag(manifest, file, tag) ? versionOn(entry, tag) : null;
   if (version === null) throw new Error(`${file} is not on tag ${tag}`);
   const versions = versionsOf(entry);
   const next = versions[versions.indexOf(version) + 1];
   if (next === undefined) return { kind: "main" };
   const ref = manifest.lessonEnd[String(next - 1)];
   return ref ? { kind: "commit", ref } : { kind: "tag" };
+}
+
+// Where a lesson's page reads a file: as the lesson's end, tag lesson + 1, holds it. A later lesson
+// may change the file on main, and the page still teaches the version its own lesson wrote.
+export function lessonEndSource(manifest: Manifest, file: string, lesson: number): Source | null {
+  if (!(file in manifest.files) && !(file in (manifest.removed ?? {}))) return null;
+  return onTag(manifest, file, lesson + 1) ? sourceOf(manifest, file, lesson + 1) : null;
 }
 
 // ---- package.json: only the scripts whose files exist on the tag ------------------------------
@@ -146,10 +178,10 @@ export function youAdd(page: string): string[] {
   return paths;
 }
 
-// The files on main a path names: the file itself, or, for a folder, the files under it that this
-// lesson adds or changes (a later lesson may add more to the same folder).
+// The files a path names: the file itself (on main, or removed from main by a later lesson), or, for
+// a folder, the files under it that this lesson adds or changes (a later lesson may add more to it).
 export function expand(manifest: Manifest, name: string, lesson: number): string[] {
-  if (name in manifest.files) return [name];
+  if (name in manifest.files || name in (manifest.removed ?? {})) return [name];
   const folder = name.endsWith("/") ? name : `${name}/`;
   return Object.keys(manifest.files).filter((file) => file.startsWith(folder) && versionsOf(manifest.files[file]).includes(lesson));
 }
@@ -157,7 +189,7 @@ export function expand(manifest: Manifest, name: string, lesson: number): string
 // ---- the command the sync script calls -----------------------------------------------------------
 
 // plan <tag> [manifest]: one line per file the tag holds, "path<TAB>main|tag|commit <ref>".
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "plan") {
+if (RUN_AS === "plan") {
   const tag = Number(process.argv[3]);
   const manifest = loadManifest(process.argv[4] ?? MANIFEST_FILE);
   for (const file of tagFiles(manifest, tag)) {
@@ -188,6 +220,6 @@ export function derive(dir: string) {
   edit("docs/coverage.md", (text) => tagCoverage(text, caseIds));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === "derive") {
+if (RUN_AS === "derive") {
   derive(process.argv[3]);
 }

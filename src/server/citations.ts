@@ -1,4 +1,5 @@
 import type { ChatMessage } from "../shared/messages";
+import type { VerdictReason } from "./agents";
 import { LABEL_SECTIONS, statusOn } from "./labels";
 
 // Lesson 21. The answer is checked against the sections search_labels returned, in code, before it
@@ -14,20 +15,15 @@ export type CitationProblem =
   | { kind: "not_in_force"; citation: string; status: string }
   | { kind: "uncited"; quantity: string; sentence: string }
   | { kind: "unsupported"; quantity: string; citations: string[]; sentence: string }
-  // A claim (src/server/citations.claims.ts) whose quote failed a check or the support judge.
-  | { kind: "claim"; reason: ClaimReason; citation: string; claim: string };
+  // A sentence of the Writer's answer the Verifier refused (src/server/verifier.ts).
+  | { kind: "claim"; reason: ClaimReason; citation: string; claim: string; quote?: string };
 
-export type ClaimReason =
-  | "unknown_section"
-  | "not_retrieved"
-  | "not_in_force"
-  | "wrong_country"
-  | "quote_not_in_section"
-  | "number_not_in_quote"
-  | "quote_does_not_support";
+export type ClaimReason = VerdictReason;
 
 const BRACKET = /\[([^\]]+)\]/g;
-const CITATION = /^\s*([a-z0-9][a-z0-9-]*)\s*,\s*(\d+(?:\.\d+)?)/;
+// A section number has as many levels as the label gives it: 4.5.1 is not 4.5 (COUNTRY-03, 27 Nov
+// 2026, refused a right citation to the DE SmPC's 4.5.1 as never retrieved).
+const CITATION = /^\s*([a-z0-9][a-z0-9-]*)\s*,\s*(\d+(?:\.\d+)*)/;
 
 // "[cardionex-uspi-v2, 2.2]" and "[cardionex-uspi-v2, 0.0; cardionex-de-smpc, 4.3]" both count.
 export function parseCitations(text: string): string[] {
@@ -121,7 +117,7 @@ export function describeProblem(problem: CitationProblem): string {
     case "unsupported":
       return `"${problem.quantity}" is not in ${problem.citations.map((citation) => `[${citation}]`).join(" ")}: "${problem.sentence}". Cite the section that states it, or leave the number out.`;
     case "claim":
-      return `The claim "${problem.claim}" cites [${problem.citation}] but ${CLAIM_REASONS[problem.reason].model}. Quote the section word for word, or leave the claim out.`;
+      return `The sentence "${problem.claim}" rests on [${problem.citation}] but ${CLAIM_REASONS[problem.reason].model}.`;
   }
 }
 
@@ -129,11 +125,13 @@ export function describeProblem(problem: CitationProblem): string {
 export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }> = {
   unknown_section: { model: "no such section exists", plain: "names a section that does not exist" },
   not_retrieved: { model: "no search in this conversation returned that section", plain: "cites a section no search in this chat found" },
-  not_in_force: { model: "that document is not in force today", plain: "cites a document that is not in force today" },
+  not_in_force: { model: "that document is not in force today: do not quote it; say when it takes effect or stopped from its version record, and answer from the label in force", plain: "cites a document that is not in force today" },
   wrong_country: { model: "that document is for another country", plain: "cites a document for another country" },
   quote_not_in_section: { model: "the quote is not in that section's text", plain: "gives a quote that is not in the section" },
   number_not_in_quote: { model: "a number in the claim is not in the quote", plain: "gives a number that is not in its quote" },
-  quote_does_not_support: { model: "the quote does not support the claim", plain: "gives a quote that does not support it" }
+  not_in_source: { model: "its evidence sentences do not state it", plain: "says something its evidence does not state" },
+  contradicted: { model: "the evidence says otherwise", plain: "says something the evidence contradicts" },
+  letter_outside_draft: { model: "a letter line belongs only in a draft reply", plain: "writes a letter line in an answer that is not a draft" }
 };
 
 // The sections search_labels returned in this conversation, and every question the doctor asked
@@ -144,9 +142,9 @@ export const CLAIM_REASONS: Record<ClaimReason, { model: string; plain: string }
 // results, the lookups return sections or uses, and read_section returns one section itself.
 export const EVIDENCE_TOOLS = ["search_labels", "read_section", "approval_status", "check_interaction", "trial_results"];
 
-type ToolOutput = RetrievedSection & { results?: RetrievedSection[]; sections?: RetrievedSection[]; uses?: RetrievedSection[] };
+export type ToolOutput = RetrievedSection & { results?: RetrievedSection[]; sections?: RetrievedSection[]; uses?: RetrievedSection[] };
 
-function sectionsIn(output: ToolOutput): RetrievedSection[] {
+export function sectionsIn(output: ToolOutput): RetrievedSection[] {
   const listed = [...(output.results ?? []), ...(output.sections ?? []), ...(output.uses ?? [])];
   return output.doc_id && output.section && output.text ? [...listed, output] : listed;
 }
@@ -168,5 +166,8 @@ export function evidenceOf(messages: ChatMessage[]): { retrieved: RetrievedSecti
 }
 
 // The reply when the rewrite fails the check too. A doctor gets no answer rather than an unchecked one.
+// After the sentences shown in part (src/server/supervisor.ts canShowPart).
+export const PART_LEFT_OUT = "I left out part of my answer because I could not tie it to a label section in force today. Please ask the medical information team about it.";
+
 export const WITHHELD_REPLY =
   "I could not tie every fact in my answer to a label section that is in force today, so I am not sending it. Please ask the medical information team.";

@@ -8,7 +8,7 @@ import type { ChatMessage, ToolMessage } from "./messages";
 
 export type RunHit = { doc_id: string; section: string; score?: number; status: string; country: string };
 export type RunLookup = { tool: string; asked: string; hits: RunHit[]; failed: boolean };
-export type RunCheck = { outcome: "passed" | "rewritten" | "withheld"; problems: string[] };
+export type RunCheck = { outcome: "passed" | "rewritten" | "partial" | "withheld"; problems: string[] };
 export type AnswerRun = { tier: string; reason: string; lookups: RunLookup[]; check: RunCheck | null };
 
 // What a doctor reads for each problem the check found. The model gets the longer feedback in

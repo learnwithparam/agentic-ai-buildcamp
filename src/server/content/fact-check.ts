@@ -1,16 +1,15 @@
 import { contentKey, type ReviewStatus } from "../reviews";
 import { Annotation, END, START, StateGraph, type LangGraphRunnableConfig } from "@langchain/langgraph";
-import { observeOpenAI } from "@langfuse/openai";
 import { getActiveTraceId, observe, propagateAttributes, updateActiveObservation } from "@langfuse/tracing";
-import type OpenAI from "openai";
 import { z } from "zod";
 import { env } from "../env";
-import { modelClient } from "../gateway";
+import { models, type Models, type ToolSpec } from "../gateway";
 import { inboxOf, userOf, type ReviewInbox } from "../graph";
 import type { OpenFgaClient } from "@openfga/sdk";
 import { checkableDocuments, fga } from "../permissions";
 import { TENANTS, type Identity } from "../users";
 import { CLAIMS, CONTENT_DRAFTS, type Claim, type ContentDraft } from "./records";
+import { definePrompt, readPrompt } from "../prompt-store";
 
 // Lesson 14. The fact-checker: every sentence of an email to doctors must be an approved claim for
 // the country it goes to. It reuses the base the desk already has: model calls through the
@@ -66,7 +65,7 @@ export function readRequest(query: string): FactCheckRequest {
   return { text, country: word ? COUNTRY_WORDS[word.toLowerCase()] : undefined };
 }
 
-export function suggestTool(ids: string[], count: number): OpenAI.Chat.Completions.ChatCompletionFunctionTool {
+export function suggestTool(ids: string[], count: number): ToolSpec {
   return {
     type: "function",
     function: {
@@ -101,21 +100,21 @@ Each numbered sentence below is not an approved claim. For each one, name the ap
 makes the same point, so the writer can use the approved wording instead. If no approved claim makes
 the same point, answer none. A claim on the same topic that says something different is none.
 A superlative or comparison ("the best", "safer than") has no approved claim: none.`;
+export const SUGGEST = definePrompt("hcp-claim-suggest", SUGGEST_PROMPT);
 
-async function suggestClaims(openai: OpenAI, flagged: string[], claims: Claim[]): Promise<Array<Claim | undefined>> {
-  const completion = await openai.chat.completions.create({
-    model: env.openaiModel,
-    temperature: 0,
-    messages: [
-      { role: "system", content: `${SUGGEST_PROMPT}\n\nApproved claims:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n")}` },
-      { role: "user", content: flagged.map((sentence, index) => `${index + 1}. ${sentence}`).join("\n") }
-    ],
-    tools: [suggestTool(claims.map((claim) => claim.claimId), flagged.length)],
-    tool_choice: { type: "function", function: { name: "suggest_claims" } }
+async function suggestClaims(model: Models, flagged: string[], claims: Claim[]): Promise<Array<Claim | undefined>> {
+  const prompt = await readPrompt(SUGGEST);
+  const tool = suggestTool(claims.map((claim) => claim.claimId), flagged.length);
+  const { suggestions } = await model.structured({
+    stage: "content",
+    name: "suggest-claims",
+    prompt: prompt.langfusePrompt,
+    system: `${prompt.text}\n\nApproved claims:\n${claims.map((claim) => `${claim.claimId}: ${claim.text}`).join("\n")}`,
+    messages: [{ role: "user", content: flagged.map((sentence, index) => `${index + 1}. ${sentence}`).join("\n") }],
+    schemaName: tool.function.name,
+    schemaDescription: tool.function.description,
+    schema: { json: tool.function.parameters ?? {}, parse: (reply: unknown) => SuggestArgs.parse(reply) }
   });
-  const call = completion.choices[0]?.message.tool_calls?.find((item) => item.type === "function" && item.function.name === "suggest_claims");
-  if (!call || call.type !== "function") throw new Error("The fact-checker did not suggest claims.");
-  const { suggestions } = SuggestArgs.parse(JSON.parse(call.function.arguments));
   return flagged.map((_sentence, index) => claims.find((claim) => claim.claimId === suggestions.find((item) => item.sentence === index + 1)?.claim_id));
 }
 
@@ -168,7 +167,7 @@ export async function approvedClaims(user: Identity, country: string, client: Op
   return CLAIMS.filter((claim) => documents.has(claim.docId) && claim.country === country);
 }
 
-export function createFactChecker({ client = fga, model = modelClient }: { client?: () => OpenFgaClient; model?: () => OpenAI } = {}) {
+export function createFactChecker({ client = fga, model = models }: { client?: () => OpenFgaClient; model?: () => Models } = {}) {
   const graph = new StateGraph(FactState)
     // What to check, for which country, against which claims. The claims are the company's own,
     // in every country, so a US claim in a German email is named as that, not as unknown.
@@ -197,8 +196,7 @@ export function createFactChecker({ client = fga, model = modelClient }: { clien
           const here = state.claims.filter((claim) => claim.country === state.country);
           const flagged = state.checks.filter((check) => check.verdict === "UNAPPROVED_CLAIM");
           if (!flagged.length || !here.length) return {};
-          const openai = observeOpenAI(model(), { generationName: "suggest-claims" });
-          const suggestions = await suggestClaims(openai, flagged.map((check) => check.sentence), here);
+          const suggestions = await suggestClaims(model(), flagged.map((check) => check.sentence), here);
           return { checks: state.checks.map((check) => (check.verdict === "UNAPPROVED_CLAIM" ? { ...check, suggestion: suggestions[flagged.indexOf(check)] } : check)) };
         },
         { name: "suggest", asType: "span", captureInput: false }

@@ -1,5 +1,4 @@
 import type { ReviewStatus } from "./reviews";
-import type OpenAI from "openai";
 import { randomUUID } from "node:crypto";
 import { Annotation, Command, END, START, StateGraph, interrupt } from "@langchain/langgraph";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
@@ -15,18 +14,22 @@ import {
   type ToolMessage
 } from "../shared/messages";
 import { answerRun, type AnswerRun } from "../shared/run";
-import type { ClaimCheck } from "./citations.claims";
-import { checkCitations, describeProblem, evidenceOf, EVIDENCE_TOOLS, WITHHELD_REPLY, type CitationProblem } from "./citations";
-import { env } from "./env";
-import { timed } from "./ops/meter";
-import { streamModelTurn, toOpenAIMessages } from "./stream-model";
+import { PART_LEFT_OUT, WITHHELD_REPLY, type CitationProblem } from "./citations";
+import { timed, TURN_BUDGET, withinBudget, type TurnBudget } from "./ops/meter";
 import type { Identity } from "./users";
 import type { Route } from "./tiers";
-import { TODAY, TOOL_DEFINITIONS } from "./tools";
+import type { Answer, EvidencePack, IntakeFacts, Verdict } from "./agents";
+import type { SpecialSituation } from "./safety/detect";
+import { afterVerdict, MAX_TRIES, shownPart, type AfterVerdict } from "./supervisor";
+import { TODAY } from "./tools";
+import { checkedSentences } from "./verifier";
+import { renderAnswer, type WriterFeedback, type WriterResult } from "./writer";
 
-// The agent graph. The router sorts the question into a risk tier (lesson 13, see buildGraph).
-// The agent node calls the model, the tools node runs what it asked for. Once the labels
-// are found, the agent answers with tools switched off. A draft waits for a medical reviewer.
+// The agent graph (docs/adr/0001-desk-agents.md). The router sorts the question into a risk tier
+// (lesson 13, see buildGraph). Research calls the model for lookups and the tools node runs them,
+// until Research says it is done. The Writer answers from what Research found, the Verifier checks
+// every sentence, and the supervisor's rule (src/server/supervisor.ts) picks who runs next. The
+// doctor sees an answer only once it has passed. A draft waits for a medical reviewer.
 
 function mergeById(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const merged = [...current];
@@ -47,13 +50,28 @@ export const State = Annotation.Root({
   today: Annotation<string>({ reducer: (_current, next) => next, default: () => TODAY }),
   // Step 2B: how each reply was made (src/shared/run.ts), keyed by the reply's message id, so the
   // chat shows it under that answer after a reload too.
-  runs: Annotation<Record<string, AnswerRun>>({ reducer: (current, next) => ({ ...current, ...next }), default: () => ({}) })
+  runs: Annotation<Record<string, AnswerRun>>({ reducer: (current, next) => ({ ...current, ...next }), default: () => ({}) }),
+  // The Intake agent's facts about the latest question, which Research reads (docs/adr/0001-desk-agents.md).
+  facts: Annotation<IntakeFacts | null>({ reducer: (_current, next) => next, default: () => null }),
+  // What Research found for this question, and the facts it could not find.
+  evidence: Annotation<EvidencePack>({ reducer: (_current, next) => next, default: () => [] }),
+  missing: Annotation<string[]>({ reducer: (_current, next) => next, default: () => [] }),
+  // Set by Research when it says it is done, so the supervisor reads a fact, not the last message.
+  researched: Annotation<boolean>({ reducer: (_current, next) => next, default: () => false }),
+  // The sentences the Verifier found no evidence for, which Research looks for on its next run.
+  gaps: Annotation<string[]>({ reducer: (_current, next) => next, default: () => [] }),
+  // The Writer's latest answer, or why it could not be used, and how many times it has written.
+  answer: Annotation<Answer | null>({ reducer: (_current, next) => next, default: () => null }),
+  writeProblem: Annotation<string | null>({ reducer: (_current, next) => next, default: () => null }),
+  tries: Annotation<number>({ reducer: (_current, next) => next, default: () => 0 }),
+  // The Verifier's reading of that answer, who runs next, and every sentence refused this turn.
+  verdict: Annotation<Verdict | null>({ reducer: (_current, next) => next, default: () => null }),
+  next: Annotation<AfterVerdict | null>({ reducer: (_current, next) => next, default: () => null }),
+  refused: Annotation<CitationProblem[]>({ reducer: (_current, next) => next, default: () => [] })
 });
-type GraphState = typeof State.State;
+export type GraphState = typeof State.State;
 type NodeResult = Promise<Partial<GraphState>> | Partial<GraphState>;
 type Node = (state: GraphState, config: LangGraphRunnableConfig) => NodeResult;
-
-const MAX_TOOL_ROUNDS = 5;
 
 function lastHuman(state: GraphState): HumanMessage | undefined {
   return [...state.messages].reverse().find((message): message is HumanMessage => message.type === "human");
@@ -64,99 +82,67 @@ function last<T extends ChatMessage["type"]>(state: GraphState, type: T) {
   return message?.type === type ? (message as Extract<ChatMessage, { type: T }>) : undefined;
 }
 
-export async function agentStep(
-  openai: OpenAI,
-  system: string,
-  state: GraphState,
-  config: LangGraphRunnableConfig
-): Promise<Partial<GraphState>> {
-  const sinceQuestion = state.messages.slice(state.messages.lastIndexOf(lastHuman(state)!));
-  const rounds = sinceQuestion.filter((message) => message.type === "ai").length;
-  // Gather first, then answer with tools off. One round may follow the first evidence round, so
-  // the model can open a section or check a version the search turned up (fix 0).
-  const evidenceRounds = sinceQuestion.filter(
-    (message) => message.type === "ai" && message.tool_calls.some((call) => EVIDENCE_TOOLS.includes(call.name))
-  ).length;
-  const searched = evidenceRounds >= 2;
-  const reply = await timed("answer", () =>
-    streamModelTurn(
-      openai,
-      {
-        model: env.openaiModel,
-        messages: toOpenAIMessages(system, state.messages),
-        tools: TOOL_DEFINITIONS,
-        allowTools: !searched && rounds < MAX_TOOL_ROUNDS
-      },
-      (partial) => config.writer?.(partial)
-    )
-  );
-  return { messages: [reply] };
+// The Writer. It is given the last answer and its verdict when it writes again, so it fixes what
+// was refused rather than guess. write is the model call (src/server/writer.ts writeAnswer).
+export type WriteAnswer = (state: GraphState, feedback?: WriterFeedback) => Promise<WriterResult>;
+
+export async function writerStep(write: WriteAnswer, state: GraphState): Promise<Partial<GraphState>> {
+  const feedback: WriterFeedback | undefined =
+    state.answer && state.verdict ? { previous: state.answer, verdict: state.verdict } : state.writeProblem ? { previous: null, problem: state.writeProblem } : undefined;
+  const result = await timed("writer", () => write(state, feedback));
+  return { answer: result.answer, writeProblem: result.problem, tries: state.tries + 1, verdict: null };
 }
 
-// Lesson 21. The answer is checked against the sections the search returned before it is final.
-// A failing answer gets one rewrite, with the problems spelled out and the tools off; the rewrite
-// streams over the first answer in the chat, under the same message id. If the rewrite fails too,
-// the doctor gets WITHHELD_REPLY instead. Either way the check, not the model, has the last word.
-// rewrite is the model's second answer, kept so a withheld one can be read in the trace.
-export type CitationOutcome = {
-  outcome: "passed" | "rewritten" | "withheld";
-  problems: CitationProblem[];
-  afterRewrite: CitationProblem[];
-  rewrite?: string;
-};
+// Lesson 21. What the check decided, for the trace and the run panel: passed on the first answer,
+// passed after the Writer wrote again, shown in part, or withheld.
+export type CitationOutcome = { outcome: "passed" | "rewritten" | "partial" | "withheld"; problems: CitationProblem[] };
 
-// Fix 5. The rewrite answers from what was found, in this turn or an earlier one, and names any
-// fact the sections lack. It withholds only when no section found is about the question: told to
-// write INSUFFICIENT_CONTEXT whenever the sections "do not answer", a follow-up that needed one
-// more fact lost the whole answer (session 071bcc7a, 25 Nov 2026).
-export function rewriteFeedback(problems: CitationProblem[]): string {
-  return [
-    "The desk's citation check stopped your answer before it reached the doctor:",
-    ...problems.map((problem) => `- ${describeProblem(problem)}`),
-    "Write the whole answer again from the active label sections found so far in this conversation, citing each fact as [doc_id, section].",
-    "Keep every fact those sections support. If the question needs a fact they do not hold, say which fact the label sections found do not cover.",
-    "Write INSUFFICIENT_CONTEXT only when none of the sections found is about the question."
-  ].join("\n");
+export function outcomeOf(state: GraphState): CitationOutcome {
+  const outcome = state.next === "withheld" || state.next === "partial" ? state.next : state.tries > 1 ? "rewritten" : "passed";
+  return { outcome, problems: state.refused };
 }
 
-export async function citeStep(
-  openai: OpenAI,
-  system: string,
-  state: GraphState,
-  config: LangGraphRunnableConfig,
-  onChecked: (result: CitationOutcome) => void = () => {},
-  claimCheck?: ClaimCheck
-): Promise<Partial<GraphState>> {
-  const answer = last(state, "ai");
-  if (!answer) return {};
-  const { retrieved, asked } = evidenceOf(state.messages);
-  // The number check, then each claim's quote and the support judge (citations.claims.ts).
-  const checked = async (text: string) => [...checkCitations(text, retrieved, asked, state.today), ...((await claimCheck?.(text, retrieved, asked, state.today)) ?? [])];
-  const problems = await timed("claim_check", () => checked(aiText(answer)));
-  if (!problems.length) return (onChecked({ outcome: "passed", problems, afterRewrite: [] }), {});
-  const feedback = rewriteFeedback(problems);
-  const rewrite = await timed("citation_retry", () =>
-    streamModelTurn(
-      openai,
-      {
-        model: env.openaiModel,
-        messages: [...toOpenAIMessages(system, state.messages), { role: "user", content: feedback }],
-        tools: TOOL_DEFINITIONS,
-        allowTools: false
-      },
-      (partial) => config.writer?.({ ...partial, id: answer.id })
-    )
-  );
-  const afterRewrite = await timed("claim_check_retry", () => checked(aiText(rewrite)));
-  if (!afterRewrite.length) {
-    onChecked({ outcome: "rewritten", problems, afterRewrite, rewrite: aiText(rewrite) });
-    return { messages: [{ ...rewrite, id: answer.id, tool_calls: [] }] };
-  }
-  onChecked({ outcome: "withheld", problems, afterRewrite, rewrite: aiText(rewrite) });
-  const withheld: AiMessage = { id: answer.id, type: "ai", content: [{ type: "text", text: WITHHELD_REPLY }], tool_calls: [] };
-  config.writer?.(withheld);
-  return { messages: [withheld] };
+// Each refused sentence as a problem the run panel and the trace show.
+export function refusedSentences(answer: Answer, verdict: Verdict): CitationProblem[] {
+  return verdict.flatMap((item) => {
+    const sentence = checkedSentences(answer)[item.sentence];
+    if (item.ok || !sentence) return [];
+    const citation = sentence.evidence.map((ref) => `${ref.doc_id}, ${ref.section}`).join("; ") || "no evidence";
+    return [{ kind: "claim" as const, reason: item.reason ?? "not_in_source", citation, claim: sentence.text }];
+  });
 }
+
+// The Verifier, then the supervisor's rule. check is the Verifier (src/server/verifier.ts verify).
+// An answer the Writer could not give counts as a refused one. Going back to Research clears its
+// done flag and hands it the sentences that had no evidence.
+export type CheckAnswer = (answer: Answer, pack: EvidencePack) => Promise<Verdict>;
+
+export async function verifyStep(check: CheckAnswer, state: GraphState): Promise<Partial<GraphState>> {
+  if (!state.answer) return { next: state.tries >= MAX_TRIES ? "withheld" : "writer" };
+  const verdict = await timed("verifier", () => check(state.answer!, state.evidence));
+  const path = state.route?.tier === "review" ? "review" : "answer";
+  const next = afterVerdict(verdict, state.tries, path, state.answer);
+  const refused = [...state.refused, ...refusedSentences(state.answer, verdict)];
+  if (next !== "research") return { verdict, next, refused };
+  const gaps = verdict
+    .filter((item) => item.reason === "not_in_source")
+    .map((item) => `${checkedSentences(state.answer!)[item.sentence]?.text ?? ""}${item.gap ? ` (not stated: ${item.gap})` : ""}`);
+  return { verdict, next, refused, researched: false, gaps };
+}
+
+// The reply the doctor reads, under one id per question, sent to the chat only now.
+function reply(state: GraphState, config: LangGraphRunnableConfig, text: string): Partial<GraphState> {
+  const message: AiMessage = { id: `reply-${lastHuman(state)?.id ?? randomUUID()}`, type: "ai", content: [{ type: "text", text }], tool_calls: [] };
+  config.writer?.(message);
+  return { messages: [message] };
+}
+
+export function finalizeStep(state: GraphState, config: LangGraphRunnableConfig) {
+  if (!state.answer) return reply(state, config, WITHHELD_REPLY);
+  if (state.next !== "partial" || !state.verdict) return reply(state, config, renderAnswer(state.answer));
+  return reply(state, config, `${renderAnswer(shownPart(state.answer, state.verdict))} ${PART_LEFT_OUT}`);
+}
+export const withholdStep = (state: GraphState, config: LangGraphRunnableConfig) => reply(state, config, WITHHELD_REPLY);
 
 export function userOf(config: LangGraphRunnableConfig): Identity {
   const user = config.configurable?.user as Identity | undefined;
@@ -271,10 +257,39 @@ export function reviewStep(state: GraphState, config: LangGraphRunnableConfig): 
   return { messages: [note] };
 }
 
+// What the doctor gets when a turn reaches its budget before the answer is written. A part
+// answer is never sent: the turn stops and says so (docs/adr/0001-desk-agents.md).
+export const OVER_BUDGET_REPLY =
+  "This question needed more lookups than one answer may use, so I am not sending a part answer. Please ask the medical information team.";
+
 // The safety and stop tiers reply with fixed text and never call the agent.
 export function fixedReply(state: GraphState, text: string): Partial<GraphState> {
   const question = lastHuman(state);
   return { messages: [{ id: `reply-${question?.id ?? randomUUID()}`, type: "ai", content: [{ type: "text", text }], tool_calls: [] }] };
+}
+
+// Issue #122. A special situation with no harm (a pregnancy exposure, an overdose with the patient
+// well) is answered and reported. After the citation check, whatever it decided, the answer gets
+// one sentence saying a report was opened, and the safety inbox gets the case. The case is opened
+// even when the answer was withheld: the report never depends on the answer.
+const SITUATION_WORDS: Record<SpecialSituation, string> = {
+  pregnancy_exposure: "exposure in pregnancy",
+  overdose: "overdose",
+  medication_error: "medication error",
+  lack_of_efficacy: "lack of effect",
+  off_label_use: "use outside the label"
+};
+
+export const reportNotice = (situation: SpecialSituation) =>
+  `I have also passed this to the safety team as a report of ${SITUATION_WORDS[situation]}: the company records every one, even when the patient is well. They may contact you for follow-up.`;
+
+export async function reportStep(state: GraphState, config: LangGraphRunnableConfig, caseDraft: string, traceId?: string): Promise<Partial<GraphState>> {
+  const situation = state.route?.report;
+  const answer = last(state, "ai");
+  if (!situation || !answer) return {};
+  const notice = reportNotice(situation);
+  await submitAdverseEvent(state, config, `${notice}\n\n${caseDraft}`, traceId);
+  return { messages: [{ ...answer, content: [...answer.content, { type: "text", text: `\n\n${notice}` }] }] };
 }
 
 // The report holds the doctor's (scrubbed) words and the fixed reply the desk gave them.
@@ -293,23 +308,35 @@ export async function submitAdverseEvent(state: GraphState, config: LangGraphRun
   });
 }
 
-type Nodes = { router: Node; agent: Node; tools: Node; cite: Node; submit: Node; review: Node; safety: Node; stop: Node };
+type Nodes = { router: Node; research: Node; tools: Node; writer: Node; verify: Node; finalize: Node; withhold: Node; submit: Node; review: Node; report: Node; safety: Node; stop: Node };
 
-// START -> router -> answer: agent <-> tools -> cite -> END
-//                 -> review: agent <-> tools -> cite -> submit -> review (waits for a human) -> END
+// START -> router -> answer: research <-> tools, writer -> verify -> finalize -> END
+//                    (a special situation with no harm: finalize -> report, to the safety inbox -> END, or -> submit on review)
+//                 -> review: research <-> tools, writer -> verify -> finalize -> submit -> review (waits for a human) -> END
+//          verify -> writer (a writing fault) or research (no evidence for a sentence), at most MAX_TRIES answers,
+//                    then withhold -> END (or -> report)
 //                 -> safety: fixed reply, report to the safety inbox -> END
 //                 -> stop:   fixed refusal -> END
 // The router may also answer itself (the lesson 10 out-of-scope door), and then the turn ends.
-export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver) {
+// Research runs until it says it is done. Before each run of Research or the Writer the
+// supervisor reads the turn's meter: a turn past its budget of calls or dollars goes to "budget",
+// which replies OVER_BUDGET_REPLY (and still opens a report).
+export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver, budget: TurnBudget = TURN_BUDGET) {
+  const ifWithinBudget = (next: "research" | "writer") => async () => ((await withinBudget(budget)) ? next : "budget");
   return new StateGraph(State)
     .addNode("router", nodes.router)
-    .addNode("agent", nodes.agent)
+    .addNode("research", nodes.research)
     .addNode("tools", nodes.tools)
-    .addNode("cite", nodes.cite)
+    .addNode("writer", nodes.writer)
+    .addNode("verify", nodes.verify)
+    .addNode("finalize", nodes.finalize)
+    .addNode("withhold", nodes.withhold)
     .addNode("submit", nodes.submit)
     .addNode("review", nodes.review)
+    .addNode("report", nodes.report)
     .addNode("safety", nodes.safety)
     .addNode("stop", nodes.stop)
+    .addNode("budget", (state: GraphState) => fixedReply(state, OVER_BUDGET_REPLY))
     .addEdge(START, "router")
     .addConditionalEdges(
       "router",
@@ -318,18 +345,30 @@ export function buildGraph(nodes: Nodes, checkpointer: BaseCheckpointSaver) {
         // No tier means the router failed: stop the turn rather than guess the safest-looking path.
         if (!state.route) throw new Error("The router chose no tier.");
         const { tier } = state.route;
-        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : "agent";
+        return tier === "safety" ? "safety" : tier === "stop" ? "stop" : ifWithinBudget("research")();
       },
-      ["agent", "safety", "stop", END]
+      ["research", "budget", "safety", "stop", END]
     )
+    // Research's lookups go to the tools. A step with none means it is done, and the Writer runs.
+    .addConditionalEdges("research", (state) => (state.researched ? ifWithinBudget("writer")() : "tools"), ["tools", "writer", "budget"])
+    .addConditionalEdges("tools", ifWithinBudget("research"), ["research", "budget"])
+    .addEdge("writer", "verify")
     .addConditionalEdges(
-      "agent",
-      (state) => (last(state, "ai")?.tool_calls.length ? "tools" : "cite"),
-      ["tools", "cite"]
+      "verify",
+      (state) => {
+        if (state.next === "shown" || state.next === "review" || state.next === "partial") return "finalize";
+        if (state.next === "research" || state.next === "writer") return ifWithinBudget(state.next)();
+        return "withhold";
+      },
+      ["finalize", "research", "writer", "withhold", "budget"]
     )
-    .addEdge("tools", "agent")
-    // Lesson 21: a reviewer only ever sees a draft that passed the citation check.
-    .addConditionalEdges("cite", (state) => (state.route?.tier === "review" ? "submit" : END), ["submit", END])
+    .addConditionalEdges("budget", (state) => (state.route?.report ? "report" : END), ["report", END])
+    // Lesson 21: a reviewer only ever sees a draft that passed the Verifier.
+    // A report runs first whatever the tier, so a draft request (raised to review) never drops it.
+    .addConditionalEdges("finalize", (state) => (state.route?.report ? "report" : state.route?.tier === "review" ? "submit" : END), ["submit", "report", END])
+    .addConditionalEdges("withhold", (state) => (state.route?.report ? "report" : END), ["report", END])
+    // A withheld reply is never a draft for a reviewer.
+    .addConditionalEdges("report", (state) => (state.route?.tier === "review" && state.next !== "withheld" ? "submit" : END), ["submit", END])
     .addEdge("submit", "review")
     .addEdge("review", END)
     .addEdge("safety", END)
@@ -361,7 +400,23 @@ export async function runGraph(graph: Graph, turn: Turn, emit: (event: StreamEve
   const input: Parameters<Graph["stream"]>[0] = turn.resume
     ? (new Command({ resume: turn.resume }) as unknown as Parameters<Graph["stream"]>[0])
     : // A new question starts with no tier and no deadline from the last one.
-      { messages: turn.messages ?? [], route: null, dueAt: null, today: turn.today ?? TODAY };
+      {
+        messages: turn.messages ?? [],
+        route: null,
+        dueAt: null,
+        today: turn.today ?? TODAY,
+        facts: null,
+        evidence: [],
+        missing: [],
+        researched: false,
+        gaps: [],
+        answer: null,
+        writeProblem: null,
+        tries: 0,
+        verdict: null,
+        next: null,
+        refused: []
+      };
   const stream = await graph.stream(input, {
     configurable: { thread_id: turn.threadId, user: turn.user, inbox: turn.inbox },
     streamMode: ["custom", "updates", "values"]

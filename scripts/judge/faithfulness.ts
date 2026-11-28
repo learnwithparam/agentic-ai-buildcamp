@@ -16,12 +16,12 @@
  * npm run judge:calibrate measures that, and scripts/judge/faithfulness.test.ts fails when
  * the stored calibration in data/calibration/faithfulness.json is below the bar.
  */
+import { REVIEW_STAMP } from "../../src/server/graph";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { observeOpenAI } from "@langfuse/openai";
-import { env } from "../../src/server/env";
-import { modelClient } from "../../src/server/gateway";
+import { z } from "zod";
+import { structured, StructuredAnswerError } from "../../src/server/gateway";
 
 export const SCORE_NAME = "faithfulness";
 
@@ -57,33 +57,31 @@ Answer:
 {{answer}}`;
 
 export type Verdict = { score: boolean; reasoning: string };
+const JudgeVerdict = z.object({ reasoning: z.string(), score: z.boolean() });
 
 export type Message = { role: string; content?: unknown };
 
+// The review stamp is written by code (submitDraftStep), not by the model, so it is not a claim to
+// check: REVIEW-01 went red on 27 Nov 2026 when the judge read it as one.
 export function renderRubric(conversation: Message[], answer: string) {
-  return FAITHFULNESS_RUBRIC.replace("{{conversation}}", JSON.stringify(conversation)).replace("{{answer}}", answer);
+  const claims = answer.startsWith(REVIEW_STAMP) ? answer.slice(REVIEW_STAMP.length).trimStart() : answer;
+  return FAITHFULNESS_RUBRIC.replace("{{conversation}}", () => JSON.stringify(conversation)).replace("{{answer}}", () => claims);
 }
 
 export async function judgeFaithfulness(conversation: Message[], answer: string): Promise<Verdict> {
-  const openai = observeOpenAI(modelClient(), { generationName: "faithfulness-judge" });
-  const response = await openai.chat.completions.create({
-    model: env.openaiModel,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: 'Return JSON only: {"reasoning": "one short sentence", "score": true or false}.' },
-      { role: "user", content: renderRubric(conversation, answer) }
-    ]
-  });
-  let parsed: { score?: unknown; reasoning?: unknown } = {};
   try {
-    parsed = JSON.parse(response.choices[0]?.message?.content ?? "{}");
-  } catch {
-    parsed = {};
+    return await structured({
+      stage: "eval_judge",
+      name: "faithfulness-judge",
+      system: "Give one short sentence of reasoning, then the score: true or false.",
+      messages: [{ role: "user", content: renderRubric(conversation, answer) }],
+      schemaName: "verdict",
+      schema: JudgeVerdict
+    });
+  } catch (error) {
+    if (error instanceof StructuredAnswerError) return { score: false, reasoning: "The judge returned no verdict." };
+    throw error;
   }
-  return {
-    score: parsed.score === true,
-    reasoning: typeof parsed.reasoning === "string" ? parsed.reasoning : "The judge returned no verdict."
-  };
 }
 
 // --- Agreement between a person and the judge.

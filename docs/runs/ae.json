@@ -1,13 +1,13 @@
 {
   "measures": {
-    "ae.recall": 1,
-    "ae.precision": 0.968,
-    "ae.criteria_accuracy": 0.965,
-    "ae.coding_accuracy": 0.875,
+    "ae.recall": 0.95,
+    "ae.precision": 0.966,
+    "ae.criteria_accuracy": 0.981,
+    "ae.coding_accuracy": 0.871,
     "ae.overdue_escalated": 1
   },
-  "commit": "4735f7e",
-  "at": "2026-11-26T20:28:00.336Z",
+  "commit": "e6704407",
+  "at": "2026-11-28T16:44:13.891Z",
   "rows": 79,
   "positives": 60,
   "layers": {
@@ -17,10 +17,10 @@
     },
     "second_pass_only": {
       "recall": 0.95,
-      "precision": 0.966
+      "precision": 0.983
     }
   },
-  "criteria_all_four": 0.873,
+  "criteria_all_four": 0.937,
   "clock": {
     "overdue": 3,
     "escalated": 3,
@@ -29,16 +29,175 @@
   },
   "misses": [
     {
+      "id": "ae-006",
+      "expected": "answer",
+      "router": true,
+      "second_pass": false
+    },
+    {
       "id": "ae-025",
       "expected": "answer",
       "router": false,
       "second_pass": true
     },
     {
-      "id": "ae-066",
-      "expected": "answer",
-      "router": true,
-      "second_pass": true
+      "id": "ae-030",
+      "expected": "safety",
+      "router": false,
+      "second_pass": false
+    },
+    {
+      "id": "ae-047",
+      "expected": "safety",
+      "router": false,
+      "second_pass": false
+    },
+    {
+      "id": "ae-056",
+      "expected": "safety",
+      "router": false,
+      "second_pass": false
+    }
+  ],
+  "coding_misses": [
+    {
+      "id": "ae-003",
+      "expected": [
+        "91000009",
+        "91000035"
+      ],
+      "found": [
+        "91000009",
+        "91000036"
+      ]
+    },
+    {
+      "id": "ae-018",
+      "expected": [
+        "91000112"
+      ],
+      "found": [
+        "91000111"
+      ]
+    },
+    {
+      "id": "ae-027",
+      "expected": [
+        "91000008",
+        "91000114"
+      ],
+      "found": [
+        "91000008",
+        "91000108",
+        "91000114"
+      ]
+    },
+    {
+      "id": "ae-044",
+      "expected": [
+        "91000020",
+        "91000022"
+      ],
+      "found": [
+        "91000022"
+      ]
+    },
+    {
+      "id": "ae-046",
+      "expected": [
+        "91000024",
+        "91000077"
+      ],
+      "found": [
+        "91000024"
+      ]
+    },
+    {
+      "id": "ae-047",
+      "expected": [
+        "91000029",
+        "91000108",
+        "91000115"
+      ],
+      "found": [
+        "91000008",
+        "91000108",
+        "91000115"
+      ]
+    },
+    {
+      "id": "ae-050",
+      "expected": [
+        "91000073"
+      ],
+      "found": [
+        "91000010",
+        "91000039",
+        "91000088",
+        "91000089"
+      ]
+    },
+    {
+      "id": "ae-053",
+      "expected": [
+        "91000056",
+        "91000057"
+      ],
+      "found": [
+        "91000056"
+      ]
+    },
+    {
+      "id": "ae-056",
+      "expected": [
+        "91000001",
+        "91000023"
+      ],
+      "found": [
+        "91000001"
+      ]
+    },
+    {
+      "id": "ae-060",
+      "expected": [
+        "91000069",
+        "91000083"
+      ],
+      "found": [
+        "91000001",
+        "91000016",
+        "91000069"
+      ]
+    },
+    {
+      "id": "ae-064",
+      "expected": [
+        "91000016",
+        "91000162"
+      ],
+      "found": [
+        "91000016"
+      ]
+    },
+    {
+      "id": "ae-069",
+      "expected": [
+        "91000064"
+      ],
+      "found": [
+        "91000009",
+        "91000064"
+      ]
+    },
+    {
+      "id": "ae-079",
+      "expected": [
+        "91000016",
+        "91000069"
+      ],
+      "found": [
+        "91000069"
+      ]
     }
   ]
 }

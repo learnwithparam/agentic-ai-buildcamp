@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import {
   caseIdsIn,
+  commandOf,
+  entryOf,
   expand,
   holds,
   LESSONS,
@@ -52,6 +55,8 @@ test("every tracked file on main has an owner lesson, and the manifest names no 
   assert.deepEqual(unowned, [], `no lesson owns: ${unowned.join(", ")}. Add them to scripts/lesson-files.json.`);
   const gone = Object.keys(manifest.files).filter((file) => !tracked.has(file));
   assert.deepEqual(gone, [], `the manifest names files that are not tracked: ${gone.join(", ")}`);
+  const back = Object.keys(manifest.removed ?? {}).filter((file) => tracked.has(file));
+  assert.deepEqual(back, [], `"removed" names files main still tracks: ${back.join(", ")}`);
 });
 
 test("a file's lessons rise, and each is a lesson that exists", () => {
@@ -107,6 +112,32 @@ function textOn(file: string, tag: number): string | undefined {
   return textCache.get(key);
 }
 
+// The files in the tree tag N's copy of a file comes from: main's checkout, or the older commit.
+const treeCache = new Map<string, Set<string>>();
+function treeOf(file: string, tag: number): Set<string> {
+  const source = sourceOf(manifest, file, tag);
+  const ref = source.kind === "commit" ? source.ref : "HEAD";
+  if (!treeCache.has(ref)) {
+    const listed = source.kind === "commit" ? execFileSync("git", ["ls-tree", "-r", "--name-only", ref], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }) : execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
+    treeCache.set(ref, new Set(listed.split("\n")));
+  }
+  return treeCache.get(ref)!;
+}
+
+// The sync copies an older version from the commit lessonEnd names, and stops when the file is not
+// in that commit. A file added after that commit cannot have an older version: its first owner is
+// the lesson that really added it.
+test("every older version a tag reads exists in the commit it is read from", { skip: !onMain }, () => {
+  const missing = new Set<string>();
+  for (const lesson of LESSONS) {
+    for (const file of tagFiles(manifest, lesson)) {
+      const source = sourceOf(manifest, file, lesson);
+      if (source.kind === "commit" && textOn(file, lesson) === undefined) missing.add(`${file} is not in ${source.ref} (tag ${lesson})`);
+    }
+  }
+  assert.deepEqual([...missing], []);
+});
+
 // A file on a tag needs every file it imports on that tag too. A tag's copy of a file is an older
 // version when a later lesson changes it, so what it imports is read from that version.
 test("on every tag, a file imports only files the tag holds", { skip: !onMain }, () => {
@@ -119,8 +150,12 @@ test("on every tag, a file imports only files the tag holds", { skip: !onMain },
       if (body === undefined) continue;
       for (const match of body.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
         const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1]));
-        const target = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((name) => name in manifest.files);
-        if (target && !held.has(target)) problems.push(`tag ${lesson}: ${file} imports ${target}, which the tag lacks`);
+        const names = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`];
+        const target = names.find((name) => name in manifest.files || name in (manifest.removed ?? {}));
+        // A file main deleted is in no entry unless "removed" names it, so its tag would lack it.
+        const unnamed = names.find((name) => treeOf(file, lesson).has(name));
+        if (!target && unnamed) problems.push(`tag ${lesson}: ${file} imports ${unnamed}, which no manifest entry names`);
+        else if (target && !held.has(target)) problems.push(`tag ${lesson}: ${file} imports ${target}, which the tag lacks`);
       }
     }
   }
@@ -143,7 +178,7 @@ test("a lesson page lists the files it adds, and the tag before it does not hold
       const files = expand(manifest, name, lesson);
       if (files.length === 0) problems.push(`${page}: ${name} is no file this lesson adds or changes`);
       for (const file of files) {
-        const entry = manifest.files[file];
+        const entry = entryOf(manifest, file);
         const own = `${page}: ${file}`;
         // Added by this lesson: not on its own tag. Changed by this lesson: its own tag holds an older version.
         if (!versionsOf(entry).includes(lesson)) problems.push(holds(entry, lesson) ? `${own} is already on tag ${lesson}` : `${own} is added by a later lesson`);
@@ -204,4 +239,30 @@ test("where a file's version comes from", () => {
   assert.equal(sourceOf(manifest, "src/server/medinfo-agent.ts", 24).kind, "main");
   assert.equal(versionOn(entry, 0), 0);
   assert.equal(versionOn(manifest.files["src/server/gateway.ts"], 10), null);
+});
+
+// The sync runs lesson-tags.ts from $TMPDIR, a symlink on macOS (/var -> /private/var). The plan once
+// came back empty there, and the sync deleted every file of tag 00 and staged node_modules instead.
+test("the plan prints through a symlinked path, and an unknown command fails", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "lesson-tags-"));
+  try {
+    const link = path.join(dir, "repo");
+    symlinkSync(ROOT, link);
+    const tsx = path.join(ROOT, "node_modules/.bin/tsx");
+    const out = execFileSync(tsx, [path.join(link, "scripts/lesson-tags.ts"), "plan", "0", path.join(ROOT, "scripts/lesson-files.json")], { encoding: "utf8" });
+    assert.match(out, /^tsconfig\.json\tmain$/m);
+    assert.match(out, /^\.gitignore\tmain$/m);
+    const self = path.join(ROOT, "scripts/lesson-tags.ts");
+    assert.equal(commandOf(["node", path.join(link, "scripts/lesson-tags.ts"), "derive"], self), "derive");
+    assert.equal(commandOf(["node", path.join(ROOT, "scripts/sync-checkpoints.test.ts"), "plan"], self), null);
+    assert.throws(() => commandOf(["node", self, "plna"], self), /unknown command "plna"/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the sync refuses an empty plan and a staged node_modules", { skip: !onMain }, () => {
+  const script = read("scripts/sync-checkpoints.sh");
+  assert.match(script, /if \[\[ -z "\$plan" \]\]; then[\s\S]*?exit 1/);
+  assert.match(script, /git diff --cached --name-only -- node_modules[\s\S]*?exit 1/);
 });

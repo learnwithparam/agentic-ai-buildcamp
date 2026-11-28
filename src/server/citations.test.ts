@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { MemorySaver } from "@langchain/langgraph";
 import { aiText, type AiMessage, type ChatMessage } from "../shared/messages";
 import { checkCitations, evidenceOf, parseCitations, quantities, WITHHELD_REPLY, type RetrievedSection } from "./citations";
-import { buildGraph, rewriteFeedback, runGraph } from "./graph";
+import { buildGraph, finalizeStep, runGraph, verifyStep, withholdStep } from "./graph";
+import type { Answer } from "./agents";
 import { scriptUser } from "./users";
 
 // Lesson 21. The fixtures are four answers the agent really gave, read from Langfuse with the
@@ -23,6 +24,7 @@ test("all three ways of writing a citation are read", () => {
     "cardionex-de-smpc, 4.3",
     "neurovex-label, 2"
   ]);
+  assert.deepEqual(parseCitations("Wait 48 hours. [cardionex-de-smpc, 4.5.1]"), ["cardionex-de-smpc, 4.5.1"]);
 });
 
 test("a dose reads the same however it is written", () => {
@@ -71,40 +73,35 @@ test("a follow-up may cite what the first question's search found", () => {
   assert.deepEqual(evidenceOf(messages).retrieved.map((section) => section.section), retrieved.map((section) => section.section));
 });
 
-// The rewrite and the withhold are proven on the real model: scripts/citations-replay.test.ts.
-
-// The wiring: every final answer, on the answer and the review tier, goes through cite.
+// The wiring: on the answer and the review tier, nothing reaches the doctor or the reviewer before
+// the Verifier passes it. Here it refuses every answer, so both tiers end on the withheld reply and
+// no draft goes to the review inbox.
 for (const tier of ["answer", "review"] as const) {
-  test(`on the ${tier} tier, the doctor and the reviewer only see the checked answer`, async () => {
+  test(`on the ${tier} tier, an answer the Verifier refuses is withheld and never submitted`, async () => {
     const visited: string[] = [];
+    const answer: Answer = { outcome: "answered", sentences: [{ text: "It was approved at 50mg.", kind: "fact", evidence: [] }] };
     const graph = buildGraph(
       {
         router: () => ({ route: { tier, reason: "test", asksForAdvice: false } }),
-        agent: () => ({ messages: [{ id: "answer-1", type: "ai", content: [{ type: "text", text: fixtures["expired-draft"].answer }], tool_calls: [] }] }),
+        research: () => ({ researched: true }),
+        writer: (state) => ({ answer, tries: state.tries + 1 }),
         tools: () => ({}),
-        cite: () => (visited.push("cite"), { messages: [{ id: "answer-1", type: "ai", content: [{ type: "text", text: WITHHELD_REPLY }], tool_calls: [] }] }),
-        submit: (state) => (visited.push(`submit:${aiText(state.messages.at(-1) as AiMessage)}`), {}),
+        verify: (state) => (visited.push("verify"), verifyStep(async () => [{ sentence: 0, ok: false, reason: "contradicted" }], state)),
+        finalize: finalizeStep,
+        withhold: withholdStep,
+        submit: () => (visited.push("submit"), {}),
         review: () => ({}),
+        report: () => ({}),
         safety: () => ({}),
         stop: () => ({})
       },
       new MemorySaver()
     );
     const result = await runGraph(graph, { threadId: `cite-${tier}`, user: scriptUser(), messages: [{ id: "q", type: "human", content: "Was it approved at 50mg?" }] }, () => {});
-    assert.deepEqual(visited, tier === "review" ? ["cite", `submit:${WITHHELD_REPLY}`] : ["cite"]);
+    assert.deepEqual(visited, ["verify", "verify"]);
     assert.equal(aiText(result.messages.at(-1) as AiMessage), WITHHELD_REPLY);
   });
 }
-
-// Fix 5. A rewrite that may withhold whenever the sections "do not answer" threw away a follow-up
-// answer that lacked one fact. It keeps what the sections support and withholds only as a last step.
-test("the rewrite keeps what the sections support and withholds only when none is about the question", () => {
-  const feedback = rewriteFeedback([]);
-  assert.match(feedback, /found so far in this conversation/);
-  assert.match(feedback, /say which fact the label sections found do not cover/);
-  assert.match(feedback, /INSUFFICIENT_CONTEXT only when none of the sections found is about the question/);
-  assert.doesNotMatch(feedback, /do not answer the question, write INSUFFICIENT_CONTEXT/);
-});
 
 test("a superseded label a tool marks active still fails on the day", () => {
   const forged = [{ doc_id: "cardionex-uspi-v1", section: "2.2", status: "active", text: "Start at 10 mg once daily." }];

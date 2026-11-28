@@ -10,6 +10,7 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
+import { PROVIDERS, gatewayModels, providerOf, type Provider } from "../src/server/providers";
 import { runMain } from "./run-main";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,12 +69,29 @@ function checkMachine() {
   ok(`Docker with ${gb.toFixed(1)} GB of memory`);
 }
 
+// Steps 3 and 4 of making the gateway keys, for the provider in .env. The search's embedding model
+// runs on an OpenRouter connection on every provider (Anthropic has no embeddings), so a student on
+// another provider adds one more connection, with a second key used for embeddings only.
+export function connectionSteps(provider: Provider): string[] {
+  const embeddings = `${process.env.EMBEDDING_CONNECTION ?? "openrouter"}:${process.env.EMBEDDING_MODEL ?? "openai/text-embedding-3-small"}`;
+  const models = [...gatewayModels(provider), embeddings];
+  return [
+    `  3. Under Connections & Models, add a ${PROVIDERS[provider].connection} connection with ${PROVIDERS[provider].key}.`,
+    ...(provider === "openrouter" ? [] : ["     Add an openrouter connection too, with an OpenRouter key: the label search embeds with it."]),
+    "  4. Under Gateway keys, make two Service account keys, medinfo-app and eval-runner,",
+    `     each for ${models.join(", ")}, with a $1 daily budget.`
+  ];
+}
+
 function checkEnvFile() {
   step(".env");
   if (!existsSync(envFile)) {
     copyFileSync(path.join(root, ".env.example"), envFile);
     ok("made .env from .env.example");
   }
+  const provider = providerOf(readEnv().MODEL_PROVIDER || "openrouter");
+  ok(`every agent runs on ${provider} (MODEL_PROVIDER)`);
+  if (provider !== "openrouter") return;
   if (missingKeys(readEnv(), ["OPENAI_API_KEY"]).length) {
     throw new Stop("OPENAI_API_KEY is empty. Put your OpenRouter key on that line of .env, then run npm run setup again.");
   }
@@ -95,9 +113,7 @@ function startLangfuse() {
         `${missing.join(" and ")} ${missing.length > 1 ? "are" : "is"} empty. These keys are made by hand in Langfuse, once:`,
         "  1. Open http://localhost:5174 and sign in as learner@workshop.local (password: workshop-password).",
         "  2. In the organization menu, choose AI Gateway. Pick Usage, in a new project named ai-gateway.",
-        "  3. Under Connections & Models, add an OpenRouter connection with your OpenRouter key.",
-        "  4. Under Gateway keys, make two Service account keys, medinfo-app and eval-runner,",
-        "     each for openrouter:openai/gpt-6-luna with a $1 daily budget.",
+        ...connectionSteps(providerOf(readEnv().MODEL_PROVIDER || "openrouter")),
         "  5. Paste each key into .env on its line, then run npm run setup again.",
         "Lesson 10, steps 1 to 3, shows each screen."
       ].join("\n")
@@ -125,7 +141,7 @@ async function verify() {
   step("Check it works");
   const { LangfuseClient } = await import("@langfuse/client");
   const { env } = await import("../src/server/env");
-  const { modelClient } = await import("../src/server/gateway");
+  const { text } = await import("../src/server/gateway");
   const langfuse = new LangfuseClient({ publicKey: env.langfusePublicKey, secretKey: env.langfuseSecretKey, baseUrl: env.langfuseBaseUrl });
   // Langfuse can miss one request while Docker is short of memory, so ask for up to 30 seconds.
   let datasets: { name: string } | undefined;
@@ -138,12 +154,8 @@ async function verify() {
     }
   }
   ok(`Langfuse answers, and the dataset "${datasets.name}" is there`);
-  const reply = await modelClient().chat.completions.create({
-    model: env.openaiModel,
-    messages: [{ role: "user", content: "Reply with the word ready." }],
-    max_tokens: 5
-  });
-  if (!reply.choices[0]?.message.content) throw new Stop("The model call through the gateway came back empty. Check the medinfo-app key in Langfuse.");
+  const reply = await text({ stage: "ready_check", name: "ready-check", system: "You check that the model answers.", messages: [{ role: "user", content: "Reply with the word ready." }] });
+  if (!reply.trim()) throw new Stop("The model call through the gateway came back empty. Check the medinfo-app key in Langfuse.");
   ok("one model call went through the gateway");
 }
 

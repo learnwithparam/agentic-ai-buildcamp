@@ -1,4 +1,4 @@
-import type OpenAI from "openai";
+import type { ToolSpec } from "./gateway";
 import { observe, updateActiveObservation } from "@langfuse/tracing";
 import {
   approvalStatus,
@@ -20,7 +20,7 @@ type ToolResult = Record<string, unknown>;
 
 export { TODAY };
 
-const MEDICINE = { type: "string", description: "The medicine, for example NeuroVex." };
+const MEDICINE = { type: "string", description: "The medicine's name, as the question gives it." };
 const COUNTRY = { type: "string", description: "Two-letter country code. Leave out for the asker's own country." };
 
 function lookupTool(name: string, description: string, properties: Record<string, { type: string; description: string }>) {
@@ -33,7 +33,7 @@ function lookupTool(name: string, description: string, properties: Record<string
   ];
 }
 
-export const TOOL_DEFINITIONS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
+export const TOOL_DEFINITIONS: ToolSpec[] = [
   {
     type: "function",
     function: {
@@ -57,7 +57,7 @@ export const TOOL_DEFINITIONS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
     phrase: { type: "string", description: "The words to find, at least four letters." }
   }),
   ...lookupTool("read_section", "Read the full text of one label section, for example to quote it.", {
-    doc_id: { type: "string", description: "The document id, for example cardionex-uspi-v2." },
+    doc_id: { type: "string", description: "The document id, exactly as a search result gives it." },
     section: { type: "string", description: "The section number, for example 2.2." }
   }),
   ...lookupTool("label_versions", "List every version of a medicine's label in one country, with its status on today's date and why.", {

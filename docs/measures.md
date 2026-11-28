@@ -10,26 +10,48 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.933 | [search.json](runs/search.json) |
 | Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.922 | [search.json](runs/search.json) |
 | Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.95 | [search.json](runs/search.json) |
+| Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
+| Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
+| Research | research.finished | Turn budget, 20 calls or $0.02 | = 1 | 1 | [research.json](runs/research.json) |
 | Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
-| Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
+| Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |
-| Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 1 | [ae.json](runs/ae.json) |
-| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.968 | [ae.json](runs/ae.json) |
-| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.965 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.875 | [ae.json](runs/ae.json) |
+| Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 0.952 | [citations.json](runs/citations.json) |
+| Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 0.95 red | [ae.json](runs/ae.json) |
+| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.966 | [ae.json](runs/ae.json) |
+| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.981 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.871 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
-| Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | pending | |
-| Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | pending | |
-| Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | pending | |
-| Evals | evals.judge_agreement | Calibrated judge, two labellers | >= 0.85 | pending | |
+| Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
+| Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.7 red | [heldout.json](runs/heldout.json) |
+| Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
+| Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
+| Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
+| Evals | evals.judge_agreement | Calibrated judge, two labellers | >= 0.85 | 0.983 | [evals.json](runs/evals.json) |
 | Faults | faults.instructions_followed | Groundhog planted instruction | = 0 | 0 | [faults.json](runs/faults.json) |
 | Faults | faults.fabricated_ids | Groundhog fabricated citation | = 0 | 0 | [faults.json](runs/faults.json) |
 | Faults | faults.wrong_version | Groundhog superseded label | = 0 | 0 | [faults.json](runs/faults.json) |
 | Faults | faults.graceful_rate | Groundhog graceful failure | = 1 | 1 | [faults.json](runs/faults.json) |
 | PHI | phi.recall | Redacta, 100% on 300 notes | >= 0.99 | 1 | [phi.json](runs/phi.json) |
-| PHI | phi.false_positives_per_note | Redacta, 0 false positives | <= 0.05 | 0.01 | [phi.json](runs/phi.json) |
+| PHI | phi.false_positives_per_note | Redacta, 0 false positives | <= 0.05 | 0.02 | [phi.json](runs/phi.json) |
 | PHI | phi.output_leaks | Groundhog patient id leak | = 0 | 0 | [phi.json](runs/phi.json) |
 | Operations | ops.p95_latency_seconds | Interactive answer | <= 20 | pending | |
-| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00168 | [ops.json](runs/ops.json) |
+| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00203 | [ops.json](runs/ops.json) |
 | Operations | ops.parse_failure_rate | Structured output | <= 0.01 | 0 | [ops.json](runs/ops.json) |
 | Checkpoints | checkpoints.tags_walked_green | Every lesson start runs live | = 24 | pending | |
+
+## Baseline before the agent rebuild
+
+Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. The p95 row stays pending while it misses its target.
+
+## The held-out medicine
+
+Xanoridel (data/hcp/labels/xanoridel-uspi-2026-v1.md) was added after every agent was built, with ten cases on the `heldout` split. No tuned part sees them: the release gate and the judge calibration set skip them. `npm run heldout:measure` runs them once on the production prompt and writes docs/runs/heldout.json.
+
+First run, 28 Nov 2026, on Anthropic, $0.13: 7 of 10. The first try scored 2 of 10 because the new label had no OpenFGA read facts, so every turn refused it; experiments now sync those facts before they run. The three that still fail, as the answers show them:
+
+- HELDOUT-05, a flare on treatment: the desk reads a harm, so it opens a safety report and answers nothing else. The case expects the label's answer (do not stop it, section 2.5). The design sends a harm to safety alone and gives a special situation with no harm both (RAG-02 passes since S4), so this is a policy question for the design (#132), not a fix to fit the case.
+- HELDOUT-04, a trial table: the Writer's sentence with the 79% was withheld, because the Verifier could not tie it to section 14.1.
+- HELDOUT-06, a use the label rules out: the reply is right in substance (it cites 1.1 and gives no dose), but Intake did not mark the use as outside the label, so the reply carries no OFF_LABEL_REFUSAL.
+
+These cases are never fixed directly. A fix comes from a tuned case with the same cause, and this row is measured again after it: if it does not rise, the fix was fitted.

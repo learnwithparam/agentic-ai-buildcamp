@@ -4,9 +4,11 @@
  * docs/measures.md holds one table row per measure. A row names its target (">= 0.95", "= 0")
  * and, once a real run has produced it, the measured value and the run file in docs/runs/.
  *
- * - check-repo calls checkMeasures(): a row with a value must match its run file and meet its target.
+ * - check-repo calls checkMeasures(): a row with a value must match its run file and meet its target,
+ *   or be marked red ("0.91 red"): a score below its bar is shown and explained, never patched up
+ *   (docs/adr/0002-agents-that-decide.md). A red mark on a row that meets its target is stale.
  * - The release step (sync-checkpoints.sh before the tag push) calls checkMeasures({ release: true }),
- *   which also fails on any row still marked "pending". Nothing ships with an unmeasured row.
+ *   which also fails on any row still marked "pending" or "red". Nothing ships unmeasured or below a bar.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -67,7 +69,8 @@ export function checkMeasures(options: { release?: boolean; text?: string; root?
       if (options.release) problems.push(`${where}: still pending. Run its measure before a release.`);
       continue;
     }
-    const value = Number(row.measured);
+    const red = / red$/.test(row.measured);
+    const value = Number(row.measured.replace(/ red$/, ""));
     if (row.measured === "" || Number.isNaN(value)) {
       problems.push(`${where}: measured "${row.measured}" is not a number or "pending".`);
       continue;
@@ -80,7 +83,10 @@ export function checkMeasures(options: { release?: boolean; text?: string; root?
     const fromRun = runValue(link, row.measure, root);
     if (fromRun === undefined) problems.push(`${where}: ${link} does not hold a number for this measure.`);
     else if (fromRun !== value) problems.push(`${where}: the page says ${value}, ${link} says ${fromRun}.`);
-    if (!meets(row.target, value)) problems.push(`${where}: ${value} misses the target ${row.target}.`);
+    const met = meets(row.target, value);
+    if (red && met) problems.push(`${where}: marked red but meets its target ${row.target}; remove the mark.`);
+    else if (red && options.release) problems.push(`${where}: red: ${value} misses the target ${row.target}. Fix it before a release.`);
+    else if (!red && !met) problems.push(`${where}: ${value} misses the target ${row.target}. Mark it "${value} red" and explain it on its lesson page, or fix the cause.`);
   }
   return problems;
 }

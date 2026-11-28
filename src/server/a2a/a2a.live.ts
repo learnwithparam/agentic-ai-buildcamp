@@ -2,7 +2,7 @@ import { generations, resetSpans, spans, stopTracing } from "../../../scripts/li
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { TaskState } from "@a2a-js/sdk";
-import { modelClient } from "../gateway";
+import { models } from "../gateway";
 import { C02, startA2aApp } from "./a2a-harness";
 
 // Lesson 15, on the real model through the gateway (npm run check:live). The A2A cases already
@@ -12,7 +12,7 @@ import { C02, startA2aApp } from "./a2a-harness";
 
 let app: Awaited<ReturnType<typeof startA2aApp>>;
 before(async () => {
-  app = await startA2aApp(modelClient, { labels: true });
+  app = await startA2aApp(models, { labels: true });
 });
 after(async () => {
   await app.close();

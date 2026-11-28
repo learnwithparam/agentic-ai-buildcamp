@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import OpenAI from "openai";
+import { APICallError } from "ai";
 import { loadMedinfoCases } from "../../scripts/hcp-cases";
-import { checkInput, isBudgetSpent, retryingOn504, withConnectionName } from "./gateway";
+import { cacheTail, callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, toModelMessages, withConnectionName, type Provider, type Stage } from "./gateway";
+import { connectionSteps } from "../../scripts/setup";
+import { requiredKeys } from "../../scripts/doctor";
 import { answerConversation } from "./medinfo-agent";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -18,7 +20,10 @@ test("no file but gateway.ts creates a model client or uses the provider key", (
     .filter((file) => /\.(ts|tsx|mts)$/.test(file) && !file.endsWith(".test.ts"))
     .filter((file) => !["src/server/gateway.ts", "src/server/env.ts"].includes(file));
   assert.ok(files.length > 20, "the walk found the source files");
-  const doors = [/new OpenAI\s*\(/, /openaiApiKey/, /decisionsUrl/, /openrouter\.ai/];
+  // A model SDK imported anywhere else would be a second door: its calls would skip the stage
+  // settings, the meter and the trace.
+  const sdk = /from\s+["'](ai|openai|@ai-sdk\/[^"']+|@openrouter\/[^"']+|@langfuse\/openai)["']|import\(\s*["'](ai|openai|@ai-sdk\/[^"']+|@openrouter\/[^"']+)["']\s*\)/;
+  const doors = [sdk, /new OpenAI\s*\(/, /openaiApiKey/, /decisionsUrl/, /openrouter\.ai/];
   const offenders = files.flatMap((file) => {
     const text = readFileSync(path.join(root, file), "utf8");
     return doors.filter((door) => door.test(text)).map((door) => `${file} matches ${door}`);
@@ -50,15 +55,19 @@ test("an out-of-scope request is answered with no model call at all", async () =
 });
 
 test("the door adds the connection to the model name, once", () => {
-  assert.equal(JSON.parse(withConnectionName('{"model":"openai/gpt-6-luna"}')).model, "openrouter:openai/gpt-6-luna");
-  assert.equal(JSON.parse(withConnectionName('{"model":"openrouter:openai/gpt-6-luna"}')).model, "openrouter:openai/gpt-6-luna");
+  assert.equal(JSON.parse(withConnectionName('{"model":"openai/gpt-6-luna"}', "openrouter")).model, "openrouter:openai/gpt-6-luna");
+  assert.equal(JSON.parse(withConnectionName('{"model":"openrouter:openai/gpt-6-luna"}', "openrouter")).model, "openrouter:openai/gpt-6-luna");
+  assert.equal(JSON.parse(withConnectionName('{"model":"claude-haiku-5-5"}', "anthropic")).model, "anthropic:claude-haiku-5-5");
 });
 
 test("only the gateway's spent-budget refusal counts as a spent budget", () => {
-  const refusal = (code: string) => OpenAI.APIError.generate(429, { error: { code, message: "limit" } }, "limit", new Headers());
+  const refusal = (code: string) =>
+    new APICallError({ message: "limit", url: "http://gateway", requestBodyValues: {}, statusCode: 429, responseBody: JSON.stringify({ error: { code, message: "limit" } }) });
   assert.equal(isBudgetSpent(refusal("spend_limit_exceeded")), true);
   assert.equal(isBudgetSpent(refusal("rate_limit_exceeded")), false);
   assert.equal(isBudgetSpent(new Error("spend_limit_exceeded")), false);
+  assert.equal(statusOf(refusal("rate_limit_exceeded")), 429);
+  assert.equal(statusOf(new Error("no answer")), null);
 });
 
 test("a 504 is asked again, and a 429 goes straight back", async () => {
@@ -82,9 +91,69 @@ test("a 504 is asked again, and a 429 goes straight back", async () => {
   assert.equal(down.sent.length, 3);
 });
 
-test("every short structured stage sends its cap through shortStage, which also names the stage model and its reasoning effort", () => {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-  const files = execFileSync("git", ["ls-files", "src", "scripts"], { cwd: root, encoding: "utf8" }).split("\n").filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && f !== "src/server/gateway.ts");
-  const bare = files.filter((f) => /max_tokens:\s*OUTPUT_CAP/.test(readFileSync(path.join(root, f), "utf8")));
-  assert.deepEqual(bare, []);
+// Each provider's request, from the stage settings. Claude 4.7 and later refuse a temperature, and
+// the effort goes in each provider's own field; a stage's cap goes on every provider.
+test("each provider gets its own request settings for every stage", () => {
+  for (const provider of Object.keys(PROVIDERS) as Provider[]) {
+    for (const stage of Object.keys(STAGES) as Stage[]) {
+      const settings = callSettings(stage, provider);
+      const effort = STAGES[stage].effort[provider];
+      const cap = (STAGES[stage] as { cap?: number }).cap;
+      assert.equal(settings.maxOutputTokens, cap, `${provider} ${stage} cap`);
+      if (provider === "anthropic") {
+        assert.equal("temperature" in settings, false, `${stage}: no temperature on Claude`);
+        assert.deepEqual(settings.providerOptions, { anthropic: { effort } }, `${stage}: Claude effort, and no thinking unless asked`);
+      } else {
+        assert.equal(settings.temperature, 0, `${stage}: temperature 0`);
+        assert.deepEqual(settings.providerOptions, { openrouter: { reasoning: { effort } } }, `${stage}: OpenRouter reasoning effort`);
+      }
+    }
+  }
+  assert.deepEqual(callSettings("insights", "anthropic", { thinks: true }).providerOptions, { anthropic: { effort: "low", thinking: { type: "adaptive" } } });
+  assert.deepEqual(callSettings("insights", "openrouter", { thinks: true }).providerOptions, { openrouter: { reasoning: { effort: "high", summary: "auto" } } });
+});
+
+// providers.ts is the one list of providers: .env.example, setup and the doctor name the same ones.
+test("every provider is named in .env.example, setup's steps and the doctor's keys", () => {
+  const example = readFileSync(path.join(root, ".env.example"), "utf8");
+  const listed = /^# The provider every agent runs on.*: (.+)\.$/m.exec(example)?.[1]?.split(/,\s*|\s+or\s+/);
+  assert.deepEqual(listed, Object.keys(PROVIDERS), ".env.example lists the providers in the table");
+  assert.match(example, new RegExp(`^MODEL_PROVIDER=(${Object.keys(PROVIDERS).join("|")})$`, "m"));
+  for (const provider of Object.keys(PROVIDERS) as Provider[]) {
+    const steps = connectionSteps(provider).join("\n");
+    assert.match(steps, new RegExp(`add an? ${PROVIDERS[provider].connection} connection`), `setup names the ${provider} connection`);
+    for (const model of [PROVIDERS[provider].chat, PROVIDERS[provider].stage]) assert.ok(steps.includes(`${PROVIDERS[provider].connection}:${model}`), `setup allows ${model}`);
+    assert.equal(requiredKeys(provider).includes("OPENAI_API_KEY"), provider === "openrouter", `the doctor asks for the OpenRouter key only on openrouter`);
+  }
+});
+
+// Claude's structured output reads a nullable enum only as anyOf, the form zod writes. A JSON
+// Schema written by hand as type: [T, "null"] is valid JSON Schema, so the door rewrites it once.
+test("a nullable enum written as a type list reaches every provider as anyOf, at any depth", () => {
+  const written = {
+    type: "object",
+    properties: {
+      situation: { type: ["string", "null"], enum: ["overdose", null] },
+      events: { type: "array", items: { type: "object", properties: { term: { type: ["string", "null"], enum: ["Rash", null] }, note: { type: ["string", "null"] } } } }
+    }
+  };
+  const portable = portableSchema(written) as typeof written & Record<string, any>;
+  assert.deepEqual(portable.properties.situation, { anyOf: [{ type: "string", enum: ["overdose"] }, { type: "null" }] });
+  assert.deepEqual(portable.properties.events.items.properties.term, { anyOf: [{ type: "string", enum: ["Rash"] }, { type: "null" }] });
+  assert.deepEqual(portable.properties.events.items.properties.note, { anyOf: [{ type: "string" }, { type: "null" }] });
+  assert.deepEqual(written.properties.situation.type, ["string", "null"], "the caller's schema is not changed");
+});
+
+// An agent loop re-sends every earlier step. Measured on the release gate on 28 Nov 2026, Research
+// on Claude sent 95k input tokens at full price and read 39k from cache, because only the fixed
+// system prompt was marked. Marking the last message lets each step read the steps before it.
+test("a streamed turn marks only its last message for Claude's prompt cache", () => {
+  const marked = cacheTail(toModelMessages([
+    { id: "h", type: "human", content: "Can she take it with spironolactone?" },
+    { id: "a", type: "ai", content: [], tool_calls: [{ id: "c1", name: "search_labels", args: { query: "spironolactone" } }] },
+    { id: "t", type: "tool", tool_call_id: "c1", name: "search_labels", content: "{}" }
+  ] as never));
+  const marks = marked.map((m) => (m.providerOptions as { anthropic?: { cacheControl?: unknown } } | undefined)?.anthropic?.cacheControl ?? null);
+  assert.deepEqual(marks, [null, null, { type: "ephemeral" }]);
+  assert.deepEqual(cacheTail([]), []);
 });

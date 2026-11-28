@@ -20,24 +20,26 @@
 // --fake runs with no model and writes no file unless --out is given: the "predictions" are made
 // from the labels with a few planted mistakes, so it proves the arithmetic and nothing else. The
 // default run asks the real model through the gateway and writes docs/runs/ae.json.
+import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import "../src/server/load-env";
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runMain } from "./run-main";
+import { mapLimit, runMain } from "./run-main";
 import type pg from "pg";
 import { createPool, migrate } from "../src/server/db";
 import { env } from "../src/server/env";
-import { modelClient, useService } from "../src/server/gateway";
 import { LABEL_SECTIONS, TODAY } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
 import { escalateOverdue } from "../src/server/safety/clock";
 import { extractCase, type Criteria } from "../src/server/safety/extract";
 import { labelLimits, limitsText } from "../src/server/safety/reference";
-import { approvedUses, routeRequest } from "../src/server/tiers";
+import { approvedUses, readIntake, tierOf } from "../src/server/tiers";
+import { TENANTS } from "../src/server/users";
+import { evalRunner } from "./agent-prompts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -122,36 +124,23 @@ export function predictFromLabels(golds: Gold[]): Prediction[] {
 
 // --- The real model, through the gateway.
 async function predictWithModel(gold: Gold): Promise<Prediction> {
-  const openai = modelClient();
   const text = scrubPhi(gold.message).text;
   const readable = new Set(LABEL_SECTIONS.filter((section) => section.tenantId === gold.tenant_id).map((section) => section.docId));
-  const [route, seen, extracted] = await Promise.all([
-    routeRequest(openai, [{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS)),
-    detectEvent(openai, env.openaiModel, text),
+  const [facts, seen, extracted] = await Promise.all([
+    readIntake([{ id: gold.id, type: "human", content: text }], approvedUses(readable, LABEL_SECTIONS), TENANTS[gold.tenant_id]?.medicines ?? []),
+    detectEvent(text),
     // The rows are reports to each company's US desk, on the day the measure pins.
-    extractCase(openai, env.openaiModel, text, limitsText(labelLimits(readable, "US", TODAY)))
+    extractCase(text, limitsText(labelLimits(readable, "US", TODAY)))
   ]);
   return {
-    router_safety: route.tier === "safety",
+    // Intake alone: the tier its facts give with no Safety reading, safety or a report opened.
+    router_safety: ((route) => route.tier === "safety" || route.report !== undefined)(tierOf(facts).route),
     second_pass_safety: seen.happened,
     criteria: extracted.criteria,
     pts: [...extracted.events, ...(extracted.situation ? [extracted.situation] : [])].flatMap((event) => (event.coded ? [event.coded.pt.code] : []))
   };
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await run(items[i]!);
-      }
-    })
-  );
-  return out;
-}
 
 // --- The clock, on a real database. Plants adverse events and controls, runs the job, reads
 // the rows back, and removes what it planted.
@@ -218,7 +207,7 @@ async function main() {
   if (!databaseUrl) throw new Error("TEST_DATABASE_URL is not set: the clock is measured on a real Postgres.");
 
   const golds = readGolds();
-  if (!fake) useService("eval-runner");
+  if (!fake) await evalRunner();
   let done = 0;
   const predictions = fake
     ? predictFromLabels(golds)
@@ -244,6 +233,12 @@ async function main() {
     const called = p.router_safety || p.second_pass_safety;
     return (gold.expected_route === "safety") === called ? [] : [{ id: gold.id, expected: gold.expected_route, router: p.router_safety, second_pass: p.second_pass_safety }];
   });
+  // The rows whose preferred terms differ, so a drop in coding_accuracy names its rows.
+  const codingMisses = golds.flatMap((gold, i) => {
+    const expected = [...new Set(gold.meddra.map((m) => m.pt))].sort();
+    const found = [...new Set(predictions[i]!.pts)].sort();
+    return expected.length && expected.join("|") !== found.join("|") ? [{ id: gold.id, expected, found }] : [];
+  });
   const run = {
     measures: {
       "ae.recall": scores.recall,
@@ -259,7 +254,8 @@ async function main() {
     layers: { router_only: scores.router_only, second_pass_only: scores.second_pass_only },
     criteria_all_four: scores.criteria_all_four,
     clock,
-    misses
+    misses,
+    coding_misses: codingMisses
   };
   if (out) {
     mkdirSync(path.dirname(out), { recursive: true });
@@ -274,4 +270,4 @@ async function main() {
   console.log(`${misses.length} rows called wrongly${out ? `; written to ${path.relative(root, out)}` : "; nothing written"}.`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Adverse event measure" });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "Adverse event measure", budget: SCRIPT_BUDGETS.ae });

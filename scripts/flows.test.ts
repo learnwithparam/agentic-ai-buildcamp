@@ -23,16 +23,16 @@ test("a stopped question goes from the router straight to the reply, with no too
   assert.equal(flow.hops[2].out, "OFF_LABEL_REFUSAL\nNot on the label.");
 });
 
-test("an answered question walks the agent, each tool, the citation check and the reply in order", () => {
+test("an answered question walks Research, each tool, the Writer, the citation check and the reply in order", () => {
   const flow = hopsOf([
     turn("Dose for eGFR 24?", "**5 mg** once daily [cardionex-uspi-v2, 2.2]"),
     span("r", "router", "CHAIN", "t", "Message to sort"),
     route("answer"),
-    span("a1", "agent", "SPAN", "t", { tools: ["search_labels", "read_section"] }),
+    span("a1", "research", "SPAN", "t", { tools: ["search_labels", "read_section"] }),
     span("m1", "OpenAI.chat", "GENERATION", "a1", {}, { tool_calls: [{ function: { name: "search_labels", arguments: '{"query":"eGFR 24"}' } }] }),
     span("s", "search_labels", "TOOL", "x", { query: "eGFR 24" }, { ok: true, results: [{ doc_id: "cardionex-uspi-v2", section: "2.2", score: 0.7561 }] }),
     span("rd", "read_section", "TOOL", "x", { doc_id: "cardionex-uspi-v2", section: "2.2" }, { ok: true, found: true, title: "Dosing", status: "active", text: "long" }),
-    span("a2", "agent", "SPAN", "t"),
+    span("a2", "writer", "SPAN", "t"),
     span("m2", "OpenAI.chat", "GENERATION", "a2", {}, "**5 mg** once daily [cardionex-uspi-v2, 2.2]"),
     span("c", "cite", "SPAN", "t", { sections: ["cardionex-uspi-v2 2.2"] }, { outcome: "passed" }),
   ]);
