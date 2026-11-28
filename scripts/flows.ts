@@ -95,3 +95,11 @@ export function hopsOf(observations: Observation[]): { q: string; reply: string;
   for (const hop of hops) for (const key of ["in", "out", "ms"] as const) if (hop[key] === undefined || hop[key] === "") delete hop[key];
   return { q, reply, tier, hops };
 }
+
+// Langfuse indexes a turn's spans and their outputs a few seconds apart, and each tag's app writes
+// its own spans. So a trace is complete when the root has its reply, every span has ended and no
+// span arrived since the previous poll (`seenBefore` is that poll's count).
+export function traceComplete(spans: Observation[], seenBefore: number): boolean {
+  const root = spans.find((o) => o.name === "hcp-medinfo-chat-turn");
+  return Boolean(root?.output) && spans.every((o) => o.endTime) && spans.length === seenBefore;
+}

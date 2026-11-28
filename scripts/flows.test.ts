@@ -2,7 +2,7 @@
 // c0be2ae5 and f630aa7d, cut down to the fields the mapping reads).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hopsOf, type Observation } from "./flows";
+import { hopsOf, traceComplete, type Observation } from "./flows";
 
 let clock = 0;
 const at = () => new Date(Date.UTC(2026, 10, 23, 10, 0, 0, (clock += 100))).toISOString();
@@ -48,4 +48,16 @@ test("an answered question walks Research, each tool, the Writer, the citation c
 
 test("a trace that is not a chat turn is refused, not drawn as an empty path", () => {
   assert.throws(() => hopsOf([span("x", "experiment-item-run", "SPAN", null)]), /not one chat turn/);
+});
+
+// Each tag's app writes its own spans (tag 12 has no router, tag 20 no cite), so the capture waits
+// for what every turn has: the root's reply, every span ended, and no new span since the last poll.
+test("a trace is complete when the root has replied, every span has ended and none arrived since the last poll", () => {
+  const root = turn("dose?", "Take 5 mg.");
+  const tool = span("s", "tools", "TOOL", "t", { q: "dose" }, { found: 1 });
+  assert.equal(traceComplete([root, tool], 2), true, "an older tag's spans, stable across a poll");
+  assert.equal(traceComplete([root, tool], 1), false, "a span arrived since the last poll");
+  assert.equal(traceComplete([{ ...root, output: undefined }, tool], 2), false, "the root has no reply yet");
+  assert.equal(traceComplete([root, { ...tool, endTime: null }], 2), false, "a span is still running");
+  assert.equal(traceComplete([], 0), false, "no spans indexed yet");
 });

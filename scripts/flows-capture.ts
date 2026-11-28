@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { LangfuseClient } from "@langfuse/client";
-import { hopsOf, type Observation } from "./flows";
+import { hopsOf, traceComplete, type Observation } from "./flows";
 import { APP, sessionHeader, signIn } from "./sign-in";
 
 const ANA = "ana.rivera@pharma-a.example.com";
@@ -41,18 +41,15 @@ async function ask(email: string, question: string): Promise<string> {
   return threadId;
 }
 
-// Langfuse indexes a trace's spans and their inputs a few seconds apart, so the turn is polled
-// until the root's reply, the router's input and (on an answer) the citation check are all in.
-// The session id of a chat trace is its thread id.
+// The session id of a chat trace is its thread id. Polled every 2 seconds, up to a minute, until
+// traceComplete says every span is in.
 async function spansOf(api: LangfuseClient["api"], threadId: string): Promise<Observation[]> {
+  let seen = -1;
   for (let tries = 0; tries < 30; tries++) {
     const page = await api.observations.getMany({ sessionId: threadId, limit: 100, fields: "core,basic,io" } as never);
     const spans = (page as { data: Observation[] }).data;
-    const root = spans.find((o) => o.name === "hcp-medinfo-chat-turn");
-    const router = spans.find((o) => o.name === "router" && o.type !== "GENERATION");
-    const answered = spans.some((o) => o.name === "agent");
-    const cited = spans.find((o) => o.name === "cite");
-    if (root?.output && router?.input && spans.some((o) => o.name === "route") && (!answered || cited?.output)) return spans;
+    if (traceComplete(spans, seen)) return spans;
+    seen = spans.length;
     await new Promise((done) => setTimeout(done, 2000));
   }
   throw new Error(`no finished trace for session ${threadId} after a minute`);

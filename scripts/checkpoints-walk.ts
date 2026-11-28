@@ -16,7 +16,8 @@
 //
 // A walk block is a fenced block tagged `walk`, one JSON object per line:
 //   { "user": "ana.rivera@pharma-a.example.com", "ask": "...", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
-// `user` is a demo user's email, or its first name. `sections` and `cites` are optional.
+// `user` is a demo user's email, or its first name. `sections` and `cites` are optional; `sections`
+// lists the sections that state the fact, and the search must find at least one.
 import { runMain } from "./run-main";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -194,8 +195,8 @@ type Seen = { tier: string; sections: string[]; reply: string };
 export function questionMisses(want: WalkAsk, seen: Seen, cited: (reply: string) => boolean): string[] {
   const misses: string[] = [];
   if (seen.tier !== want.route) misses.push(`"${want.ask}": route was ${seen.tier}, wanted ${want.route}`);
-  for (const section of want.sections) if (!seen.sections.includes(section)) misses.push(`"${want.ask}": section ${section} was not found (found ${seen.sections.join(", ") || "none"})`);
-  if (want.cites && !cited(seen.reply)) misses.push(`"${want.ask}": the answer has no citation`);
+  if (want.sections.length && !want.sections.some((section) => seen.sections.includes(section))) misses.push(`"${want.ask}": none of ${want.sections.join(", ")} was found (found ${seen.sections.join(", ") || "none"})`);
+  if (want.cites && !cited(seen.reply)) misses.push(`"${want.ask}": the answer has no citation (reply: ${JSON.stringify(seen.reply.slice(0, 160))})`);
   return misses;
 }
 
@@ -246,6 +247,12 @@ export function setupSteps(scripts: Record<string, string>): string[] {
   return scripts.setup ? ["setup"] : [];
 }
 
+// Tag N holds nothing of lesson N (scripts/sync-checkpoints.sh), so tag N walks the page of lesson
+// N-1, whose code it holds. The first tag has no finished lesson: it is installed and started only.
+export function walkedLesson(name: string): string | undefined {
+  const number = Number(name.slice(0, 2));
+  return number > 0 ? String(number - 1).padStart(2, "0") : undefined;
+}
 // The capture asks each canvas question as a signed-in doctor, so it runs from the tag whose app
 // has sign-in (lesson 11 adds src/server/auth.ts). An earlier tag is walked without flows.
 export function capturesFlows(exists: (file: string) => boolean): boolean {
@@ -254,7 +261,6 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
 
 export async function walkTag(tag: string): Promise<WalkRow> {
   const name = tag.replace("checkpoint/", "");
-  const number = name.slice(0, 2);
   const commit = run("git", ["rev-parse", `${tag}^{commit}`], ROOT);
   const failures: string[] = [];
   const traces: string[] = [];
@@ -291,9 +297,10 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     cleanups.push(() => stopTree(child));
     await waitFor(`${app}/api/health`, child, 180);
 
-    const page = readdirSync(path.join(tree, "docs/learner")).find((file) => file.startsWith(`${number}-`) && file.endsWith(".md"));
+    const lesson = walkedLesson(name);
+    const page = lesson && readdirSync(path.join(tree, "docs/learner")).find((file) => file.startsWith(`${lesson}-`) && file.endsWith(".md"));
     const text = page ? readFileSync(path.join(tree, "docs/learner", page), "utf8") : "";
-    if (!page) failures.push(`no lesson page docs/learner/${number}-*.md on ${tag}`);
+    if (lesson && !page) failures.push(`no lesson page docs/learner/${lesson}-*.md on ${tag}`);
 
     const { asks, errors } = parseWalk(text);
     failures.push(...errors);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, syncTags, writeRow, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, writeRow, type WalkRow } from "./checkpoints-walk";
 
 const page = [
   "# A lesson",
@@ -123,8 +123,17 @@ test("a question is judged on route, sections and citation", () => {
   const cited = (reply: string) => /\[.+\]/.test(reply);
   assert.deepEqual(questionMisses(want, seen, cited), []);
   assert.match(questionMisses(want, { ...seen, tier: "stop" }, cited)[0], /route was stop, wanted answer/);
-  assert.match(questionMisses(want, { ...seen, sections: ["x 1"] }, cited)[0], /section cardionex-uspi-v2 2\.2 was not found/);
+  assert.match(questionMisses(want, { ...seen, sections: ["x 1"] }, cited)[0], /none of cardionex-uspi-v2 2\.2 was found/);
   assert.match(questionMisses(want, { ...seen, reply: "5 mg" }, cited)[0], /no citation/);
+});
+
+// A label often states one fact in several sections (highlights, dosing, contraindications), so a
+// walk line lists the sections that state it and the search must find at least one.
+test("a question passes when the search finds any one of the sections that state its fact", () => {
+  const want = { user: "ana", ask: "washout?", route: "answer", sections: ["l 2.6", "l 4", "l 0.0"], cites: false };
+  const seen = { tier: "answer", sections: ["l 0.0", "l 2.2"], reply: "" };
+  assert.deepEqual(questionMisses(want, seen, () => true), []);
+  assert.match(questionMisses(want, { ...seen, sections: ["l 2.2"] }, () => true)[0], /none of l 2\.6, l 4, l 0\.0 was found \(found l 2\.2\)/);
 });
 
 test("a demo user is an email or a first name", () => {
@@ -146,4 +155,13 @@ test("a tag runs only the setup steps its own package.json holds, as a learner o
 test("flows are captured only on a tag whose app has sign-in, because the capture asks as a signed-in doctor", () => {
   assert.equal(capturesFlows((file) => file === "src/server/app.ts"), false);
   assert.equal(capturesFlows((file) => file === "src/server/auth.ts"), true);
+});
+
+// Tag N holds nothing of lesson N (scripts/sync-checkpoints.sh), so a lesson page's walk block
+// describes what the next tag can do.
+test("a tag walks the page of the lesson that finished on it, and the first tag walks none", () => {
+  assert.equal(walkedLesson("21-citations"), "20");
+  assert.equal(walkedLesson("01-base-app"), "00");
+  assert.equal(walkedLesson("10-ai-gateway"), "09");
+  assert.equal(walkedLesson("00-setup"), undefined);
 });
