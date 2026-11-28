@@ -1,0 +1,10 @@
+{
+  "value": 0.9545454545454546,
+  "at": "2026-11-28T19:11:26.015Z",
+  "prompt": "hcp-medinfo-agent",
+  "version": 51,
+  "commit": "63196e2a",
+  "failed": [
+    "STALENESS-03"
+  ]
+}
