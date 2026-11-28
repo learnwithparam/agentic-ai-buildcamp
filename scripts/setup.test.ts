@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkNode, missingKeys, PRODUCTION_VARIANT } from "./setup";
+import { checkNode, missingKeys, PRODUCTION_VARIANT, SHARED_STATE } from "./setup";
 import { PROMPT_VARIANTS } from "./prompt-variants";
 
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -9,7 +9,7 @@ const setup = read("scripts/setup.ts");
 const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
 test("every npm script setup runs exists in package.json", () => {
-  const called = [...setup.matchAll(/npm\("([^"]+)"/g)].map((match) => match[1]);
+  const called = [...[...setup.matchAll(/\brun\("([^"]+)"/g)].map((match) => match[1]), ...SHARED_STATE.map((s) => s.script)];
   assert.ok(called.length >= 6, "setup.ts runs fewer scripts than expected");
   for (const name of [...called, "setup", "dev", "identity:smoke"]) assert.ok(scripts[name], `package.json has no "${name}" script`);
 });
@@ -51,7 +51,21 @@ test("setup writes every variable Langfuse compose requires before it starts Lan
   for (const name of required) {
     const writer = writers[name];
     assert.ok(writer, `${name} is required by a Langfuse compose file, and no script setup runs writes it`);
-    const call = setup.indexOf(`npm("${writer}")`);
+    const call = setup.indexOf(`run("${writer}")`);
     assert.ok(call > 0 && call < up, `setup.ts must run ${writer} before it starts Langfuse, so ${name} exists`);
   }
+});
+
+// Measured 28 Nov 2026: the walk ran each older tag's setup against the shared Langfuse, which left
+// an old desk prompt at production and an old dataset, and the release gate stopped on both. A fresh
+// setup also never published the agent prompts, so the gate stopped with no production version.
+test("setup and the walk run one list of the steps that write the shared stack", () => {
+  const setup = readFileSync("scripts/setup.ts", "utf8");
+  const called = [...setup.matchAll(/\brun\("([\w:]+)"/g)].map((m) => m[1]);
+  for (const { script } of SHARED_STATE) assert.ok(!called.includes(script), `setup calls ${script} outside SHARED_STATE`);
+  const steps = SHARED_STATE.map((s) => [s.script, ...(s.args ?? [])].join(" "));
+  for (const needed of ["identity:setup", "rag:ingest", "dataset:seed", `prompt:publish --variant ${PRODUCTION_VARIANT} --label production`, "prompt:publish --agents --label production"]) {
+    assert.ok(steps.includes(needed), `SHARED_STATE has no ${needed}`);
+  }
+  assert.match(readFileSync("scripts/checkpoints-walk.ts", "utf8"), /SHARED_STATE/, "the walk hands the shared stack back with the same list");
 });

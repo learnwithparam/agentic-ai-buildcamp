@@ -20,6 +20,19 @@ const MIN_DOCKER_GB = 6;
 // The prompt the finished app serves as production: fix 3's per-company prompt, filled in per doctor.
 export const PRODUCTION_VARIANT = "per-company";
 
+// Every step that writes to the shared stack, in order: the users and permissions, the label index,
+// the sales data, the prompts and the dataset. Each one leaves alone what already matches. The
+// checkpoint walk runs the same list in this checkout after the older tags it set up wrote theirs.
+export const SHARED_STATE: Array<{ title?: string; script: string; args?: string[] }> = [
+  { title: "Postgres, Keycloak and OpenFGA", script: "identity:setup" },
+  { title: "Label search", script: "rag:setup" },
+  { script: "rag:ingest" },
+  { title: "Sales data", script: "bi:setup" },
+  { title: "Prompts", script: "prompt:publish", args: ["--variant", PRODUCTION_VARIANT, "--label", "production"] },
+  { script: "prompt:publish", args: ["--agents", "--label", "production"] },
+  { title: "Dataset", script: "dataset:seed" }
+];
+
 class Stop extends Error {}
 
 function step(name: string) {
@@ -30,11 +43,10 @@ function ok(line: string) {
   console.log(`   ok: ${line}`);
 }
 
-function npm(script: string, extraEnv: Record<string, string> = {}, args: string[] = []) {
+function run(script: string, args: string[] = []) {
   const result = spawnSync("npm", ["run", "--silent", script, ...(args.length ? ["--", ...args] : [])], {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env, ...extraEnv }
   });
   if (result.status !== 0) throw new Stop(`npm run ${script} failed. Read its output above, fix that, and run npm run setup again.`);
 }
@@ -102,10 +114,10 @@ function startLangfuse() {
   step("Langfuse");
   // The compose file needs the code evaluator's signing secret before any Langfuse container can
   // start. langfuse:code-eval writes it once (and skips it after), then starts the sandbox.
-  npm("langfuse:code-eval");
+  run("langfuse:code-eval");
   execFileSync("docker", [...LANGFUSE, "up", "-d", "--wait"], { cwd: root, stdio: "inherit" });
   ok("Langfuse runs at http://localhost:5174");
-  npm("langfuse:gateway-keys");
+  run("langfuse:gateway-keys");
   const missing = missingKeys(readEnv(), ["GATEWAY_KEY_MEDINFO_APP", "GATEWAY_KEY_EVAL_RUNNER"]);
   if (missing.length) {
     throw new Stop(
@@ -120,21 +132,6 @@ function startLangfuse() {
     );
   }
   ok("both gateway keys are set");
-}
-
-async function publishPrompt() {
-  step("Production prompt");
-  const { LangfuseClient } = await import("@langfuse/client");
-  const { env } = await import("../src/server/env");
-  const { PROMPT_VARIANTS } = await import("./prompt-variants");
-  const langfuse = new LangfuseClient({ publicKey: env.langfusePublicKey, secretKey: env.langfuseSecretKey, baseUrl: env.langfuseBaseUrl });
-  const name = env.langfusePromptName || "hcp-medinfo-agent";
-  const current = await langfuse.prompt.get(name, { label: "production", cacheTtlSeconds: 0 }).catch(() => null);
-  if (current?.prompt === PROMPT_VARIANTS[PRODUCTION_VARIANT]) {
-    ok(`"${name}" production is already the ${PRODUCTION_VARIANT} prompt`);
-    return;
-  }
-  npm("prompt:publish", { WORKSHOP_PROMPT_VARIANT: PRODUCTION_VARIANT }, ["--label", "production"]);
 }
 
 async function verify() {
@@ -185,16 +182,10 @@ async function main() {
     checkMachine();
     checkEnvFile();
     startLangfuse();
-    step("Postgres, Keycloak and OpenFGA");
-    npm("identity:setup");
-    step("Label search");
-    npm("rag:setup");
-    npm("rag:ingest");
-    step("Sales data");
-    npm("bi:setup");
-    await publishPrompt();
-    step("Dataset");
-    npm("dataset:seed");
+    for (const { title, script, args } of SHARED_STATE) {
+      if (title) step(title);
+      run(script, args);
+    }
     await verify();
     done();
   } catch (error) {

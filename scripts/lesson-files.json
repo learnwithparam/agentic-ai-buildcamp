@@ -412,7 +412,7 @@
     "scripts/seed-error-analysis-annotations.ts": [4, 23],
     "scripts/seed-error-analysis-traces.ts": [4, 23],
     "scripts/seed-faithfulness-calibration.ts": [9, 23],
-    "scripts/setup.test.ts": 22,
+    "scripts/setup.test.ts": [22, 23],
     "scripts/setup.ts": [22, 23],
     "scripts/sign-in.ts": 23,
     "scripts/sweep-runner.ts": 17,

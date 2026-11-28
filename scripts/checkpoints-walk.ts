@@ -20,6 +20,7 @@
 // `user` is a demo user's email, or its first name. `sections` and `cites` are optional; `sections`
 // lists the sections that state the fact, and the search must find at least one.
 import { runMain } from "./run-main";
+import { SHARED_STATE } from "./setup";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -398,6 +399,12 @@ async function main() {
     writeFileSync(file, writeRow(existsSync(file) ? readFileSync(file, "utf8") : undefined, row));
     console.log(formatRow(row));
     if (row.failure) failed++;
+  }
+  // Each tag's setup wrote its own prompts, dataset and index into the one running stack. This
+  // checkout's measures and release gate read that stack, so its own setup steps run here last.
+  for (const { script, args } of SHARED_STATE) {
+    const done = spawnSync("npm", ["run", "--silent", script, ...(args ? ["--", ...args] : [])], { cwd: ROOT, stdio: "inherit" });
+    if (done.status !== 0) throw new Error(`npm run ${script} failed in ${ROOT}, so the shared stack still holds an older tag's state`);
   }
   // The measure is counted over every tag the sync publishes, from the rows just written.
   const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
