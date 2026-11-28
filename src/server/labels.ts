@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveToday } from "./ops/today";
+import { brandIdOf } from "./users";
 
 // The label library: the dataset repo's HCP documents, copied into data/hcp by
 // scripts/sync-dataset.ts. Each document is read from its full label in data/hcp/labels, the
@@ -183,8 +184,9 @@ export function approvedCountries(tenantId: string, today = TODAY): string[] {
 // Fix 0. The lookups behind the desk's label tools (src/server/tools.ts). Each takes the documents
 // the asker may read, from OpenFGA, and never looks past them.
 
-// "CardioNex" -> "brand_cardionex", the brand id in each document's front matter.
-export const brandId = (medicine: string) => `brand_${medicine.trim().toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
+// A medicine's documents are found by the brand id in their front matter, read from the brand list
+// (data/hcp/brands.json); a name nobody sells matches no document.
+const ofMedicine = (doc: LabelSection, medicine: string) => doc.brandId === brandIdOf(medicine);
 
 // A prescribing label (a country's USPI, SmPC or label), as opposed to a trial summary, the FAQ,
 // the formulary, the SOP or a pre-approval draft: it has an SPL set id.
@@ -217,7 +219,7 @@ function versionReason(doc: LabelSection, today: string): string {
 
 export function labelVersions(medicine: string, country: string, readable: ReadonlySet<string>, today = TODAY) {
   return documents(readable)
-    .filter((doc) => doc.brandId === brandId(medicine) && doc.country === country.toUpperCase() && isLabel(doc.docId))
+    .filter((doc) => ofMedicine(doc, medicine) && doc.country === country.toUpperCase() && isLabel(doc.docId))
     .sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate))
     .map((doc) => ({ docId: doc.docId, status: statusOn(doc, today), effectiveDate: doc.effectiveDate, reason: versionReason(doc, today) }));
 }
@@ -250,7 +252,7 @@ export function checkInteraction(medicine: string, otherDrug: string, country: s
 
 // The trial summary sections that best match the outcome asked about.
 export function trialResults(medicine: string, endpoint: string, readable: ReadonlySet<string>, today = TODAY) {
-  const trials = documents(readable).filter((doc) => doc.brandId === brandId(medicine) && doc.docId.includes("trial"));
+  const trials = documents(readable).filter((doc) => ofMedicine(doc, medicine) && doc.docId.includes("trial"));
   const asked = new Set(words(endpoint));
   return trials.flatMap((trial) => {
     const sections = sectionsOf(trial.docId, today);

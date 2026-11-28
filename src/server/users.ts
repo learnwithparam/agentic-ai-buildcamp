@@ -30,6 +30,11 @@ const BRANDS = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(i
 // A brand id from the dataset ("brand_" and a code) to its display name, when that company sells it.
 export const brandName = (tenantId: string, brandId: string, brands: Record<string, Brand> = BRANDS) =>
   brands[brandId]?.tenant_id === tenantId ? brands[brandId]!.name : undefined;
+// A medicine's name, as the doctor or a tool call spells it, to its dataset brand id.
+export const brandIdOf = (medicine: string, brands: Record<string, Brand> = BRANDS) => {
+  const name = medicine.trim().toLowerCase();
+  return Object.entries(brands).find(([, brand]) => brand.name.toLowerCase() === name)?.[0];
+};
 export const medicinesOf = (tenantId: string, brands: Record<string, Brand> = BRANDS) =>
   Object.values(brands).filter((brand) => brand.tenant_id === tenantId).map((brand) => brand.name);
 const COMPANIES = { pharma_a: { name: "Pharma A", domain: "pharma-a.example.com" }, pharma_b: { name: "Pharma B", domain: "pharma-b.example.com" } };

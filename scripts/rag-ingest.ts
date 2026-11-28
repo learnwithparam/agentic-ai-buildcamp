@@ -12,6 +12,8 @@ import { env } from "../src/server/env";
 import { embed, EMBEDDING_MODEL, useService } from "../src/server/gateway";
 import { ingestLibrary, type ManifestDoc } from "../src/server/rag/ingest";
 import { LabelChunkStore } from "../src/server/rag/store";
+import { fga } from "../src/server/permissions";
+import { syncDocumentTuples } from "./fga-model";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 if (!env.databaseUrl) throw new Error("DATABASE_URL is not set. Run npm run identity:setup (lesson 11).");
@@ -38,6 +40,10 @@ try {
     console.error(`${failed.length} PDFs were not stored. Nothing else changed.`);
     process.exitCode = 1;
   }
+  // A label in search must also be readable: OpenFGA gets each document's company and country, or
+  // the desk finds the new label and then refuses it as not in force (seen 28 Nov 2026).
+  const synced = await syncDocumentTuples(fga());
+  console.log(`OpenFGA: ${synced.written} document facts added, ${synced.deleted} removed, ${synced.total} in all.`);
 } finally {
   await pool.end();
   await spans.forceFlush();
