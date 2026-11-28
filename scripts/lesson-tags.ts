@@ -88,6 +88,13 @@ export function sourceOf(manifest: Manifest, file: string, tag: number): Source 
   return ref ? { kind: "commit", ref } : { kind: "tag" };
 }
 
+// Where a lesson's page reads a file: as the lesson's end, tag lesson + 1, holds it. A later lesson
+// may change the file on main, and the page still teaches the version its own lesson wrote.
+export function lessonEndSource(manifest: Manifest, file: string, lesson: number): Source | null {
+  if (!(file in manifest.files) && !(file in (manifest.removed ?? {}))) return null;
+  return onTag(manifest, file, lesson + 1) ? sourceOf(manifest, file, lesson + 1) : null;
+}
+
 // ---- package.json: only the scripts whose files exist on the tag ------------------------------
 
 const FILE = /(?:^|[\s"'])((?:scripts|src|infra|langfuse|data|docs)\/[\w./-]*\w|\.githooks)(?=$|[\s"'])/g;
@@ -171,10 +178,10 @@ export function youAdd(page: string): string[] {
   return paths;
 }
 
-// The files on main a path names: the file itself, or, for a folder, the files under it that this
-// lesson adds or changes (a later lesson may add more to the same folder).
+// The files a path names: the file itself (on main, or removed from main by a later lesson), or, for
+// a folder, the files under it that this lesson adds or changes (a later lesson may add more to it).
 export function expand(manifest: Manifest, name: string, lesson: number): string[] {
-  if (name in manifest.files) return [name];
+  if (name in manifest.files || name in (manifest.removed ?? {})) return [name];
   const folder = name.endsWith("/") ? name : `${name}/`;
   return Object.keys(manifest.files).filter((file) => file.startsWith(folder) && versionsOf(manifest.files[file]).includes(lesson));
 }

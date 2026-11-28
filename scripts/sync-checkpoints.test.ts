@@ -8,6 +8,7 @@ import { parse } from "yaml";
 import {
   caseIdsIn,
   commandOf,
+  entryOf,
   expand,
   holds,
   LESSONS,
@@ -177,7 +178,7 @@ test("a lesson page lists the files it adds, and the tag before it does not hold
       const files = expand(manifest, name, lesson);
       if (files.length === 0) problems.push(`${page}: ${name} is no file this lesson adds or changes`);
       for (const file of files) {
-        const entry = manifest.files[file];
+        const entry = entryOf(manifest, file);
         const own = `${page}: ${file}`;
         // Added by this lesson: not on its own tag. Changed by this lesson: its own tag holds an older version.
         if (!versionsOf(entry).includes(lesson)) problems.push(holds(entry, lesson) ? `${own} is already on tag ${lesson}` : `${own} is added by a later lesson`);

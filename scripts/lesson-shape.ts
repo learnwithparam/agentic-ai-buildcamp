@@ -3,7 +3,7 @@
 // not read like a tool tour. A product is named by its job inside the page, never in the title,
 // a heading or "The problem".
 import { readdirSync, readFileSync } from "node:fs";
-import { expand, holds, loadManifest, versionsOf, youAdd } from "./lesson-tags";
+import { entryOf, expand, holds, loadManifest, versionsOf, youAdd } from "./lesson-tags";
 import { withoutFrontMatter } from "./plain-english";
 
 export const LESSONS = "docs/learner";
@@ -110,9 +110,9 @@ export function buildProblems(file: string, lesson: number, build: string, markd
   if (named.length === 0) problems.push(`${file}: "## Build it" needs a line "You add" (or "You change") and one bullet per file the lesson adds`);
   for (const name of named) {
     const files = expand(manifest, name, lesson);
-    if (!(name in manifest.files) && files.length === 0) problems.push(`${file}: "You add" names ${name}, which this lesson adds or changes nothing under`);
+    if (files.length === 0) problems.push(`${file}: "You add" names ${name}, which this lesson adds or changes nothing under`);
     for (const path of files) {
-      const entry = manifest.files[path];
+      const entry = entryOf(manifest, path);
       if (!versionsOf(entry).includes(lesson)) {
         problems.push(
           holds(entry, lesson)

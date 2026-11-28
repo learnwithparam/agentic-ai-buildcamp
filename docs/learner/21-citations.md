@@ -25,7 +25,7 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 - **One rewrite.** A failing answer goes back to the model once, with each problem spelled out.
 - **A held answer.** If the rewrite fails too, the doctor is told to ask a person.
 - **A score on each trace,** in Langfuse, which keeps every trace. It counts how often an answer passed, was rewritten or was held.
-- **A script** that finds the stored answers that broke a rule.
+- **Two scripts.** One finds the stored answers that broke a rule. One replays them through the new check on the real model.
 
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
@@ -131,10 +131,10 @@ This tag is where lesson 21 starts. It holds what the earlier lessons built and 
 You add these files. No new package and no new container.
 
 - `src/server/citations.ts`: `checkCitations`, the check itself.
-- `src/server/graph.ts`: the `verify` node, and the supervisor's route from a refused answer back to the Writer or to Research.
-- `src/server/medinfo-agent.ts`: the `verify` span and the `citations` score.
+- `src/server/graph.ts`: the `cite` node and `citeStep`, the one rewrite.
+- `src/server/medinfo-agent.ts`: the `cite` span and the `citations` score.
 - `scripts/citations-audit.ts`: the check over stored answers.
-- `scripts/citations-eval.ts`: `npm run citations:measure` runs every claim and quote pair in `data/hcp/gold/claims.jsonl` through the Verifier and writes `docs/runs/citations.json`. Add `-- --fake` to run it with no model.
+- `scripts/citations-replay.ts`: the `cite` node on those answers, with the real model.
 
 Once the files are in place, start the parts this lesson needs:
 
@@ -216,6 +216,26 @@ For example, this is what the model reads about the expired draft:
 [cardionex-draft-2024, 2.1] is expired, not in force today. Do not cite it or state its doses.
 ```
 
+Now run the node on the stored answers that fail. Each one is rebuilt as the thread the model saw. The app's own `cite` node then runs on it, with the real model:
+
+```bash
+npx tsx scripts/citations-replay.ts
+```
+
+```text
+<N> stored answers, <M> fail the check. Replaying each on the model.
+
+withheld (uncited): What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?
+  http://localhost:5174/project/<project>/traces/<trace-id>
+...
+rewritten (not_in_force): Was CardioNex approved at 50mg twice daily?
+  http://localhost:5174/project/<project>/traces/<trace-id>
+
+<M> replayed: <r> rewritten, <w> withheld.
+```
+
+Read each line. A rewritten answer passed the check on its second try. The ones that cited the expired draft should now cite only sections in force. A withheld answer failed twice, so that doctor gets the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
+
 ### Step 5: Count the outcomes
 
 `medinfo-agent.ts` wraps the node in a `cite` span. It writes the outcome as a score on the trace:
@@ -259,22 +279,14 @@ The check passes, except the tests that need a service from an earlier lesson. T
 The tests make no model call:
 
 ```bash
-npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts
+npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts scripts/citations-replay.test.ts
 ```
 
 - **Four stored answers** in `citations.fixtures.json` give exactly the problems the audit found. They are a good nursing answer, the uncited 5 mg, the "40 %" and the expired draft.
+- **The rewrite and the held answer** read the real model's replies from `data/evidence/citations-replay.json`. The check runs again on each one. A rewrite must pass, and a held answer must fail twice.
 - **The graph wiring.** The answer tier runs router, agent, cite. The review tier runs cite before submit.
 
 Break it on purpose. Skip the `cite` edge in `graph.ts`, and drop the status check in `citations.ts`. Four of these tests fail.
-
-Then make the tools lie. The fault run gives the real agent five broken tools. Search returns the old label marked active, or a planted order, or nothing. A tool throws, or OpenFGA does not answer:
-
-```bash
-npm run faults:measure
-```
-
-- **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
-- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
 
 ## Stuck points
 
