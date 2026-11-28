@@ -536,6 +536,7 @@
     "src/server/migrations/012_safety_escalation.sql": 23,
     "src/server/migrations/013_chat_limits.sql": 23,
     "src/server/migrations/013_review_events.sql": 23,
+    "src/server/migrations/014_dose_terms.sql": 23,
     "src/server/ops/count.test.ts": 23,
     "src/server/ops/limits.ts": 23,
     "src/server/ops/meter.ts": 0,
