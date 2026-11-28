@@ -314,6 +314,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/content/content.test.ts src/server/inbox.test.ts
 ```

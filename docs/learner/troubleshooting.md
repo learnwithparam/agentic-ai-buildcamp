@@ -77,6 +77,7 @@ Langfuse is several containers. There is the web app, a worker and the AI gatewa
 
 - Right after a start, a container can say "starting" for a minute or two. Wait, then run the doctor again.
 - If one says "exited", run `npm run setup`. It starts them all again.
+- If the doctor says the Langfuse settings have no value for a name, run `npm run setup`. It writes `langfuse/.env`, which only your own clone has.
 - If one keeps stopping, the doctor prints the command that shows its log. The last lines say why. Too little memory is the usual reason.
 
 <a id="infra-stack"></a>
@@ -125,13 +126,13 @@ The containers run, but one does not answer yet. That is normal for a minute aft
 
 ### The model call fails
 
-The doctor sends one short question through the Langfuse AI gateway to OpenRouter. It costs a tiny fraction of a cent.
+The doctor sends one short question through the Langfuse AI gateway. It goes to OpenRouter, or to Anthropic when `MODEL_PROVIDER` says so. It costs a tiny fraction of a cent.
 
 | The doctor says | What to do |
 | --- | --- |
 | The gateway refused the key | Copy `GATEWAY_KEY_MEDINFO_APP` again from Langfuse into `.env` |
 | The key spent its daily budget | Raise the key's daily budget in Langfuse under AI Gateway, or wait until tomorrow |
-| The model call failed | Check the OpenRouter key and its credit. In Langfuse, open AI Gateway, then Connections & Models |
+| The model call failed | Check the provider key and its credit. In Langfuse, open Connections & Models under AI Gateway |
 
 <a id="app"></a>
 
