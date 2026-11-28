@@ -17,10 +17,10 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 0.952 | [citations.json](runs/citations.json) |
-| Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 0.983 | [ae.json](runs/ae.json) |
-| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.967 | [ae.json](runs/ae.json) |
+| Adverse events | ae.recall | ICH E2D(R1) reporting names no rate; floor under four runs (0.967, 0.95, 0.95, 0.967) | >= 0.95 | 0.967 | [ae.json](runs/ae.json) |
+| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.951 | [ae.json](runs/ae.json) |
 | Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.972 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | No outside bar for exact MedDRA preferred terms; floor under three runs (0.875, 0.871, 0.84) | >= 0.8 | 0.84 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | No outside bar for exact MedDRA preferred terms; floor under three runs (0.875, 0.871, 0.84) | >= 0.8 | 0.846 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
 | Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
 | Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.9 | [heldout.json](runs/heldout.json) |

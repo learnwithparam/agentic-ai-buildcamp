@@ -124,7 +124,7 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
   // A file a script writes on its first full run. The walk's own check fails a release while it is
   // missing (checkWalk with --release). The promoted run is written by the first --promote, and
   // until then the gate holds only the floor: the first release has nothing to compare with.
-  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/release.json"]);
+  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/checkpoints.json", "docs/runs/release.json"]);
   // The files the checkpoint sync strips from every tag. On a tag (no sync script) naming one is
   // fine; on main they must exist, and the walk check below reads the sync script.
   const MAIN_ONLY = new Set(["scripts/sync-checkpoints.sh", "scripts/align-scoreboard.ts"]);
