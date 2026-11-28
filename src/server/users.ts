@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 // Who may ask, and which desk each one asks (lesson 11).
 
 // The signed-in user, read from a Keycloak access token the server verified.
@@ -20,10 +24,18 @@ export type Identity = { userId: string; name: string; email: string; tenantId: 
 export const hasRole = (user: Identity, roles: readonly Role[]) => user.roles.some((role) => roles.includes(role));
 
 // Each company's desk answers only for its own medicines. The key is the Keycloak organization alias.
-export const TENANTS: Record<string, { name: string; domain: string; medicines: string[] }> = {
-  pharma_a: { name: "Pharma A", domain: "pharma-a.example.com", medicines: ["CardioNex"] },
-  pharma_b: { name: "Pharma B", domain: "pharma-b.example.com", medicines: ["NeuroVex"] }
-};
+// The medicines are read from the dataset (data/hcp/brands.json), so a new medicine is a data change.
+type Brand = { name: string; tenant_id: string };
+const BRANDS = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../data/hcp/brands.json"), "utf8")) as Record<string, Brand>;
+// A brand id from the dataset ("brand_" and a code) to its display name, when that company sells it.
+export const brandName = (tenantId: string, brandId: string, brands: Record<string, Brand> = BRANDS) =>
+  brands[brandId]?.tenant_id === tenantId ? brands[brandId]!.name : undefined;
+export const medicinesOf = (tenantId: string, brands: Record<string, Brand> = BRANDS) =>
+  Object.values(brands).filter((brand) => brand.tenant_id === tenantId).map((brand) => brand.name);
+const COMPANIES = { pharma_a: { name: "Pharma A", domain: "pharma-a.example.com" }, pharma_b: { name: "Pharma B", domain: "pharma-b.example.com" } };
+export const TENANTS: Record<string, { name: string; domain: string; medicines: string[] }> = Object.fromEntries(
+  Object.entries(COMPANIES).map(([id, company]) => [id, { ...company, medicines: medicinesOf(id) }])
+);
 
 // The doctors npm run identity:setup creates in Keycloak: two companies, two countries in each,
 // so the lesson can put two desks side by side. The addresses use the reserved example.com domain.

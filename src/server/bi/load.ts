@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type pg from "pg";
-import { TENANTS } from "../users";
+import { brandName as brandOf, TENANTS } from "../users";
 
 // Lesson 22. Loads the two vendor files into sales.prescriptions as sent, then builds the one table
 // the insights agent reads, bi.territory_rx (migration 009). npm run bi:setup runs it; so does the
@@ -33,9 +33,9 @@ function readCsv(file: string): Array<Record<string, string>> {
   return lines.map((line) => Object.fromEntries(line.split(",").map((value, at) => [names[at], value])));
 }
 
-// "brand_cardionex" in a vendor file is CardioNex in the company's own list of medicines.
+// A vendor file names a medicine by its dataset brand id; brands.json gives its display name.
 function brandName(tenantId: string, code: string): string {
-  const name = TENANTS[tenantId].medicines.find((medicine) => `brand_${medicine.toLowerCase()}` === code);
+  const name = brandOf(tenantId, code);
   if (!name) throw new Error(`${code} is not one of ${TENANTS[tenantId].name}'s medicines.`);
   return name;
 }

@@ -25,7 +25,7 @@ export const COLUMNS: Array<[name: string, type: string, meaning: string]> = [
   ["period_start", "date", "first day of the period"],
   ["grain", "text", "'week' (Pharma A sends weeks) or 'month' (Pharma B sends months)"],
   ["territory", "text", "sales territory or region, such as NE-01"],
-  ["brand", "text", "the medicine, such as CardioNex"],
+  ["brand", "text", "the medicine's name"],
   ["trx", "integer", "total prescriptions filled"],
   ["nbrx", "integer", "new prescriptions; empty when the company's data has none"],
   ["units", "integer", "units shipped; empty when the company's data has none"],
