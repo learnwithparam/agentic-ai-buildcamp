@@ -15,10 +15,16 @@ import { SEED_USERS, type Identity } from "./users";
 if (!env.fgaApiToken) throw new Error("FGA_API_TOKEN is not set. Run npm run identity:setup (lesson 11).");
 let client: OpenFgaClient;
 
+// CI starts OpenFGA with a token but no app store, so fgaOptions() would throw there. The store this
+// test makes stands in for the app's while the file runs.
+const appStore = { storeId: env.fgaStoreId, modelId: env.fgaModelId };
 before(async () => {
-  ({ client } = await createTestStore(env.fgaApiUrl, env.fgaApiToken));
+  const made = await createTestStore(env.fgaApiUrl, env.fgaApiToken);
+  client = made.client;
+  if (!appStore.storeId || !appStore.modelId) Object.assign(env, { fgaStoreId: made.storeId, fgaModelId: made.modelId });
 });
 after(async () => {
+  Object.assign(env, { fgaStoreId: appStore.storeId, fgaModelId: appStore.modelId });
   await client?.deleteStore();
 });
 
