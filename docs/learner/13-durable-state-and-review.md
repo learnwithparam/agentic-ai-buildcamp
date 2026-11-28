@@ -353,6 +353,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 The tests need no model:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/graph.test.ts src/server/tiers.test.ts src/server/inbox.test.ts src/server/durable.test.ts
 ```
