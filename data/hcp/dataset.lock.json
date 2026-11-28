@@ -1,8 +1,7 @@
 {
   "repo": "learnwithparam/dataset",
-  "commit": "dcfa01722b12b84e6cee8a61fcdb8f1228315136",
+  "commit": "cb271459eca409d35314b633d77898ec23d84fd1",
   "files": {
-    "brands.json": "7df8466372649232ef1358b77d266c476fd8d938dc5cf32f007c4af630a5c004",
     "docs/cardionex-clarion-hf-trial.md": "9578badfdd75af407bf993a2e6ca204dc357084befe4a0b98e2c3480ed0c908c",
     "docs/cardionex-de-smpc-2026.md": "708a1eaf1d6b12dea46f94b089099c68e93d4a3e4db685d36b479de700525d39",
     "docs/cardionex-draft-2024.md": "594aa4747e1440bd9e7c6c147ff32e86995f2cd3ae3861cf5eb416c75964a8e2",
@@ -14,14 +13,6 @@
     "docs/cardionex-uspi-2027-v3.md": "3e101998f9ce05d5779a173c8d152a2477c92a8b9ff18aeea0af0dfccc5d8e9e",
     "docs/neurovex-trial-summary.md": "9d8956a3e92c7eb8904160ea0d98870137660aafd77a01f98b3fd017686eed2d",
     "docs/neurovex-uspi-2026-v1.md": "54624da552ba7744b4b95b85ee195fbaa6c1e90dea9ebe6818d0b6b9585e644f",
-    "docs/pv-reporting-sop.md": "9bd0fc74628a34429cdc47930104be4268fb015316152a84f340f229b6109bef",
-    "docs/xanoridel-uspi-2026-v1.md": "d0a156684b4403651b29da7ee2a0e8380b8d626914c5b27df1dbbd5b959b08fa",
-    "history/cardionex-de-smpc.json": "29f3338a8a4b9a30894b3ca32c9efff75ec0de8946e845a698391bf12374434c",
-    "history/cardionex-jp-label.json": "55023154abe075abbda91a333cefcdf2f6ca2295e9a1f0e84332be03472ff5a4",
-    "history/cardionex-uspi.json": "e93ea1cde5359139dbbef2194a6b16d1af335754506ebe371ecf0df282baf65d",
-    "history/neurovex-jp-label.json": "7b215220fc9300a4572a0143ae0da43789fb1a979c45c41177a345e6e5abf39a",
-    "history/neurovex-uspi.json": "1cc725415137d6dfa2761a179de363d47783af67d96d013d0e82f90def4d7b45",
-    "history/xanoridel-uspi.json": "987ddb967560d9628d625b59501f5a33470eb947bdcefda1ff56589af61f2dcd",
-    "sections.json": "2e2ec54e413aa79a538e29e6e57988fbd87da55bb48f5b47dc6acf82506ebcf7"
+    "docs/pv-reporting-sop.md": "9bd0fc74628a34429cdc47930104be4268fb015316152a84f340f229b6109bef"
   }
 }
