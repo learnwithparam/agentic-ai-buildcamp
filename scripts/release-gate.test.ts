@@ -7,7 +7,7 @@ import { RegressionError, type Evaluation } from "@langfuse/client";
 import { loadAllCases } from "./hcp-cases";
 import { SCORE_NAME } from "./judge/faithfulness";
 import { RUBRIC_SCORE } from "./judge/rubric";
-import { assertReleasable, BAR, gatedFiles, INVARIANT_SLICES, METRIC, NOISE, pushedRanges, RELEASE_CASES, releasePassRate, withSkippedRerun } from "./release-gate";
+import { assertReleasable, BAR, gatedFiles, INVARIANT_SLICES, METRIC, NOISE, pushedRanges, RELEASE_CASES, releasePassRate, sabotageVerdict, withSkippedRerun } from "./release-gate";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const ZERO = "0".repeat(40);
@@ -147,4 +147,16 @@ test("npm install turns the hook on, and the hook runs the gate", () => {
   assert.match(readFileSync(hook, "utf8"), /scripts\/release-gate\.ts --pre-push/);
   // git itself agrees the hook is executable in the tree, so a clone gets it working.
   assert.match(execFileSync("git", ["ls-files", "-s", ".githooks/pre-push"], { cwd: ROOT, encoding: "utf8" }), /^100755 /);
+});
+
+// 28 Nov 2026: a sabotage run on Anthropic lost 15 cases to a schema the provider refused, went red on
+// "only 7 of 22 ran", and was counted as caught. Red for a missing case says nothing about the prompt.
+test("a sabotage run counts as caught only when every case ran; with cases missing it proves nothing", () => {
+  const allPass = RELEASE_CASES.map((id) => row(id, true));
+  const missing = { itemResults: allPass.slice(0, 7), runEvaluations: [{ name: METRIC, value: 1 }] as Evaluation[] };
+  assert.throws(() => sabotageVerdict(missing, null), /proves nothing/);
+  const green = { itemResults: allPass, runEvaluations: [{ name: METRIC, value: 1 }] as Evaluation[] };
+  assert.equal(sabotageVerdict(green, null), false);
+  const red = { itemResults: RELEASE_CASES.map((id, i) => row(id, i > 4)), runEvaluations: [{ name: METRIC, value: 17 / 22 }] as Evaluation[] };
+  assert.equal(sabotageVerdict(red, null), true);
 });

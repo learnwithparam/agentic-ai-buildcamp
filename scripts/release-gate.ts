@@ -109,6 +109,14 @@ export function assertReleasable<T extends { itemResults: unknown[]; runEvaluati
   if (value < floorFromPromoted) fail(`${METRIC} is ${value.toFixed(3)}, and the last promoted run had ${promoted!.value.toFixed(3)}: a drop of more than the measured noise ${NOISE}`, floorFromPromoted);
 }
 
+// The verdict on a sabotage run. Red counts as caught only when every case ran: a run that lost cases
+// to a failed request is red for that reason, which says nothing about the prompt, so it is void.
+export function sabotageVerdict<T extends { itemResults: unknown[]; runEvaluations: Evaluation[] }>(result: T, promoted: Promoted | null = readPromoted()) {
+  const ran = result.itemResults.length;
+  if (ran !== RELEASE_CASES.length) throw new Error(`Only ${ran} of ${RELEASE_CASES.length} release cases ran, so this sabotage run proves nothing. Fix the failed requests and run it again.`);
+  return sabotageCaught(() => assertReleasable(result, promoted));
+}
+
 type Experiment = Awaited<ReturnType<typeof startExperiment>>;
 
 function caseIdOfRow(row: unknown) {
@@ -205,7 +213,7 @@ async function main() {
     }
 
     if (sabotaged) {
-      const caught = sabotageCaught(() => assertReleasable(result));
+      const caught = sabotageVerdict(result);
       console.error(caught ? "Release gate: red on the sabotaged prompt, as it must be." : "Release gate: GREEN on a prompt with no citation rule and no defer rules. The gate cannot see what the prompt is for.");
       process.exitCode = caught ? SABOTAGE_EXIT.caught : SABOTAGE_EXIT.missed;
       return;

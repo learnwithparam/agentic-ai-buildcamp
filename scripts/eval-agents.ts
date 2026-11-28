@@ -8,9 +8,9 @@ import { promptDrift } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { PROMPT_VARIANTS } from "./prompt-variants";
 import type { Agent, CaseRun } from "./eval-passk";
-import { sabotage, sabotageCaught, SABOTAGE_LABEL } from "./eval-sabotage";
+import { sabotage, SABOTAGE_LABEL } from "./eval-sabotage";
 import { scriptedPass } from "./eval-scripted";
-import { assertReleasable, RELEASE_CASES, releasePassRate, runReleaseCases } from "./release-gate";
+import { RELEASE_CASES, releasePassRate, runReleaseCases, sabotageVerdict } from "./release-gate";
 import { failedScores, startExperiment } from "./experiment";
 import { judgeRubric, RUBRIC_SCORE } from "./judge/rubric";
 import { JUDGED_SLICES, SCORE_NAME } from "./judge/faithfulness";
@@ -56,7 +56,7 @@ export function scriptedAgent(prompt: string = PROMPT_VARIANTS["per-company"]): 
       const itemResults = scriptedReleaseRows(broken);
       const result = { itemResults, runEvaluations: [] as Evaluation[] };
       result.runEvaluations.push(...[await releasePassRate({ itemResults: itemResults as never })].flat());
-      return sabotageCaught(() => assertReleasable(result));
+      return sabotageVerdict(result);
     },
     async judge() {
       return {};
@@ -95,7 +95,7 @@ export async function realAgent(): Promise<Agent> {
       usePromptVersion(bad.version);
       try {
         const result = await runReleaseCases(experiment, bad, SABOTAGE_LABEL);
-        return sabotageCaught(() => assertReleasable(result));
+        return sabotageVerdict(result);
       } finally {
         usePromptVersion(prompt.version);
       }

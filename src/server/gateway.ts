@@ -282,9 +282,23 @@ export type AnswerSchema<T> = z.ZodType<T> | { json: Record<string, unknown>; pa
 // match the schema; every other error (a refused key, a spent budget) is the provider's own.
 export class StructuredAnswerError extends Error {}
 
+// A JSON Schema in the one form every provider reads: a type list with "null" in it becomes anyOf
+// of the type and null, as zod writes it, at every depth. Claude rejects the type-list form.
+export function portableSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(portableSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const node = Object.fromEntries(Object.entries(schema).map(([key, value]) => [key, portableSchema(value)])) as Record<string, unknown>;
+  const types = node.type;
+  if (!Array.isArray(types) || !types.includes("null")) return node;
+  const { type: _type, enum: values, ...rest } = node;
+  const others = types.filter((t) => t !== "null");
+  const kept = Array.isArray(values) ? { enum: values.filter((v) => v !== null) } : {};
+  return { anyOf: [{ ...rest, type: others.length === 1 ? others[0] : others, ...kept }, { type: "null" }] };
+}
+
 export async function structured<T>(call: TextCall & { schema: AnswerSchema<T>; schemaName?: string; schemaDescription?: string }): Promise<T> {
   const schema: Schema<T> | z.ZodType<T> =
-    "json" in call.schema ? jsonSchema<T>(call.schema.json as never) : call.schema;
+    "json" in call.schema ? jsonSchema<T>(portableSchema(call.schema.json) as never) : call.schema;
   return traced({ ...call, input: withSystem(call.system, call.messages) }, async () => {
     const result = await generateText({
       model: languageModel(modelOf(call.stage)),
@@ -381,7 +395,7 @@ export async function streamTurn(call: StreamTurn, onPartial: (message: AiMessag
     let answer = "";
     const calls = new Map<string, { id: string; name: string; args: string }>();
     const tools = call.allowTools
-      ? Object.fromEntries(call.tools.map((spec) => [spec.function.name, tool({ description: spec.function.description, inputSchema: jsonSchema(spec.function.parameters ?? { type: "object", properties: {} }) })]))
+      ? Object.fromEntries(call.tools.map((spec) => [spec.function.name, tool({ description: spec.function.description, inputSchema: jsonSchema(portableSchema(spec.function.parameters ?? { type: "object", properties: {} }) as never) })]))
       : undefined;
     // The turn with no tools thinks hard and sends what it thought, for the run panel. A turn that
     // must call a tool cannot think on Claude.

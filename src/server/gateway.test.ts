@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { APICallError } from "ai";
 import { loadMedinfoCases } from "../../scripts/hcp-cases";
-import { callSettings, checkInput, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, withConnectionName, type Provider, type Stage } from "./gateway";
+import { callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, withConnectionName, type Provider, type Stage } from "./gateway";
 import { connectionSteps } from "../../scripts/setup";
 import { requiredKeys } from "../../scripts/doctor";
 import { answerConversation } from "./medinfo-agent";
@@ -125,4 +125,21 @@ test("every provider is named in .env.example, setup's steps and the doctor's ke
     for (const model of [PROVIDERS[provider].chat, PROVIDERS[provider].stage]) assert.ok(steps.includes(`${PROVIDERS[provider].connection}:${model}`), `setup allows ${model}`);
     assert.equal(requiredKeys(provider).includes("OPENAI_API_KEY"), provider === "openrouter", `the doctor asks for the OpenRouter key only on openrouter`);
   }
+});
+
+// Claude's structured output reads a nullable enum only as anyOf, the form zod writes. A JSON
+// Schema written by hand as type: [T, "null"] is valid JSON Schema, so the door rewrites it once.
+test("a nullable enum written as a type list reaches every provider as anyOf, at any depth", () => {
+  const written = {
+    type: "object",
+    properties: {
+      situation: { type: ["string", "null"], enum: ["overdose", null] },
+      events: { type: "array", items: { type: "object", properties: { term: { type: ["string", "null"], enum: ["Rash", null] }, note: { type: ["string", "null"] } } } }
+    }
+  };
+  const portable = portableSchema(written) as typeof written & Record<string, any>;
+  assert.deepEqual(portable.properties.situation, { anyOf: [{ type: "string", enum: ["overdose"] }, { type: "null" }] });
+  assert.deepEqual(portable.properties.events.items.properties.term, { anyOf: [{ type: "string", enum: ["Rash"] }, { type: "null" }] });
+  assert.deepEqual(portable.properties.events.items.properties.note, { anyOf: [{ type: "string" }, { type: "null" }] });
+  assert.deepEqual(written.properties.situation.type, ["string", "null"], "the caller's schema is not changed");
 });
