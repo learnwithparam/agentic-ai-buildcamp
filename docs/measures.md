@@ -38,7 +38,7 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Operations | ops.p95_latency_seconds | Interactive answer | <= 20 | 18.68 | [ops.json](runs/ops.json) |
 | Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00186 | [ops.json](runs/ops.json) |
 | Operations | ops.parse_failure_rate | Structured output | <= 0.01 | 0 | [ops.json](runs/ops.json) |
-| Checkpoints | checkpoints.tags_walked_green | Every lesson start runs live | = 24 | pending | |
+| Checkpoints | checkpoints.tags_walked_green | Every lesson start runs live | = 24 | pending | [checkpoints.json](runs/checkpoints.json) |
 
 ## Baseline before the agent rebuild
 

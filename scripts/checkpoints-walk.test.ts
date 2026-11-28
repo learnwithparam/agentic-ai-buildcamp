@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, tagTree, type WalkRow } from "./checkpoints-walk";
 
 const page = [
   "# A lesson",
@@ -76,45 +80,45 @@ test("a changed number fails as changed numbers, not as missing", () => {
   assert.match(problem, /^numbers changed: .*"label checks 4 of 7".*"label checks 5 of 7"/);
 });
 
-const row: WalkRow = { tag: "checkpoint/20-rag", commit: "0123456789abcdef0123", date: "2026-11-26", questions: [2, 2], runs: [1, 1], traces: ["t1", "t2"], failure: "" };
+const row: WalkRow = { tag: "checkpoint/20-rag", tree: "0123456789abcdef0123", date: "2026-11-26", questions: [2, 2], runs: [1, 1], traces: ["t1", "t2"], failure: "" };
 
 test("the row writer formats a row and replaces the tag's older row, in lesson order", () => {
   assert.equal(formatRow(row), "| checkpoint/20-rag | 0123456789ab | 2026-11-26 | 2 of 2 | 1 of 1 | t1, t2 | none |");
   const first = writeRow(undefined, row);
-  const other = writeRow(first, { ...row, tag: "checkpoint/05-dataset", commit: "aaaaaaaaaaaaaaaa" });
+  const other = writeRow(first, { ...row, tag: "checkpoint/05-dataset", tree: "aaaaaaaaaaaaaaaa" });
   assert.deepEqual(parseRows(other).map((each) => each.tag), ["checkpoint/05-dataset", "checkpoint/20-rag"]);
-  const again = writeRow(other, { ...row, commit: "bbbbbbbbbbbbbbbb", failure: 'a | b "x"' });
-  assert.deepEqual(parseRows(again).map((each) => each.commit), ["aaaaaaaaaaaa", "bbbbbbbbbbbb"]);
+  const again = writeRow(other, { ...row, tree: "bbbbbbbbbbbbbbbb", failure: 'a | b "x"' });
+  assert.deepEqual(parseRows(again).map((each) => each.tree), ["aaaaaaaaaaaa", "bbbbbbbbbbbb"]);
   assert.match(again, /a \/ b "x"/);
 });
 
 const TAGS = ["checkpoint/19-cli", "checkpoint/20-rag"];
 const tips: Record<string, string> = { "checkpoint/19-cli": "1111111111111111", "checkpoint/20-rag": "0123456789abcdef0123" };
-const commitOf = (tag: string) => tips[tag];
+const treeOf = (tag: string) => tips[tag];
 
-test("a row for every tag at its commit passes", () => {
-  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", commit: "1111111111111111" }), row);
-  assert.deepEqual(checkWalk({ text, tags: TAGS, commitOf }), []);
+test("a row for every tag at its tree passes", () => {
+  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", tree: "1111111111111111" }), row);
+  assert.deepEqual(checkWalk({ text, tags: TAGS, treeOf }), []);
 });
 
 test("a tag with no row fails", () => {
   const text = writeRow(undefined, row);
-  assert.match(checkWalk({ text, tags: TAGS, commitOf })[0], /checkpoint\/19-cli has no row/);
+  assert.match(checkWalk({ text, tags: TAGS, treeOf })[0], /checkpoint\/19-cli has no row/);
 });
 
-test("a row that names an older commit than the tag fails", () => {
-  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", commit: "9999999999999999" }), row);
-  assert.match(checkWalk({ text, tags: TAGS, commitOf })[0], /row for checkpoint\/19-cli names 999999999999.*Walk it again/);
+test("a row that names other files than the tag holds fails", () => {
+  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", tree: "9999999999999999" }), row);
+  assert.match(checkWalk({ text, tags: TAGS, treeOf })[0], /row for checkpoint\/19-cli names 999999999999.*Walk it again/);
 });
 
 test("a tag the clone does not have is skipped", () => {
   const text = writeRow(undefined, row);
-  assert.deepEqual(checkWalk({ text, tags: TAGS, commitOf: (tag) => (tag === "checkpoint/20-rag" ? tips[tag] : undefined) }), []);
+  assert.deepEqual(checkWalk({ text, tags: TAGS, treeOf: (tag) => (tag === "checkpoint/20-rag" ? tips[tag] : undefined) }), []);
 });
 
 test("before the file exists, not walked yet is a problem only on a release", () => {
-  assert.deepEqual(checkWalk({ tags: TAGS, commitOf }), []);
-  assert.match(checkWalk({ tags: TAGS, commitOf, release: true })[0], /not walked yet/);
+  assert.deepEqual(checkWalk({ tags: TAGS, treeOf }), []);
+  assert.match(checkWalk({ tags: TAGS, treeOf, release: true })[0], /not walked yet/);
 });
 
 test("a question is judged on route, sections and citation", () => {
@@ -167,12 +171,12 @@ test("a tag walks the page of the lesson that finished on it, and the first tag 
 });
 
 // docs/measures.md checkpoints.tags_walked_green comes from these rows, never typed by hand.
-test("a tag counts as walked green only when its row passed at the tag's commit", () => {
-  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", commit: "1111111111111111", failure: "route was none" }), row);
-  assert.equal(walkedGreen({ text, tags: TAGS, commitOf }), 1);
-  assert.equal(walkedGreen({ text, tags: TAGS, commitOf: (tag) => (tag === "checkpoint/20-rag" ? "ffffffffffffffff" : tips[tag]) }), 0);
-  assert.deepEqual(checkWalk({ text, tags: TAGS, commitOf, measured: 1 }), []);
-  assert.match(checkWalk({ text, tags: TAGS, commitOf, measured: 2 }).at(-1) ?? "", /says 2 tags walked green, the rows say 1/);
+test("a tag counts as walked green only when its row passed on the tag's files", () => {
+  const text = writeRow(writeRow(undefined, { ...row, tag: "checkpoint/19-cli", tree: "1111111111111111", failure: "route was none" }), row);
+  assert.equal(walkedGreen({ text, tags: TAGS, treeOf }), 1);
+  assert.equal(walkedGreen({ text, tags: TAGS, treeOf: (tag) => (tag === "checkpoint/20-rag" ? "ffffffffffffffff" : tips[tag]) }), 0);
+  assert.deepEqual(checkWalk({ text, tags: TAGS, treeOf, measured: 1 }), []);
+  assert.match(checkWalk({ text, tags: TAGS, treeOf, measured: 2 }).at(-1) ?? "", /says 2 tags walked green, the rows say 1/);
 });
 
 // A learner's clone keeps its untracked settings files when it changes tags. A tag tree without
@@ -185,4 +189,21 @@ test("a tag tree links the settings files a learner's clone keeps, and a missing
   assert.deepEqual(settingsLinks("/src", () => false, all), [".env"]);
   assert.throws(() => settingsLinks("/src", hasLangfuse, (file) => file === "/src/.env"), /no langfuse\/\.env in \/src.*WALK_SETTINGS_DIR/);
   assert.throws(() => settingsLinks("/src", () => false, () => false), /no \.env in \/src/);
+});
+
+// Measured 28 Nov 2026: rows walked on tags a local sync built could never match the tags the
+// GitHub Action pushed, because each sync makes its own commit for the same files.
+test("a tag rebuilt with the same files by another sync keeps its walked row", () => {
+  const repo = mkdtempSync(path.join(os.tmpdir(), "walk-tree-"));
+  const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
+  git("init", "-q");
+  writeFileSync(path.join(repo, "a.txt"), "lesson\n");
+  git("add", "a.txt");
+  git("commit", "-qm", "local sync");
+  git("tag", "checkpoint/20-rag");
+  const walked = writeRow(undefined, { ...row, tree: tagTree("checkpoint/20-rag", repo) ?? "" });
+  git("commit", "-q", "--amend", "-m", "the action's sync", "--date", "2030-01-01T00:00:00");
+  git("tag", "-f", "checkpoint/20-rag");
+  assert.equal(walkedGreen({ text: walked, tags: ["checkpoint/20-rag"], treeOf: (tag) => tagTree(tag, repo) }), 1);
+  rmSync(repo, { recursive: true, force: true });
 });

@@ -231,7 +231,7 @@ for tag in "${TAGS[@]}"; do
         ;;
     esac
   done
-  # package.json, the dataset lock and the coverage table list only what the tag holds.
+  # package.json, the dataset lock, the coverage table and the measures table list only what the tag holds.
   npx tsx "$STAGE/source/scripts/lesson-tags.ts" derive "$STAGE/tree"
 
   git ls-files -z | xargs -0 rm -f

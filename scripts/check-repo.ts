@@ -124,7 +124,7 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
   // A file a script writes on its first full run. The walk's own check fails a release while it is
   // missing (checkWalk with --release). The promoted run is written by the first --promote, and
   // until then the gate holds only the floor: the first release has nothing to compare with.
-  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/checkpoints.json", "docs/runs/release.json"]);
+  const FIRST_WRITTEN_BY_A_RUN = new Set(["docs/checkpoint-walk.md", "docs/runs/checkpoints.json", "docs/runs/release.json", "docs/runs/spend.jsonl"]);
   // The files the checkpoint sync strips from every tag. On a tag (no sync script) naming one is
   // fine; on main they must exist, and the walk check below reads the sync script.
   const MAIN_ONLY = new Set(["scripts/sync-checkpoints.sh", "scripts/align-scoreboard.ts"]);
@@ -246,8 +246,9 @@ async function walkProblems(release: boolean): Promise<string[]> {
     }
   };
   if (git("describe", "--exact-match", "--tags", "HEAD")?.startsWith("checkpoint/")) return [];
-  const { checkWalk, syncTags, WALK_FILE, WALK_RUN } = (await import(pathToFileURL(file).href)) as {
-    checkWalk: (options: { text?: string; tags: string[]; commitOf: (tag: string) => string | undefined; release?: boolean; measured?: number }) => string[];
+  const { checkWalk, syncTags, tagTree, WALK_FILE, WALK_RUN } = (await import(pathToFileURL(file).href)) as {
+    tagTree: (tag: string, cwd: string) => string | undefined;
+    checkWalk: (options: { text?: string; tags: string[]; treeOf: (tag: string) => string | undefined; release?: boolean; measured?: number }) => string[];
     syncTags: (script: string) => string[];
     WALK_FILE: string;
     WALK_RUN?: string;
@@ -256,7 +257,7 @@ async function walkProblems(release: boolean): Promise<string[]> {
   return checkWalk({
     text: existsSync(WALK_FILE) ? readFileSync(WALK_FILE, "utf8") : undefined,
     tags: syncTags(readFileSync("scripts/sync-checkpoints.sh", "utf8")),
-    commitOf: (tag) => git("rev-parse", "--verify", "--quiet", `${tag}^{commit}`) || undefined,
+    treeOf: (tag) => tagTree(tag, process.cwd()),
     release,
     measured
   });
