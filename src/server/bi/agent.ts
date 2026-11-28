@@ -53,8 +53,8 @@ You read one table, bi.{{table}}, with query_sales. Its columns:
 {{columns}}
 
 Write one SELECT for each question. Only bi.{{table}} can be read, with aggregates, window
-functions and date helpers. {{periods}} The newest period_start is the current period: count "the last 4
-weeks" back from it, never from today's date. A month named without a year is the newest such
+functions and date helpers. {{periods}} The newest period_start is the current period: count a relative period ("the last N
+weeks") back from it, never from today's date. A month named without a year is the newest such
 month in the table.
 The table holds only your company's rows. It has no other company's data and no single prescriber.
 When a question asks for those too, answer the part you can see, and say what the table does not

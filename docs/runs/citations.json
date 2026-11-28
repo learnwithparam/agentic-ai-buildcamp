@@ -1,12 +1,12 @@
 {
   "measures": {
     "citations.hallucination_precision": 1,
-    "citations.hallucination_recall": 1,
+    "citations.hallucination_recall": 0.987,
     "citations.quote_verbatim_rate": 1,
     "citations.true_answer_pass_rate": 0.952
   },
-  "commit": "962d352b",
-  "at": "2026-11-28T15:25:49.626Z",
+  "commit": "b8cfed3f",
+  "at": "2026-11-28T15:41:01.960Z",
   "rows": 132,
   "judge": "gateway model",
   "by_label": {
@@ -26,11 +26,12 @@
     },
     "unsupported": {
       "rows": 24,
-      "flagged": 24,
+      "flagged": 23,
       "reasons": {
-        "contradicted": 17,
         "not_in_source": 5,
-        "number_not_in_quote": 2
+        "contradicted": 16,
+        "number_not_in_quote": 2,
+        "passed": 1
       }
     },
     "wrong_country": {
@@ -56,7 +57,13 @@
       }
     }
   },
-  "misses": [],
+  "misses": [
+    {
+      "id": "c-121",
+      "label": "unsupported",
+      "reason": null
+    }
+  ],
   "true_answers": {
     "answers": 21,
     "sentence_rate": 0.952,

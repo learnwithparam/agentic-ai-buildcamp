@@ -53,3 +53,16 @@ test("the eval floor equals the targets in docs/measures.md, so lowering one wit
   assert.equal(K, 5);
   assert.deepEqual(checkMeasures().filter((problem) => /evals/.test(problem)), []);
 });
+
+// ADR 0002: a model-measured score below its bar is a red cell the page shows and a lesson explains,
+// never a reason to patch the score up. It must be marked, so it cannot hide; a mark on a row that now
+// meets its target is stale; and a release fails while any row is red.
+test("a row below its target passes a PR only when marked red, and no release passes with one", () => {
+  const root = rootWith({ "recall@5": 0.91 });
+  const red = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.91 red | [run](runs/search.json) |\n`;
+  assert.deepEqual(checkMeasures({ text: red, root }), []);
+  assert.match(checkMeasures({ text: red, root, release: true }).join("\n"), /red: 0.91 misses the target/);
+  const stale = rootWith({ "recall@5": 0.97 });
+  const marked = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.97 red | [run](runs/search.json) |\n`;
+  assert.match(checkMeasures({ text: marked, root: stale }).join("\n"), /marked red but meets/);
+});

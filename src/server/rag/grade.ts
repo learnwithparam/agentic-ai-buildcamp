@@ -25,7 +25,7 @@ export type Grading = { grades: number[]; best: number[] };
 export type Grader = (question: string, passages: Array<{ source: string; path: string; text: string }>) => Promise<Grading>;
 
 export const GRADES = `3 states, in its own text, what the question asks for: the number, the yes or no, or the instruction.
-2 states part of it, or the rule the answer depends on (a table, a limit, a "do not use").
+2 states part of it, or the rule the answer depends on (a table, a limit, a contraindication).
 1 is about the same subject, or gives background, but a doctor could not answer from it.
 0 is about something else.`;
 
