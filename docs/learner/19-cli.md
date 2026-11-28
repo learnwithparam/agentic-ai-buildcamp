@@ -324,6 +324,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 This lesson has no dataset run. The client changes no answer, because it reaches the same agent through the same routes. So the 18 row stands. The proof is in tests that need no model:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/cli/cli.test.ts src/server/auth.test.ts src/server/inbox.test.ts
 ```
