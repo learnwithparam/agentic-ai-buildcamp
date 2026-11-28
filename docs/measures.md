@@ -17,13 +17,13 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 0.952 | [citations.json](runs/citations.json) |
-| Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 0.95 red | [ae.json](runs/ae.json) |
-| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.966 | [ae.json](runs/ae.json) |
-| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.981 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.871 | [ae.json](runs/ae.json) |
+| Adverse events | ae.recall | ICH E2D(R1) reporting | >= 0.98 | 0.983 | [ae.json](runs/ae.json) |
+| Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 0.967 | [ae.json](runs/ae.json) |
+| Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.972 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.84 red | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
 | Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
-| Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.7 red | [heldout.json](runs/heldout.json) |
+| Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.9 | [heldout.json](runs/heldout.json) |
 | Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
 | Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
 | Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
@@ -35,14 +35,14 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | PHI | phi.recall | Redacta, 100% on 300 notes | >= 0.99 | 1 | [phi.json](runs/phi.json) |
 | PHI | phi.false_positives_per_note | Redacta, 0 false positives | <= 0.05 | 0.02 | [phi.json](runs/phi.json) |
 | PHI | phi.output_leaks | Groundhog patient id leak | = 0 | 0 | [phi.json](runs/phi.json) |
-| Operations | ops.p95_latency_seconds | Interactive answer | <= 20 | pending | |
-| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00203 | [ops.json](runs/ops.json) |
+| Operations | ops.p95_latency_seconds | Interactive answer | <= 20 | 18.68 | [ops.json](runs/ops.json) |
+| Operations | ops.cost_per_question_usd | Spend cap per question | <= 0.02 | 0.00186 | [ops.json](runs/ops.json) |
 | Operations | ops.parse_failure_rate | Structured output | <= 0.01 | 0 | [ops.json](runs/ops.json) |
 | Checkpoints | checkpoints.tags_walked_green | Every lesson start runs live | = 24 | pending | |
 
 ## Baseline before the agent rebuild
 
-Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. The p95 row stays pending while it misses its target.
+Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. On 28 Nov 2026 at commit acd9a382 the supervised desk measured $0.00186 per question, p95 18.68 seconds and 210 model calls (7 per question), in docs/runs/ops.json.
 
 ## The held-out medicine
 

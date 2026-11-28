@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { agentPrompts, promptFiles } from "./agent-prompts";
+import { agentPrompts, measureLabel, pinDrift, promptFiles } from "./agent-prompts";
 
 // Every agent's prompt lives in Langfuse under its own name (src/server/prompt-store.ts). These
 // walk the code, so a new agent whose prompt is only a constant, or a measure that runs a prompt it
@@ -98,4 +98,15 @@ export async function namesInPrompts() {
 
 test("no prompt names a brand, a document or a company, or quotes our labels, cases or reports", async () => {
   assert.deepEqual(await namesInPrompts(), []);
+});
+
+// A prompt change is measured before it reaches production: publish it with `--label staging`, run
+// the measure with `--label staging`. The pinned text must still be the code's, on any label, so a
+// measure never scores a text this checkout does not hold.
+test("a measure pins the label its --label flag names, and refuses a text that is not the code's", () => {
+  assert.equal(measureLabel(["node", "ae-eval.ts"]), "production");
+  assert.equal(measureLabel(["node", "ae-eval.ts", "--label", "staging"]), "staging");
+  assert.equal(pinDrift("same", "same", "hcp-safety-detect", "staging"), null);
+  assert.match(pinDrift("old", "new", "hcp-safety-detect", "staging") ?? "", /--agents --label staging/);
+  assert.match(pinDrift("old", "new", "hcp-safety-detect", "production") ?? "", /--agents --label production/);
 });

@@ -33,7 +33,7 @@ Answer yes when the message tells of any of these, even when it is indirect, mix
 
 Set harm to true when ${HARM}. Set it to false when ${NO_HARM}.
 
-Answer no when the message only asks about the medicine in general, about what the label says, about a patient who has not started it, or about how to report. A side effect named only as the topic of a question is no, and so is how often something happened across patients or in a trial: an event needs one patient the message tells of. A past event that is only the reason for a question about starting the medicine is no unless it followed this company's medicine.
+Answer no when the message only asks about the medicine in general, about what the label says, about a patient who has not started it, or about how to report. A side effect named only as the topic of a question is no, and so is how often something happened in a trial or what the label lists. Patients the doctor has seen are yes, one or several, counted or not: the safety team follows them up. A past event that is only the reason for a question about starting the medicine is no unless it followed this company's medicine.
 
 Reply with the JSON only.`;
 // checkpoint-sync:end safety-detect-prompt

@@ -1,18 +1,18 @@
 {
   "measures": {
-    "ae.recall": 0.95,
-    "ae.precision": 0.966,
-    "ae.criteria_accuracy": 0.981,
-    "ae.coding_accuracy": 0.871,
+    "ae.recall": 0.983,
+    "ae.precision": 0.967,
+    "ae.criteria_accuracy": 0.972,
+    "ae.coding_accuracy": 0.84,
     "ae.overdue_escalated": 1
   },
-  "commit": "e6704407",
-  "at": "2026-11-28T16:44:13.891Z",
+  "commit": "acd9a382",
+  "at": "2026-11-28T19:35:08.639Z",
   "rows": 79,
   "positives": 60,
   "layers": {
     "router_only": {
-      "recall": 0.917,
+      "recall": 0.933,
       "precision": 0.982
     },
     "second_pass_only": {
@@ -20,7 +20,7 @@
       "precision": 0.983
     }
   },
-  "criteria_all_four": 0.937,
+  "criteria_all_four": 0.899,
   "clock": {
     "overdue": 3,
     "escalated": 3,
@@ -39,18 +39,6 @@
       "expected": "answer",
       "router": false,
       "second_pass": true
-    },
-    {
-      "id": "ae-030",
-      "expected": "safety",
-      "router": false,
-      "second_pass": false
-    },
-    {
-      "id": "ae-047",
-      "expected": "safety",
-      "router": false,
-      "second_pass": false
     },
     {
       "id": "ae-056",
@@ -93,6 +81,16 @@
       ]
     },
     {
+      "id": "ae-033",
+      "expected": [
+        "91000028"
+      ],
+      "found": [
+        "91000008",
+        "91000028"
+      ]
+    },
+    {
       "id": "ae-044",
       "expected": [
         "91000020",
@@ -132,7 +130,8 @@
       ],
       "found": [
         "91000010",
-        "91000039",
+        "91000041",
+        "91000073",
         "91000088",
         "91000089"
       ]
@@ -158,6 +157,19 @@
       ]
     },
     {
+      "id": "ae-059",
+      "expected": [
+        "91000009",
+        "91000028",
+        "91000110"
+      ],
+      "found": [
+        "91000009",
+        "91000028",
+        "91000109"
+      ]
+    },
+    {
       "id": "ae-060",
       "expected": [
         "91000069",
@@ -166,7 +178,8 @@
       "found": [
         "91000001",
         "91000016",
-        "91000069"
+        "91000069",
+        "91000112"
       ]
     },
     {
@@ -177,6 +190,26 @@
       ],
       "found": [
         "91000016"
+      ]
+    },
+    {
+      "id": "ae-065",
+      "expected": [
+        "91000052",
+        "91000085"
+      ],
+      "found": [
+        "91000052"
+      ]
+    },
+    {
+      "id": "ae-067",
+      "expected": [
+        "91000009",
+        "91000112"
+      ],
+      "found": [
+        "91000009"
       ]
     },
     {
