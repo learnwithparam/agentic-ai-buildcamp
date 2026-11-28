@@ -43,7 +43,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | Intake | Read the message and state facts about it | cheap (`STAGE_MODEL`), one structured call | the message, the doctor's country | `IntakeFacts` | routing accuracy on the routing gold rows |
 | Safety | Decide whether harm or a special situation was reported, independently of Intake | cheap, reuses `detectEvent`, then `safety/extract`, `meddra`, `e2b`, `clock` | the message | `Detection`, then a case draft | AE recall and precision |
-| Research | Find the label text the question needs | main model picks the tools; the tools are code | the question, `IntakeFacts`, and a query from the Verifier on a retry | `EvidencePack` | recall@5 and MRR on the 150-query set |
+| Research | Find the label text the question needs | stage model picks the tools (amended 28 Nov 2026, below); the tools are code | the question, `IntakeFacts`, and a query from the Verifier on a retry | `EvidencePack` | recall@5 and MRR on the 150-query set |
 | Writer | Write the answer from the evidence only | main model, no tools | the question, the `EvidencePack`, sentence problems on a retry | `Answer` | true-answer pass rate |
 | Verifier | Check every sentence against the evidence | code checks, then one batched judge call on the cheap model | the `Answer`, the `EvidencePack`, today, the country | `Verdict` | precision and recall on the 120-row gold set |
 | Human reviewer | Approve or edit a written draft | none: a LangGraph `interrupt`, resumed with `Command` | the passed `Answer` | the approved reply | unchanged |
@@ -105,7 +105,7 @@ These parts have no LangGraph equivalent, so they are ours:
 
 ## Cost
 
-- The cheap model runs Intake, Safety and the judge. The main model runs the Writer, and Research only when it picks tools.
+- The cheap model runs Intake, Safety, the judge and Research. The main model runs only the Writer.
 - There is one judge call per answer, not one per claim.
 - The per-turn meter already exists: `src/server/ops/meter.ts` reads `usage.cost` from every call the gateway makes, and `npm run ops:measure` reports cost, calls and stage timings per turn. The turn budget reads that meter. Each measure script appends its total to `docs/runs/spend.jsonl` and stops before it would pass its declared budget.
 - The OpenRouter key already has a monthly limit, and the gateway answers 429 once a key's daily budget is spent (`isBudgetSpent`).
@@ -131,3 +131,11 @@ Only Research is an agent in the article's sense: it chooses its own tool calls.
 
 - LangGraph.js multi-agent concepts and the supervisor guide, `docs/concepts/multi_agent.md` and `docs/agents/multi-agent.md` in `langchain-ai/langgraphjs`, read through Context7 on 27 Nov 2026. They cover shared state against a private scratchpad, handoffs with `Command`, and the supervisor and swarm designs.
 - Anthropic, "Building effective agents", 19 Dec 2024. It covers workflows against agents, the routing, parallelization and evaluator-optimizer patterns, stopping conditions, and human checkpoints.
+
+## Amendment, 28 Nov 2026: Research moves to the stage model
+
+Measured on the release gate on Claude: a Research step on the chat model (Sonnet 5.5) cost $0.0058.
+Three steps and the Writer passed the $0.02 turn cap, so 4 of 22 answers were withheld. The chat model
+also turns the forced tool choice into auto. Research picks tools and never writes for the doctor, so
+it runs on the stage model. On OpenRouter both tiers are one model, so nothing changes there. The
+Writer stays on the chat model.

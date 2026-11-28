@@ -89,3 +89,6 @@
 {"script":"Adverse event measure","at":"2026-11-28T15:43:01.867Z","budget_usd":0.5,"cost_usd":0.048491,"calls":237,"calls_without_cost":0,"seconds":61.9,"stopped_on_budget":false}
 {"script":"Adverse event measure","at":"2026-11-28T15:44:37.479Z","budget_usd":0.5,"cost_usd":0.030427,"calls":237,"calls_without_cost":0,"seconds":73.1,"stopped_on_budget":false}
 {"script":"Search measure","at":"2026-11-28T15:49:26.678Z","budget_usd":0.5,"cost_usd":0.120607,"calls":221,"calls_without_cost":3,"seconds":187.4,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T15:53:10.015Z","budget_usd":0.5,"cost_usd":0,"calls":70,"calls_without_cost":70,"seconds":15.1,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T15:55:40.252Z","budget_usd":0.5,"cost_usd":0.122608,"calls":119,"calls_without_cost":25,"seconds":136.7,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-28T16:20:28.528Z","budget_usd":0.5,"cost_usd":0.355076,"calls":142,"calls_without_cost":6,"seconds":437.8,"stopped_on_budget":false}

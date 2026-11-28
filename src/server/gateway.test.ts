@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { APICallError } from "ai";
 import { loadMedinfoCases } from "../../scripts/hcp-cases";
-import { callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, withConnectionName, type Provider, type Stage } from "./gateway";
+import { cacheTail, callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, toModelMessages, withConnectionName, type Provider, type Stage } from "./gateway";
 import { connectionSteps } from "../../scripts/setup";
 import { requiredKeys } from "../../scripts/doctor";
 import { answerConversation } from "./medinfo-agent";
@@ -142,4 +142,18 @@ test("a nullable enum written as a type list reaches every provider as anyOf, at
   assert.deepEqual(portable.properties.events.items.properties.term, { anyOf: [{ type: "string", enum: ["Rash"] }, { type: "null" }] });
   assert.deepEqual(portable.properties.events.items.properties.note, { anyOf: [{ type: "string" }, { type: "null" }] });
   assert.deepEqual(written.properties.situation.type, ["string", "null"], "the caller's schema is not changed");
+});
+
+// An agent loop re-sends every earlier step. Measured on the release gate on 28 Nov 2026, Research
+// on Claude sent 95k input tokens at full price and read 39k from cache, because only the fixed
+// system prompt was marked. Marking the last message lets each step read the steps before it.
+test("a streamed turn marks only its last message for Claude's prompt cache", () => {
+  const marked = cacheTail(toModelMessages([
+    { id: "h", type: "human", content: "Can she take it with spironolactone?" },
+    { id: "a", type: "ai", content: [], tool_calls: [{ id: "c1", name: "search_labels", args: { query: "spironolactone" } }] },
+    { id: "t", type: "tool", tool_call_id: "c1", name: "search_labels", content: "{}" }
+  ] as never));
+  const marks = marked.map((m) => (m.providerOptions as { anthropic?: { cacheControl?: unknown } } | undefined)?.anthropic?.cacheControl ?? null);
+  assert.deepEqual(marks, [null, null, { type: "ephemeral" }]);
+  assert.deepEqual(cacheTail([]), []);
 });

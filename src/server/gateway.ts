@@ -72,7 +72,11 @@ export const STAGES = {
   writer: { tier: "chat", cap: 3000, effort: low },
   extract: { tier: "chat", effort: low },
   phi: { tier: "chat", effort: low },
-  research: { tier: "chat", effort: low },
+  // Research picks tools and never writes for the doctor, so it runs on the stage model. Measured on
+  // Claude on 28 Nov 2026: on the chat model a step cost $0.0058, three steps and the Writer passed
+  // the $0.02 turn cap, and the gate withheld 4 of 22 answers; the chat model also drops the forced
+  // tool choice Research needs (docs/adr/0001-desk-agents.md, amendment).
+  research: { tier: "stage", effort: low },
   insights: { tier: "chat", effort: low },
   content: { tier: "chat", effort: low },
   sweep: { tier: "chat", effort: low },
@@ -265,6 +269,16 @@ function instructionsOf(system: string) {
   return { role: "system" as const, content: system, providerOptions: { anthropic: { cacheControl: { type: "ephemeral" as const } } } };
 }
 
+// An agent loop re-sends every earlier step with each call. The last message is marked for Claude's
+// prompt cache too, so each step reads the steps before it at the cached price: two of Claude's four
+// cache marks, the instructions and this one. Other providers ignore the mark.
+export function cacheTail(messages: ModelMessage[]): ModelMessage[] {
+  if (messages.length === 0) return messages;
+  const last = messages[messages.length - 1]!;
+  const marked = { ...last, providerOptions: { ...last.providerOptions, anthropic: { ...last.providerOptions?.anthropic, cacheControl: { type: "ephemeral" as const } } } } as ModelMessage;
+  return [...messages.slice(0, -1), marked];
+}
+
 // What the trace shows as the call's input: the instructions, then the messages.
 function withSystem(system: string, messages: ModelMessage[]): ModelMessage[] {
   return [instructionsOf(system), ...messages];
@@ -388,7 +402,7 @@ export type StreamTurn = {
 };
 
 export async function streamTurn(call: StreamTurn, onPartial: (message: AiMessage) => void): Promise<AiMessage> {
-  const messages = toModelMessages(call.messages);
+  const messages = cacheTail(toModelMessages(call.messages));
   return traced({ ...call, input: withSystem(call.system, messages) }, async () => {
     const id = `ai-${randomUUID()}`;
     let reasoning = "";
