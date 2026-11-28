@@ -278,6 +278,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 The tests make no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts scripts/citations-replay.test.ts
 ```
