@@ -139,6 +139,18 @@ export function tagLock(lockJson: string, present: Set<string>): string {
   return `${JSON.stringify(lock, null, 2)}\n`;
 }
 
+// A measure whose run file the tag lacks has nothing to check there, so its row goes, pending or
+// measured. The walk's row is one: its run file stays on main, so tag 23 never depends on the walk.
+export function tagMeasures(measures: string, present: Set<string>): string {
+  return measures
+    .split("\n")
+    .filter((line) => {
+      const link = /\]\((runs\/[^)]+)\)\s*\|\s*$/.exec(line)?.[1];
+      return !link || present.has(`docs/${link}`);
+    })
+    .join("\n");
+}
+
 // A row keeps the cases the tag holds; a row left with none goes.
 export function tagCoverage(coverage: string, caseIds: Set<string>): string {
   return coverage
@@ -198,7 +210,7 @@ if (RUN_AS === "plan") {
   }
 }
 
-// derive <dir>: rewrite package.json, the dataset lock and the coverage table inside a tag's tree
+// derive <dir>: rewrite package.json, the dataset lock, the coverage table and the measures table inside a tag's tree
 // so they list only what the tree holds.
 function filesUnder(dir: string, prefix = ""): string[] {
   return readdirSync(path.join(dir, prefix)).flatMap((name) => {
@@ -218,6 +230,7 @@ export function derive(dir: string) {
     [...present].filter((file) => /^data\/hcp\/evals\/[\w-]+\.yaml$/.test(file)).flatMap((file) => caseIdsIn(readFileSync(path.join(dir, file), "utf8"))),
   );
   edit("docs/coverage.md", (text) => tagCoverage(text, caseIds));
+  edit("docs/measures.md", (text) => tagMeasures(text, present));
 }
 
 if (RUN_AS === "derive") {
