@@ -40,6 +40,8 @@ import { z } from "zod";
 import { CHAT_MODEL, decide, PROVIDER, structured } from "../src/server/gateway";
 import { createPool, migrate } from "../src/server/db";
 import { connectLabelIndex } from "../src/server/rag/search";
+import { fga } from "../src/server/permissions";
+import { syncDocumentTuples } from "./fga-model";
 import { JUDGED_SLICES, judgeFaithfulness, SCORE_NAME } from "./judge/faithfulness";
 import { judgeRubrics, RUBRIC_SCORE } from "./judge/rubric";
 import { loadAllCases, BEHAVIORS, failedChecks, type AgentName, type Behavior, type CaseExpectation, type CaseInput } from "./hcp-cases";
@@ -181,6 +183,11 @@ export async function startExperiment() {
   const pool = createPool(env.databaseUrl);
   await migrate(pool);
   await connectLabelIndex(pool);
+  // Lesson 11: who may read each document is stored in OpenFGA. A label added to data/hcp is in
+  // search after rag:ingest but readable by nobody until its facts are stored, so a run would
+  // score a stale store (measured 28 Nov 2026: the held-out label answered "no label in force").
+  const synced = await syncDocumentTuples(fga());
+  if (synced.written || synced.deleted) console.log(`OpenFGA: ${synced.written} document facts added, ${synced.deleted} removed, to match data/hcp.`);
   const factChecker = createFactChecker();
   const outreachPlanner = createOutreachPlanner();
   // Lesson 15: the two agents as A2A servers on a port of this process, for the a2a cases.

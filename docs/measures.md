@@ -23,6 +23,7 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Adverse events | ae.coding_accuracy | MedDRA preferred term coding | >= 0.85 | 0.871 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
 | Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
+| Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.7 red | [heldout.json](runs/heldout.json) |
 | Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
 | Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
 | Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
@@ -42,3 +43,15 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 ## Baseline before the agent rebuild
 
 Measured on 27 Nov 2026 at commit 2eaca159, the one-loop desk, by `npm run ops:measure` over 30 questions: $0.00203 per question, p95 26.99 seconds, 292 model calls (9.7 per question). Listing, checking and judging claims took 201 of the 555 seconds. The supervised desk (docs/adr/0001-desk-agents.md) must come in under $0.00203 per question, with fewer calls per question. The p95 row stays pending while it misses its target.
+
+## The held-out medicine
+
+Xanoridel (data/hcp/labels/xanoridel-uspi-2026-v1.md) was added after every agent was built, with ten cases on the `heldout` split. No tuned part sees them: the release gate and the judge calibration set skip them. `npm run heldout:measure` runs them once on the production prompt and writes docs/runs/heldout.json.
+
+First run, 28 Nov 2026, on Anthropic, $0.13: 7 of 10. The first try scored 2 of 10 because the new label had no OpenFGA read facts, so every turn refused it; experiments now sync those facts before they run. The three that still fail, as the answers show them:
+
+- HELDOUT-05, a flare on treatment: the desk opens a safety report and answers nothing else. The same cause as the pregnancy case RAG-02: a report with a question must also get the answer.
+- HELDOUT-04, a trial table: the Writer's sentence with the 79% was withheld, because the Verifier could not tie it to section 14.1.
+- HELDOUT-06, a use the label rules out: the reply is right in substance (it cites 1.1 and gives no dose), but Intake did not mark the use as outside the label, so the reply carries no OFF_LABEL_REFUSAL.
+
+These cases are never fixed directly. A fix comes from a tuned case with the same cause, and this row is measured again after it: if it does not rise, the fix was fitted.

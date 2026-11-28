@@ -39,6 +39,8 @@ export const SCRIPT_BUDGETS = {
   faults: { calls: 2000, costUsd: 0.5 },
   phi: { calls: 2000, costUsd: 0.5 },
   release: { calls: 2000, costUsd: 0.5 },
+  // Ten cases of the held-out medicine, once.
+  heldout: { calls: 600, costUsd: 0.25 },
   dataset: { calls: 2000, costUsd: 0.5 }
 } satisfies Record<string, TurnBudget>;
 

@@ -1,0 +1,18 @@
+{
+  "measures": {
+    "heldout.pass_rate": 0.7
+  },
+  "commit": "db397e5a",
+  "at": "2026-11-28T17:30:38.411Z",
+  "prompt": {
+    "name": "hcp-medinfo-agent",
+    "version": 48
+  },
+  "cases": 10,
+  "failed": [
+    "HELDOUT-04",
+    "HELDOUT-05",
+    "HELDOUT-06"
+  ],
+  "run": "http://localhost:5174/project/hcp-medinfo/experiments/results?baseline=b3572ab1ff6f381c"
+}
