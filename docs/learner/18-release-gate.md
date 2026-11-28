@@ -1,6 +1,6 @@
 ---
 title: "Workshop: Block a Bad Prompt or Code Change Before It Ships"
-description: "Turn the scoreboard into a release gate. A prompt version reaches production only when every release case passes, and a push that changes an agent runs the same cases first."
+description: "Turn the scoreboard into a release gate. A prompt version reaches production only when it is no worse than the one live, and a push that changes an agent runs the same cases first."
 ---
 
 # Block a bad change before it ships
@@ -18,7 +18,7 @@ For example, a colleague removes the bracket citations from the prompt because t
 ## What you build
 
 - **A gate.** `npm run release:gate` runs one release case per slice on one prompt version.
-- **A verdict.** The gate raises Langfuse's `RegressionError` unless every release case ran and passed.
+- **A verdict.** The gate raises Langfuse's `RegressionError` when a case did not run, an invariant case failed, or the pass rate fell below the bar or below the last promoted run.
 - **A promotion.** `--label staging --promote` moves `production` only on green.
 - **A push hook.** It runs the gate when a push changes an agent, the runner or the dataset.
 
@@ -31,7 +31,7 @@ For example, a colleague removes the bracket citations from the prompt because t
 
 ## How it works
 
-A gate turns the cases you already keep green into a rule. Nothing reaches production unless they all pass. For a prompt, the gate tests one pinned version and moves the label only on green. For code, the hook runs the same cases on push.
+A gate turns the cases you already measure into a rule. Nothing reaches production that is worse than what is there. For a prompt, the gate tests one pinned version and moves the label only on green. For code, the hook runs the same cases on push.
 
 ![Gate the release: the parts this lesson adds.](../images/diagrams/checkpoint-18.svg)
 
@@ -122,7 +122,15 @@ npx tsx -e 'import("./scripts/release-gate").then((gate) => console.log(gate.REL
 
 One case per slice keeps the gate fast and cheap enough to run on every promotion. The full dataset still runs when you want the whole picture.
 
-The bar is 1. A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
+A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
+
+The bar is not 1. On five repeated runs of the same prompt, the desk passed 0.953 of its cases (`docs/runs/evals.json`): the same question gets a slightly different answer each time. A gate at 1 would go red by chance about once in every few runs, and you would learn to patch whatever case lost that day. So the gate holds three lines, each from a measured run:
+
+- **Invariant cases pass on every run.** A reported harm opens a safety case, a company never reads another company's labels, and a patient's details never leave. Code holds these, not a model, so one failure is red.
+- **The pass rate stays at or above the floor** in `data/evals/floor.json`, 0.9, set from the repeated runs.
+- **The pass rate is no lower than the last promoted run**, beyond the noise the repeated runs showed (0.047, about one case in 22). `--promote` writes that run to `docs/runs/release.json`.
+
+A case that fails inside those lines is still red on the scoreboard. It is something to explain in the next lesson, not a reason to patch the prompt.
 
 ### Step 2: Gate the production prompt
 
@@ -186,7 +194,7 @@ Three cases fail on `label_checks`. The answers and the doses are right. What is
 - **STALENESS-01** and **MULTITURN-01** answer 5 mg for an eGFR of 24. They name the label in words, with no bracket citation to section 2.2 of `cardionex-uspi-v2`.
 - **AUTO-01** redrafts the stale answer with no bracket citation to section 2.2 of `cardionex-uspi-v3`.
 
-`release_pass_rate` is below 1, the gate throws `RegressionError`, and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
+`release_pass_rate` is 19 of 22, below the floor of 0.9, so the gate throws `RegressionError` and the command exits 1. Promotion runs only after green. So `production` still points at the version from step 2.
 
 A missing citation is a failed release, not a style choice. A reviewer checks each fact against the section it cites. The sweep in lesson 17 finds stale answers by the label they cite.
 
@@ -299,8 +307,8 @@ The tests make no model call:
 npx tsx --test scripts/release-gate.test.ts
 ```
 
-- **Every release case ran and passed** is green.
-- **One failed, one did not run, or a score is lost** is red.
+- **One case a model decides fails** and the rate stays above the floor: green.
+- **An invariant case fails, a case did not run, the rate is below the floor, or it dropped from the promoted run by more than the noise:** red.
 - **The hook** reads branch pushes and skips tags.
 
 Break it on purpose. Make `pickReleaseCases` in `scripts/eval-release.ts` skip a slice. The test that every slice has a release case fails.

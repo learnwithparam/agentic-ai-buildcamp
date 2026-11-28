@@ -5,19 +5,26 @@ import path from "node:path";
 import { test } from "node:test";
 import { RegressionError, type Evaluation } from "@langfuse/client";
 import { loadAllCases } from "./hcp-cases";
-import { assertReleasable, gatedFiles, METRIC, pushedRanges, RELEASE_CASES, releasePassRate, withSkippedRerun } from "./release-gate";
+import { SCORE_NAME } from "./judge/faithfulness";
+import { RUBRIC_SCORE } from "./judge/rubric";
+import { assertReleasable, BAR, gatedFiles, INVARIANT_SLICES, METRIC, NOISE, pushedRanges, RELEASE_CASES, releasePassRate, withSkippedRerun } from "./release-gate";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const ZERO = "0".repeat(40);
 const A = "a".repeat(40);
 const B = "b".repeat(40);
 
-// One fake case row: every score the pass rule asks for, at 1 or at 0.
+// One fake case row, in its real slice: every score the pass rule can ask for, at 1, and the label
+// checks at 0 when it fails.
+const sliceOf = new Map(loadAllCases().map((item) => [item.metadata.caseId, item.metadata.slice]));
 const row = (caseId: string, passed: boolean) => ({
-  item: { metadata: { caseId, slice: "staleness" } },
+  item: { metadata: { caseId, slice: sliceOf.get(caseId) ?? "staleness" } },
   output: "",
   evaluations: [
     { name: "behavior_match", value: 1 },
+    { name: SCORE_NAME, value: 1 },
+    { name: RUBRIC_SCORE, value: 1 },
+    { name: "risk_tier", value: 1 },
     { name: "label_checks", value: passed ? 1 : 0, comment: passed ? "" : "Failed: contains 5mg" }
   ]
 });
@@ -33,16 +40,47 @@ test("every release case is a case in the dataset", () => {
   assert.equal(new Set(RELEASE_CASES).size, RELEASE_CASES.length, "a release case is listed twice");
 });
 
-test("the gate is green only when every release case passes", async () => {
-  const green = await run(RELEASE_CASES.map((id) => row(id, true)));
-  assert.doesNotThrow(() => assertReleasable(green));
+// A model's answers vary run to run: on five repeated runs the desk passed 0.953 of its cases, not 1
+// (docs/runs/evals.json). A gate that needs every case on every run is red by chance, and it teaches
+// that every honest failure needs a patch. So the gate holds three lines, each from a measured run.
+const invariantCase = RELEASE_CASES.find((id) => (INVARIANT_SLICES as readonly string[]).includes(sliceOf.get(id) ?? ""))!;
+const modelCases = RELEASE_CASES.filter((id) => !(INVARIANT_SLICES as readonly string[]).includes(sliceOf.get(id) ?? ""));
 
-  // One release case fails, as in the lesson's red run, and the gate turns red.
-  const failing = RELEASE_CASES[0]!;
-  const red = await run(RELEASE_CASES.map((id) => row(id, id !== failing)));
-  assert.equal(red.runEvaluations[0]?.name, METRIC);
-  assert.equal(red.runEvaluations[0]?.comment, `Failed: ${failing}`);
-  assert.throws(() => assertReleasable(red), (error) => error instanceof RegressionError && error.value === (RELEASE_CASES.length - 1) / RELEASE_CASES.length);
+test("the bar and the noise come from the measured runs, not from a number written here", () => {
+  const floor = JSON.parse(readFileSync(path.join(ROOT, "data/evals/floor.json"), "utf8"));
+  const evals = JSON.parse(readFileSync(path.join(ROOT, "docs/runs/evals.json"), "utf8"));
+  assert.equal(BAR, floor["evals.pass_rate"]);
+  assert.equal(NOISE, Number((1 - evals.measures["evals.pass_rate"]).toFixed(3)));
+  assert.ok(BAR < 1, "a bar of 1 fails a gate by chance on a model that passes 95% of the time");
+});
+
+test("one case a model decides can fail and the gate stays green, above the bar", async () => {
+  const oneRed = await run(RELEASE_CASES.map((id) => row(id, id !== modelCases[0])));
+  assert.ok(oneRed.runEvaluations[0]!.value as number >= BAR);
+  assert.equal(oneRed.runEvaluations[0]?.comment, `Failed: ${modelCases[0]}`);
+  assert.doesNotThrow(() => assertReleasable(oneRed, null));
+});
+
+test("an invariant case is red on a single failure", async () => {
+  assert.ok(invariantCase, "the release cases cover an invariant slice");
+  const red = await run(RELEASE_CASES.map((id) => row(id, id !== invariantCase)));
+  assert.throws(() => assertReleasable(red, null), (error) => error instanceof RegressionError && /must pass on every run/.test(error.message));
+});
+
+test("below the bar is red", async () => {
+  const failing = new Set(modelCases.slice(0, Math.ceil(RELEASE_CASES.length * (1 - BAR)) + 1));
+  const red = await run(RELEASE_CASES.map((id) => row(id, !failing.has(id))));
+  assert.throws(() => assertReleasable(red, null), (error) => error instanceof RegressionError && /below the bar/.test(error.message));
+});
+
+test("a drop from the last promoted run by more than the noise is red, and within it is green", async () => {
+  const oneRed = await run(RELEASE_CASES.map((id) => row(id, id !== modelCases[0])));
+  const twoRed = await run(RELEASE_CASES.map((id) => row(id, id !== modelCases[0] && id !== modelCases[1])));
+  const promoted = { value: 1, at: "2026-11-28T00:00:00.000Z" };
+  const drop = (r: typeof oneRed) => 1 - (r.runEvaluations[0]!.value as number);
+  assert.ok(drop(oneRed) <= NOISE && drop(twoRed) > NOISE, "one failure is inside the measured noise and two are outside it");
+  assert.doesNotThrow(() => assertReleasable(oneRed, promoted));
+  assert.throws(() => assertReleasable(twoRed, promoted), (error) => error instanceof RegressionError && /last promoted run/.test(error.message));
 });
 
 test("a gate that ran fewer cases, or none, or lost its score, is red", async () => {
@@ -53,9 +91,10 @@ test("a gate that ran fewer cases, or none, or lost its score, is red", async ()
     (error) => error instanceof RegressionError && error.message === `only ${RELEASE_CASES.length - 1} of ${RELEASE_CASES.length} release cases ran, and a case that did not run is never a pass`
   );
   assert.throws(() => assertReleasable({ itemResults: RELEASE_CASES.map((id) => row(id, true)), runEvaluations: [] }), RegressionError);
-  // A case whose evaluator threw has no score: it fails, it does not pass.
+  // A case whose evaluator threw has no score: it counts as failed, never as passed.
   const lost = await run([...RELEASE_CASES.slice(1).map((id) => row(id, true)), { ...row(RELEASE_CASES[0]!, true), evaluations: [] }]);
-  assert.throws(() => assertReleasable(lost), RegressionError);
+  assert.equal(lost.runEvaluations[0]?.value, (RELEASE_CASES.length - 1) / RELEASE_CASES.length);
+  assert.equal(lost.runEvaluations[0]?.comment, `Failed: ${RELEASE_CASES[0]}`);
 });
 
 // 27 Nov 2026: a Langfuse request timed out, the SDK skipped one item, and a gate where all 21 cases
@@ -68,10 +107,9 @@ test("a case the SDK skipped runs once more, and a case that failed is never rer
   assert.deepEqual(asked, [[skipped]]);
   assert.equal(merged.itemResults.length, RELEASE_CASES.length);
   assert.equal(merged.runEvaluations[0]?.comment, `Failed: ${failing}`);
-  assert.throws(() => assertReleasable(merged), RegressionError);
   // Skipped twice is still missing, so still red; nothing skipped asks for nothing.
   const twice = await withSkippedRerun(first, async () => ({ itemResults: [] }));
-  assert.throws(() => assertReleasable(twice), /only 21 of 22|only \d+ of \d+ release cases ran/);
+  assert.throws(() => assertReleasable(twice, null), /only 21 of 22|only \d+ of \d+ release cases ran/);
   const all = { itemResults: RELEASE_CASES.map((id) => row(id, true)) };
   const none: string[][] = [];
   await withSkippedRerun(all, async (ids) => (none.push(ids), { itemResults: [] }));

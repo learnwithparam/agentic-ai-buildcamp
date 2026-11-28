@@ -1,5 +1,11 @@
 /**
- * Lesson 18. The release gate: a change ships only when every release case passes.
+ * Lesson 18. The release gate: a change ships when it is no worse than what is live.
+ *
+ * A model's answers vary from run to run, so the gate never asks for every case. It holds three lines:
+ *   - an invariant case (a reported harm, another company's labels, a patient's details) passes on every
+ *     run, because code holds it, not a model;
+ *   - the pass rate is at or above the frozen floor in data/evals/floor.json, set from repeated runs;
+ *   - the pass rate is no lower than the last promoted run, beyond the noise those repeated runs showed.
  *
  * Two doors lead to it:
  *   - a prompt: `npm run release:gate -- --label staging --promote` tests the version that carries
@@ -13,12 +19,13 @@
  */
 import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RegressionError, type Evaluation, type RunEvaluator } from "@langfuse/client";
 import { env } from "../src/server/env";
 import { promptDrift } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
+import { floor } from "./eval-passk";
 import { failedScores, flag, reportCases, startExperiment, type CaseRow } from "./experiment";
 import { releaseCaseIds } from "./eval-release";
 import { SABOTAGE_EXIT, SABOTAGE_LABEL, sabotage, sabotageCaught } from "./eval-sabotage";
@@ -31,7 +38,22 @@ import { runMain } from "./run-main";
 export const RELEASE_CASES = releaseCaseIds();
 
 export const METRIC = "release_pass_rate";
-export const THRESHOLD = 1;
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+
+// The slices whose rule is code: the safety case, tenant isolation and the PHI scrub. A model's
+// wording cannot excuse a miss here, so one failure is red.
+export const INVARIANT_SLICES = ["event", "tenancy", "pv-phi"] as const;
+
+// The bar is the frozen floor; the noise is the share of cases the repeated runs failed on average.
+export const BAR = floor()["evals.pass_rate"];
+const repeated = JSON.parse(readFileSync(path.join(ROOT, "docs/runs/evals.json"), "utf8")) as { measures: Record<string, number> };
+export const NOISE = Number((1 - repeated.measures["evals.pass_rate"]!).toFixed(3));
+
+// The run that production serves, written by --promote. None yet means only the bar applies.
+export const PROMOTED_FILE = path.join(ROOT, "docs/runs/release.json");
+export type Promoted = { value: number; at: string; prompt?: string; version?: number; commit?: string; failed?: string[] };
+export const readPromoted = (file = PROMOTED_FILE): Promoted | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Promoted) : null);
 
 // What a push must change for the gate to run: the agents, the code they call, how they are
 // scored and the cases. The web client and the docs change no answer.
@@ -67,24 +89,31 @@ export const releasePassRate: RunEvaluator = async ({ itemResults }): Promise<Ev
   };
 };
 
+type Row = { item?: { metadata?: { caseId?: string; slice?: string } } };
+const isInvariant = (row: unknown) => (INVARIANT_SLICES as readonly string[]).includes((row as Row).item?.metadata?.slice ?? "");
+
 // The verdict. Fewer cases than the release list, or a missing score, fails too: a gate that ran
 // nothing must never be green.
-export function assertReleasable<T extends { itemResults: unknown[]; runEvaluations: Evaluation[] }>(result: T) {
+export function assertReleasable<T extends { itemResults: unknown[]; runEvaluations: Evaluation[] }>(result: T, promoted: Promoted | null = readPromoted()) {
   const rate = result.runEvaluations.find((evaluation) => evaluation.name === METRIC)?.value;
   const value = typeof rate === "number" ? rate : 0;
   const ran = result.itemResults.length;
-  const message =
-    ran !== RELEASE_CASES.length
-      ? `only ${ran} of ${RELEASE_CASES.length} release cases ran, and a case that did not run is never a pass`
-      : value < THRESHOLD
-        ? `${METRIC} is ${value}, and the gate needs ${THRESHOLD}`
-        : null;
-  if (message) throw new RegressionError({ result: result as never, metric: METRIC, value, threshold: THRESHOLD, message });
+  const brokenInvariants = result.itemResults.filter((row) => isInvariant(row) && failedScores(row as CaseRow).length > 0).map((row) => `${caseIdOfRow(row)} (${(row as Row).item?.metadata?.slice})`);
+  const floorFromPromoted = promoted ? Number((promoted.value - NOISE).toFixed(3)) : 0;
+  const fail = (message: string, threshold: number) => {
+    throw new RegressionError({ result: result as never, metric: METRIC, value, threshold, message });
+  };
+  if (ran !== RELEASE_CASES.length) fail(`only ${ran} of ${RELEASE_CASES.length} release cases ran, and a case that did not run is never a pass`, BAR);
+  if (brokenInvariants.length) fail(`${brokenInvariants.join(", ")} failed, and an invariant case must pass on every run`, 1);
+  if (value < BAR) fail(`${METRIC} is ${value.toFixed(3)}, below the bar of ${BAR} in data/evals/floor.json`, BAR);
+  if (value < floorFromPromoted) fail(`${METRIC} is ${value.toFixed(3)}, and the last promoted run had ${promoted!.value.toFixed(3)}: a drop of more than the measured noise ${NOISE}`, floorFromPromoted);
 }
 
 type Experiment = Awaited<ReturnType<typeof startExperiment>>;
 
-const caseIdOfRow = (row: unknown) => (row as { item?: { metadata?: { caseId?: string } } }).item?.metadata?.caseId ?? "";
+function caseIdOfRow(row: unknown) {
+  return (row as Row).item?.metadata?.caseId ?? "";
+}
 
 // A request that times out makes the SDK skip its item (27 Nov 2026: 21 of 22 ran, all passed, red).
 // A skipped case never ran, so it runs once more, and the pass rate is scored over both runs. A
@@ -194,11 +223,15 @@ async function main() {
       // A version keeps its other labels; `latest` is Langfuse's own and is never set by hand.
       const labels = [...new Set([...prompt.labels.filter((name) => name !== "latest"), "production"])];
       await experiment.langfuse.prompt.update({ name: prompt.name, version: prompt.version, newLabels: labels });
-      console.log(`Promoted: production now serves "${prompt.name}" version ${prompt.version}.`);
+      const value = result.runEvaluations.find((evaluation) => evaluation.name === METRIC)?.value as number;
+      const failed = cases.filter((row) => !row.passed).map((row) => row.caseId);
+      const record: Promoted = { value, at: new Date().toISOString(), prompt: prompt.name, version: prompt.version, commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), failed };
+      writeFileSync(PROMOTED_FILE, `${JSON.stringify(record, null, 2)}\n`);
+      console.log(`Promoted: production now serves "${prompt.name}" version ${prompt.version}; ${path.relative(process.cwd(), PROMOTED_FILE)} is the run the next gate compares with.`);
     }
   } catch (error) {
     if (!(error instanceof RegressionError)) throw error;
-    console.error(`Release gate: red: ${error.message}. ${promote ? "production was not moved." : "Fix the failing case before you push."}`);
+    console.error(`Release gate: red: ${error.message}. ${promote ? "production was not moved." : "Read the failing cases before you push: a drop is a lesson to explain, never a case to patch."}`);
     process.exitCode = 1;
   } finally {
     await experiment.close();
