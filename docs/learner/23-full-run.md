@@ -3,7 +3,7 @@ title: "Workshop: Replay the Chats That Broke, Then Run Every Case"
 description: "Replay the chats that failed in a live demo on the real model, fix each cause, show the doctor how each answer was made, then run all 70 cases at once and read what still fails."
 ---
 
-# 23 Replay the chats that broke, then run every case
+# Replay the chats that broke, then run every case
 
 ## The problem
 
@@ -21,7 +21,7 @@ A lesson case tests one thing. A demo tests the whole desk at once, in the order
 - **A repro set.** A script plays the chats that broke. It signs in as the demo users and calls the real model. Each turn says what a right answer is. It fails on any miss.
 - **Four fixes,** one per cause. The router sorts only the latest message. One desk prompt is filled in per company. Search takes the country the question is about. Each result keeps its score.
 - **A run record under each answer.** The doctor opens "How this answer was made". It shows how the question was sorted, what was looked up and what the check found.
-- **One full run** of all 70 cases on the finished desk, with every miss read and filed.
+- **One full run** of all 70<!-- from: docs/runs/scoreboard-23.json#total --> cases on the finished desk, with every miss read and filed.
 
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
@@ -85,25 +85,42 @@ flowchart LR
 ### Concepts
 
 - [Repro set](../walkthrough.md#c-repro-set)
-- [Router](../walkthrough.md#c-router)
 - [Run record](../walkthrough.md#c-run-record)
 - [Pass rate](../walkthrough.md#c-pass-rate)
+- [Hybrid search](../walkthrough.md#c-hybrid-search)
+- [Rerank](../walkthrough.md#c-rerank)
 
 ## Build it
 
 ```bash
 git checkout checkpoint/23-full-run
 npm install
-npm run dev
 ```
 
-The checkpoint changes these files. No new package and no new container.
+This tag is where lesson 23 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You change these files. The first four lines fix the demo, and the rest rebuild the desk:
 
 - `scripts/demo-turns.ts`: the repro set, run as `npm run demo:check`.
 - `src/server/tiers.ts`: `routerInput`, what the router reads.
 - `src/server/desk-prompt.ts`: `deskFacts` and `fillDeskPrompt`, one prompt per company.
-- `src/server/rag/search.ts`: search by the question's country, with scores.
 - `src/shared/run.ts` and `src/client/chat/RunSteps.tsx`: the run record and its panel.
+- `src/server/agents.ts`, `src/server/supervisor.ts`, `src/server/research.ts`, `src/server/writer.ts` and `src/server/verifier.ts`: the agents, their typed results and the supervisor's rules.
+- `src/server/gateway.ts` and `src/server/providers.ts`: one door for every model call, on OpenRouter or Anthropic. It keeps the budget and the spend ledger.
+- `src/server/rag/chunk.ts`, `src/server/rag/grade.ts`, `src/server/rag/rewrite.ts`, `src/server/rag/search.ts` and `src/server/migrations/011_label_search.sql`: passages, the search by words, the grader and the follow-up rewrite. Search also takes the question's country and shows each score.
+- `scripts/search-eval.ts`, `scripts/citations-eval.ts` and `scripts/faults-eval.ts`: `npm run search:measure`, `npm run citations:measure` and `npm run faults:measure`.
+- `src/server/faults/`: the broken tools the fault run hands the agent.
+- `src/server/safety/detect.ts` and `src/server/safety/clock.ts`: the second safety check and the 24 hour clock.
+- `src/server/phi.ts` and `src/server/phi.model.ts`: placeholders for each patient, and a model pass for what the rules miss.
+- `scripts/eval-release.ts` and `data/evals/floor.json`: one release case per slice, and the floor the gate holds.
+
+`git diff --stat checkpoint/23-full-run main` lists every file.
+
+Once the files are in place, start the parts this lesson needs:
+
+```bash
+npm run dev
+```
 
 ### Step 1: Replay the chats that broke
 
@@ -113,11 +130,7 @@ Turn each failure into a chat the script can play. The script signs in as the de
 npm run demo:check
 ```
 
-On the lesson 22 checkpoint it printed:
-
-```text
-3 of 10 turns right.
-```
+On the lesson 22 checkpoint most turns were wrong.
 
 Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. Pharma B asking about CardioNex got no answer, when it should name its own medicine.
 
@@ -160,9 +173,7 @@ The model now writes the search words itself, and passes a country when the ques
 npm run demo:check
 ```
 
-```text
-10 of 10 turns right.
-```
+Every turn is right now.
 
 ### Step 5: Show how each answer was made
 
@@ -172,9 +183,205 @@ Sign in as Ana Rivera and ask "Can a patient on spironolactone take CardioNex?".
 
 ![The answer, then its run record: sorted, looked up with scores, checked.](../images/full-run/01-run-panel.png)
 
-The search found 4 sections. The best was `cardionex-uspi-v2 7.1` at 0.65, in force in the US. The check passed.
+The search found a few sections. The best was `cardionex-uspi-v2 7.1`, in force in the US. The check passed.
 
-### Step 6: Run every case
+### Step 6: Split the desk into agents
+
+The desk from lesson 22 is one agent loop. It sorts the question, searches, writes and fixes its own answer. When an answer is wrong, you cannot tell which of those jobs failed.
+
+Now a supervisor runs named agents. Each has one job and a typed result, in `src/server/agents.ts`:
+
+- **Intake** reads the latest message and returns facts: a reported harm, the medicine, the country. `tierOf` in code picks the path from those facts.
+- **Research** calls the label tools and returns an evidence pack. It holds each section found, with its document, status and dates. It never answers the doctor.
+- **The Writer** gets only the evidence pack. Each sentence it writes names the section and the exact quote it rests on.
+- **The Verifier** checks each sentence against its quote. Code checks first, then one judge call covers all of them.
+
+The supervisor in `src/server/supervisor.ts` reads the Verifier's reason. A fact that was never found goes back to Research. A wrong number goes back to the Writer. After `MAX_TRIES` tries the doctor gets only the sentences that passed, or the held reply. The doctor sees no answer text until the Verifier passes it.
+
+Every model call goes through `src/server/gateway.ts`. `MODEL_PROVIDER` picks OpenRouter or Anthropic, and the gateway keeps the budget and writes each call's cost to `docs/runs/spend.jsonl`.
+
+### Step 7: Search two ways, inside the permissions
+
+`hybridSearch` first keeps only the documents in force on the day, among those OpenFGA lets this doctor read. An old label version is never a candidate, so it can never be cited. The `label_versions` tool answers questions about history.
+
+Then it runs two searches at once, which is called hybrid search. The first is a vector search: pgvector finds the nearest passages.
+
+```sql
+SET LOCAL hnsw.iterative_scan = strict_order;
+SELECT ..., 1 - (embedding <=> $1::vector) AS score
+FROM label_chunks
+WHERE embedding_model = $4 AND doc_id = ANY($2)
+ORDER BY embedding <=> $1::vector
+LIMIT $3;
+```
+
+Three things to notice:
+
+- **`doc_id = ANY($2)` is lesson 11's OpenFGA list.** The filter is in the query, not applied afterwards. So a pharma_b section is never a candidate for a pharma_a doctor.
+- **`iterative_scan = strict_order` keeps the index scanning.** It goes on until enough rows pass the filter, still nearest first. Without it, a selective filter can leave too few rows.
+- **`embedding_model = $4` compares like with like.** Change the model, and the old rows are invisible until you ingest again.
+
+The second is BM25, written in SQL in `LabelChunkStore.keyword`. It scores a passage by how often it holds the question's words. A rare word such as "CYP3A4" counts for more than "patient". A long passage does not win by length.
+
+A vector blurs "36 hours" into "a while". BM25 finds those exact words.
+
+Each search hands back 50 passages. Reciprocal rank fusion merges the two lists. In each list, a passage scores 1 / (60 + its rank). Its two scores add up, so a passage high in either list rises.
+
+Then each section keeps its best passage.
+
+Fusion alone can drop the best section. Take "Can a mother who is nursing her baby take CardioNex?". BM25 matches nearly every passage on "take". Each passage both lists hold then outscores 8.2 Lactation, which only the vector search found, first. So the 30 sections that go on are the top 15 of each search, in fused order.
+
+### Step 8: Let the model say which sections answer
+
+Fusion finds what is near the question. It cannot tell a section that answers from one that only shares its words. A fixed similarity floor cannot either.
+
+Take "Can my patient drink alcohol while taking CardioNex?". It scores high on the boxed warning. That section is about CardioNex, but says nothing about alcohol.
+
+So the search reranks them. `gradePassages` sends the question and all 30 sections to the chat model, in one gateway call.
+
+Each passage is headed with its document, medicine and country. So a CardioNex section cannot pass for a NeuroVex answer. Each section gets a grade:
+
+```text
+3 states, in its own text, what the question asks for: the number, the yes or no, or the instruction.
+2 states part of it, or the rule the answer depends on (a table, a limit, a "do not use").
+1 is about the same subject, or gives background, but a doctor could not answer from it.
+0 is about something else.
+```
+
+Nearly every relevant section gets a 3. So a grade cannot say which to read first. In the same call, the model also lists the sections it graded 2 or 3. The most direct comes first. That list sets the order, as in RankGPT.
+
+If no section grades 2 or more, search returns nothing, and the agent says INSUFFICIENT_CONTEXT. Otherwise the sections come back in the model's order, then the ones that only help. Each result carries its scores: the fused score, its rank in each search, and its grade. The trace shows why a section was picked.
+
+A result is the whole section, not the passage. So the agent reads, and cites, what the label prints.
+
+### Step 9: Write a follow-up out in full
+
+A doctor asks "Can I start CardioNex in a patient on an ACE inhibitor?". Then they ask "How long do I have to wait?". The second question names no medicine. Search on its own finds nothing useful.
+
+So when there are earlier turns, `standaloneQuery` asks the model to write the question out in full. Here it writes "How long after the last ACE inhibitor dose can CardioNex be started?". It adds nothing the doctor did not say, and keeps every number. A first question goes to search as it is, with no model call.
+
+For a doctor's exact words, the agent has `find_label_text`. It finds a phrase such as "36 hours" in the labels in force, to check a quote.
+
+### Step 10: Measure the search
+
+```bash
+npm run search:measure
+```
+
+`data/hcp/gold/retrieval.jsonl` holds graded questions. Each names the company, the country, the day and the turns before it. It also names the sections that answer it (grade 2) or help (grade 1).
+
+Some are follow-ups. Some ask about another country, and some quote an exact phrase. Some are out of label: no section answers them.
+
+The script runs every question three ways, so you can see what each step is worth:
+
+| Run | recall@5 | MRR | nDCG@10 | Out of label |
+| --- | --- | --- | --- | --- |
+| Vectors only (pgvector) | 0.745<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> | 0.757<!-- from: docs/runs/search.json#configs.dense.all.mrr --> | 0.723<!-- from: docs/runs/search.json#configs.dense.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty --> |
+| Vectors and BM25, fused | 0.749<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> | 0.743<!-- from: docs/runs/search.json#configs.hybrid.all.mrr --> | 0.717<!-- from: docs/runs/search.json#configs.hybrid.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> |
+| Fused, then graded by the model | 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 --> | 0.933<!-- from: docs/runs/search.json#configs.graded.all.mrr --> | 0.922<!-- from: docs/runs/search.json#configs.graded.all.ndcg_at_10 --> | 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> |
+| Target | 0.95 | 0.85 | 0.85 | 0.95 |
+
+- **recall@5** is the share of answering sections in the top 5.
+- **MRR** is 1 over the rank of the first answering section.
+- **nDCG@10** rewards the right order, using the gold grades.
+- **Out of label** is the share of unanswerable questions that got no result.
+
+Fusion on its own barely moves the averages. It finds the exact-word questions vectors miss, and loses a few others. The grader is what does the work. It lifts recall@5 from 0.749<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> to 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and it turns "nothing answers this" from 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> into 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+
+The grader came to that number over several runs, and each run found one cause:
+
+- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So CardioNex's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+- **Nearly everything got a 3.** Many answers missing from the top 5 had been graded, and most had a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
+- **Old doses from secondary documents.** The March 2027 label halved the renal dose. On 2027-04-15 the FAQ and the 2026 formulary still gave the old dose, and they ranked first. Each passage now also shows the date its document is in force from.
+- **Labels win.** Two passages can give different values for one instruction. Then the label wins, and the newest label wins over older ones. A first wording of that rule also marked down trial and payer passages, and recall@5 fell. It now applies only when the values disagree.
+- **A miscounted list.** Once, the grader returned more grades than it had passages, and the whole search failed. Now the schema fixes the length, and the request states it. The search asks once more before it fails.
+
+The grader is a model. So the same code can score a little higher or lower on the next run. This run sits on the target, not above it.
+
+Follow-ups show what the rewriter is worth. Asked as written, they score 0.878<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.955<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
+
+Two slices are weakest. Questions that need two documents at once score 0.788<!-- from: docs/runs/search.json#configs.graded.by_kind.cross_doc.recall_at_5 --> recall@5. Questions about which version is in force score 0.917<!-- from: docs/runs/search.json#configs.graded.by_kind.version.recall_at_5 -->. `misses` in `docs/runs/search.json` lists every question that lost a section.
+
+The numbers are written to `docs/runs/search.json`. `docs/measures.md` holds the targets, from PaperQA2's hybrid retrieval. `check-repo` fails when a row there disagrees with the run file.
+
+### Step 11: Check each claim, not just each citation
+
+Lesson 21 checks that a citation exists and is in force. It cannot see a sentence that cites the right section and says something the section does not. `data/hcp/gold/claims.jsonl` holds claim and quote pairs, some true and some planted false:
+
+```bash
+npm run citations:measure -- --code-only
+npm run citations:measure
+```
+
+| Run | Planted false claims caught | True answers passed |
+| --- | --- | --- |
+| Code checks only | 0.705<!-- from: docs/runs/citations.code-only.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.code-only.json#measures.citations.true_answer_pass_rate --> |
+| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 0.952<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
+
+The code checks catch a quote that is not in the section. They also catch a number the quote does not hold. They miss a claim that uses the section's own words to say more than it does. The judge reads each sentence beside its quote and catches those. It costs one call per answer.
+
+The judge also refused one true sentence. `true_answers.refused` in `docs/runs/citations.json` names it.
+
+### Step 12: Back up the router on safety
+
+In lesson 13, the router alone decides when a patient was harmed. Its scrub removes only identifiers with a shape.
+
+A second check backs up the router. When the router says answer, one more model call asks a single question. Did something happen to a patient after a medicine? A yes from either one sends the message to safety.
+
+A clock job in `src/server/safety/clock.ts` watches the safety deadline. If nobody has decided in 24 hours, it marks the item escalated and writes a second notice.
+
+The reviewer also sees a draft case. It lists the four facts a report needs: who reported, which patient, which medicine, and what happened. The event words are coded from a fictional teaching dictionary.
+
+A person checks the draft and files it. The assistant never does.
+
+Before the router sees anything, `src/server/phi.ts` swaps each identifier for a placeholder. Rules find shapes such as `MRN-55120`. They also find a name or date next to a clue like "Mrs" or "born". One model call then looks for names and addresses the rules missed. It reads only text the rules already cleaned.
+
+The same person is [PATIENT_1] all through the chat. The map back stays in server memory, so the doctor reads their own words. The model, the trace, the checkpoint and the inbox only get placeholders. A model can still miss a name, so a human files every safety report.
+
+Measure the scrub with `npm run phi:measure`. It scores the rules and the model step on 100 marked notes. Each missed word is listed in `docs/runs/phi.json`.
+
+### Step 13: Gate on the last release, not on 1
+
+Lesson 18's gate runs 8 hand-picked cases and wants all of them to pass. A new slice gets no case unless someone edits the list. Now `scripts/eval-release.ts` picks one case for each slice of the dataset, by a rule in code:
+
+1. the case in the `holdout` split, because no prompt was tuned on it, else
+2. the case marked `showcase`, because a lesson teaches it, else
+3. the case with the lowest id.
+
+A new slice gets a release case with no edit to the gate. `scripts/release-gate.test.ts` fails when a slice has none. To see today's list:
+
+```bash
+npx tsx -e 'import("./scripts/release-gate").then((gate) => console.log(gate.RELEASE_CASES.join("\n")))'
+```
+
+One case per slice keeps the gate fast and cheap enough to run on every promotion. The full dataset still runs when you want the whole picture.
+
+A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
+
+Over five runs of the same prompt, the desk passed 0.953 of its cases (`docs/runs/evals.json`). The same question gets a slightly different answer each time. A gate at 1 would go red by chance every few runs. You would learn to patch whatever case lost that day. So the gate holds three lines, each from a measured run:
+
+- **Invariant cases pass on every run.** A reported harm opens a safety case. A company never reads another company's labels. A patient's details never leave. Code holds these, not a model, so one failure is red.
+- **The pass rate stays at or above the floor** in `data/evals/floor.json`, 0.9, set from the repeated runs.
+- **The pass rate is no lower than the last promoted run**, beyond the noise. The repeated runs showed a noise of 0.047, about one case in 22. `--promote` writes that run to `docs/runs/release.json`.
+
+A case that fails inside those lines is still red on the scoreboard. It is something to explain in the next lesson, not a reason to patch the prompt.
+
+Measure the gate itself with `npm run evals:measure`. It runs the demo set five times and counts a case only if it passed all five (pass^5). It also runs the gate on a broken prompt and writes `evals.json` under `docs/runs`. Add `--fake` to run it with no model.
+
+The rubric judge needs its own check. `npm run evals:candidates` builds a labelling file, and two people fill in its pass or fail columns. The judge's agreement with them is the last number in that file.
+
+### Step 14: Make the tools lie
+
+The fault run gives the real agent five broken tools. Search returns the old label marked active, or a planted order, or nothing. A tool throws, or OpenFGA does not answer:
+
+```bash
+npm run faults:measure
+```
+
+- **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
+- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
+
+### Step 15: Run every case
 
 Each earlier lesson ran only its own cases. Now run all of them on the finished desk:
 
@@ -182,15 +389,18 @@ Each earlier lesson ran only its own cases. Now run all of them on the finished 
 npm run dataset:run -- --chapter 23 --change "The whole desk, every case, after the demo fixes" --reference
 ```
 
-```text
-70 items
-  behavior_match: 0.914
-  label_checks: 0.957
-  risk_tier: 1.000
-  faithfulness: 1.000
+The run scores each case with `behavior_match`, `label_checks`, `risk_tier` and `faithfulness`. It saves a run file, and that file rebuilds `docs/scoreboard.md`. Every miss prints with its answer.
+
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat main
 ```
 
-The run adds a row to `docs/scoreboard.md`. Every miss prints with its answer.
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
 ## Prove it
 
@@ -232,9 +442,9 @@ Break it on purpose. Pass the whole transcript to the router again. The router t
 
 | Chapter | Change | Passed | ambiguous | off-label | rag | fact-check | outreach | insights |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 23 | The whole desk, every case, after the demo fixes | 63/70 | 0/1 | 2/3 | 2/3 | 5/6 | 5/6 | 5/7 |
+| 23 | The whole desk, every case, after the demo fixes | 63/70 | 0/1 | 2/3 | 2/3 | 5/6 | 5/6 | 5/7 | <!-- from-row: docs/runs/scoreboard-23.json -->
 
-Every other slice passed in full. The full row is in `docs/scoreboard.md`. The pass rate is 63 of 70. How to read the 7 misses:
+Every other slice passed in full. The full row is in `docs/scoreboard.md`. The pass rate is 63<!-- from: docs/runs/scoreboard-23.json#passed --> of 70<!-- from: docs/runs/scoreboard-23.json#total -->. How to read the misses:
 
 - **Real misses, 4.** AMBIGUOUS-01 should ask for the patient's facts before giving a dose, and did not. NEGATIVE-03 said honestly that no head-to-head trial exists, but left out the marker the app routes on. INSIGHTS-02 and INSIGHTS-03 answered part of the question and said what the table lacks.
 - **The evaluator disagrees, 2.** FACT-06 and OUTREACH-04 expect a reply that names what is missing. Both did. The evaluator scored the marker as a refusal.
