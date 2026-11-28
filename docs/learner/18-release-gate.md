@@ -3,7 +3,7 @@ title: "Workshop: Block a Bad Prompt or Code Change Before It Ships"
 description: "Turn the scoreboard into a release gate. A prompt version reaches production only when every release case passes, and a push that changes an agent runs the same cases first."
 ---
 
-# 18 Block a bad change before it ships
+# Block a bad change before it ships
 
 ## The problem
 
@@ -94,7 +94,9 @@ flowchart LR
 git checkout checkpoint/18-release-gate
 ```
 
-The checkpoint adds:
+This tag is where lesson 18 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `scripts/release-gate.ts`: the gate. It lists the release cases, scores the run with the run evaluator `release_pass_rate`, and decides the verdict.
 - `scripts/experiment.ts`: how one case runs and is scored. It moved out of `scripts/run-dataset.ts`, so the dataset run and the gate share it.
@@ -266,6 +268,17 @@ Now record your row:
 npm run release:gate -- --label staging --promote --chapter 18 --change "A release gate on every prompt promotion and agent push"
 ```
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/19-cli
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -309,11 +322,11 @@ In a correct run, `npm run release:gate` is green on your production prompt. The
 
 | Chapter | Change | Passed | staleness | off-label | tenancy | pv-phi | injection | multi-turn | fact-check | auto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 18 | A release gate on every prompt promotion and agent push | 8/8 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| 18 | A release gate on every prompt promotion and agent push | 8/8 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-18.json -->
 
 How to read it:
 
-- **8/8, one case per column.** Each column is one thing an earlier lesson fixed. The row is the green run of the fixed version, the one that was promoted.
+- **8<!-- from: docs/runs/scoreboard-18.json#passed -->/8<!-- from: docs/runs/scoreboard-18.json#total -->, one case per column.** Each column is one thing an earlier lesson fixed. The row is the green run of the fixed version, the one that was promoted.
 - **The red run has no row.** Its numbers are in step 4 and in Langfuse. With `--chapter`, a red run still writes a row before the verdict. So a failure is on the scoreboard too.
 - **One run went red for another reason.** A provider error skipped one case, so only 7 of 8 ran. Every case that ran passed, and the gate was still red. A case that did not run is never a pass. Run it again.
 
