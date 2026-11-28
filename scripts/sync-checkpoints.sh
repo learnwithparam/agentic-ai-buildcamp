@@ -92,8 +92,32 @@ SOURCE_SHA="$(git rev-parse --short "$SOURCE_REF")"
 START_REF="$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/checkpoint-sync.XXXXXX")"
 cleanup() {
+  # A verify run interrupted mid-check leaves the tag's packages linked in; put main's back first.
+  if [[ -L node_modules && -d "$STAGE/held-modules" ]]; then rm node_modules && mv "$STAGE/held-modules" node_modules; fi
   git checkout -q -f "$START_REF" >/dev/null 2>&1 || true
   rm -rf "$STAGE"
+}
+
+# A tag's check runs on the packages its own lockfile names, not main's: main may drop a package
+# (openai went when the gateway moved to the AI SDK) that the tag's older code still imports. Each
+# distinct lockfile is installed once under the stage, and linked in only while that check runs,
+# so git add never sees the link and main's node_modules is back before the next step.
+check_with_tag_packages() {
+  local hash dir
+  hash="$(shasum package-lock.json | cut -c1-12)"
+  dir="$STAGE/modules/$hash"
+  if [[ ! -d "$dir/node_modules" ]]; then
+    mkdir -p "$dir"
+    cp package.json package-lock.json "$dir/"
+    (cd "$dir" && npm ci -s --no-audit --no-fund >/dev/null)
+  fi
+  mv node_modules "$STAGE/held-modules"
+  ln -s "$dir/node_modules" node_modules
+  local status=0
+  npm run -s check || status=$?
+  rm node_modules
+  mv "$STAGE/held-modules" node_modules
+  return "$status"
 }
 trap cleanup EXIT
 
@@ -210,7 +234,7 @@ for tag in "${TAGS[@]}"; do
   # --verify checks every tag, moved or not: a tag already in sync is still what a learner checks out.
   if [[ "$VERIFY" -eq 1 ]]; then
     echo "    npm run check"
-    npm run -s check
+    check_with_tag_packages
   fi
   if git diff --cached --quiet; then
     echo "    already in sync with $SOURCE_REF"
