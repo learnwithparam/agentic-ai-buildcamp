@@ -1,4 +1,5 @@
 import { EVIDENCE_GAPS, type Answer, type Verdict, type VerdictReason } from "./agents";
+import { sectionCode, SPL } from "./labels";
 
 // The supervisor's rules (docs/adr/0001-desk-agents.md). They are code, not a model: each is a
 // function of what the agents returned, so a unit test covers every branch.
@@ -25,13 +26,21 @@ export function afterVerdict(verdict: Verdict, tries: number, path: "answer" | "
 
 // 27 Nov 2026: a doctor asked about a missed dose and the maximum dose. The missed-dose sentences
 // passed both tries, but one maximum-dose sentence failed both, so the whole reply was withheld.
-// Part of an answer may be shown only when: it answers (no draft, follow-up or not_in_label reply,
+// That reply is still withheld, since a maximum dose is a dosing limit; a refused sentence on a
+// trial result or how the medicine works may be left out. Part of an answer may be shown only when: it answers (no draft, follow-up or not_in_label reply,
 // and never on the review path), at least one fact passed, and no refused sentence is one the
-// Writer marked as a warning or a "do not", since leaving out a warning changes what the rest means.
+// Writer marked as a warning or a "do not", or that cites a section the label itself holds as a
+// limit, since leaving out a warning changes what the rest means. The label's own section codes
+// decide the second, so a Writer that marks a refused contraindication caution:false (issue #129)
+// cannot cut it out.
+const CAUTION_CODES: readonly string[] = [SPL.boxedWarning, SPL.contraindications, SPL.warnings, SPL.dosage];
+const isCaution = (sentence: Answer["sentences"][number] | undefined) =>
+  sentence?.caution !== false || sentence.evidence.some((item) => CAUTION_CODES.includes(sectionCode(item.doc_id, item.section) ?? ""));
+
 export function canShowPart(answer: Answer, verdict: Verdict): boolean {
   if (answer.outcome !== "answered" || verdict.length !== answer.sentences.length) return false;
   const passedFact = verdict.some((item) => item.ok && answer.sentences[item.sentence]?.kind === "fact");
-  const droppedCaution = verdict.some((item) => !item.ok && answer.sentences[item.sentence]?.caution !== false);
+  const droppedCaution = verdict.some((item) => !item.ok && isCaution(answer.sentences[item.sentence]));
   return passedFact && !droppedCaution;
 }
 

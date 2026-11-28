@@ -56,3 +56,16 @@ test("part of an answer is shown only when it answers, a fact passed, and no war
   assert.ok(!canShowPart(answer("draft_for_review", line("fact", false), line("fact", false)), second), "a draft is never cut");
   assert.ok(!canShowPart(plain, [{ sentence: 0, ok: true, reason: null }]), "a verdict that skipped a sentence");
 });
+
+// Security review, 27 Nov 2026 (issue #129): the Writer's own caution flag decided whether a refused
+// sentence was a warning, so caution:false on a refused contraindication showed the rest without it.
+test("a refused sentence that cites a contraindications, boxed warning, warnings or dosing section is never cut out", () => {
+  const cites = (doc_id: string, section: string) => ({ text: "fact", kind: "fact" as const, caution: false, evidence: [{ doc_id, section, quote: "q" }] });
+  const second = failing("contradicted");
+  for (const [doc, section] of [["cardionex-uspi-v2", "4"], ["cardionex-uspi-v2", "0.0"], ["cardionex-de-smpc", "4.4"], ["cardionex-de-smpc", "4.2"]]) {
+    const answer: Answer = { outcome: "answered", sentences: [cites("cardionex-uspi-v2", "1.1"), cites(doc, section)] };
+    assert.ok(!canShowPart(answer, second), `${doc} ${section} marked caution:false`);
+  }
+  const study: Answer = { outcome: "answered", sentences: [cites("cardionex-uspi-v2", "1.1"), cites("cardionex-uspi-v2", "14.1")] };
+  assert.ok(canShowPart(study, second), "a refused trial result may be left out");
+});

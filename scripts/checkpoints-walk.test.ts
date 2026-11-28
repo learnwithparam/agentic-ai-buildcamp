@@ -195,15 +195,19 @@ test("a tag tree links the settings files a learner's clone keeps, and a missing
 // GitHub Action pushed, because each sync makes its own commit for the same files.
 test("a tag rebuilt with the same files by another sync keeps its walked row", () => {
   const repo = mkdtempSync(path.join(os.tmpdir(), "walk-tree-"));
-  const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
-  git("init", "-q");
-  writeFileSync(path.join(repo, "a.txt"), "lesson\n");
-  git("add", "a.txt");
-  git("commit", "-qm", "local sync");
-  git("tag", "checkpoint/20-rag");
-  const walked = writeRow(undefined, { ...row, tree: tagTree("checkpoint/20-rag", repo) ?? "" });
-  git("commit", "-q", "--amend", "-m", "the action's sync", "--date", "2030-01-01T00:00:00");
-  git("tag", "-f", "checkpoint/20-rag");
-  assert.equal(walkedGreen({ text: walked, tags: ["checkpoint/20-rag"], treeOf: (tag) => tagTree(tag, repo) }), 1);
-  rmSync(repo, { recursive: true, force: true });
+  try {
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
+    git("init", "-q");
+    writeFileSync(path.join(repo, "a.txt"), "lesson\n");
+    git("add", "a.txt");
+    git("commit", "-qm", "local sync");
+    git("tag", "checkpoint/20-rag");
+    const walked = writeRow(undefined, { ...row, tree: tagTree("checkpoint/20-rag", repo) ?? "" });
+    git("commit", "-q", "--amend", "-m", "the action's sync", "--date", "2030-01-01T00:00:00");
+    git("tag", "-f", "checkpoint/20-rag");
+    assert.equal(walkedGreen({ text: walked, tags: ["checkpoint/20-rag"], treeOf: (tag) => tagTree(tag, repo) }), 1);
+  } finally {
+    // A failed assertion must not leave the repo behind (two were left on 28 Nov 2026).
+    rmSync(repo, { recursive: true, force: true });
+  }
 });
