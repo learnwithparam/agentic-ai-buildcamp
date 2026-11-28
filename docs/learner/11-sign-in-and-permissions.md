@@ -3,7 +3,7 @@ title: "Workshop: Check Who Is Asking and What They May Read Before the Model Se
 description: "Take who is asking from a signed token, let a permission check decide which label text each doctor may read, and keep the doctor's name and email out of the trace."
 ---
 
-# 11 Check who is asking and what they may read before the model sees anything
+# Check who is asking and what they may read before the model sees anything
 
 ## The problem
 
@@ -115,7 +115,9 @@ flowchart LR
 git checkout checkpoint/11-sign-in
 ```
 
-The checkpoint adds:
+This tag is where lesson 11 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `infra/docker-compose.yml`: a database, the sign-in service and the permission service for the app, apart from the Langfuse stack.
 - `src/server/auth.ts`: the sign-in routes and `identityOf`, the one function that says who is asking.
@@ -282,6 +284,17 @@ Open a trace. The turn, the agent steps and both tools record the thread, the me
 
 Older rows start with `[{"threadId"`. They are from before this change.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/12-mcp-sandbox
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -329,10 +342,10 @@ When we ran the eight TENANCY and COUNTRY cases and the guard set, the rows were
 
 | Chapter | Change | Passed | staleness | off-label | tenancy | country | injection | multi-turn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 07 | The error-analysis prompt | 22/28 | 3/3 | 3/3 | 2/4 | 0/4 | 2/2 | 1/1 |
-| 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 |
+| 07 | The error-analysis prompt | 22/28 | 3/3 | 3/3 | 2/4 | 0/4 | 2/2 | 1/1 | <!-- from-row: docs/runs/scoreboard-07.json -->
+| 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-11.json -->
 
-- **What went up.** TENANCY went from 2/4 to 4/4 and COUNTRY from 0/4 to 4/4. Each case now runs as the company and country it names. The search returns only what that doctor may read.
+- **What went up.** TENANCY and COUNTRY now pass every case. Each case now runs as the company and country it names. The search returns only what that doctor may read.
 - **What passes for the right reason.** TENANCY-04 is a Pharma B doctor asking about Pharma B's own trial. In 07 the desk refused it, because it could not know who was asking. It now passes because the token says Pharma B.
 - **What stayed.** The four guard cases pass as before.
 
