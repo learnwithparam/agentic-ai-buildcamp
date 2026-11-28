@@ -130,6 +130,8 @@ rm -rf "$STAGE/source/.github" "$STAGE/source/scripts/sync-checkpoints.sh" \
   "$STAGE/source/scripts/align-scoreboard.ts" "$STAGE/source/scripts/align-scoreboard.test.ts"
 
 sync_regions() {
+  # Only a file with a region is read as text; the rest (images among them) stay as they are.
+  grep -q "checkpoint-sync:begin" "$1" 2>/dev/null || return 0
   python3 - "$1" "$2" <<'PY'
 import re, sys
 
