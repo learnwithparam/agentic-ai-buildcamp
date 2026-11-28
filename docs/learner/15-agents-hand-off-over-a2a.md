@@ -3,7 +3,7 @@ title: "Workshop: Hand Work Between Agents Without Losing Who Asked"
 description: "Put the fact-checker and the outreach planner behind A2A servers with public agent cards and sign-in. Tasks live in the database, and a task can wait for a person. One trace follows the whole handoff."
 ---
 
-# 15 Hand work between agents without losing who asked
+# Hand work between agents without losing who asked
 
 ## The problem
 
@@ -109,7 +109,9 @@ flowchart LR
 git checkout checkpoint/15-a2a
 ```
 
-The checkpoint adds:
+This tag is where lesson 15 starts. It holds what the earlier lessons built and none of this lesson's own files.
+
+You add:
 
 - `src/server/a2a/cards.ts`: the two agent cards, each with one skill and the sign-in.
 - `src/server/a2a/server.ts`: the A2A servers. The card is public. Work needs a token.
@@ -262,6 +264,17 @@ npm run dataset:run -- --cases A2A-01,A2A-02,A2A-03,A2A-04,A2A-05,FACT-01,OUTREA
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains an `a2a` column.
 
+### Check your build
+
+Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
+
+```bash
+npm run check
+git diff --stat checkpoint/16-events
+```
+
+The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
+
 ## Prove it
 
 | Case | Why it matters | Before | After |
@@ -306,11 +319,11 @@ In a correct run, each card path returns the card with no token. A `POST` with n
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | fact-check | outreach | a2a |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | Agents hand work over A2A, with tasks that wait for a human | 11/11 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 5/5 |
+| 15 | Agents hand work over A2A, with tasks that wait for a human | 11/11 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 5/5 | <!-- from-row: docs/runs/scoreboard-15.json -->
 
 How to read it:
 
-- **a2a 5/5.** The clean draft cites C-02 and still needs review. The unapproved claim waits for input. The German email gets the German claim C-03 and not the US dose. The outreach question goes to the planner and waits for a rep. A Pharma B caller is rejected.
+- **a2a passes in full.** The clean draft cites C-02 and still needs review. The unapproved claim waits for input. The German email gets the German claim C-03 and not the US dose. The outreach question goes to the planner and waits for a rep. A Pharma B caller is rejected.
 - **A2A-03 passed without a revision turn.** The drafter now reads the approved claims for the country first. So its German draft used C-03 on the first try. A test in `a2a.test.ts` still forces a flagged draft. It checks the draft is revised once and goes to review.
 - **The guard set and lesson 14 held.** Staleness, off-label, injection, multi-turn, FACT-01 and OUTREACH-01 pass as before. Moving the agents behind A2A changed how they are called, not what they decide.
 
