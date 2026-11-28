@@ -128,6 +128,8 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
   // The files the checkpoint sync strips from every tag. On a tag (no sync script) naming one is
   // fine; on main they must exist, and the walk check below reads the sync script.
   const MAIN_ONLY = new Set(["scripts/sync-checkpoints.sh", "scripts/align-scoreboard.ts"]);
+  // Settings files only a learner's own clone holds: npm run setup writes them and git ignores them.
+  const CLONE_ONLY = new Set(["langfuse/.env"]);
   const onTag = !existsSync("scripts/sync-checkpoints.sh");
   const known = new Set(tracked.flatMap((path) => path.split("/").map((_, index, parts) => parts.slice(0, index + 1).join("/"))));
   for (const [path, body] of bodies) {
@@ -138,7 +140,7 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
       const target = raw.startsWith(".") ? posix.normalize(posix.join(posix.dirname(path), raw)) : raw;
       const clean = target.replace(/\/$/, "");
       const exists = ["", ".ts", ".tsx", ".json", "/index.ts"].some((ending) => known.has(clean + ending));
-      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !(onTag && MAIN_ONLY.has(clean))) problems.push(`${path}: names ${raw}, which does not exist.`);
+      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !CLONE_ONLY.has(clean) && !(onTag && MAIN_ONLY.has(clean))) problems.push(`${path}: names ${raw}, which does not exist.`);
     }
   }
 

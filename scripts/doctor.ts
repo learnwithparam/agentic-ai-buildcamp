@@ -150,13 +150,28 @@ function checkEnv(values: Record<string, string | undefined> | null): Result {
   return fail("env", `.env has no value for ${missing.join(", ")}`, fix);
 }
 
+// Why `docker compose ps` failed, from compose's own message (variable names only, never values).
+// Only a Docker that does not answer means every container is down; a compose file that cannot be
+// read leaves their state unknown, so no port is tried for them.
+export function stackReadFailure(name: string, stderr: string): { detail: string; fix: string; allDown: boolean } {
+  const missing = /required variable (\w+) is missing a value/.exec(stderr);
+  if (missing) return { detail: `the ${name} settings have no ${missing[1]}`, fix: "Run npm run setup. It writes the Langfuse settings.", allDown: false };
+  if (/Cannot connect to the Docker daemon|docker daemon running/i.test(stderr)) {
+    return { detail: `could not read the ${name} containers: Docker does not answer`, fix: "Start Docker first, then run this again.", allDown: true };
+  }
+  const first = stderr.trim().split("\n")[0] || "no reason given";
+  return { detail: `could not read the ${name} containers: ${first}`, fix: "Run npm run setup. If it stops here too, the line above says why.", allDown: false };
+}
+
 function checkStack(name: keyof typeof SERVICES, args: string[]): Result & { down: string[] } {
   const id = name === "langfuse" ? "langfuse-stack" : "infra-stack";
   let states: ServiceState[];
   try {
     states = parseComposePs(docker([...args, "ps", "--all", "--format", "json"]));
-  } catch {
-    return { ...fail(id, `could not read the ${name} containers`, "Start Docker first, then run this again."), down: SERVICES[name].map((s) => `${name}:${s}`) };
+  } catch (error) {
+    const stderr = String((error as { stderr?: unknown }).stderr ?? (error as Error).message ?? "");
+    const failure = stackReadFailure(name, stderr);
+    return { ...fail(id, failure.detail, failure.fix), down: failure.allDown ? SERVICES[name].map((s) => `${name}:${s}`) : [] };
   }
   const bad = unhealthy(states, SERVICES[name]);
   const down = bad.map((entry) => `${name}:${entry.split(" ")[0]}`);

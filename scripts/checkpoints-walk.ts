@@ -2,7 +2,8 @@
 // npm run walk -- --all                   walk every tag in sync-checkpoints.sh order
 //
 // Proves a checkpoint tag the way a learner meets it. For each tag it makes a git worktree under
-// the OS temp dir, links the caller's env file into it by path (the file is never read here),
+// the OS temp dir, links the settings files of WALK_SETTINGS_DIR (default: this checkout) into it
+// by path (settingsLinks; the files are never read here),
 // installs, runs `npm run setup`, starts the app, then:
 //   1. asks each question in the lesson page's `walk` block through the real /api and the real
 //      model (the client in scripts/demo-turns.ts) and checks the route, the sections found and
@@ -270,6 +271,18 @@ export function walkedLesson(name: string): string | undefined {
   const number = Number(name.slice(0, 2));
   return number > 0 ? String(number - 1).padStart(2, "0") : undefined;
 }
+// A learner changes tags inside one clone, so the untracked settings files stay: .env, and
+// langfuse/.env with Langfuse's own secrets once the tag runs Langfuse. The walk links the same
+// files from the checkout whose Langfuse is running. Without langfuse/.env a tag's setup made new
+// secrets and restarted the shared Langfuse with them, so a missing file stops the walk first.
+export function settingsLinks(source: string, tagHas: (file: string) => boolean, exists: (file: string) => boolean): string[] {
+  const files = tagHas("langfuse/docker-compose.yml") ? [".env", "langfuse/.env"] : [".env"];
+  for (const file of files) {
+    if (!exists(path.join(source, file))) throw new Error(`no ${file} in ${source}: set WALK_SETTINGS_DIR to the checkout whose Langfuse runs`);
+  }
+  return files;
+}
+
 // The capture asks each canvas question as a signed-in doctor, so it runs from the tag whose app
 // has sign-in (lesson 11 adds src/server/auth.ts). An earlier tag is walked without flows.
 export function capturesFlows(exists: (file: string) => boolean): boolean {
@@ -293,9 +306,10 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       rmSync(work, { recursive: true, force: true });
     });
     run("git", ["worktree", "add", "--detach", tree, tag], ROOT);
-    const env = process.env.WALK_ENV_FILE ?? path.join(ROOT, ".env");
-    if (!existsSync(env)) throw new Error(`no env file at ${env}: set WALK_ENV_FILE or create .env`);
-    symlinkSync(env, path.join(tree, ".env"));
+    const settings = process.env.WALK_SETTINGS_DIR ?? ROOT;
+    for (const file of settingsLinks(settings, (file) => existsSync(path.join(tree, file)), existsSync)) {
+      symlinkSync(path.join(settings, file), path.join(tree, file));
+    }
     const step = (script: string) => {
       const result = spawnSync("npm", ["run", script], { cwd: tree, encoding: "utf8" });
       if (result.status !== 0) throw new Error(`npm run ${script} failed: ${(result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ")}`);

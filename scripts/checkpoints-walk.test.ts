@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, type WalkRow } from "./checkpoints-walk";
 
 const page = [
   "# A lesson",
@@ -173,4 +173,16 @@ test("a tag counts as walked green only when its row passed at the tag's commit"
   assert.equal(walkedGreen({ text, tags: TAGS, commitOf: (tag) => (tag === "checkpoint/20-rag" ? "ffffffffffffffff" : tips[tag]) }), 0);
   assert.deepEqual(checkWalk({ text, tags: TAGS, commitOf, measured: 1 }), []);
   assert.match(checkWalk({ text, tags: TAGS, commitOf, measured: 2 }).at(-1) ?? "", /says 2 tags walked green, the rows say 1/);
+});
+
+// A learner's clone keeps its untracked settings files when it changes tags. A tag tree without
+// langfuse/.env made the tag's setup start a second Langfuse under the same compose project, with
+// new secrets, which took the running Langfuse down (28 Nov 2026).
+test("a tag tree links the settings files a learner's clone keeps, and a missing one stops the walk", () => {
+  const all = (file: string) => file.endsWith(".env");
+  const hasLangfuse = (file: string) => file === "langfuse/docker-compose.yml";
+  assert.deepEqual(settingsLinks("/src", hasLangfuse, all), [".env", "langfuse/.env"]);
+  assert.deepEqual(settingsLinks("/src", () => false, all), [".env"]);
+  assert.throws(() => settingsLinks("/src", hasLangfuse, (file) => file === "/src/.env"), /no langfuse\/\.env in \/src.*WALK_SETTINGS_DIR/);
+  assert.throws(() => settingsLinks("/src", () => false, () => false), /no \.env in \/src/);
 });
