@@ -12,7 +12,11 @@ test("the extraction checks against the label in force: its boxed warning, dosin
   assert.ok(names.includes("cardionex-uspi-v2 2.6"), "the ACE inhibitor washout");
   assert.ok(names.includes("cardionex-uspi-v2 4"), "the contraindications");
   assert.ok(names.includes("cardionex-uspi-v2 0.0"), "the boxed warning");
-  assert.deepEqual([...new Set(sections.map((section) => section.docId))], ["cardionex-uspi-v2"], "one label: no old version, trial, FAQ or other country");
+  // One label per medicine the company sells: no old version, trial, FAQ or other country.
+  const perBrand = new Map<string, Set<string>>();
+  for (const section of sections) perBrand.set(section.brandId, (perBrand.get(section.brandId) ?? new Set()).add(section.docId));
+  for (const [brand, docs] of perBrand) assert.equal(docs.size, 1, `${brand}: ${[...docs].join(", ")}`);
+  assert.deepEqual([...perBrand.get("brand_cardionex")!], ["cardionex-uspi-v2"]);
   assert.ok(!sections.some((section) => /^(5|6|7)/.test(section.section)), "only the limits, not the whole label");
   assert.match(limitsText(sections), /\[cardionex-uspi-v2 4 Contraindications\]/);
 });

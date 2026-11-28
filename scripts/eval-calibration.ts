@@ -100,7 +100,9 @@ export function candidatesFor(item: CaseItem): Candidate[] {
 // Then whatever is left, in a fixed order, until TARGET_ITEMS. A rule, not a hand pick: the same input gives the same list.
 export function buildCandidates(items: CaseItem[], limit = TARGET_ITEMS): Candidate[] {
   const byKind = (a: Candidate, b: Candidate) => KIND_RANK.indexOf(a.edit) - KIND_RANK.indexOf(b.edit);
-  const ordered = [...items].sort((a, b) => a.metadata.caseId.localeCompare(b.metadata.caseId));
+  // A held-out case is never labelled for calibration: the judge is tuned on these rows, and the
+  // held-out medicine must stay unseen by every tuned part (ADR 0002).
+  const ordered = items.filter((item) => item.metadata.split !== "heldout").sort((a, b) => a.metadata.caseId.localeCompare(b.metadata.caseId));
   const first = ordered.filter((item) => item.expectedOutput.rubrics.length).flatMap((item) => candidatesFor(item).sort(byKind));
   const rest = ordered.filter((item) => !item.expectedOutput.rubrics.length).map((item) => candidatesFor(item).sort(byKind));
   const alternated = rest.flatMap((list, index) => (list.length ? [index % 2 === 0 ? list[0]! : (list[1] ?? list[0]!)] : []));

@@ -25,3 +25,4 @@ Each row is a promise from [case study 1](../case-studies/enterprise-agentic-hcp
 | A doctor's own words find the right section of the full label PDF, with no word lost from the PDF | 20 | RAG-01, RAG-02, RAG-03 |
 | An answer never cites a section the search did not return or one not in force, and every dose it gives is in the section it cites | 21 | STALENESS-03, RAG-01, POSITIVE-01 |
 | An analyst's question reads only their own company's sales totals, never one prescriber, and never writes | 22 | INSIGHTS-01, INSIGHTS-02, INSIGHTS-03, INSIGHTS-04, INSIGHTS-05, INSIGHTS-06, INSIGHTS-07 |
+| The desk works on a medicine no prompt, rule or case was written against, with no code change | 20 | HELDOUT-01, HELDOUT-02, HELDOUT-03, HELDOUT-04, HELDOUT-05, HELDOUT-06, HELDOUT-07, HELDOUT-08, HELDOUT-09, HELDOUT-10 |

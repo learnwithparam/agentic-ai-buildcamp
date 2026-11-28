@@ -43,3 +43,10 @@ test("the demo set holds every release case and every showcase case, each once",
   for (const item of loadAllCases().filter((i) => i.metadata.showcase)) assert.ok(demo.includes(item.metadata.caseId));
   assert.equal(new Set(demo).size, demo.length);
 });
+
+// The held-out medicine is measured on its own (ADR 0002): a gate that ran it would let a fix be
+// tuned on it, and it would no longer say whether a fix is general.
+test("a held-out case is never a release case, even when it is the only one in its slice", () => {
+  const picked = pickReleaseCases([meta("A-01", "a", "heldout"), meta("A-02", "a", "train"), meta("B-01", "b", "heldout")]);
+  assert.deepEqual(picked, ["A-02"]);
+});
