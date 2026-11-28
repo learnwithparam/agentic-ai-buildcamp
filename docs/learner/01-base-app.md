@@ -166,6 +166,8 @@ The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Ask **Pre
 
 One test holds the pause. It runs the graph with a fake agent and no model call:
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/graph.test.ts
 ```
