@@ -150,6 +150,10 @@ open(target_path, "w").write(target)
 PY
 }
 
+# The last tag's plan: where the newest version any tag holds of each file comes from.
+LAST_TAG="${TAGS[${#TAGS[@]}-1]#checkpoint/}"
+LAST_PLAN="$(npx tsx "$STAGE/source/scripts/lesson-tags.ts" plan "$((10#${LAST_TAG:0:2}))" "$STAGE/source/scripts/lesson-files.json")"
+
 MOVED=()
 PREVIOUS=""
 for tag in "${TAGS[@]}"; do
@@ -204,10 +208,19 @@ for tag in "${TAGS[@]}"; do
         ;;
     esac
   done <<<"$plan"
+  # Shared regions come from the newest version any tag holds (the last tag's copy), not from main:
+  # a later lesson may rename or rewrite a region (lesson 23 turned router-prompt into intake-prompt)
+  # for code no tag has.
   for file in $older; do
-    if [[ -f "$STAGE/source/$file" ]]; then
-      sync_regions "$STAGE/source/$file" "$STAGE/tree/$file"
-    fi
+    region_source="$(printf '%s\n' "$LAST_PLAN" | awk -F'\t' -v f="$file" '$1 == f { print $2 }')"
+    case "$region_source" in
+      main) [[ -f "$STAGE/source/$file" ]] && sync_regions "$STAGE/source/$file" "$STAGE/tree/$file" ;;
+      commit\ *)
+        mkdir -p "$STAGE/regions/$(dirname "$file")"
+        git show "${region_source#commit }:$file" >"$STAGE/regions/$file"
+        sync_regions "$STAGE/regions/$file" "$STAGE/tree/$file"
+        ;;
+    esac
   done
   # package.json, the dataset lock and the coverage table list only what the tag holds.
   npx tsx "$STAGE/source/scripts/lesson-tags.ts" derive "$STAGE/tree"
