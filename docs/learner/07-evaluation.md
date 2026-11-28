@@ -216,6 +216,8 @@ What to look for:
 
 One test holds the prompt on this page:
 
+<!-- run -->
+
 ```bash
 npx tsx --test scripts/prompt-variants.test.ts
 ```

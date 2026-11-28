@@ -301,6 +301,8 @@ This lesson has no scoreboard row, so the tests are the proof. They call no mode
 | The host reader | A bad evaluator must not see secrets | 22 secret names listed | `ReferenceError`, no host |
 | The loop and the memory hog | One evaluator must not hold the worker | They run until the worker fails | `TIMEOUT` and `OUT_OF_MEMORY` |
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/mcp.test.ts src/executor/executor.test.ts
 ```

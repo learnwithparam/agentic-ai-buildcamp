@@ -218,6 +218,8 @@ The check passes, except the tests that need a service from an earlier lesson. T
 
 These tests attack Postgres and the query check with no model call. The promise is in the database, so the test needs no model.
 
+<!-- run -->
+
 ```bash
 npx tsx --test src/server/bi/bi.test.ts
 ```
