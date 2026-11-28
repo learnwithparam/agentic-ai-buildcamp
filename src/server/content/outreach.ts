@@ -53,7 +53,7 @@ export function planTool(claimIds: string[]): OpenAI.Chat.Completions.ChatComple
           campaign: {
             type: "string",
             enum: [...CAMPAIGNS, "none"],
-            description: "The campaign the request names, even one already sent: the rules hold a duplicate, not you. A request that asks what to send (\"what should we send about dosing?\") names none: answer it with claim_ids, never with a campaign that matches its topic."
+            description: "The campaign the request is about, even one already sent: the rules hold a duplicate, not you. none when the request names no campaign."
           },
           claim_ids: { type: "array", items: { type: "string", enum: claimIds.length ? claimIds : ["none"] }, description: "The approved claims that answer what the doctor asked for." },
           rationale: { type: "string", description: "One or two short sentences for the rep: why this step, from the notes." }
@@ -283,12 +283,11 @@ export function createOutreachPlanner({ client = fga, model = modelClient }: { c
     .compile();
 
   return observe(
-    // sessionId groups this run with the others of one hand-off (lesson 15); it is the thread by default.
-    async (input: { query: string; user: Identity; inbox?: ReviewInbox; threadId?: string; sessionId?: string }): Promise<OutreachPlan & { itemId: string | null; itemStatus: ReviewStatus | null }> => {
+    async (input: { query: string; user: Identity; inbox?: ReviewInbox; threadId?: string }): Promise<OutreachPlan & { itemId: string | null; itemStatus: ReviewStatus | null }> => {
       updateActiveObservation({ input: { query: input.query } });
       return propagateAttributes(
         {
-          sessionId: input.sessionId ?? input.threadId,
+          sessionId: input.threadId,
           userId: input.user.userId,
           metadata: { tenantId: input.user.tenantId, country: input.user.country },
           traceName: "hcp-outreach-plan",
