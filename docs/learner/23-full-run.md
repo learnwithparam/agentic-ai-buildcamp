@@ -196,6 +196,8 @@ Now a supervisor runs named agents. Each has one job and a typed result, in `src
 - **The Writer** gets only the evidence pack. Each sentence it writes names the section and the exact quote it rests on.
 - **The Verifier** checks each sentence against its quote. Code checks first, then one judge call covers all of them.
 
+Measure Intake on its own with `npm run intake:measure`. On the routing cases it picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+
 The supervisor in `src/server/supervisor.ts` reads the Verifier's reason. A fact that was never found goes back to Research. A wrong number goes back to the Writer. After `MAX_TRIES` tries the doctor gets only the sentences that passed, or the held reply. The doctor sees no answer text until the Verifier passes it.
 
 Every model call goes through `src/server/gateway.ts`. `MODEL_PROVIDER` picks OpenRouter or Anthropic, and the gateway keeps the budget and writes each call's cost to `docs/runs/spend.jsonl`.
