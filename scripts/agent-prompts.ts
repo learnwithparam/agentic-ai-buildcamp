@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { LangfuseClient } from "@langfuse/client";
-import { promptDrift } from "../src/server/desk-prompt";
 import { useService } from "../src/server/gateway";
 import { definedPrompts, pinPromptVersion } from "../src/server/prompt-store";
 
@@ -22,6 +21,20 @@ export async function agentPrompts(): Promise<ReadonlyMap<string, string>> {
   return definedPrompts();
 }
 
+// The label a measure pins: `--label staging` measures a change published there before it reaches
+// production. The flag, not LANGFUSE_PROMPT_LABEL, because .env wins over the shell.
+export function measureLabel(argv: string[]): string {
+  const flag = argv.indexOf("--label");
+  return (flag >= 0 ? argv[flag + 1] : "") || "production";
+}
+
+// On every label the pinned text is the code's, so a measure scores what this checkout holds.
+export function pinDrift(published: string, code: string, name: string, label: string): string | null {
+  if (published === code) return null;
+  const line = code.split("\n").findIndex((text, i) => text !== published.split("\n")[i]);
+  return `The ${label} prompt "${name}" in Langfuse is not the code's text (first difference at line ${line + 1}). Publish it first: npm run prompt:publish -- --agents --label ${label}`;
+}
+
 // Every agent prompt at one version for this run: the version the label points at. On production,
 // a text that is not the code's stops the run with the command that fixes it.
 export async function pinAgentPrompts(label = "production", langfuse = new LangfuseClient()): Promise<Array<{ name: string; version: number }>> {
@@ -29,7 +42,7 @@ export async function pinAgentPrompts(label = "production", langfuse = new Langf
   for (const [name, code] of await agentPrompts()) {
     const prompt = await langfuse.prompt.get(name, { label, type: "text", cacheTtlSeconds: 0 }).catch(() => null);
     if (!prompt) throw new Error(`The prompt "${name}" has no ${label} version in Langfuse. Publish it first: npm run prompt:publish -- --agents`);
-    const drift = promptDrift(prompt.prompt, label, code, name);
+    const drift = pinDrift(prompt.prompt, code, name, label);
     if (drift) throw new Error(drift);
     pinPromptVersion(name, prompt.version);
     pins.push({ name, version: prompt.version });
@@ -53,5 +66,5 @@ export async function publishAgentPrompts(langfuse: LangfuseClient, label: strin
 // version. scripts/agent-prompts.test.ts fails a script that calls useService("eval-runner") itself.
 export async function evalRunner(): Promise<Array<{ name: string; version: number }>> {
   useService("eval-runner");
-  return pinAgentPrompts();
+  return pinAgentPrompts(measureLabel(process.argv));
 }
