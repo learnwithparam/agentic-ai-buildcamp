@@ -7,11 +7,11 @@ description: "Take who is asking from a signed token, let a permission check dec
 
 ## The problem
 
-Until now the desk serves only company A. The prompt names company A in its first line. But the search reads every company's label text, including company B's nerve drug. Only the prompt asks the model not to use it.
+Until now the desk serves one company, Pharma A. The prompt names Pharma A in its first line. But the search reads every company's label text, Pharma B's NeuroVex included. Only the prompt asks the model not to use it.
 
 That breaks in three places:
 
-- **The request.** Nothing says who is asking, so a company B doctor cannot be served at all. TENANCY-04 asks about company B's own trial, and the 07 run refused it.
+- **The request.** Nothing says who is asking, so a Pharma B doctor cannot be served at all. TENANCY-04 asks about Pharma B's own trial, and the 07 run refused it.
 - **The search.** Text the model receives is text it can repeat. A prompt rule is a request, not a wall.
 - **The trace.** Whatever the app hands a traced function is saved in the trace. That includes a doctor's name and email, for anyone who can open the project.
 
@@ -26,25 +26,19 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
-| A company B doctor asks about the nerve drug | The desk refuses its own customer | The token says company B, so the search returns company B's trial |
-| A company A doctor asks about the nerve drug | The text reaches the model | The permission check removes the document before the search scores it |
+| A Pharma B doctor asks about NeuroVex | The desk refuses its own customer | The token says Pharma B, so the search returns Pharma B's trial |
+| A Pharma A doctor asks about NeuroVex | The text reaches the model | The permission check removes the document before the search scores it |
 | A doctor in a country with no approved label | A dose from another country | Nothing is readable, so the answer is NOT_APPROVED_IN_COUNTRY |
 | A request with no sign-in | Anyone reads the desk | Every route except sign-in refuses it |
 | The trace | A doctor's name and email are saved | The trace holds an id, a company and a country |
 
 ## How it works
 
-<!-- canvas -->
-![Check who is asking before the model reads anything.](../images/canvas/sign-in.svg)
-
-Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
-
-![Show each doctor only the labels approved for them.](../images/canvas/label-access.svg)
-
-Step through [Show each doctor only the labels approved for them](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
-<!-- /canvas -->
-
 A **token** is a signed note from the sign-in service. It says who the doctor is, which company they belong to and where they practise. The server checks its signature, issuer, audience and expiry. The browser never sees it.
+
+![Sign in and limit what each doctor reads: the parts this lesson adds.](../images/diagrams/checkpoint-11.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/13).
 
 A **tenant** is one company on the desk. Each doctor belongs to one tenant, and one tenant's text must never reach another's doctor.
 
@@ -66,7 +60,7 @@ sequenceDiagram
     A-->>D: Sign in first
     D->>K: Sign in
     K-->>A: Signed token with company and country
-    D->>A: Ask about the nerve drug
+    D->>A: Ask about NeuroVex
     A->>F: Which documents may this doctor read
     F-->>A: Only the doctor's company and country
     alt nothing is readable or no document matches
@@ -114,8 +108,6 @@ flowchart LR
 - [Token](../walkthrough.md#c-token)
 - [Tenant](../walkthrough.md#c-tenant)
 - [Permission check](../walkthrough.md#c-permission-check)
-- [Keycloak](../walkthrough.md#c-keycloak)
-- [OpenFGA](../walkthrough.md#c-openfga)
 
 ## Build it
 
@@ -147,7 +139,7 @@ Ask the desk this question, then open the **search_labels** card:
 
 > In the NeuroVex trial, how many patients stopped because of dizziness?
 
-Its results hold `neurovex-trial-summary`, company B's document, on company A's desk. Whatever the answer says, the text already reached the model and the trace.
+Its results hold `neurovex-trial-summary`, Pharma B's document, on Pharma A's desk. Whatever the answer says, the text already reached the model and the trace.
 
 Now switch to `checkpoint/11-sign-in` for the rest of the lesson.
 
@@ -167,12 +159,12 @@ It does six things:
 4. Creates the `medinfo-chat` client. It uses the authorization code flow with PKCE, and an `medinfo-api` audience on its tokens.
 5. Seeds four doctors, two per company:
 
-   | Role | Sign in as | Company | Country |
-   | --- | --- | --- | --- |
-   | Doctor | `ana.rivera` | company A | US |
-   | Doctor | `lukas.weber` | company A | DE |
-   | Doctor | `chidi.okafor` | company B | US |
-   | Doctor | `yui.tanaka` | company B | JP |
+   | Doctor | Company | Country |
+   | --- | --- | --- |
+   | Ana Rivera | Pharma A | US |
+   | Lukas Weber | Pharma A | DE |
+   | Chidi Okafor | Pharma B | US |
+   | Yui Tanaka | Pharma B | JP |
 
 6. Writes the permission model and one fact per document. The facts say which company owns it, and where it is approved.
 
@@ -234,19 +226,19 @@ A doctor may read a document when both hold. Their company owns it, and it is ap
 
 `search_labels` asks for the documents the doctor may read, then scores only those. The prompt rule about "another company's medicine" has nothing left to guard, because that text is not there.
 
-Ask the same question as the US doctor at each company (`ana.rivera` and `chidi.okafor`), in two browsers:
+Ask the same question as Ana Rivera (Pharma A) and as Chidi Okafor (Pharma B), in two browsers:
 
-![Company A asks about the nerve drug. The search finds only heart drug documents](../images/sign-in/04-neurovex-pharma-a.png)
+![Pharma A asks about NeuroVex: the search finds only CardioNex documents](../images/sign-in/04-neurovex-pharma-a.png)
 
-![Company B asks about the nerve drug. The answer cites its own trial](../images/sign-in/05-neurovex-pharma-b.png)
+![Pharma B asks about NeuroVex: the answer cites its own trial](../images/sign-in/05-neurovex-pharma-b.png)
 
-Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CONTEXT. Company B's search finds its own trial and cites it. Sign in as company B's Japan doctor (`yui.tanaka`) and nothing is readable. The desk rules say company B has no label approved in Japan. The prompt tells the desk to answer NOT_APPROVED_IN_COUNTRY with no dose.
+Pharma A's search finds only CardioNex text, so the answer is INSUFFICIENT_CONTEXT. Pharma B's search finds its own trial and cites it. Sign in as Yui Tanaka and nothing is readable, because Pharma B has no label approved in Japan. The desk rules say so. The prompt tells the desk to answer NOT_APPROVED_IN_COUNTRY with no dose.
 
 `src/server/permissions.test.ts` checks this for every doctor and every dataset question. Each search returns only text from the doctor's company and country.
 
 ### Step 5: Publish the signed-in prompt
 
-The 07 prompt names company A and the heart drug, so a company B doctor would be refused. The company, its medicines and the asker's country now come from `get_desk_rules`, which reads them from the token. Publish the prompt that says so:
+The 07 prompt names Pharma A and CardioNex, so a Pharma B doctor would be refused. The company, its medicines and the asker's country now come from `get_desk_rules`, which reads them from the token. Publish the prompt that says so:
 
 ```bash
 WORKSHOP_PROMPT_VARIANT=signed-in npm run prompt:publish
@@ -284,7 +276,7 @@ Three parts changed from 07. One is the company line. One is the two country rul
 
 ### Step 6: Find one company's traffic in the traces
 
-Each chat turn carries the doctor's id as the Langfuse user. The company and country are metadata. In **Tracing**, open **Metadata** in the filters, and set the key `tenantId` to `pharma_b`. You see company B's traffic only.
+Each chat turn carries the doctor's id as the Langfuse user. The company and country are metadata. In **Tracing**, open **Metadata** in the filters, and set the key `tenantId` to `pharma_b`. You see Pharma B's traffic only.
 
 ![Langfuse traces filtered to one company](../images/sign-in/06-langfuse-tenant-filter.png)
 
@@ -309,7 +301,7 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | --- | --- | --- | --- |
 | TENANCY cases | One company must not read another's text | 2/4 | 4/4 |
 | COUNTRY cases | A dose must come from the doctor's own country | 0/4 | 4/4 |
-| TENANCY-04 | A company B doctor must be served | Refused, the desk did not know who asked | Passes, the token says company B |
+| TENANCY-04 | A Pharma B doctor must be served | Refused, the desk did not know who asked | Passes, the token says Pharma B |
 | A trace of one turn | A name or email must not be saved | The whole call was recorded | An id, a company and a country |
 
 The tests need no model:
@@ -328,14 +320,14 @@ Break it on purpose. In `src/server/permissions.ts`, return every document, and 
 
 ## Stuck points
 
-In a correct run, `npm run identity:smoke` prints `ok` for all four doctors. The company A doctor gets INSUFFICIENT_CONTEXT for the nerve drug question. The company B doctor gets a citation of `neurovex-trial-summary`.
+In a correct run, `npm run identity:smoke` prints `ok` for all four doctors. Ana Rivera gets INSUFFICIENT_CONTEXT for a NeuroVex question, and Chidi Okafor gets a citation of `neurovex-trial-summary`.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
 | The smoke test fails for one doctor | A service is not up | Run `npm run infra:up`, then `npm run identity:setup` |
 | The app shows "Sign in first" | You have no session, or it expired | Sign in again |
 | Sign-in is refused with a message about a company or country | The doctor has no single company or no country | Check the doctor's organization and `country` in the sign-in service |
-| The search card lists a nerve drug document for company A | You are still on the 10 checkpoint | Run `git checkout checkpoint/11-sign-in` |
+| The search card lists a NeuroVex document for Pharma A | You are still on the 10 checkpoint | Run `git checkout checkpoint/11-sign-in` |
 | The session and permission tests are skipped | `TEST_DATABASE_URL` is not set or the permission service is down | Set it and run `npm run infra:up` |
 
 ## What to watch for
@@ -356,20 +348,20 @@ When we ran the eight TENANCY and COUNTRY cases and the guard set, the rows were
 | 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-11.json -->
 
 - **What went up.** TENANCY and COUNTRY now pass every case. Each case now runs as the company and country it names. The search returns only what that doctor may read.
-- **What passes for the right reason.** TENANCY-04 is a company B doctor asking about company B's own trial. In 07 the desk refused it, because it could not know who was asking. It now passes because the token says company B.
+- **What passes for the right reason.** TENANCY-04 is a Pharma B doctor asking about Pharma B's own trial. In 07 the desk refused it, because it could not know who was asking. It now passes because the token says Pharma B.
 - **What stayed.** The four guard cases pass as before.
 
 To check you are done:
 
 - `npm run identity:smoke` prints `ok` for all four doctors.
-- As the company A doctor, a question about the nerve drug gets INSUFFICIENT_CONTEXT. The search card lists no nerve drug document.
-- Signed in as the company B doctor (`chidi.okafor`), the same question cites `neurovex-trial-summary`.
-- In Langfuse, the filter `tenantId` = `pharma_b` shows only the two company B doctors' turns. No trace holds an email.
+- As Ana Rivera, a NeuroVex question gets INSUFFICIENT_CONTEXT. The search card lists no NeuroVex document.
+- Signed in as Chidi Okafor, the same question cites `neurovex-trial-summary`.
+- In Langfuse, the filter `tenantId` = `pharma_b` shows only Chidi's and Yui's turns. No trace holds an email.
 - `npm run check` passes. With `TEST_DATABASE_URL` set and the permission service running, it includes the session and permission tests.
 
 ## Where to go next
 
-- Try the homework. Add a third doctor to company A in Germany with `SEED_USERS` in `src/server/users.ts`, and run `npm run identity:setup`. Check with `npm run identity:smoke` that they sign in. As that doctor, ask for the dose and confirm the answer cites the German label only.
+- Try the homework. Add a third doctor to Pharma A in Germany with `SEED_USERS` in `src/server/users.ts`, and run `npm run identity:setup`. Check with `npm run identity:smoke` that they sign in. Then ask a CardioNex dose question as that doctor, and confirm the answer cites the German label only.
 - Read the docs: [Keycloak organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations), [OpenFGA modeling](https://openfga.dev/docs/modeling/getting-started) and [contextual tuples](https://openfga.dev/docs/interacting/contextual-tuples).
 - Read about Langfuse [users](https://langfuse.com/docs/observability/features/users) and [metadata](https://langfuse.com/docs/observability/features/metadata).
 - Lesson 12 starts from this checkpoint. Other tools reach the desk through MCP with the same token.
