@@ -2,26 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A Pharma A doctor in the US",
   "tier": "answer",
-  "trace": "58d39d7aad90ff95ec41816ee3cf5d44",
-  "captured": "2026-11-28",
+  "trace": "d9f0ec62a5609705366b0f15346c10c2",
+  "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"aa3ef125-52a0-4293-a82b-43c35134a36d\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"cb49ed46-77a4-4112-ba2b-79336541b9c1\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing for a patient with chronic heart failure, a covered use; renal disease does not make it off-label under the routing rules.\"}",
-      "ms": 1119
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing with renal impairment, which is not an excluded patient group when the approved heart-failure indication applies.\"}",
+      "ms": 3022
     },
     {
       "from": "router",
       "to": "reply",
-      "call": "tier answer"
+      "call": "tier answer",
+      "out": "For eGFR 24 mL/min without dialysis, the recommended dose is 5 mg once daily. Do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
     },
     {
       "from": "agent",
@@ -35,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"US CardioNex prescribing information dosing renal impairment eGFR 24 mL/min not on dialysis dose; active label and version record\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis dose renal impairment dosing recommendation dose titration weeks\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
       "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
-      "ms": 39
+      "ms": 9
     }
   ]
 }

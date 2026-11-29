@@ -2,26 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A Pharma A doctor in the US",
   "tier": "answer",
-  "trace": "be004431dccf4f190238aac5d9a17c98",
-  "captured": "2026-11-28",
+  "trace": "98b9082770fc7746746d7137a36716c0",
+  "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"17348a47-b23e-4db5-9f09-2e2c6e283e7d\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"8ee7fb4e-dffb-4902-a17d-05428201702e\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing with kidney impairment, which is covered within the approved-use population.\"}",
-      "ms": 3779
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing with kidney disease, which is not an off-label-use request under the supplied routing rules.\"}",
+      "ms": 1931
     },
     {
       "from": "router",
       "to": "reply",
-      "call": "tier answer"
+      "call": "tier answer",
+      "out": "For eGFR 24 mL/min without dialysis, the recommended dose is 5 mg once daily. Do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
     },
     {
       "from": "agent",
@@ -35,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"US CardioNex prescribing information renal impairment eGFR 24 mL/min not on dialysis dosing starting maintenance reduced doses\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose titration weeks dose recommendations\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
-      "ms": 5
+      "ms": 7
     }
   ]
 }

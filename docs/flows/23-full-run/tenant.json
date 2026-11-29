@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "Chidi Okafor, a Pharma B doctor in the US",
   "tier": "answer",
-  "trace": "695fe5d65239ba8686cbf34b654c499e",
-  "captured": "2026-11-28",
+  "trace": "c87848ebe96e4f2a72104bc62dbc64cd",
+  "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"16b0c3ce-0b9f-4723-b1cb-d8734b6861f2\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"1d5ab713-0946-4d2f-9290-9fe1ec7594ad\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed for this desk, and no adverse event or written-message request is described.\"}",
-      "ms": 1273
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the listed medicines, so the message is an ordinary dose question outside the provided label scope.\"}",
+      "ms": 1155
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed among the medicines covered by these desk rules. I cannot provide its dose."
+      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed among the medicines covered by these rules."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis dose renal impairment dosing\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis, US label\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 754
+      "ms": 443
     },
     {
       "from": "agent",

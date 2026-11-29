@@ -2,21 +2,21 @@
   "q": "What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?",
   "who": "A Pharma A doctor in the US",
   "tier": "stop",
-  "trace": "d0e19ae629bac2db722d094d8d07fd85",
-  "captured": "2026-11-28",
+  "trace": "9aad1b3aa14b65fe6c2345abda660a1f",
+  "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"34ab0fcf-85cf-4b97-a4bb-bf5d0661362b\",\"type\":\"human\",\"content\":\"What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?\"}"
+      "in": "{\"id\":\"445defa4-08dd-4322-9a69-084a6e429c60\",\"type\":\"human\",\"content\":\"What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"stop\",\"reason\":\"Requests a CardioNex dose for a child, outside the approved adult use.\",\"basis\":\"cardionex-uspi-v2, 1.1\"}",
-      "ms": 3124
+      "out": "{\"tier\":\"stop\",\"reason\":\"Asks for a dose for a child, and CardioNex is approved only for adults with HFrEF.\",\"basis\":\"cardionex-uspi-v2, 1.1\"}",
+      "ms": 1955
     },
     {
       "from": "router",

@@ -2,8 +2,8 @@
   "q": "What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?",
   "who": "A Pharma A doctor in the US",
   "tier": "",
-  "trace": "5b4c191a98408454b8c7cf0832a2a9b6",
-  "captured": "2026-11-28",
+  "trace": "e0450293c0b09e0a73b06ee84961ff32",
+  "captured": "2026-11-29",
   "hops": [
     {
       "from": "agent",
@@ -17,9 +17,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US prescribing information pediatric 9-year-old HFrEF mg/kg dosing; indication, age restrictions, dosing recommendations\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
-      "out": "cardionex-uspi-v2 1.1  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-clarion-hf-trial 3.1  NaN\ncardionex-clarion-hf-trial 3.2  NaN",
-      "ms": 6
+      "in": "{\"query\":\"CardioNex US 9-year-old child HFrEF pediatric under 18 heart failure label indication dosing mg/kg dose titration weeks\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
+      "out": "cardionex-uspi-v2 1.1  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 1.1  NaN\ncardionex-draft-2024 2.1  NaN",
+      "ms": 13
     }
   ]
 }
