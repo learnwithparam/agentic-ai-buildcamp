@@ -20,6 +20,7 @@ import { basename, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { verifyDatasetCopy } from "./sync-dataset";
 import { runMain } from "./run-main";
+import { loadManifest, unlistedChanges } from "./lesson-tags";
 
 const CODE = /\.(ts|tsx|mjs|js|sh|ya?ml)$|^package\.json$/;
 const RULES: Array<{ folder: string; usedBy: RegExp }> = [
@@ -267,17 +268,27 @@ async function walkProblems(release: boolean): Promise<string[]> {
   });
 }
 
+// On main, a file changed since the last lesson ended must name the lesson that changed it, or the
+// tags after its last lesson carry the wrong copy. A tag has no sync script and no lesson commits.
+function lessonChanges(tracked: string[]): string[] {
+  if (!tracked.includes("scripts/sync-checkpoints.sh")) return [];
+  const manifest = loadManifest();
+  const end = manifest.lessonEnd[String(Math.max(...Object.keys(manifest.lessonEnd).map(Number)))];
+  const changed = execFileSync("git", ["diff", "--name-only", end, "HEAD"], { encoding: "utf8" }).split("\n").filter(Boolean);
+  return unlistedChanges(manifest, changed);
+}
+
 async function main() {
   const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
   const files = new Map(
     tracked.filter((path) => (TEXT.test(path) || path === NODE_PIN) && path !== "package-lock.json").map((path) => [path, readFileSync(path, "utf8")]),
   );
-  const problems = [...findProblems(files, tracked), ...verifyDatasetCopy(), ...(await checksFrom("scoreboard", "checkScoreboard")), ...(await checksFrom("measures", "checkMeasures")), ...(await walkProblems(process.argv.includes("--release")))];
+  const problems = [...findProblems(files, tracked), ...lessonChanges(tracked), ...verifyDatasetCopy(), ...(await checksFrom("scoreboard", "checkScoreboard")), ...(await checksFrom("measures", "checkMeasures")), ...(await walkProblems(process.argv.includes("--release")))];
   if (problems.length > 0) {
     console.error(problems.join("\n"));
     process.exit(1);
   }
-  console.log("check-repo: every watched file and npm script is in use, every named path exists, every dependency is pinned, the chat app is clean, data/hcp matches its lock, docs/scoreboard.md has one cell per slice, every measured row in docs/measures.md matches its run, every checkpoint tag has a fresh row in docs/checkpoint-walk.md");
+  console.log("check-repo: every watched file and npm script is in use, every named path exists, every dependency is pinned, the chat app is clean, data/hcp matches its lock, every file changed since the last lesson names it, docs/scoreboard.md has one cell per slice, every measured row in docs/measures.md matches its run, every checkpoint tag has a fresh row in docs/checkpoint-walk.md");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void runMain(main, { name: "check-repo" });
