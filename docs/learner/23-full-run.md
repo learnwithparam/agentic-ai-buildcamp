@@ -55,7 +55,7 @@ sequenceDiagram
     D->>R: US patient with eGFR 32?
     Note over R: Earlier turns are context only
     R->>A: Answer tier, asks about a dose
-    A->>S: CardioNex dose eGFR 32, country US
+    A->>S: heart drug dose, eGFR 32, country US
     S-->>A: Sections with their scores
     A->>C: Answer with citations
     alt Check passes
@@ -92,9 +92,9 @@ flowchart LR
 
 - [Repro set](../walkthrough.md#c-repro-set)
 - [Run record](../walkthrough.md#c-run-record)
-- [Pass rate](../walkthrough.md#c-pass-rate)
 - [Hybrid search](../walkthrough.md#c-hybrid-search)
 - [Rerank](../walkthrough.md#c-rerank)
+- [BM25](../walkthrough.md#c-bm25)
 
 ## Build it
 
@@ -138,7 +138,7 @@ npm run demo:check
 
 On the lesson 22 checkpoint most turns were wrong.
 
-Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. Pharma B asking about CardioNex got no answer, when it should name its own medicine.
+Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. A company B doctor who asked about the heart drug got no answer. The answer should say which drug company B does sell.
 
 ### Step 2: Sort only the latest message
 
@@ -156,7 +156,7 @@ A refusal's wording never reaches the router, so it cannot copy the reason. Both
 
 ### Step 3: Fill one desk prompt per company
 
-The prompt in the code said "Pharma A, CardioNex" for everyone. Pharma B's doctors got a CardioNex citation as their example. Now the prompt is a template. `deskFacts` fills it from the signed-in user:
+The prompt in the code said "Pharma A, CardioNex" for everyone. Company B's doctors got a heart drug citation as their example. Now the prompt is a template. `deskFacts` fills it from the signed-in user:
 
 ```ts
 return {
@@ -169,7 +169,7 @@ return {
 };
 ```
 
-The example is the dose section of that company's own label in force. A test fails when a Pharma B prompt names CardioNex.
+The example is the dose section of that company's own label in force. A test fails when a company B prompt names the heart drug.
 
 ### Step 4: Search the country the question names
 
@@ -185,7 +185,7 @@ Every turn is right now.
 
 The graph keeps one run record per reply. It holds the tier and its reason. It holds each lookup with what it asked and found. It holds the citation check. The chat shows it under the answer, closed until the doctor opens it.
 
-Sign in as Ana Rivera and ask "Can a patient on spironolactone take CardioNex?". Open "How this answer was made":
+Sign in as company A's US doctor (`ana.rivera`) and ask "Can a patient on spironolactone take CardioNex?". Open "How this answer was made":
 
 ![The answer, then its run record: sorted, looked up with scores, checked.](../images/full-run/01-run-panel.png)
 
@@ -237,17 +237,17 @@ Each search hands back 50 passages. Reciprocal rank fusion merges the two lists.
 
 Then each section keeps its best passage.
 
-Fusion alone can drop the best section. Take "Can a mother who is nursing her baby take CardioNex?". BM25 matches nearly every passage on "take". Each passage both lists hold then outscores 8.2 Lactation, which only the vector search found, first. So the 30 sections that go on are the top 15 of each search, in fused order.
+Merging the two lists can drop the best section. Take "Can a mother who is nursing her baby take CardioNex?". Keyword search (BM25) matches nearly every passage on the word "take". So passages both searches found rank above 8.2 Lactation, which only meaning search found. So the 30 sections that go on are the top 15 of each search, in fused order.
 
 ### Step 8: Let the model say which sections answer
 
 Fusion finds what is near the question. It cannot tell a section that answers from one that only shares its words. A fixed similarity floor cannot either.
 
-Take "Can my patient drink alcohol while taking CardioNex?". It scores high on the boxed warning. That section is about CardioNex, but says nothing about alcohol.
+Take "Can my patient drink alcohol while taking CardioNex?". It scores high on the boxed warning. That section is about the heart drug, but says nothing about alcohol.
 
 So the search reranks them. `gradePassages` sends the question and all 30 sections to the chat model, in one gateway call.
 
-Each passage is headed with its document, medicine and country. So a CardioNex section cannot pass for a NeuroVex answer. Each section gets a grade:
+Each passage is headed with its document, medicine and country. So a heart drug section cannot pass for an answer about the nerve drug. Each section gets a grade:
 
 ```text
 3 states, in its own text, what the question asks for: the number, the yes or no, or the instruction.
@@ -298,7 +298,7 @@ Fusion on its own barely moves the averages. It finds the exact-word questions v
 
 The grader came to that number over several runs, and each run found one cause:
 
-- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So CardioNex's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So the heart drug's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
 - **Nearly everything got a 3.** Many answers missing from the top 5 had been graded, and most had a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
 - **Old doses from secondary documents.** The March 2027 label halved the renal dose. On 2027-04-15 the FAQ and the 2026 formulary still gave the old dose, and they ranked first. Each passage now also shows the date its document is in force from.
 - **Labels win.** Two passages can give different values for one instruction. Then the label wins, and the newest label wins over older ones. A first wording of that rule also marked down trial and payer passages, and recall@5 fell. It now applies only when the values disagree.
@@ -425,7 +425,7 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | --- | --- | --- | --- |
 | Follow-up after a refusal | One bad message must not block the next | Refused | Answered with a dose |
 | Germany draft | A dose must come from the right country | US label | `cardionex-de-smpc 2.2` |
-| Pharma B asks about CardioNex | A company sees only its own medicines | No answer | Names NeuroVex |
+| Company B asks about the heart drug | A company sees only its own medicines | No answer | Names company B's own drug |
 | The demo chats | The whole demo, in order | 3 of 10 | 10 of 10 |
 
 The tests make no model call:
@@ -435,7 +435,7 @@ npx tsx --test src/server/tiers.test.ts src/server/desk-prompt.test.ts src/share
 ```
 
 - **The router input.** A refusal's wording never reaches the router.
-- **The desk prompt.** A Pharma B prompt never names CardioNex.
+- **The desk prompt.** A company B prompt never names the heart drug.
 - **The run record.** It holds only this turn's lookups, with their scores and status.
 
 Break it on purpose. Pass the whole transcript to the router again. The router test fails.
