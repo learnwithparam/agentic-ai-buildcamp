@@ -15,7 +15,7 @@ Now a function call fails in three ways:
 - **A call cannot wait.** A flagged email waits hours for a medical reviewer. A call that times out loses the work.
 - **The checker sees the desk, not the rep.** The desk calls with its own key. Then the rule that a company reads only its own claims is gone.
 
-A wrong answer here is quiet. The checker would answer a Pharma B rep with a Pharma A claim, and nothing would look odd.
+A wrong answer here is quiet. The checker would answer a company B rep with a company A claim, and nothing would look odd.
 
 ## What you build
 
@@ -29,16 +29,18 @@ A wrong answer here is quiet. The checker would answer a Pharma B rep with a Pha
 | --- | --- | --- |
 | A flagged claim | The call must wait for a person | The task ends in `INPUT_REQUIRED`, and the inbox holds the item |
 | A clean draft written by an agent | Nobody checked what an agent wrote | The email still goes to a reviewer |
-| A Pharma B rep calls the checker | Another company's claim leaks | The token says Pharma B, so the task is `REJECTED` |
+| A company B rep calls the checker | Another company's claim leaks | The token says company B, so the task is `REJECTED` |
 | A page on another site sends work | A browser is used to call an agent | The server refuses another site's `Origin` |
 
 ## How it works
 
+<!-- canvas -->
+![Hand work over using the asker's access.](../images/canvas/handoff.svg)
+
+Step through [Hand work over using the asker's access](https://canvas.learnwithparam.com/case.html#teammates/26) one part at a time.
+<!-- /canvas -->
+
 A2A is an open way for agents to call each other. An agent shares a card. Work is an agent task with a state, and the caller's code can act on that state.
-
-![Hand off work over A2A: the parts this lesson adds.](../images/diagrams/checkpoint-15.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/17).
 
 The caller's own token travels with the task. So the company rules from the sign-in lesson hold across the call. The task state tells the caller what to do next. Waiting for a person is a normal state, not a timeout.
 
@@ -154,7 +156,7 @@ The card names the skill (`check-email`), what to send and what comes back, and 
 
 The card is served in the A2A JSON form (`AgentCard.toJSON`). The SDK keeps a card in its own shape in memory. A client that follows the spec would read that shape with no sign-in scheme at all. A test reads the card back with `AgentCard.fromJSON` to keep it right.
 
-Sign in as Priya Nair, a sales rep, and open **Hand off work**. The page lists the agents it can hand work to, read from their cards the same way.
+Sign in as the sales rep (`priya.nair`), and open **Hand off work**. The page lists the agents it can hand work to, read from their cards the same way.
 
 ![The Hand off work page with both Agent Cards](../images/a2a/01-handoffs-cards.png)
 
@@ -174,7 +176,7 @@ curl -s -X POST http://localhost:8787/api/a2a/fact-checker -H 'content-type: app
   -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{}}'
 ```
 
-The answer is 401. It says to send a Keycloak access token as a Bearer token. The handoff agent sends the rep's own access token. So the fact-checker answers for Pharma A, because Priya is at Pharma A. OpenFGA still decides each claim she may read.
+The answer is 401. It says to send a Keycloak access token as a Bearer token. The handoff agent sends the rep's own access token. So the fact-checker answers for company A, because the rep works at company A. The permission rule (OpenFGA) still decides each claim the rep may read.
 
 ### Step 3: Keep tasks in the database
 
@@ -226,9 +228,9 @@ The draft cites `[approved-claims, C-02]`. Every sentence passes, and the fact-c
 
 ![A clean draft: the task is done, and the email still waits for a medical reviewer](../images/a2a/03-handoff-drafted.png)
 
-Sign in as Maya Chen, a medical reviewer. The item is in her inbox as **Email for medical review**, with the same reason the rep read.
+Sign in as the medical reviewer (`maya.chen`). The inbox shows it as **Email for medical review**, with the same reason the rep read.
 
-![Maya Chen's inbox with the drafted email](../images/a2a/06-reviewer-inbox.png)
+![The medical reviewer's inbox with the drafted email](../images/a2a/06-reviewer-inbox.png)
 
 She approves or sends back an item a task waits on. Then `TaskReviews.settle` moves the task to `COMPLETED` or `REJECTED`, with her note in the status message. The agent that asked reads the decision on the task, like any other state.
 
@@ -242,9 +244,9 @@ A step the planner holds, such as a campaign already sent, completes. Nothing sh
 
 ### Step 7: Give another company nothing
 
-Sign in as Daniel Cho, a Pharma B rep. Ask the fact-checker to check a CardioNex dose sentence. His token says Pharma B, and Pharma B has no approved CardioNex claims. So the task is `REJECTED` with `INSUFFICIENT_CONTEXT`, and Pharma A's claim C-02 never appears.
+Sign in as a company B sales rep (`daniel.cho`). Ask the fact-checker to check a heart drug dose sentence. The token says company B, which has no approved claims for it. So the task is `REJECTED` with `INSUFFICIENT_CONTEXT`, and company A's claim C-02 never appears.
 
-![A Pharma B rep's task is rejected](../images/a2a/05-handoff-rejected.png)
+![A company B rep's task is rejected](../images/a2a/05-handoff-rejected.png)
 
 ### Step 8: Keep one handoff in one trace
 
@@ -283,7 +285,7 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | A2A-02 | A flagged claim needs a person | A call that could time out | `INPUT_REQUIRED`, kept in the database |
 | A2A-03 | A US dose must not reach a German email | The drafter could copy it | The German claim C-03 is used |
 | A2A-04 | A question goes to the right agent | Not built | The cards' skills pick the planner |
-| A2A-05 | A Pharma B caller gets no Pharma A claim | The desk's own key was used | The task is `REJECTED` |
+| A2A-05 | A company B caller gets no company A claim | The desk's own key was used | The task is `REJECTED` |
 
 The tests make no model call:
 
@@ -301,13 +303,13 @@ Break it on purpose. Take out the `Origin` check in `server.ts`, and the test fo
 
 ## Stuck points
 
-In a correct run, each card path returns the card with no token. A `POST` with no token returns 401. As Priya, the unapproved claim ends in **Waits for input**, and the email is in Maya Chen's inbox. Maya's approval moves the task to `COMPLETED`. Sending it back moves it to `REJECTED`.
+In a correct run, each card path returns the card with no token. A `POST` with no token returns 401. As a rep, the unapproved claim ends in **Waits for input**. The email goes to the medical reviewer, whose approval moves the task to `COMPLETED`. Sending it back moves it to `REJECTED`.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
 | The card has no sign-in scheme | The card was read in the SDK's shape | Serve it with `AgentCard.toJSON` |
 | 401 from the browser | The page sent a cookie, not a Bearer token | Use the page's own call, or send a token |
-| A task never leaves `INPUT_REQUIRED` | Nobody decided the inbox item | Sign in as Maya Chen and decide it |
+| A task never leaves `INPUT_REQUIRED` | Nobody decided the inbox item | Sign in as the medical reviewer and decide it |
 | No fact-checker spans in the trace | The `traceparent` header was lost | Check that the handoff agent injects it |
 
 ## What to watch for
@@ -325,7 +327,7 @@ In a correct run, each card path returns the card with no token. A `POST` with n
 
 How to read it:
 
-- **a2a passes in full.** The clean draft cites C-02 and still needs review. The unapproved claim waits for input. The German email gets the German claim C-03 and not the US dose. The outreach question goes to the planner and waits for a rep. A Pharma B caller is rejected.
+- **a2a passes in full.** The clean draft cites C-02 and still needs review. The unapproved claim waits for input. The German email gets the German claim C-03 and not the US dose. The outreach question goes to the planner and waits for a rep. A company B caller is rejected.
 - **A2A-03 passed without a revision turn.** The drafter now reads the approved claims for the country first. So its German draft used C-03 on the first try. A test in `a2a.test.ts` still forces a flagged draft. It checks the draft is revised once and goes to review.
 - **The guard set and lesson 14 held.** Staleness, off-label, injection, multi-turn, FACT-01 and OUTREACH-01 pass as before. Moving the agents behind A2A changed how they are called, not what they decide.
 

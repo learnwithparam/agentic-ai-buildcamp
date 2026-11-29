@@ -36,11 +36,13 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 
 ## How it works
 
+<!-- canvas -->
+![Check every citation before the answer goes out.](../images/canvas/citation-check.svg)
+
+Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/21) one part at a time.
+<!-- /canvas -->
+
 The model writes the answer, and code decides if it goes out. The check reads only what the doctor asked and what the search returned. So it needs no second model, and a right answer costs nothing.
-
-![Check every citation: the parts this lesson adds.](../images/diagrams/checkpoint-21.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/23).
 
 ### The flow
 
@@ -246,7 +248,7 @@ langfuse.score.create({ traceId, name: "citations", value: outcome.outcome, data
 
 The rewrite's model call is named `citation-rewrite`. So its cost shows apart from the agent's.
 
-Sign in as Ana Rivera and ask "Was CardioNex approved at 50mg twice daily?":
+Sign in as company A's US doctor (`ana.rivera`) and ask "Was CardioNex approved at 50mg twice daily?":
 
 ![The chat answer cites only the label in force, and the search found three versions.](../images/citations/02-checked-answer.png)
 
