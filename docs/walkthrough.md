@@ -10,7 +10,7 @@ So the question is not "can a model answer?". It is "can we prove each answer is
 
 ## What you build
 
-You build the medical information desk for two drug companies, Pharma A and Pharma B. They share one system, and neither may see the other's data.
+You build the medical information desk for two drug companies, company A and company B. They share one system, and neither may see the other's data.
 
 - **The desk,** an agent that answers doctors from approved label text, with citations.
 - **A trace of every step,** so you can see what the agent read and why it answered.
@@ -25,7 +25,7 @@ You build the medical information desk for two drug companies, Pharma A and Phar
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
 | A question about a dose | The agent cites an expired draft | The citation check rewrites or holds the answer |
-| A doctor at Pharma B asks about a Pharma A drug | Another company's label leaks | Search only scores labels the doctor may read |
+| A doctor at company B asks about a company A drug | Another company's label leaks | Search only scores labels the doctor may read |
 | A patient has a side effect | A safety report is lost in chat | It goes to the safety reviewer with a 24 hour clock |
 | A new prompt makes answers worse | Doctors get the worse answers | The release gate blocks the push |
 | The night agent loops | Spend runs away | It stops at its budget, and anyone can pause it |
@@ -365,6 +365,30 @@ Each word below has one short meaning. The lessons link here.
 
 <a id="c-run-record"></a>
 **Run record.** The steps behind one answer: how it was sorted, what was looked up, what the check found.
+
+<a id="c-langgraph"></a>
+**LangGraph.** A free tool that runs an agent loop as a map of steps. It can save state.
+
+<a id="c-postgres"></a>
+**Postgres.** A database. It keeps data in tables of rows.
+
+<a id="c-keycloak"></a>
+**Keycloak.** A sign-in service. It checks who a user is, then signs a token that proves it.
+
+<a id="c-openfga"></a>
+**OpenFGA.** A permission service. It lists the documents a user may read, based on our rules.
+
+<a id="c-pgvector"></a>
+**pgvector.** An add-on for the Postgres database. It finds the vectors closest to yours.
+
+<a id="c-docling"></a>
+**Docling.** A PDF reader. It keeps the reading order, tables and notes of a page.
+
+<a id="c-bm25"></a>
+**BM25.** A way to search by words. A text scores higher when it holds more of your words.
+
+<a id="c-phi"></a>
+**PHI.** Private facts about a patient, such as a name or phone number. It means protected health information.
 
 ## The lessons
 
