@@ -9,7 +9,7 @@ description: "Publish the prompt from error analysis, rerun the same cases, and 
 
 After the first run, the desk passed 5<!-- from: docs/runs/scoreboard-06.json#passed --> of 28<!-- from: docs/runs/scoreboard-06.json#total --> cases. Error analysis then found three kinds of failure. Someone writes a prompt that answers each one. They try two questions, and both look better. So the prompt ships.
 
-Nobody checks the other cases. For example, the new prompt says "if the question is about another company's medicine, write INSUFFICIENT_CONTEXT". That helps a Pharma A doctor who asks about a Pharma B drug. It also makes the desk refuse a Pharma B doctor who asks about their own trial. That case passed before, and it fails now.
+Nobody checks the other cases. For example, the new prompt says "if the question is about another company's medicine, write INSUFFICIENT_CONTEXT". That helps a company A doctor who asks about a company B drug. It also makes the desk refuse a company B doctor who asks about their own trial. That case passed before, and it fails now.
 
 Reading a few answers feels like a test, but it is not one. A change that fixes three cases can break one that worked. You only see it if you run the same cases before and after, and compare them.
 
@@ -61,7 +61,7 @@ sequenceDiagram
     participant S as Scoreboard
     E->>P: Publish the error-analysis prompt, label production
     E->>R: dataset:run --chapter 07
-    R->>A: TENANCY-04, a Pharma B trial question
+    R->>A: TENANCY-04, a company B trial question
     A-->>R: Refuses with INSUFFICIENT_CONTEXT
     R->>V: behavior_match and label_checks
     alt the answer is expected
