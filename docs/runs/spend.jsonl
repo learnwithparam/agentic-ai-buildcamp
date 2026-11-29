@@ -189,3 +189,4 @@
 {"script":"Held-out measure","at":"2026-11-29T18:40:52.938Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.111025,"calls":94,"calls_without_cost":0,"seconds":165.4,"stopped_on_budget":false}
 {"script":"Held-out measure","at":"2026-11-29T18:48:01.615Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.131942,"calls":90,"calls_without_cost":0,"seconds":185.8,"stopped_on_budget":false}
 {"script":"Intake measure","at":"2026-11-29T19:06:04.027Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.00381,"calls":22,"calls_without_cost":0,"seconds":8.2,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-29T19:10:23.621Z","provider":"anthropic","budget_usd":1,"cost_usd":0.008355,"calls":103,"calls_without_cost":0,"seconds":45.1,"stopped_on_budget":false}
