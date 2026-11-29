@@ -16,10 +16,11 @@ import { definePrompt, readPrompt } from "./prompt-store";
 // does not have is not a quote of it.
 export const fold = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 
-// A digit inside a name (CYP3A4) is part of the name, not a number a doctor acts on.
-// A digit joined to letters is part of a name, not a quantity: CYP3A4, or a trial or record id
-// such as XANO-1. A range such as 20-40mg is still two numbers.
-export const numbersIn = (text: string) => [...text.matchAll(/(?<![A-Za-z0-9.]|[A-Za-z]-)\d+(?:\.\d+)?/g)].map(([value]) => Number(value));
+// An uppercase code is a name, not a quantity: CYP3A4, SGLT2, a trial id such as XANO-1, a record id
+// such as EVT-02. Every other digit counts, so a lowercase token (q12h, x2, day-7) is still checked
+// against the quote: when unsure, a number is a quantity. A range such as 20-40mg is two numbers.
+const CODE = /\b[A-Z]{2,}[A-Z0-9]*(?:-\d+)?\b/g;
+export const numbersIn = (text: string) => [...text.replace(CODE, " ").matchAll(/(?<![\d.])\d+(?:\.\d+)?/g)].map(([value]) => Number(value));
 
 export const sectionText = (docId: string, section: string) => LABEL_SECTIONS.find((s) => s.docId === docId && s.section === section);
 

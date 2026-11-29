@@ -180,6 +180,9 @@ test("a number that is part of a name is not a quantity the quote must hold", ()
   assert.deepEqual(numbersIn("event EVT-02, a CYP3A4 inhibitor"), []);
   // A range between two numbers is still two numbers.
   assert.deepEqual(numbersIn("titrate 20-40mg"), [20, 40]);
+  // Fail closed: only an uppercase code is a name. A dosing interval or a lowercase token is a quantity.
+  assert.deepEqual(numbersIn("give it q12h for day-7, then x2"), [12, 7, 2]);
+  assert.deepEqual(numbersIn("an SGLT2 inhibitor at 10 mg"), [10]);
   const pack = packOf([{ doc_id: "xanoridel-uspi-v1", section: "14.1" }], TODAY);
   const sentence = { text: "In XANO-1, 79% of patients on Xanoridel 160 mg had a serum uric acid below 6 mg/dL at week 26.", kind: "fact" as const, caution: false, evidence: [{ doc_id: "xanoridel-uspi-v1", section: "14.1", quote: "Treatment arm: Xanoridel 160 mg; Patients: 420; Serum uric acid below 6 mg/dL at week 26: 79%" }] };
   assert.equal(checkSentence(sentence, pack, { today: TODAY, country: "US", given: new Set(), asked: "" }), null);
