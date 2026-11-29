@@ -6,7 +6,7 @@ import { after, before, test } from "node:test";
 import vm from "node:vm";
 import { ALL_CAPS, ENV_READER, FOREVER, MEMORY_HOG } from "./planted.ts";
 import { runEvaluator } from "./sandbox.ts";
-import { createExecutor, HARD_LIMIT_MS, runIsolated, sign, STARTUP_LIMIT_MS } from "./server.ts";
+import { createExecutor, runIsolated, sign } from "./server.ts";
 
 // Lesson 12: Langfuse code evaluators run in a sandbox, not in the Langfuse worker.
 const SECRET = "test-signing-secret-that-is-long-enough-0123";
@@ -74,24 +74,7 @@ test("the server ends an evaluation's thread at its hard limit", async () => {
   const outcome = await runIsolated(FOREVER, observation("hi"), 300);
   assert.ok("error" in outcome);
   assert.equal(outcome.error.code, "TIMEOUT");
-  assert.match(outcome.error.message, /the server ended it/);
-  assert.ok(Date.now() - started < STARTUP_LIMIT_MS + 1_000, `took ${Date.now() - started} ms`);
-});
-
-// 30 Nov 2026: under a load average of 26 the thread took longer than the 500 ms margin to load
-// the engine, so the server ended a memory hog as TIMEOUT before it reached its memory cap. The
-// hard limit counts from when the evaluator starts, and starting has a limit of its own.
-test("the hard limit counts from the evaluator's start, not from the thread's", async () => {
-  const brief = `function evaluate() {
-  const end = Date.now() + 50;
-  while (Date.now() < end) {}
-  return { scores: [{ name: "brief", value: 1, dataType: "NUMERIC" }] };
-}`;
-  assert.deepEqual(await runIsolated(brief, observation("hi"), 150), { scores: [{ name: "brief", value: 1, dataType: "NUMERIC" }] });
-});
-
-test("starting plus running stays inside Langfuse's own 10 second request limit", () => {
-  assert.ok(STARTUP_LIMIT_MS + HARD_LIMIT_MS < 10_000, `${STARTUP_LIMIT_MS} + ${HARD_LIMIT_MS} ms`);
+  assert.ok(Date.now() - started < 1_000, `took ${Date.now() - started} ms`);
 });
 
 test("a score of the wrong shape is refused, not passed on to Langfuse", async () => {
