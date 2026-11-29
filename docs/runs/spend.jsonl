@@ -194,3 +194,5 @@
 {"script":"Adverse event measure","at":"2026-11-29T19:12:40.977Z","provider":"anthropic","budget_usd":1.5,"cost_usd":0.005027,"calls":79,"calls_without_cost":0,"seconds":37.9,"stopped_on_budget":false}
 {"script":"Adverse event measure","at":"2026-11-29T19:13:20.216Z","provider":"anthropic","budget_usd":1.5,"cost_usd":0.005189,"calls":79,"calls_without_cost":0,"seconds":37.8,"stopped_on_budget":false}
 {"script":"Adverse event measure","at":"2026-11-29T19:14:18.212Z","provider":"anthropic","budget_usd":1.5,"cost_usd":0.900565,"calls":237,"calls_without_cost":0,"seconds":48.1,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T19:33:44.019Z","provider":"anthropic","budget_usd":1,"cost_usd":0.839836,"calls":518,"calls_without_cost":1,"seconds":1124.1,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T19:43:07.936Z","provider":"anthropic","budget_usd":1,"cost_usd":0.339012,"calls":122,"calls_without_cost":0,"seconds":288.4,"stopped_on_budget":false}

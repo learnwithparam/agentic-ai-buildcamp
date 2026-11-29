@@ -82,6 +82,23 @@ test("the step a request asks about is held even when the model proposes another
   assert.equal(plan.email, null);
 });
 
+test("the rep sees the model's reason only for the step the model chose, never for one a rule replaced", () => {
+  // 29 Nov 2026, OUTREACH-03: no approved claim answered the doctor, so the rules routed the question
+  // to medical information, and the plan still showed the model's reason to send the email.
+  const record = recordOf(PROFILES.find((profile) => profile.hcpId === "HCP-1001")!);
+  const us = CLAIMS.filter((claim) => claim.country === "US");
+  const next = { action: "next_step", campaign: null } as const;
+  const rationale = "They asked for renal dosing data, so send the renal-dosing-guide.";
+  const routed = planOutreach(record, { asked: next, proposed: next, asksForEmail: true, claimIds: [], rationale }, us);
+  assert.match(routed.lines[0]!, /^NEEDS_APPROVAL: no approved claim/);
+  assert.equal(routed.why, null);
+  const sent = planOutreach(record, { asked: next, proposed: next, asksForEmail: true, claimIds: ["C-01"], rationale }, us);
+  assert.ok(sent.email?.length);
+  assert.equal(sent.why, rationale);
+  const shipment = { action: "samples", campaign: null } as const;
+  assert.equal(planOutreach(record, { asked: shipment, proposed: shipment, asksForEmail: false, claimIds: [], rationale }, us).why, rationale);
+});
+
 test("every email the planner writes passes the fact-checker, because it is only approved claims", () => {
   for (const profile of PROFILES) {
     const claims = CLAIMS.filter((claim) => claim.country === profile.country && claim.claimId.startsWith("C-"));
