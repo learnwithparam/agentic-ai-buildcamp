@@ -31,13 +31,11 @@ A script that needs a password is a leak waiting to happen. So is a token copied
 
 ## How it works
 
-<!-- canvas -->
-![Ask from the terminal with the same permissions.](../images/canvas/cli.svg)
-
-Step through [Ask from the terminal with the same permissions](https://canvas.learnwithparam.com/case.html#hcp/40) one part at a time.
-<!-- /canvas -->
-
 The terminal client adds no rule. Sign-in is Keycloak's page with PKCE. The token is the same kind the browser gets. Every permission is decided by the server and OpenFGA.
+
+![Use the desk from a command line: the parts this lesson adds.](../images/diagrams/checkpoint-19.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/21).
 
 ### The flow
 
@@ -193,7 +191,7 @@ The client never asks for a password. It does what RFC 8252 says a native app sh
 4. **It opens Keycloak's page in your browser.** You type the password into Keycloak. Use `--no-browser` to print the address instead, for a machine with no browser.
 5. **Keycloak sends the browser back with a code.** The client swaps the code and the verifier for tokens. A stolen code is useless without the verifier.
 
-Sign in as company A's US doctor (`ana.rivera`) with `SEED_USER_PASSWORD` from your `.env`, as in lesson 11.
+Sign in as Ana Rivera with `SEED_USER_PASSWORD` from your `.env`, as in lesson 11.
 
 The `medinfo-cli` client is public in Keycloak. It has no secret, because a program on a laptop cannot keep one. PKCE is what makes that safe. Look at it in the Keycloak admin under **Clients**. The only redirect allowed is `http://127.0.0.1:33419/callback`, and PKCE method `S256` is required.
 
@@ -224,7 +222,7 @@ medinfo ask "What is the NeuroVex dose?"
 
 Put the question in quotes. zsh and bash treat a bare question mark as a file pattern. So an unquoted question can fail before the client even starts.
 
-The answer streams in, with the citations in colour. A doctor sees where each fact comes from. This doctor works for company A, so the nerve drug question gets INSUFFICIENT_CONTEXT. The search never returns company B's label, as in lesson 11. The server does that, not the client.
+The answer streams in, with the citations in colour. A doctor sees where each fact comes from. Ana works for Pharma A, so the NeuroVex question gets INSUFFICIENT_CONTEXT. The search never returns Pharma B's label, as in lesson 11. The server does that, not the client.
 
 The client reads the same stream as the chat page. `src/shared/sse.ts` turns the response into events, and both clients use it. `src/cli/turn.ts` turns the events into what the terminal shows:
 
@@ -258,13 +256,13 @@ medinfo logout
 medinfo login
 ```
 
-`logout` asks Keycloak to end the session, then deletes the keychain entry. If Keycloak cannot be reached, the entry still goes. The client tells you the session may live until it expires. Sign in as the medical reviewer (`maya.chen`).
+`logout` asks Keycloak to end the session, then deletes the keychain entry. If Keycloak cannot be reached, the entry still goes. The client tells you the session may live until it expires. Sign in as Maya Chen.
 
 ```bash
 medinfo inbox
 ```
 
-![The medical reviewer approves the draft from the terminal inbox](../images/cli/04-inbox-approve.gif)
+![Maya Chen approves the draft from the terminal inbox](../images/cli/04-inbox-approve.gif)
 
 Up and down choose an item. The box below shows the question and the draft. The keys at the bottom come from the item:
 
@@ -273,9 +271,9 @@ Up and down choose an item. The box below shows the question and the draft. The 
 | Draft answer, email, outreach step | `a` approve, `r` reject |
 | Adverse event | `f` file, `d` dismiss |
 
-The question in the box was written by another doctor, and the draft by a model. A terminal obeys control characters. So an escape sequence could clear the screen, hide a line, or change the copied text. `src/cli/api.ts` removes control characters from everything the server returns, once, before any screen sees it. New lines and tabs stay.
+The question in the box was written by another doctor, and the draft by a model. A terminal obeys control characters. So text with an escape sequence could clear Maya's screen, hide a line, or set her clipboard. `src/cli/api.ts` removes control characters from everything the server returns, once, before any screen sees it. New lines and tabs stay.
 
-The reviewer presses `a`. The client calls the lesson 13 decision route, and the row turns to approved. The keys go away, because a decided item takes no more decisions. In Langfuse, the decision is a score on the trace. Langfuse records the reviewer as the approver, the same as a click in the browser.
+Maya presses `a`. The client calls the lesson 13 decision route, and the row turns to approved. The keys go away, because a decided item takes no more decisions. In Langfuse, the decision is a score on the trace. Maya is the approver, as if she had clicked in the browser.
 
 For a script, the same decision is one command:
 
@@ -285,7 +283,7 @@ medinfo decide <item id> approve --note "Checked against 2.2"
 
 ### Step 7: Check that the terminal has no extra powers
 
-Sign in as the doctor again and try to approve the item:
+Sign in as Ana again and try to approve the item:
 
 ```bash
 medinfo decide <item id> approve
@@ -295,7 +293,7 @@ medinfo decide <item id> approve
 You cannot decide this item.
 ```
 
-The exit code is 1. The inbox screen shows the doctor no decision keys, but hiding the keys stops no one. The server is what refuses. The decision route asks the permission rule (OpenFGA) whether this doctor may decide that item. It does the same for the browser.
+The exit code is 1. The inbox screen shows Ana no decision keys, but that is only manners. The refusal is the server. The decision route asks OpenFGA if Ana may decide that item. It does the same for the browser.
 
 ### Step 8: Use it in scripts
 
@@ -338,7 +336,7 @@ npx tsx --test src/cli/cli.test.ts src/server/auth.test.ts src/server/inbox.test
 | `src/server/auth.test.ts` | The metadata route names our Keycloak, and every other route still needs a token. |
 | `src/server/inbox.test.ts` | With real tokens, the client sees one company's items. A doctor cannot decide, and a waiting thread takes no new question. |
 
-Break it on purpose. Let the decision route skip the OpenFGA check. The test that refuses the doctor's decision fails.
+Break it on purpose. Let the decision route skip the OpenFGA check. The test that refuses Ana's decision fails.
 
 ## Stuck points
 
@@ -350,7 +348,7 @@ In a correct run, `medinfo login` opens Keycloak in the browser. `medinfo whoami
 | Your sign-in has ended | The session ended in Keycloak | Run `medinfo login` again |
 | You are not signed in | You ran `logout` | Run `medinfo login` |
 | An unquoted question fails | The shell reads the question mark | Put the question in quotes |
-| The doctor sees no keys in the inbox | A doctor is not a reviewer | Sign in as the medical reviewer (`maya.chen`) |
+| Ana sees no keys in the inbox | She is not a reviewer | Sign in as Maya Chen |
 
 ## What to watch for
 
