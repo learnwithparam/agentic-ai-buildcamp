@@ -220,7 +220,12 @@ export function questionMisses(want: WalkAsk, seen: Seen, cited: (reply: string)
   return misses;
 }
 
-const run = (command: string, args: string[], cwd: string) => execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+// The environment the walk was started with, which is a learner's shell. The questions load .env into
+// this process (scripts/sign-in.ts reads it on import), and a child that inherited that would start
+// Langfuse with the app's DATABASE_URL, which langfuse/docker-compose.yml reads. Every child gets this.
+export const SHELL_ENV: NodeJS.ProcessEnv = { ...process.env };
+
+const run = (command: string, args: string[], cwd: string) => execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: SHELL_ENV }).trim();
 
 async function waitFor(url: string, child: ChildProcess, seconds: number): Promise<void> {
   const until = Date.now() + seconds * 1000;
@@ -293,7 +298,7 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
 
 // The id a row names: the hash of the files the tag holds.
 export function tagTree(tag: string, cwd: string): string | undefined {
-  const found = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${tag}^{tree}`], { cwd, encoding: "utf8" });
+  const found = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${tag}^{tree}`], { cwd, encoding: "utf8", env: SHELL_ENV });
   return found.status === 0 ? found.stdout.trim() : undefined;
 }
 
@@ -328,7 +333,7 @@ export async function walkTag(tag: string): Promise<WalkRow> {
   const tree = path.join(work, name);
   try {
     cleanups.push(() => {
-      spawnSync("git", ["worktree", "remove", "--force", tree], { cwd: ROOT });
+      spawnSync("git", ["worktree", "remove", "--force", tree], { cwd: ROOT, env: SHELL_ENV });
       rmSync(work, { recursive: true, force: true });
     });
     run("git", ["worktree", "add", "--detach", tree, tag], ROOT);
@@ -337,14 +342,14 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       symlinkSync(path.join(settings, file), path.join(tree, file));
     }
     const step = (script: string) => {
-      const result = spawnSync("npm", ["run", script], { cwd: tree, encoding: "utf8" });
+      const result = spawnSync("npm", ["run", script], { cwd: tree, encoding: "utf8", env: SHELL_ENV });
       if (result.status !== 0) {
         // The row keeps a short reason; the log keeps the step's own output, which names the cause.
         console.error(`${tag}: npm run ${script} output\n${result.stdout}\n${result.stderr}`);
         throw new Error(`npm run ${script} failed: ${(result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ")}`);
       }
     };
-    const ci = spawnSync("npm", ["ci"], { cwd: tree, encoding: "utf8" });
+    const ci = spawnSync("npm", ["ci"], { cwd: tree, encoding: "utf8", env: SHELL_ENV });
     if (ci.status !== 0) throw new Error(`npm ci failed: ${ci.stderr.trim().split("\n").slice(-2).join(" ")}`);
     const scripts = (JSON.parse(readFileSync(path.join(tree, "package.json"), "utf8")).scripts ?? {}) as Record<string, string>;
     for (const script of setupSteps(scripts)) step(script);
@@ -352,13 +357,13 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     // The stack (Postgres, Keycloak, OpenFGA) is started only when none runs, and stopped only then.
     if (scripts["infra:up"] && !run("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "ps", "-q"], tree)) {
       step("infra:up");
-      cleanups.push(() => void spawnSync("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "down"], { cwd: tree }));
+      cleanups.push(() => void spawnSync("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "down"], { cwd: tree, env: SHELL_ENV }));
     }
     // The app's own output goes to a log that outlives the worktree, so a failed question can be
     // read back: on 28 Nov 2026 tag 21 answered "" and the row could not say why.
     const appLog = path.join(os.tmpdir(), `walk-${name}-app.log`);
     const out = openSync(appLog, "w");
-    const child = spawn("npm", ["run", scripts.dev ? "dev" : "start"], { cwd: tree, detached: true, stdio: ["ignore", out, out] });
+    const child = spawn("npm", ["run", scripts.dev ? "dev" : "start"], { cwd: tree, detached: true, stdio: ["ignore", out, out], env: SHELL_ENV });
     cleanups.push(() => {
       if (failures.length) console.error(`${tag}: the app's output is in ${appLog}`);
     });
@@ -392,7 +397,7 @@ export async function walkTag(tag: string): Promise<WalkRow> {
 
     for (const block of parseRuns(text)) {
       ran++;
-      const result = spawnSync("bash", ["-c", block.command], { cwd: tree, encoding: "utf8", timeout: 600_000 });
+      const result = spawnSync("bash", ["-c", block.command], { cwd: tree, encoding: "utf8", timeout: 600_000, env: SHELL_ENV });
       const out = `${result.stdout}\n${result.stderr}`;
       const problems = result.status === 0 ? (block.quoted ? compareOutput(block.quoted, out) : []) : [`the block at line ${block.line} exited ${result.status}`];
       if (problems.length) failures.push(`run block at line ${block.line}: ${problems[0]}`);
@@ -436,7 +441,7 @@ async function main() {
     console.log(formatRow(row));
     if (row.failure) failed++;
   }
-  restoreSharedState((command, args) => spawnSync(command, args, { cwd: ROOT, stdio: "inherit", encoding: "utf8" }));
+  restoreSharedState((command, args) => spawnSync(command, args, { cwd: ROOT, stdio: "inherit", encoding: "utf8", env: SHELL_ENV }));
   // The measure is counted over every tag the sync publishes, from the rows just written.
   const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
   const text = readFileSync(path.join(ROOT, WALK_FILE), "utf8");
