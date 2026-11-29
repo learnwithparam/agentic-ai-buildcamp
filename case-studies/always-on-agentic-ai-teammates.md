@@ -1,8 +1,14 @@
-# Case Study 2: Autonomous AI Teammates
+# Always-on Agentic AI Teammates
 
 ## The problem
 
 Most teams lose hours every day on repeat digital jobs. Inboxes fill up. Sales leads go cold. Expense receipts pile up. Software bugs wait, and nobody fixes them.
+
+<!-- canvas -->
+![Follow one invoice email through the whole system.](../docs/images/canvas/teammates-whole-map.svg)
+
+Step through [Follow one invoice email through the whole system](https://canvas.learnwithparam.com/case.html#teammates/33) one part at a time.
+<!-- /canvas -->
 
 Normal AI chatbots cannot fix this. They work only when you type a prompt. They forget everything when you close the tab. They cannot take real action in your company apps.
 

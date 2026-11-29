@@ -37,11 +37,17 @@ For example, these go wrong on a shared connection:
 
 ## How it works
 
+<!-- canvas -->
+![Build walls the code cannot break with row security.](../images/canvas/row-security.svg)
+
+Step through [Build walls the code cannot break with row security](https://canvas.learnwithparam.com/case.html#hcp/26) one part at a time.
+
+![Let an agent query only its own company's sales.](../images/canvas/tenant-query.svg)
+
+Step through [Let an agent query only its own company's sales](https://canvas.learnwithparam.com/case.html#hcp/41) one part at a time.
+<!-- /canvas -->
+
 The model writes SQL, and it never holds a connection. Three layers decide what runs, and each one is enough on its own for some attacks. If one has a gap, the next still holds.
-
-![Answer sales questions with safe SQL: the parts this lesson adds.](../images/diagrams/checkpoint-22.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/24).
 
 ### The flow
 
