@@ -309,6 +309,12 @@ test("a file changed after the last lesson ended must list the next lesson, unle
   ]);
 });
 
+// Measured 29 Nov 2026: with tag 23 still checked out, the pre-push hook ran that tag's gate on
+// main's packages, failed to import one main had dropped, and no tag was pushed.
+test("the sync returns to its starting checkout before it pushes tags", { skip: !onMain }, () => {
+  assert.match(read("scripts/sync-checkpoints.sh"), /git checkout -q -f "\$START_REF"\n\s*git push --atomic --force origin/);
+});
+
 // Measured 29 Nov 2026 (#146): a --verify run moved all 24 tags locally, so the --push run after it
 // moved none and exited without pushing, while every tag on origin was still the old one. What to
 // push is read from origin itself, not from what this run moved.

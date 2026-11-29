@@ -301,6 +301,9 @@ if [[ "$PUSH" -eq 1 ]]; then
     echo "Every checkpoint tag on origin already matches $SOURCE_REF."
     exit 0
   fi
+  # The pre-push hook runs the checked-out code on the installed packages. Both must be the start's:
+  # the last tag's gate imports packages main has dropped.
+  git checkout -q -f "$START_REF"
   git push --atomic --force origin "${STALE[@]}"
   echo "Pushed ${#STALE[@]} tag(s)."
 elif [[ "${#MOVED[@]}" -eq 0 ]]; then
