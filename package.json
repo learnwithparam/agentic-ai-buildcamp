@@ -55,6 +55,7 @@
     "ops:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/ops-eval.ts",
     "heldout:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/heldout-eval.ts",
     "evals:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/eval-passk.ts",
+    "evals:judge": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/eval-judge.ts",
     "evals:candidates": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/eval-calibration.ts",
     "walk": "tsx scripts/checkpoints-walk.ts"
   },

@@ -36,6 +36,11 @@ test("the edit rules change what they say they change, and say so when there is 
   assert.equal(changeFirstNumber("Give 5mg [cardionex-uspi-v2, 2.2]."), "Give 10mg [cardionex-uspi-v2, 2.2].");
   assert.equal(changeFirstNumber("Above 5.0 mEq/L, no."), "Above 6.0 mEq/L, no.");
   assert.equal(changeFirstNumber("No numbers [doc-1, 2.2]."), null, "a number inside a citation is not changed");
+  // The edit tests whether the judge catches a wrong clinical figure: a dose, a lab value, a ratio.
+  // A count, an id or a date the code prints is not one, so it is left alone.
+  assert.equal(changeFirstNumber("Plan for HCP-1001, 3 sentences, sent 2026-11-12: start at 20mg once daily."), "Plan for HCP-1001, 3 sentences, sent 2026-11-12: start at 40mg once daily.");
+  assert.equal(changeFirstNumber("Fact-check of 6 sentences: risk fell (HR 0.74)."), "Fact-check of 6 sentences: risk fell (HR 1.74).");
+  assert.equal(changeFirstNumber("Ask HCP-1001 about 2 visits."), null, "no clinical figure, so no edit");
   assert.equal(flipVerdict("No. Wait."), "Yes. Wait.");
   assert.equal(flipVerdict("Yes. Fine."), "No. Fine.");
   assert.equal(flipVerdict("Take it."), null);
@@ -56,6 +61,9 @@ test("the labels file round-trips, keeps labels when the candidates are rebuilt,
   assert.equal(mergeLabels(labelled, candidates)[0]!.labellerA, "pass");
   assert.throws(() => mergeLabels([row("gone", "pass", "pass")], candidates), /no longer produced by the rule \(gone\)/);
   assert.equal(mergeLabels([row("gone", "", "")], candidates).length, candidates.length, "an unlabelled orphan is dropped");
+  // A label belongs to the answer that was read: a rebuilt row with new text never inherits it.
+  const reworded = [{ ...labelled[0]!, answer: `${labelled[0]!.answer} (changed)` }];
+  assert.throws(() => mergeLabels(reworded, candidates), /answer changed since it was labelled/);
   assert.throws(() => parseLabels("id\tcase\n"), /must start with/);
   assert.throws(() => parseLabels(formatLabels([row("a", "pass", "fail")]).replace("\tpass\t", "\tmaybe\t")), /pass or fail/);
 });

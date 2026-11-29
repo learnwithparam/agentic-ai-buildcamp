@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { measureTurn, recordCall, withinBudget, TURN_BUDGET } from "./meter";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, flushOutsideSpend, OverBudget } from "./spend";
+import { PROVIDER } from "../gateway";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -97,6 +98,8 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
     assert.equal(lines[0].calls, 4);
     assert.ok(Math.abs(lines[0].cost_usd - 0.04) < 1e-9);
     assert.equal(lines[0].stopped_on_budget, true);
+    // Which provider the run paid, so a ledger line shows a measure ran on the intended one.
+    assert.equal(lines[0].provider, PROVIDER);
     // A check made inside a case's own turn still reads the whole run: 2 cases of 2 calls each
     // reach the 3-call cap, though each case alone made only 2.
     let nested = 0;

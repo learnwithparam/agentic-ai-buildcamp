@@ -171,3 +171,6 @@
 {"script":"Search measure","at":"2026-11-28T23:25:43.657Z","budget_usd":0.5,"cost_usd":0.249046,"calls":448,"calls_without_cost":0,"seconds":280.7,"stopped_on_budget":false}
 {"script":"gateway.anthropic.test.ts (outside a budgeted run)","at":"2026-11-28T23:27:56.146Z","budget_usd":0,"cost_usd":0,"calls":2,"calls_without_cost":2,"seconds":0.7,"stopped_on_budget":false}
 {"script":"count.test.ts (outside a budgeted run)","at":"2026-11-28T23:27:58.158Z","budget_usd":0,"cost_usd":0.0161,"calls":9,"calls_without_cost":0,"seconds":1.6,"stopped_on_budget":false}
+{"script":"Judge measure","at":"2026-11-29T17:40:02.018Z","budget_usd":0.1,"cost_usd":0.005221,"calls":80,"calls_without_cost":0,"seconds":137.6,"stopped_on_budget":false}
+{"script":"Judge measure","at":"2026-11-29T17:43:54.845Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.144146,"calls":80,"calls_without_cost":0,"seconds":156.5,"stopped_on_budget":false}
+{"script":"Judge measure","at":"2026-11-29T17:50:04.226Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.143282,"calls":80,"calls_without_cost":0,"seconds":153.4,"stopped_on_budget":false}

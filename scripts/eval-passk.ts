@@ -4,7 +4,6 @@
  *   pass_rate        share of case runs that passed, overall and per slice (the frozen floor)
  *   pass_hat_5       pass^5 (Groundhog): a case counts only if it passed on every one of 5 runs
  *   sabotage_caught  1 when the release gate went red on a prompt with the citation and defer rules removed
- *   judge_agreement  the rubric judge against the two labellers' consensus (data/calibration/rubric-labels.tsv)
  *
  * It runs the demo set (the release cases and every showcase case) K times on the production
  * prompt, then the release gate once on the sabotaged prompt. Real model by default; --fake runs the
@@ -22,7 +21,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { demoCaseIds } from "./eval-release";
-import { calibrationProblems, judgeAgreement, readLabelRows, summarizeLabels, type Labelling } from "./eval-calibration";
 import { loadAllCases } from "./hcp-cases";
 
 export const K = 5;
@@ -100,8 +98,6 @@ export type Agent = {
   runCases(caseIds: string[], run: number): Promise<CaseRun[]>;
   // Did the release gate go red on the sabotaged prompt?
   sabotageCaught(): Promise<boolean>;
-  // The judge's verdict on each consensus row, by row id; none when nobody has labelled yet.
-  judge(labelling: Labelling): Promise<Record<string, boolean>>;
   close?(): Promise<void>;
 };
 
@@ -126,17 +122,12 @@ export async function measure(agent: Agent, options: { out?: string; k?: number;
   const summary = summarize(runs, expected, k);
 
   const caught = await agent.sabotageCaught();
-  const labelling = summarizeLabels(readLabelRows());
-  const verdicts = labelling.consensus.length ? await agent.judge(labelling) : {};
-  const judged = judgeAgreement(labelling, verdicts);
-  const lastAgreement = judged.n ? round(judged.agreement) : undefined;
 
   const floors = floor();
   const measures: Record<string, number> = {
     "evals.pass_rate": summary.pass_rate,
     "evals.pass_hat_5": summary.pass_hat_5,
-    "evals.sabotage_caught": caught ? 1 : 0,
-    ...(lastAgreement === undefined ? {} : { "evals.judge_agreement": lastAgreement })
+    "evals.sabotage_caught": caught ? 1 : 0
   };
   const run = {
     measures,
@@ -147,18 +138,8 @@ export async function measure(agent: Agent, options: { out?: string; k?: number;
     pass_rate: Object.fromEntries(Object.entries(summary.per_slice).map(([slice, s]) => [slice, s.pass_rate])),
     pass_hat_5: summary.pass_hat_5,
     sabotage_caught: caught,
-    judge_agreement: lastAgreement ?? null,
     floor: { ...floors, met: summary.pass_rate >= floors["evals.pass_rate"] && summary.pass_hat_5 >= floors["evals.pass_hat_5"] },
-    summary,
-    judge: {
-      labelled: labelling.labelled,
-      labeller_agreement: round(labelling.labellerAgreement),
-      labeller_kappa: round(labelling.labellerKappa),
-      disputed: labelling.disputed,
-      judged: judged.n,
-      kappa: round(judged.kappa),
-      problems: calibrationProblems(labelling, lastAgreement)
-    }
+    summary
   };
   if (options.out) {
     mkdirSync(path.dirname(options.out), { recursive: true });
@@ -176,9 +157,7 @@ async function main() {
   try {
     const run = await measure(agent, { out });
     for (const [name, value] of Object.entries(run.measures)) console.log(name.padEnd(24), value);
-    if (!("evals.judge_agreement" in run.measures)) console.log("evals.judge_agreement    not measured:", run.judge.problems.join("; "));
     console.log(`floor ${run.floor.met ? "met" : "NOT met"} (pass_rate >= ${run.floor["evals.pass_rate"]}, pass_hat_5 >= ${run.floor["evals.pass_hat_5"]}); flaky: ${run.summary.flaky.join(", ") || "none"}`);
-    if (run.judge.problems.length) console.log(`rubric judge not calibrated: ${run.judge.problems.join("; ")}`);
     if (out) console.log(`Wrote ${path.relative(process.cwd(), out)}${fake ? " (scripted agent, not the model)" : ""}.`);
   } finally {
     await agent.close?.();
