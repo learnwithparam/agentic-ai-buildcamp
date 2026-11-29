@@ -1,8 +1,14 @@
-# Case Study 1: Enterprise Agentic HCP System
+# HCP Agentic AI System
 
 ## The problem
 
 A global medicine company talks to doctors, nurses and pharmacists every day. We call them HCPs. HCP means healthcare professional.
+
+<!-- canvas -->
+![Follow one doctor's question through the whole system.](../docs/images/canvas/hcp-whole-map.svg)
+
+Step through [Follow one doctor's question through the whole system](https://canvas.learnwithparam.com/case.html#hcp/47) one part at a time.
+<!-- /canvas -->
 
 The company uses four computer systems. These systems do not talk to each other.
 
