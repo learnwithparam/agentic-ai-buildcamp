@@ -24,7 +24,7 @@ import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { cohenKappa, KAPPA_BAR, type Pair } from "./judge/faithfulness";
 
 export const LABELS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/calibration/rubric-labels.tsv");
-export const TARGET_ITEMS = 60;
+export const TARGET_ITEMS = 80;
 export const AGREEMENT_BAR = 0.85;
 
 export type EditKind = "ideal" | "number" | "flip" | "refusal" | "cut";

@@ -98,10 +98,10 @@ test("a judge that agrees only because it passes everything has kappa 0", () => 
 });
 
 test("the judge is called calibrated only with all 60 labels, labellers who agree, and a measured agreement at the bar", () => {
-  const sixty = (disagree: number) => [...Array(TARGET_ITEMS).keys()].map((i) => row(`r${i}`, i % 2 ? "pass" : "fail", i < disagree ? (i % 2 ? "fail" : "pass") : i % 2 ? "pass" : "fail"));
-  assert.deepEqual(calibrationProblems(summarizeLabels(sixty(0)), 0.9), []);
-  assert.match(calibrationProblems(summarizeLabels(sixty(0).slice(0, 59)), 0.9)[0]!, /59 of 60/);
-  assert.match(calibrationProblems(summarizeLabels(sixty(30)), 0.9)[0]!, /labellers agree at kappa/);
-  assert.match(calibrationProblems(summarizeLabels(sixty(0)))[0]!, /has not been measured/);
-  assert.match(calibrationProblems(summarizeLabels(sixty(0)), 0.8)[0]!, /below 0.85/);
+  const full = (disagree: number) => [...Array(TARGET_ITEMS).keys()].map((i) => row(`r${i}`, i % 2 ? "pass" : "fail", i < disagree ? (i % 2 ? "fail" : "pass") : i % 2 ? "pass" : "fail"));
+  assert.deepEqual(calibrationProblems(summarizeLabels(full(0)), 0.9), []);
+  assert.match(calibrationProblems(summarizeLabels(full(0).slice(0, TARGET_ITEMS - 1)), 0.9)[0]!, new RegExp(`${TARGET_ITEMS - 1} of ${TARGET_ITEMS}`));
+  assert.match(calibrationProblems(summarizeLabels(full(30)), 0.9)[0]!, /labellers agree at kappa/);
+  assert.match(calibrationProblems(summarizeLabels(full(0)))[0]!, /has not been measured/);
+  assert.match(calibrationProblems(summarizeLabels(full(0)), 0.8)[0]!, /below 0.85/);
 });
