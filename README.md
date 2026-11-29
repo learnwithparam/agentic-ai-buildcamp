@@ -45,22 +45,22 @@ password: workshop-password
 password you set as `SEED_USER_PASSWORD` in your own `.env`. The last column is the top bar each one
 sees.
 
-| Name | Email | Company | Country | Job | Top bar |
+| Role | Sign in as | Company | Country | Top bar |
 | --- | --- | --- | --- | --- | --- |
-| Ana Rivera | `ana.rivera@pharma-a.example.com` | Pharma A | US | Doctor | Ask, My requests |
-| Lukas Weber | `lukas.weber@pharma-a.example.com` | Pharma A | DE | Doctor | Ask, My requests |
-| Chidi Okafor | `chidi.okafor@pharma-b.example.com` | Pharma B | US | Doctor | Ask, My requests |
-| Yui Tanaka | `yui.tanaka@pharma-b.example.com` | Pharma B | JP | Doctor | Ask, My requests |
-| Maya Chen | `maya.chen@pharma-a.example.com` | Pharma A | US | Medical reviewer | Ask, Check an email, Event log, Nightly sweep, Review queue |
-| Omar Haddad | `omar.haddad@pharma-a.example.com` | Pharma A | US | Safety reviewer | Ask, Event log, Nightly sweep, Review queue |
-| Sofia Rossi | `sofia.rossi@pharma-b.example.com` | Pharma B | US | Medical reviewer | Ask, Check an email, Event log, Nightly sweep, Review queue |
-| Kenji Mori | `kenji.mori@pharma-b.example.com` | Pharma B | JP | Safety reviewer | Ask, Event log, Nightly sweep, Review queue |
-| Priya Nair | `priya.nair@pharma-a.example.com` | Pharma A | US | Sales rep | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
-| Lena Fischer | `lena.fischer@pharma-a.example.com` | Pharma A | US | Sales rep | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
-| Daniel Cho | `daniel.cho@pharma-b.example.com` | Pharma B | US | Sales rep | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
-| Arjun Mehta | `arjun.mehta@pharma-b.example.com` | Pharma B | US | Sales rep | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
-| Rosa Diaz | `rosa.diaz@pharma-a.example.com` | Pharma A | US | Analyst | Ask, Sales insights, My requests |
-| Tomás Silva | `tomas.silva@pharma-b.example.com` | Pharma B | US | Analyst | Ask, Sales insights, My requests |
+| Doctor | `ana.rivera@pharma-a.example.com` | company A | US | Ask, My requests |
+| Doctor | `lukas.weber@pharma-a.example.com` | company A | DE | Ask, My requests |
+| Doctor | `chidi.okafor@pharma-b.example.com` | company B | US | Ask, My requests |
+| Doctor | `yui.tanaka@pharma-b.example.com` | company B | JP | Ask, My requests |
+| Medical reviewer | `maya.chen@pharma-a.example.com` | company A | US | Ask, Check an email, Event log, Nightly sweep, Review queue |
+| Safety reviewer | `omar.haddad@pharma-a.example.com` | company A | US | Ask, Event log, Nightly sweep, Review queue |
+| Medical reviewer | `sofia.rossi@pharma-b.example.com` | company B | US | Ask, Check an email, Event log, Nightly sweep, Review queue |
+| Safety reviewer | `kenji.mori@pharma-b.example.com` | company B | JP | Ask, Event log, Nightly sweep, Review queue |
+| Sales rep | `priya.nair@pharma-a.example.com` | company A | US | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
+| Sales rep | `lena.fischer@pharma-a.example.com` | company A | US | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
+| Sales rep | `daniel.cho@pharma-b.example.com` | company B | US | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
+| Sales rep | `arjun.mehta@pharma-b.example.com` | company B | US | Ask, Check an email, Plan outreach, Hand off work, Event log, Nightly sweep, Review queue |
+| Analyst | `rosa.diaz@pharma-a.example.com` | company A | US | Ask, Sales insights, My requests |
+| Analyst | `tomas.silva@pharma-b.example.com` | company B | US | Ask, Sales insights, My requests |
 
 ## Lessons
 
@@ -129,7 +129,7 @@ The server and the scripts read the repository's `.env` file first. So a key set
 - Or jump to the lesson you need. Each one starts from its own checkpoint.
 - Install the [Langfuse skill](https://github.com/langfuse/skills) (`/langfuse`) to use the same patterns on your own code.
 - For more on each idea, read the [Langfuse Academy](https://langfuse.com/academy).
-- To see where this goes in a real company, read the two case studies. One is [an enterprise HCP system](./case-studies/enterprise-agentic-hcp-system.md). The other is [autonomous AI teammates](./case-studies/autonomous-ai-teammates.md).
+- To see where this goes in a real company, read the two case studies. One is [the HCP Agentic AI System](./case-studies/hcp-agentic-ai-system.md). The other is [Always-on Agentic AI Teammates](./case-studies/always-on-agentic-ai-teammates.md).
 
 ## Credits and license
 
