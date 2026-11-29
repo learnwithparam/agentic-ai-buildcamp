@@ -72,6 +72,16 @@ test("code that names a missing repo path fails", () => {
   assert.match(problems.join("\n"), /names scripts\/gone\.ts, which does not exist/);
 });
 
+test("on a tag, a path a later lesson adds may be named, and on main it must exist", () => {
+  const manifest = JSON.stringify({ files: { "scripts/lib.ts": 0, "docs/later.md": 23, "docs/main-only.md": "main" } });
+  const code = "edit('docs/later.md');\nedit('docs/main-only.md');\nexport const load = 1;\n";
+  const onTag = run({ "scripts/lib.ts": code, "scripts/lesson-files.json": manifest }).join("\n");
+  assert.doesNotMatch(onTag, /names docs\/later\.md/);
+  assert.match(onTag, /names docs\/main-only\.md, which does not exist/);
+  const onMain = run({ "scripts/lib.ts": code, "scripts/lesson-files.json": manifest, "scripts/sync-checkpoints.sh": "" }).join("\n");
+  assert.match(onMain, /names docs\/later\.md, which does not exist/);
+});
+
 test("a single quoted import counts as use", () => {
   assert.deepEqual(run({}).filter((problem) => problem.includes("lib.ts")), []);
 });
