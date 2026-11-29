@@ -29,17 +29,11 @@ A doctor in Germany gets a dose for another country. A superseded label gets cit
 
 ## How it works
 
-<!-- canvas -->
-![Score every test case.](../images/canvas/experiment.svg)
-
-Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/10) one part at a time.
-
-![Use the cheapest grader that can answer.](../images/canvas/grader.svg)
-
-Step through [Use the cheapest grader that can answer](https://canvas.learnwithparam.com/case.html#hcp/11) one part at a time.
-<!-- /canvas -->
-
 The script reads each item from the dataset. It runs the same agent code the web app uses. So every trace has the shape of a production trace. Then each evaluator scores the answer, and the score lands on that trace.
+
+![Run the first experiment: the parts this lesson adds.](../images/diagrams/checkpoint-06.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/8).
 
 A case passes when `behavior_match` and `label_checks` are both 1. The `correctness` score is there to read. A judge can change its mind on the same answer. So it is not part of the pass.
 
@@ -92,7 +86,6 @@ flowchart LR
 - [Evaluator](../walkthrough.md#c-evaluator)
 - [Scoreboard](../walkthrough.md#c-scoreboard)
 - [Baseline](../walkthrough.md#c-baseline)
-- [PHI](../walkthrough.md#c-phi)
 
 ## Build it
 
