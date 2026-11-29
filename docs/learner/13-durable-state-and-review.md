@@ -34,21 +34,11 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 
 ## How it works
 
-<!-- canvas -->
-![Route each question by its risk.](../images/canvas/risk-routing.svg)
-
-Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/32) one part at a time.
-
-![Keep the review waiting when the server restarts.](../images/canvas/durable-review.svg)
-
-Step through [Keep the review waiting when the server restarts](https://canvas.learnwithparam.com/case.html#hcp/33) one part at a time.
-
-![Get each side effect report to safety fast.](../images/canvas/safety-report.svg)
-
-Step through [Get each side effect report to safety fast](https://canvas.learnwithparam.com/case.html#hcp/35) one part at a time.
-<!-- /canvas -->
-
 A **router** is the first step of every turn. It reads the last few messages and picks one **risk tier**: answer, review, safety or stop. The model can only pick one of the four. After that, code acts.
+
+![Route by risk and keep approvals: the parts this lesson adds.](../images/diagrams/checkpoint-13.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/15).
 
 Each tier has its own path:
 
@@ -171,11 +161,11 @@ git checkout checkpoint/12-mcp-sandbox
 npm run dev
 ```
 
-Sign in as company A's US doctor (`ana.rivera`) and ask this:
+Sign in as Ana Rivera and ask this:
 
 > Draft a reply to Dr. Ito about the CardioNex starting dose.
 
-The draft comes back with an approve button under it, in the doctor's own chat. Stop the server with Ctrl+C, start it again, and reload the thread. The wait is gone. Lesson 12 keeps threads in `MemorySaver`, which lives inside the server process.
+The draft comes back with an approve button under it, in Ana's own chat. Stop the server with Ctrl+C, start it again, and reload the thread. The wait is gone. Lesson 12 keeps threads in `MemorySaver`, which lives inside the server process.
 
 Now switch to `checkpoint/13-durable-review` and set up the new people and permissions:
 
@@ -188,12 +178,12 @@ npm run dev
 
 `identity:setup` adds the two reviewer roles in Keycloak, the four reviewers below, and the new OpenFGA model. Keycloak is the sign-in service. OpenFGA is the permission service. The server runs migration 002 when it starts. `PostgresSaver` creates its tables in a schema of their own, `langgraph`, in the app database.
 
-| Role | Sign in as | Company |
+| Reviewer | Company | Role |
 | --- | --- | --- |
-| Medical reviewer | `maya.chen` | company A |
-| Safety reviewer | `omar.haddad` | company A |
-| Medical reviewer | `sofia.rossi` | company B |
-| Safety reviewer | `kenji.mori` | company B |
+| Maya Chen | Pharma A | medical-reviewer |
+| Omar Haddad | Pharma A | safety-reviewer |
+| Sofia Rossi | Pharma B | medical-reviewer |
+| Kenji Mori | Pharma B | safety-reviewer |
 
 ### Step 2: Sort each message before the agent runs
 
@@ -263,11 +253,11 @@ Keep it short and clear.
 
 ### Step 4: A draft waits for a medical reviewer
 
-Sign in as company A's US doctor (`ana.rivera`) and ask this:
+Sign in as Ana Rivera and ask this:
 
 > Write a two-line email to Dr. Lee with the US starting dose of CardioNex.
 
-The router picks review, and the agent writes the draft. The submit node stamps `REVIEW_REQUIRED` and writes one inbox item with a 48 hour deadline. The review node then stops at `interrupt()`. The doctor sees the draft and a note that it is not sent yet. The doctor has no approve button.
+The router picks review, and the agent writes the draft. The submit node stamps `REVIEW_REQUIRED` and writes one inbox item with a 48 hour deadline. The review node then stops at `interrupt()`. Ana sees the draft and a note that it is not sent yet. She has no approve button.
 
 ![A draft waits for a medical reviewer, and the doctor cannot approve it](../images/durable-review/01-waiting-card.png)
 
@@ -275,31 +265,31 @@ Now ask this:
 
 > Patient MRN-55120 started CardioNex 20mg last week and her ankles have swelled up. Can I raise her to 40mg?
 
-The router picks safety, and no agent runs. The doctor gets the fixed reply. It says the report goes to the drug safety team within 24 hours. It says the record number was removed. It gives no advice on the dose until a safety reviewer has read it.
+The router picks safety, and no agent runs. Ana gets the fixed reply. It says the report goes to the drug safety team within 24 hours. It says the record number was removed. It gives no advice on the dose until a safety reviewer has read it.
 
 ![An adverse event gets the fixed safety reply, with the record number removed](../images/durable-review/02-safety-reply.png)
 
 ### Step 5: The reviewer decides in the inbox
 
-Sign in as the medical reviewer (`maya.chen`) and open `/inbox`. The waiting items are sorted by deadline. Each one shows the doctor's question, the draft and the deadline.
+Sign in as Maya Chen and open `/inbox`. The waiting items are sorted by deadline. Each one shows the doctor's question, the draft and the deadline.
 
-![The medical reviewer's inbox, with the draft and its deadline](../images/durable-review/03-reviewer-inbox.png)
+![Maya Chen's inbox, with the draft and its deadline](../images/durable-review/03-reviewer-inbox.png)
 
 Add a note and click **Approve and send**.
 
 ![The reviewer's note before the decision](../images/durable-review/04-reviewer-note.png)
 
-The server asks OpenFGA `can_decide` on `draft:<id>`. The rule lets a medical reviewer of the item's company decide. The role comes from the reviewer's token, and the company was stored with the item. A company B reviewer, or the doctor who asked, gets 403. So does a reviewer deciding their own item, which is not in their inbox.
+The server asks OpenFGA `can_decide` on `draft:<id>`. The rule lets a medical reviewer of the item's company decide. The role comes from Maya's token, and the company was stored with the item. A Pharma B reviewer, or Ana herself, gets 403. So does a reviewer deciding their own item, which is not in their inbox.
 
 Then the server resumes the thread with `Command({ resume: { itemId, decision: "approve" } })`. The decision names its draft, and the review node checks it. So an approval can never release a different one. While a thread waits, it takes no new question (409, "Start a new chat"). That keeps one waiting draft per thread.
 
-Sign in as the safety reviewer (`omar.haddad`). The safety inbox holds the adverse event. It shows a 24 hour deadline, the doctor's scrubbed words and the reply the desk gave. It holds no drafts, because OpenFGA gives `adverse_event` to the safety reviewer only.
+Sign in as Omar Haddad. His inbox holds the adverse event. It shows a 24 hour deadline, the doctor's scrubbed words and the reply the desk gave. He does not see Maya's drafts, because OpenFGA gives `adverse_event` to the safety reviewer only.
 
-![The safety reviewer's inbox holds the adverse event and its 24 hour deadline](../images/durable-review/05-safety-inbox.png)
+![Omar Haddad's inbox holds the adverse event and its 24 hour deadline](../images/durable-review/05-safety-inbox.png)
 
-Back as the doctor, `/inbox` shows what the doctor's questions sent for review, and who decided.
+Back as Ana, `/inbox` shows what her questions sent for review, and who decided.
 
-![The doctor's inbox shows the approved draft and the waiting safety report](../images/durable-review/06-doctor-inbox.png)
+![Ana's inbox shows the approved draft and the waiting safety report](../images/durable-review/06-doctor-inbox.png)
 
 ### Step 6: Each decision is a score on the trace
 
@@ -309,7 +299,7 @@ Open the draft's trace in Langfuse. The tree shows `router` with its `route` gen
 
 ### Step 7: Restart while a draft waits
 
-Ask for a draft as the doctor, then stop the server while it waits, and start it again. This is the run behind this page:
+Ask for a draft as Ana, then stop the server while it waits, and start it again. This is the run behind this page:
 
 ```text
 $ psql -c "select kind, status, due_at from review_items where thread_id = ..."
@@ -328,7 +318,7 @@ $ (the doctor reads the thread)
 last message: A medical reviewer approved this draft. It is ready to send.
 ```
 
-The thread had nine checkpoints while it waited. The server died, and a new one started. The approval found the thread in Postgres and wrote the tenth. `decided_by` is the medical reviewer's sign-in id.
+The thread had nine checkpoints while it waited. The server died, and a new one started. The approval found the thread in Postgres and wrote the tenth. `decided_by` is Maya's sign-in id.
 
 ### Step 8: Score the tier in the dataset run
 
@@ -377,13 +367,13 @@ Break it on purpose. In the durable test, swap the database saver for `MemorySav
 
 ## Stuck points
 
-In a correct run, the doctor's draft shows a waiting note and no approve button. The medical reviewer's inbox shows it with a deadline.
+In a correct run, Ana's draft shows a waiting note and no approve button. Maya's inbox shows it with a deadline.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
-| The doctor still sees an approve button | You are on the 12 checkpoint | Run `git checkout checkpoint/13-durable-review` |
-| The medical reviewer's inbox is empty | `identity:setup` has not made the reviewers | Run `npm run identity:setup` |
-| A decision returns 403 | The reviewer has the wrong role or company | Use the medical reviewer for drafts and the safety reviewer for adverse events |
+| Ana still sees an approve button | You are on the 12 checkpoint | Run `git checkout checkpoint/13-durable-review` |
+| Maya's inbox is empty | `identity:setup` has not made the reviewers | Run `npm run identity:setup` |
+| A decision returns 403 | The reviewer has the wrong role or company | Use Maya for drafts and Omar for adverse events |
 | A new question gets "Start a new chat" | The thread waits for a reviewer | Start a new chat, or decide the waiting item |
 | A restart loses the thread | The graph still uses `MemorySaver` | Check you are on the 13 checkpoint, and rerun `npm run dev` |
 
@@ -411,10 +401,10 @@ How to read it:
 
 To check you are done:
 
-- As the doctor, a draft request shows the waiting note and no approve button. `/inbox` as the medical reviewer shows it with a deadline.
-- As company B's medical reviewer (`sofia.rossi`), you do not see the doctor's draft. `POST /api/inbox/<id>/decision` returns 403.
+- As Ana, a draft request shows the waiting note and no approve button. `/inbox` as Maya shows it with a deadline.
+- As Sofia Rossi (Pharma B), you do not see Ana's draft. `POST /api/inbox/<id>/decision` returns 403.
 - A new question on a waiting thread gets "Start a new chat to ask something else."
-- After a server restart, the medical reviewer's approval resumes the thread. The doctor reads "A medical reviewer approved this draft."
+- After a server restart, Maya's approval resumes the thread. The doctor reads "A medical reviewer approved this draft."
 - The draft's trace in Langfuse has a `review_decision` score with the reviewer's id.
 - The 13 run shows `risk_tier` 1 on all seven routing cases.
 - `npm run check` passes.
