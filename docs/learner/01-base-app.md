@@ -7,7 +7,7 @@ description: "Tour the medical information agent before tracing it: an agent wit
 
 ## The problem
 
-A doctor asks the desk for the CardioNex dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
+A doctor asks the desk for the heart drug dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
 
 If the agent answers from memory, or picks the wrong label, the dose can be wrong. It will still read as sure as a right one. For example, a dose from the replaced label looks the same as the dose in force.
 
@@ -102,6 +102,8 @@ The review node is marked because it is the one part that can stop a turn.
 - [Agent](../walkthrough.md#c-agent)
 - [Tool](../walkthrough.md#c-tool)
 - [Label](../walkthrough.md#c-label)
+- [LangGraph](../walkthrough.md#c-langgraph)
+- [Postgres](../walkthrough.md#c-postgres)
 
 ## Build it
 
