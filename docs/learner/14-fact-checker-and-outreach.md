@@ -226,7 +226,7 @@ read -> propose -> decide
 ```
 
 - **read** finds the CRM id in the request. It asks OpenFGA if this person's company may see that doctor. Then it builds one record from every team's files.
-- **propose** is the model call. It must call one tool, `propose_step`. The kind is `email_campaign`, `next_step` or `samples`. It also names the campaign, the claims to use and why.
+- **propose** is the model call. It must call one tool, `propose_step`. It names the step the request asks about, and the step the model would take next. Each step has a kind (`email_campaign`, `next_step` or `samples`) and a campaign. The call also names the claims to use, and why.
 - **decide** applies the rules in code, in `planOutreach`. Then it puts the step in the inbox for a sales rep.
 
 | Rule | Result |
@@ -237,7 +237,11 @@ read -> propose -> decide
 | No approved claim answers the doctor | No email, and the question goes to medical information |
 | Anything else | An email built only from approved claims for the doctor's country |
 
-The duplicate rule runs whenever the proposal names a campaign, whatever kind of step the model chose. A rule that needs the model to label its own step right is a prompt rule again.
+The duplicate rule runs whenever a step names a campaign, whatever kind of step the model chose. A rule that needs the model to label its own step right is a prompt rule again.
+
+The first planner returned one step, the one the model proposed. A rep asked whether to email HCP-1001 the heart failure update again. The model sometimes proposed the pending sample shipment instead. The rules checked the shipment and found nothing wrong. So the reply never said the email was held (issue #136).
+
+So the rules now run on both steps, in `refusal`. A refused asked step is said first: the email is held, and why. An allowed proposed step still goes to a rep after it. The unit test in `src/server/content/content.test.ts` replays that run, and it fails on the old planner.
 
 Open **Plan outreach** and ask: "Should we email the heart failure update to HCP-1001 again this week?"
 

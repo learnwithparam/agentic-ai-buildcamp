@@ -42,7 +42,7 @@ export class LabelChunkStore {
           `INSERT INTO label_chunks (doc_id, section, part, path, title, text, tenant_id, brand_id, status, effective_date, country,
              pdf_sha256, embedding_model, chunker, embedding, term_count)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::vector,
-             (SELECT coalesce(sum(array_length(positions, 1)), 0) FROM unnest(to_tsvector('english', $4 || ' ' || $5 || ' ' || $6))))`,
+             (SELECT coalesce(sum(array_length(positions, 1)), 0) FROM unnest(label_terms($4 || ' ' || $5 || ' ' || $6))))`,
           [docId, chunk.section, chunk.part, chunk.path, chunk.title, chunk.text, chunk.tenantId, chunk.brandId, chunk.status,
             chunk.effectiveDate, chunk.country, pdfSha256, model, chunker, asVector(chunk.embedding)]
         );
@@ -98,11 +98,12 @@ export class LabelChunkStore {
   // may match (an OR of the question's stemmed words); a rare word such as "ketoconazole" counts
   // far more than a common one such as "patients". How rare a word is, and how long a passage is
   // on average, are counted over the whole library, so a score does not depend on who asks.
+  // label_terms (migration 014) reads the question the way the passages were read: "50 mg" and "50mg" match.
   async keyword(query: string, docIds: string[], limit: number, model: string): Promise<RankedPassage[]> {
     if (!docIds.length || !query.trim()) return [];
     const { rows } = await this.pool.query<RankedPassage>(
       `WITH asked AS (
-         SELECT DISTINCT unnest(tsvector_to_array(to_tsvector('english', $1))) AS term
+         SELECT DISTINCT unnest(tsvector_to_array(label_terms($1))) AS term
        ),
        library AS (
          SELECT count(*)::float AS n, greatest(avg(term_count), 1)::float AS avg_len FROM label_chunks WHERE embedding_model = $4

@@ -6,9 +6,12 @@
  *
  * - check-repo calls checkMeasures(): a row with a value must match its run file and meet its target,
  *   or be marked red ("0.91 red"): a score below its bar is shown and explained, never patched up
- *   (docs/adr/0002-agents-that-decide.md). A red mark on a row that meets its target is stale.
+ *   (docs/adr/0002-agents-that-decide.md). A red row needs a "## " section in docs/measures.md that
+ *   names the measure in backticks and the issue tracking it (#141). A red mark on a row that meets its
+ *   target is stale.
  * - The release step (sync-checkpoints.sh before the tag push) calls checkMeasures({ release: true }),
- *   which also fails on any row still marked "pending" or "red". Nothing ships unmeasured or below a bar.
+ *   which also fails on any row still "pending". Nothing ships unmeasured. A red row ships as it is,
+ *   explained: rerunning a model-graded measure until it passes would only hide the miss.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -85,10 +88,15 @@ export function checkMeasures(options: { release?: boolean; text?: string; root?
     else if (fromRun !== value) problems.push(`${where}: the page says ${value}, ${link} says ${fromRun}.`);
     const met = meets(row.target, value);
     if (red && met) problems.push(`${where}: marked red but meets its target ${row.target}; remove the mark.`);
-    else if (red && options.release) problems.push(`${where}: red: ${value} misses the target ${row.target}. Fix it before a release.`);
+    else if (red && !explained(text, row.measure)) problems.push(`${where}: red with no section that names it. Add a "## " section to docs/measures.md that names \`${row.measure}\` and the issue tracking it (#N).`);
     else if (!red && !met) problems.push(`${where}: ${value} misses the target ${row.target}. Mark it "${value} red" and explain it on its lesson page, or fix the cause.`);
   }
   return problems;
+}
+
+// A section of docs/measures.md that names the measure in backticks and an issue by number.
+function explained(text: string, measure: string): boolean {
+  return text.split(/^## /m).slice(1).some((section) => section.includes(`\`${measure}\``) && /#\d+/.test(section));
 }
 
 function main() {

@@ -1,4 +1,5 @@
-import { DESK_PROMPT } from "../src/server/desk-prompt";
+import { DESK_PROMPT, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
+import { env } from "../src/server/env";
 import { SYSTEM_PROMPT } from "../src/server/medinfo-agent";
 
 // Lesson 03, Step 3: the one line learners add to the prompt in the Langfuse UI.
@@ -124,3 +125,7 @@ export const PROMPT_VARIANTS = {
   // Fix 3: one prompt for every company, filled in per doctor (src/server/desk-prompt.ts).
   "per-company": DESK_PROMPT
 } as const;
+
+// The Langfuse name a variant is published under. Every variant but "per-company" is the one desk
+// agent's prompt; "per-company" is the Writer's (src/server/desk-prompt.ts, WRITER_PROMPT_NAME).
+export const promptNameOf = (variant: keyof typeof PROMPT_VARIANTS) => (variant === "per-company" ? WRITER_PROMPT_NAME : env.langfusePromptName);

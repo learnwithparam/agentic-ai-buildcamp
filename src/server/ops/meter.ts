@@ -25,7 +25,9 @@ export type StageTiming = { stage: string; seconds: number; startedAt: number };
 // A turn inside a turn (runTurn measures its graph, and so does the script around it) reports its
 // calls to every meter around it. Without the parent, the outer turn counted nothing: the real run
 // of npm run ops:measure read 0 model calls and $0.
-type Meter = Omit<TurnMetrics, "seconds"> & { pending: Promise<void>[]; parent?: Meter; began: number };
+// budgeted marks the meter of a budgeted run (src/server/ops/spend.ts), which writes its own ledger
+// line, so a call under it is not counted again as outside spend.
+type Meter = Omit<TurnMetrics, "seconds"> & { pending: Promise<void>[]; parent?: Meter; began: number; budgeted?: boolean };
 
 const current = new AsyncLocalStorage<Meter>();
 
@@ -56,9 +58,49 @@ function add(meter: Meter | undefined, call: Call) {
 // promise, and the turn waits for it before it reports.
 export function recordCall(call: Call | Promise<Call>) {
   const meter = current.getStore();
+  if (!underBudgetedRun(meter)) tallyOutside(call);
   if (!meter) return;
   const promise = Promise.resolve(call).then((done) => add(meter, done), () => add(meter, { cost: null, structured: false, parsed: true }));
   for (let at: Meter | undefined = meter; at; at = at.parent) at.pending.push(promise);
+}
+
+// Calls no budgeted run counts: app turns, live tests, a child process a script starts (issue #126).
+// Each process writes them to the ledger as one line when it ends (flushOutsideSpend in spend.ts). A
+// call whose cost has not arrived when it is read counts as a call without cost.
+type Outside = { calls: number; costUsd: number; callsWithoutCost: number; unsettled: number };
+let outside: Outside = { calls: 0, costUsd: 0, callsWithoutCost: 0, unsettled: 0 };
+
+function underBudgetedRun(meter: Meter | undefined): boolean {
+  for (let at = meter; at; at = at.parent) if (at.budgeted) return true;
+  return false;
+}
+
+function tallyOutside(call: Call | Promise<Call>) {
+  const tally = outside;
+  tally.unsettled += 1;
+  void Promise.resolve(call).then(
+    (done) => settle(tally, done.cost),
+    () => settle(tally, null)
+  );
+}
+
+function settle(tally: Outside, cost: number | null) {
+  tally.unsettled -= 1;
+  tally.calls += 1;
+  if (cost === null) tally.callsWithoutCost += 1;
+  else tally.costUsd += cost;
+}
+
+// What was spent outside every budgeted run since the last take, and a fresh tally from here on.
+export function takeOutsideSpend(): { calls: number; costUsd: number; callsWithoutCost: number } {
+  const taken = outside;
+  outside = { calls: 0, costUsd: 0, callsWithoutCost: 0, unsettled: 0 };
+  return { calls: taken.calls + taken.unsettled, costUsd: taken.costUsd, callsWithoutCost: taken.callsWithoutCost + taken.unsettled };
+}
+
+// Marks a meter as a budgeted run's own (src/server/ops/spend.ts budgetedRun).
+export function markBudgeted(meter: MeterHandle): void {
+  meter.budgeted = true;
 }
 
 // Runs one turn and returns what it cost. The metrics are reported even when the turn throws.

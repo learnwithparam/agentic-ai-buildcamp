@@ -92,6 +92,7 @@ before(async () => {
   await pool.query("DELETE FROM label_chunks WHERE embedding_model = $1", [MODEL]);
   await store.replaceDocument("test-rag-a", [
     passage("test-rag-a", "2.2", "Renal impairment", "Reduce the dose to 5 mg once daily when eGFR is below 30.", 0),
+    passage("test-rag-a", "2.3", "Titration", "Increase to 40mg once daily after 4 weeks.", 4),
     passage("test-rag-a", "7.1", "Strong CYP3A4 inhibitors", "Ketoconazole raises exposure. Do not exceed 5 mg once daily with ketoconazole.", 1),
     passage("test-rag-a", "8.2", "Lactation", "It is not known whether the drug passes into breast milk. Patients should not breastfeed.", 2),
     passage("test-rag-a", "6.1", "Adverse reactions", "Patients reported dizziness. Patients reported headache. Patients reported cough.", 3),
@@ -117,6 +118,14 @@ test("BM25 ranks the passage with the rare word first, and counts the library, n
 test("BM25 stems words, so dosing finds the passage that says dose", async () => {
   const hits = await store.keyword("dosing", docs, 5, MODEL);
   assert.deepEqual(hits.map((hit) => hit.section), ["2.2"]);
+});
+
+test("BM25 reads a dose the same with or without a space, 40mg or 40 mg (issue #125)", async () => {
+  // The labels write both. Read as one word, "40mg" never matched a question that says "40 mg".
+  const joined = await store.keyword("40mg", docs, 5, MODEL);
+  const spaced = await store.keyword("40 mg", docs, 5, MODEL);
+  assert.equal(spaced[0]?.section, "2.3");
+  assert.deepEqual(spaced.map((hit) => [hit.section, hit.score]), joined.map((hit) => [hit.section, hit.score]));
 });
 
 test("BM25 holds a long passage back: the same word once in a short passage scores higher", async () => {

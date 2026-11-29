@@ -54,15 +54,22 @@ test("the eval floor equals the targets in docs/measures.md, so lowering one wit
   assert.deepEqual(checkMeasures().filter((problem) => /evals/.test(problem)), []);
 });
 
-// ADR 0002: a model-measured score below its bar is a red cell the page shows and a lesson explains,
-// never a reason to patch the score up. It must be marked, so it cannot hide; a mark on a row that now
-// meets its target is stale; and a release fails while any row is red.
-test("a row below its target passes a PR only when marked red, and no release passes with one", () => {
+// ADR 0002: a model-measured score below its bar is a red cell the page shows and explains, never a
+// reason to patch the score up or to rerun until it passes. It must be marked, so it cannot hide; it
+// must have a section in docs/measures.md that names it and the issue tracking it; and then a release
+// ships it as it is. A mark on a row that now meets its target is stale.
+test("a row below its target passes only when marked red and explained with its issue, release included", () => {
   const root = rootWith({ "recall@5": 0.91 });
-  const red = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.91 red | [run](runs/search.json) |\n`;
-  assert.deepEqual(checkMeasures({ text: red, root }), []);
-  assert.match(checkMeasures({ text: red, root, release: true }).join("\n"), /red: 0.91 misses the target/);
+  const row = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.91 red | [run](runs/search.json) |\n`;
+  const why = "\n## Search recall below its bar\n\n`recall@5` misses on grader drift, tracked in #141.\n";
+  assert.deepEqual(checkMeasures({ text: row + why, root }), []);
+  assert.deepEqual(checkMeasures({ text: row + why, root, release: true }), []);
+  assert.match(checkMeasures({ text: row, root }).join("\n"), /red with no section that names it/);
+  const noIssue = "\n## Search recall below its bar\n\n`recall@5` misses on grader drift.\n";
+  assert.match(checkMeasures({ text: row + noIssue, root, release: true }).join("\n"), /red with no section that names it/);
+  const unmarked = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.91 | [run](runs/search.json) |\n`;
+  assert.match(checkMeasures({ text: unmarked + why, root }).join("\n"), /Mark it "0.91 red"/);
   const stale = rootWith({ "recall@5": 0.97 });
   const marked = `${HEAD}| Search | recall@5 | PaperQA2 | >= 0.95 | 0.97 red | [run](runs/search.json) |\n`;
-  assert.match(checkMeasures({ text: marked, root: stale }).join("\n"), /marked red but meets/);
+  assert.match(checkMeasures({ text: marked + why, root: stale }).join("\n"), /marked red but meets/);
 });

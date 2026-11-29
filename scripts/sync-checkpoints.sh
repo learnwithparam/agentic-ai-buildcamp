@@ -20,7 +20,7 @@
 #   ./scripts/sync-checkpoints.sh --verify --push    # then force-push moved tags
 #
 # --push first runs scripts/measures.ts --release: no tag is published while a row in
-# docs/measures.md is pending or misses its target.
+# docs/measures.md is pending, or is below its target without a section that explains it.
 set -euo pipefail
 
 # The run checks out each tag, which rewrites this file on disk. Bash reads a

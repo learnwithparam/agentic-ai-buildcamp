@@ -10,6 +10,15 @@ import type { AiMessage, ChatMessage, ToolCall } from "../shared/messages";
 import { env } from "./env";
 import { PROVIDERS, providerOf, type Provider } from "./providers";
 import { recordCall, timed, type Call } from "./ops/meter";
+import { ledgerOutsideSpendOnExit } from "./ops/spend";
+
+// Every model call this process made reaches the spend ledger (issue #126): a budgeted run writes
+// its own line, and the calls outside one are written as one line when the process ends. The exit
+// flush is armed by the first real call, so a unit test that fakes calls on the meter writes nothing.
+function meterCall(call: Call | Promise<Call>) {
+  ledgerOutsideSpendOnExit();
+  recordCall(call);
+}
 
 // The one door for every model call (lesson 10). No other file imports a model SDK or calls a
 // model URL; src/server/gateway.test.ts fails if one does.
@@ -248,12 +257,12 @@ async function traced<T>(call: Traced, run: () => Promise<Done<T>>): Promise<T> 
     try {
       done = await run();
     } catch (error) {
-      recordCall({ cost: null, structured: true, parsed: false });
+      meterCall({ cost: null, structured: true, parsed: false });
       generation?.update({ level: "ERROR", statusMessage: error instanceof Error ? error.message.slice(0, 300) : String(error) });
       throw error;
     }
     const cost = costOf(model, done.usage, done.metadata);
-    recordCall(cost.then((dollars): Call => ({ cost: dollars, structured: done.structured, parsed: done.parsed })).catch((): Call => ({ cost: null, structured: done.structured, parsed: done.parsed })));
+    meterCall(cost.then((dollars): Call => ({ cost: dollars, structured: done.structured, parsed: done.parsed })).catch((): Call => ({ cost: null, structured: done.structured, parsed: done.parsed })));
     const dollars = await cost.catch(() => null);
     generation?.update({ output: done.output, usageDetails: usageDetails(done.usage), ...(dollars !== null && { costDetails: { total: dollars } }) });
     return done.value;
@@ -482,11 +491,11 @@ export async function embed(texts: string[]): Promise<number[][]> {
       );
       const raw = await response.text();
       if (!response.ok) {
-        recordCall({ cost: null, structured: false, parsed: true });
+        meterCall({ cost: null, structured: false, parsed: true });
         throw new APICallError({ message: `Embedding request failed (${response.status})`, url: response.url, requestBodyValues: {}, statusCode: response.status, responseBody: raw });
       }
       const body = JSON.parse(raw) as { data: Array<{ index: number; embedding: number[] }>; usage?: { prompt_tokens?: number; cost?: number } };
-      recordCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: false, parsed: true });
+      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: false, parsed: true });
       const vectors = [...body.data].sort((a, b) => a.index - b.index).map((item) => item.embedding);
       if (vectors.length !== texts.length || vectors.some((vector) => vector.length !== EMBEDDING_DIMENSIONS)) {
         throw new Error(`The embedding model did not return one ${EMBEDDING_DIMENSIONS}-number vector per text.`);
@@ -556,7 +565,7 @@ export async function decide<T>(request: DecisionsRequest): Promise<T> {
         throw new Error(`Decisions request failed (${response.status}): ${text}`);
       }
       const body = JSON.parse(text) as T & { usage?: { input_tokens?: number; output_tokens?: number; cost?: number } };
-      recordCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: true, parsed: true });
+      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: true, parsed: true });
       generation.update({
         output: body,
         ...(body.usage && {

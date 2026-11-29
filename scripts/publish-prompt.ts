@@ -2,7 +2,7 @@ import "../src/server/load-env";
 import { LangfuseClient } from "@langfuse/client";
 import { env } from "../src/server/env";
 import { publishAgentPrompts } from "./agent-prompts";
-import { PROMPT_VARIANTS } from "./prompt-variants";
+import { promptNameOf, PROMPT_VARIANTS } from "./prompt-variants";
 import { runMain } from "./run-main";
 
 type WorkshopPromptVariant = keyof typeof PROMPT_VARIANTS;
@@ -52,7 +52,7 @@ async function main() {
     return;
   }
 
-  const name = env.langfusePromptName || "hcp-medinfo-agent";
+  const name = promptNameOf(variant.name);
   // Setup runs this every time, so a label that already holds this text gets no new version.
   const current = await langfuse.prompt.get(name, { label, cacheTtlSeconds: 0 }).catch(() => null);
   if (current?.prompt === variant.prompt) {
