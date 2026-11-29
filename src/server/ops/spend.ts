@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { env } from "../env";
+import { providerOf, type Provider } from "../providers";
 import { currentMeter, markBudgeted, measureTurn, takeOutsideSpend, withinBudget, type MeterHandle, type TurnBudget } from "./meter";
 
 // The spend ledger (docs/adr/0001-desk-agents.md, Cost). A script that calls models runs inside one
@@ -14,6 +16,8 @@ export const SPEND_LEDGER = process.env.SPEND_LEDGER_PATH || path.resolve(path.d
 export type SpendLine = {
   script: string;
   at: string;
+  // The provider the run paid (MODEL_PROVIDER): a measure meant for Claude that ran elsewhere shows here.
+  provider: Provider;
   budget_usd: number;
   cost_usd: number;
   calls: number;
@@ -31,8 +35,9 @@ export type BudgetedRun = { script: string; budget: TurnBudget; ledger?: string 
 export const SCRIPT_BUDGETS = {
   ops: { calls: 600, costUsd: 0.25 },
   search: { calls: 2000, costUsd: 0.5 },
-  citations: { calls: 2000, costUsd: 0.5 },
-  ae: { calls: 2000, costUsd: 0.5 },
+  citations: { calls: 2000, costUsd: 1 },
+  // 79 rows, Safety plus extract and coding: about 40 rows cost $0.52 on Claude (29 Nov 2026).
+  ae: { calls: 2000, costUsd: 1.5 },
   // Two cheap-model calls per case, on the routing cases.
   intake: { calls: 400, costUsd: 0.1 },
   // Research's steps and the search grader, on the 178 retrieval questions.
@@ -42,7 +47,10 @@ export const SCRIPT_BUDGETS = {
   release: { calls: 2000, costUsd: 0.5 },
   // Ten cases of the held-out medicine, once.
   heldout: { calls: 600, costUsd: 0.25 },
-  dataset: { calls: 2000, costUsd: 0.5 }
+  // All 83 cases once. 3 cases cost $0.023 on Claude (29 Nov 2026), so a full run is near $0.65.
+  dataset: { calls: 2000, costUsd: 1 },
+  // One rubric-judge call per calibration row, on the chat model (80 rows cost $0.14 on Sonnet 5.5).
+  judge: { calls: 200, costUsd: 0.25 }
 } satisfies Record<string, TurnBudget>;
 
 export class OverBudget extends Error {}
@@ -69,6 +77,7 @@ export function flushOutsideSpend(ledger: string = SPEND_LEDGER, script: string 
   appendLine(ledger, {
     script: `${script} (outside a budgeted run)`,
     at: new Date().toISOString(),
+    provider: providerOf(env.modelProvider),
     budget_usd: 0,
     cost_usd: Math.round(spent.costUsd * 1e6) / 1e6,
     calls: spent.calls,
@@ -125,6 +134,7 @@ export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () =>
       const line: SpendLine = {
         script: run.script,
         at: new Date().toISOString(),
+        provider: providerOf(env.modelProvider),
         budget_usd: run.budget.costUsd,
         cost_usd: Math.round(metrics.costUsd * 1e6) / 1e6,
         calls: metrics.calls,

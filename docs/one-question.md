@@ -4,8 +4,8 @@ This page follows one real question from the chat box to the answer. Every paylo
 copied from one Langfuse trace, cut short where it runs long. Open any trace in your own Langfuse
 and you see the same steps with the same names.
 
-The asker is a company B doctor in the US (`chidi.okafor`). The chat already holds one turn: a
-question about the heart drug, which the desk refused because the heart drug belongs to company A. Then the doctor
+The asker is Chidi Okafor, a Pharma B doctor in the US. The chat already holds one turn: a
+CardioNex question, which the desk refused because CardioNex is Pharma A's medicine. Then Chidi
 asks:
 
 ```text
@@ -59,7 +59,7 @@ another path, which lesson 13 builds.
 ## 2. The agent gets a prompt made for this doctor
 
 The system prompt is one template in `src/server/desk-prompt.ts`, filled in for the person who
-signed in. The doctor's copy starts like this:
+signed in. Chidi's copy starts like this:
 
 ```text
 You are the HCP Medical Information Agent for Pharma B.
@@ -67,8 +67,8 @@ Doctors and pharmacists ask you about Pharma B's medicines: NeuroVex.
 Today is 2026-11-23. The asker is in US. NeuroVex has a label in force in US.
 ```
 
-It never names the heart drug, so the model has no company A drug to mix in. Its citation example
-is `[neurovex-uspi-v1, 2.1]`, a section this doctor may really be given.
+It never names CardioNex, so the model has no Pharma A medicine to mix in. Its citation example
+is `[neurovex-uspi-v1, 2.1]`, a section Chidi could really be given.
 
 The first `OpenAI.chat` call writes no text. It asks for one tool:
 
@@ -76,7 +76,7 @@ The first `OpenAI.chat` call writes no text. It asks for one tool:
 {"name": "search_labels", "arguments": {"query": "NeuroVex recommended dose for diabetic peripheral neuropathy"}}
 ```
 
-## 3. Search reads only what the doctor may read
+## 3. Search reads only what Chidi may read
 
 The server adds who is asking before the search runs. The model cannot change these fields.
 
@@ -84,7 +84,7 @@ The server adds who is asking before the search runs. The model cannot change th
 {"query": "NeuroVex recommended dose for diabetic peripheral neuropathy", "asker": {"tenantId": "pharma_b", "country": "US"}, "today": "2026-11-23"}
 ```
 
-Search returns company B sections in force in the US, each with its score:
+Search returns Pharma B sections in force in the US, each with its score:
 
 | Section | Title | Score |
 | --- | --- | --- |
@@ -134,15 +134,15 @@ back. Lesson 21 builds this check.
 1. Sign in to the app as `chidi.okafor@pharma-b.example.com` and ask the same question.
 2. Open Langfuse, go to Tracing, and open the newest `hcp-medinfo-chat-turn`.
 3. Click each span in the tree. Compare its input and output with the steps above.
-4. Ask about the heart drug next, and watch `search_labels` find no company A section.
+4. Ask about CardioNex next, and watch `search_labels` find no Pharma A section.
 
 `npm run demo:check` plays this chat with the other demo chats, ten turns in all, on the real
 model. It fails on any wrong answer.
 
 ## The same path as a drawing
 
-`npm run flows:capture` asks three questions through the running app. Two come from a company A
-doctor: the eGFR 24 dose and the child dose. The third is the eGFR 24 dose from a company B doctor.
+`npm run flows:capture` asks three questions through the running app. Two come from a Pharma A
+doctor: the eGFR 24 dose and the child dose. The third is the eGFR 24 dose from a Pharma B doctor.
 
 The script reads each turn's trace back from Langfuse. It writes one file per question to
 `docs/flows/main`, with the hops in order. Each hop names the part that made the call and the part
