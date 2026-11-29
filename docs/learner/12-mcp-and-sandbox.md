@@ -33,11 +33,17 @@ For example, one short evaluator can print the names of 22 secrets the worker ho
 
 ## How it works
 
+<!-- canvas -->
+![Open an MCP door behind the same walls.](../images/canvas/mcp.svg)
+
+Step through [Open an MCP door behind the same walls](https://canvas.learnwithparam.com/case.html#hcp/38) one part at a time.
+
+![Run untrusted code inside a sandbox.](../images/canvas/sandbox.svg)
+
+Step through [Run untrusted code inside a sandbox](https://canvas.learnwithparam.com/case.html#hcp/39) one part at a time.
+<!-- /canvas -->
+
 **MCP** (Model Context Protocol) is a typed door for tools. A coding agent signs the doctor in, and sends their token with every call. The server applies the rules from lesson 11 to that token.
-
-![Open an MCP door and run code in a sandbox: the parts this lesson adds.](../images/diagrams/checkpoint-12.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/14).
 
 A **skill** is a written procedure an agent follows. It says which tool to call first, when to stop, and how to cite. It tells the agent how to work. It is not a wall.
 

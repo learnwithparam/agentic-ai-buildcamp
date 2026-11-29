@@ -129,7 +129,7 @@ The server and the scripts read the repository's `.env` file first. So a key set
 - Or jump to the lesson you need. Each one starts from its own checkpoint.
 - Install the [Langfuse skill](https://github.com/langfuse/skills) (`/langfuse`) to use the same patterns on your own code.
 - For more on each idea, read the [Langfuse Academy](https://langfuse.com/academy).
-- To see where this goes in a real company, read the two case studies. One is [an enterprise HCP system](./case-studies/enterprise-agentic-hcp-system.md). The other is [autonomous AI teammates](./case-studies/autonomous-ai-teammates.md).
+- To see where this goes in a real company, read the two case studies. One is [the HCP Agentic AI System](./case-studies/hcp-agentic-ai-system.md). The other is [Always-on Agentic AI Teammates](./case-studies/always-on-agentic-ai-teammates.md).
 
 ## Credits and license
 
