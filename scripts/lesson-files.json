@@ -408,6 +408,7 @@
     "scripts/judge/faithfulness.test.ts": [9, 23],
     "scripts/judge/faithfulness.ts": [9, 10, 23],
     "scripts/judge/rubric.ts": 23,
+    "scripts/langfuse-code-eval.test.ts": "main",
     "scripts/langfuse-code-eval.ts": [12, 23],
     "scripts/langfuse-gateway-keys.ts": [10, 23],
     "scripts/lesson-files.json": 0,

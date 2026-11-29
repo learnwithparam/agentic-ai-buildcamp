@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, tagTree, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
+import { SHARED_STATE } from "./setup";
 
 const page = [
   "# A lesson",
@@ -210,4 +211,16 @@ test("a tag rebuilt with the same files by another sync keeps its walked row", (
     // A failed assertion must not leave the repo behind (two were left on 28 Nov 2026).
     rmSync(repo, { recursive: true, force: true });
   }
+});
+
+test("the walk restarts the platform containers before this checkout's own setup steps", () => {
+  const calls: string[] = [];
+  restoreSharedState((command, args) => {
+    calls.push([command, ...args].join(" "));
+    return { status: 0, stdout: args[0] === "ps" ? "a1\nb2\n" : "" };
+  });
+  assert.equal(calls[0], `docker ps -q --filter label=com.docker.compose.project=${PLATFORM_PROJECT}`);
+  assert.equal(calls[1], "docker restart a1 b2");
+  assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
+  assert.equal(calls.length, 2 + SHARED_STATE.length);
 });

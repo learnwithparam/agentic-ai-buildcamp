@@ -297,6 +297,23 @@ export function tagTree(tag: string, cwd: string): string | undefined {
   return found.status === 0 ? found.stdout.trim() : undefined;
 }
 
+// Each tag's setup wrote its own prompts, dataset and index into the one running stack. This
+// checkout's measures and release gate read that stack, so its own setup steps run last. The
+// platform containers restart first: on 29 Nov 2026 postgres, started while a tag ran, still saw
+// an older copy of infra/postgres/init, and bi:setup exited 127 (issue #145). `compose up` keeps
+// a container whose settings did not change, so only a restart makes it read the mount again.
+export const PLATFORM_PROJECT = "medinfo-platform";
+type Exec = (command: string, args: string[]) => { status: number | null; stdout?: string | null };
+export function restoreSharedState(exec: Exec) {
+  const listed = exec("docker", ["ps", "-q", "--filter", `label=com.docker.compose.project=${PLATFORM_PROJECT}`]);
+  const ids = (listed.stdout ?? "").split("\n").filter(Boolean);
+  if (ids.length && exec("docker", ["restart", ...ids]).status !== 0) throw new Error(`docker restart of the ${PLATFORM_PROJECT} containers failed`);
+  for (const { script, args } of SHARED_STATE) {
+    const done = exec("npm", ["run", "--silent", script, ...(args ? ["--", ...args] : [])]);
+    if (done.status !== 0) throw new Error(`npm run ${script} failed in ${ROOT}, so the shared stack still holds an older tag's state`);
+  }
+}
+
 export async function walkTag(tag: string): Promise<WalkRow> {
   const name = tag.replace("checkpoint/", "");
   const files = tagTree(tag, ROOT);
@@ -419,12 +436,7 @@ async function main() {
     console.log(formatRow(row));
     if (row.failure) failed++;
   }
-  // Each tag's setup wrote its own prompts, dataset and index into the one running stack. This
-  // checkout's measures and release gate read that stack, so its own setup steps run here last.
-  for (const { script, args } of SHARED_STATE) {
-    const done = spawnSync("npm", ["run", "--silent", script, ...(args ? ["--", ...args] : [])], { cwd: ROOT, stdio: "inherit" });
-    if (done.status !== 0) throw new Error(`npm run ${script} failed in ${ROOT}, so the shared stack still holds an older tag's state`);
-  }
+  restoreSharedState((command, args) => spawnSync(command, args, { cwd: ROOT, stdio: "inherit", encoding: "utf8" }));
   // The measure is counted over every tag the sync publishes, from the rows just written.
   const all = syncTags(readFileSync(path.join(ROOT, "scripts/sync-checkpoints.sh"), "utf8"));
   const text = readFileSync(path.join(ROOT, WALK_FILE), "utf8");
