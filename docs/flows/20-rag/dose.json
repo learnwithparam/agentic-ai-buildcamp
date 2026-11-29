@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A Pharma A doctor in the US",
   "tier": "answer",
-  "trace": "98b9082770fc7746746d7137a36716c0",
+  "trace": "bcfe7f83e1e848fd05ffb8c267689199",
   "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"8ee7fb4e-dffb-4902-a17d-05428201702e\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"d4ef8c4b-6035-4d11-a358-2c69c8135954\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing with kidney disease, which is not an off-label-use request under the supplied routing rules.\"}",
-      "ms": 1931
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in renal impairment, which is within the covered disease population and is not an off-label-use request.\"}",
+      "ms": 3291
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "For eGFR 24 mL/min without dialysis, the recommended dose is 5 mg once daily. Do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
+      "out": "For eGFR 24 mL/min without dialysis, the CardioNex dose is 5 mg once daily; do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose titration weeks dose recommendations\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose dose titration weeks; dosing recommendations for severe renal impairment and non-dialysis\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
-      "ms": 7
+      "ms": 48
     }
   ]
 }

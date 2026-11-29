@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A Pharma A doctor in the US",
   "tier": "answer",
-  "trace": "5027418cf0112f1e1bfd54c7ae9f5f0a",
+  "trace": "fa73210bf39b3071d55a6bb5c1d33d40",
   "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"14c3002d-3db7-4c12-9473-26f7082c3778\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"546dab80-59f0-4ab9-b86b-59abb54ed201\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks for dosing in a patient with the approved heart-failure disease, with kidney impairment covered by the label's patient sections.\"}",
-      "ms": 1125
+      "out": "{\"tier\":\"answer\",\"reason\":\"This asks about dosing in a patient with heart failure and kidney disease, which is within the covered indication and does not report an adverse event.\"}",
+      "ms": 1943
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "For eGFR 24 mL/min without dialysis, the dose is 5 mg once daily. Do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
+      "out": "For eGFR 24 mL/min without dialysis, the recommended dose is 5 mg once daily. Do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis dose titration weeks renal impairment dosing\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis dose renal impairment dosing recommendation; label dosing by eGFR and dialysis status\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
       "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
-      "ms": 10
+      "ms": 61
     }
   ]
 }
