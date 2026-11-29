@@ -295,6 +295,9 @@ MSG
 done
 
 if [[ "$PUSH" -eq 1 ]]; then
+  # git runs the pre-push hook from the checkout, so push from the start branch: the last tag's hook
+  # would run against this branch's packages, which an older tag may not match.
+  git checkout -q -f "$START_REF"
   STALE=()
   while IFS= read -r ref; do [[ -n "$ref" ]] && STALE+=("$ref"); done < <(unpushed_tags)
   if [[ "${#STALE[@]}" -eq 0 ]]; then
