@@ -30,9 +30,9 @@ So the same failures repeat. A prompt change from lesson 03 fixes one case. Nobo
 ## How it works
 
 <!-- canvas -->
-![Find the turns that went wrong with signals.](../images/canvas/signals.svg)
+![Flag the chats that went wrong.](../images/canvas/signals.svg)
 
-Step through [Find the turns that went wrong with signals](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
+Step through [Flag the chats that went wrong](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
 <!-- /canvas -->
 
 Monitoring has two halves. One looks at all traces at once. The other picks out single traces to read.

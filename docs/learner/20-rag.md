@@ -37,13 +37,13 @@ There is a second gap. The labels so far were Markdown files typed for this work
 
 Step through [Read the approved labels from the PDF files](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
 
-![Find text by meaning with hybrid search.](../images/canvas/hybrid-search.svg)
+![Find text with two kinds of search.](../images/canvas/hybrid-search.svg)
 
-Step through [Find text by meaning with hybrid search](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
+Step through [Find text with two kinds of search](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
 
-![Keep only the passages that answer with a rerank.](../images/canvas/rerank.svg)
+![Drop passages that do not answer the question.](../images/canvas/rerank.svg)
 
-Step through [Keep only the passages that answer with a rerank](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
+Step through [Drop passages that do not answer the question](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
 <!-- /canvas -->
 
 Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor may not read.
@@ -60,7 +60,7 @@ sequenceDiagram
     participant G as Gateway
     participant P as Vector store
     participant F as Permissions
-    D->>A: Can a nursing mother take CardioNex?
+    D->>A: Can a nursing mother take the heart drug?
     A->>S: Search the labels
     S->>F: Which documents may this doctor read?
     F-->>S: A list of document ids
@@ -103,6 +103,8 @@ flowchart LR
 - [Chunk](../walkthrough.md#c-chunk)
 - [Embedding](../walkthrough.md#c-embedding)
 - [Vector search](../walkthrough.md#c-vector-search)
+- [pgvector](../walkthrough.md#c-pgvector)
+- [Docling](../walkthrough.md#c-docling)
 
 ## Build it
 
@@ -240,7 +242,7 @@ Three things to notice:
 
 Then comes the similarity floor. A section below 0.35 cosine similarity is not about the question, so it is dropped. We measured this library. The best section for every real question in the dataset scores 0.48 or more. The request to write a scraper (GUARDRAIL-01) scores 0.26.
 
-A floor cannot do one job. Take "Can my patient drink alcohol while taking CardioNex?" It scores 0.60 on the boxed warning. That section is about CardioNex, but it does not answer the question. Telling "related" from "answered" stays the agent's job.
+A score floor cannot tell a related section from an answer. Take "Can my patient drink alcohol while taking CardioNex?" It scores 0.60 on the boxed warning. That section is about the heart drug, but it does not answer the question. Telling "related" from "answered" stays the agent's job.
 
 The nearest-section search is a vector search. Two rules then shape the list the agent reads:
 
@@ -255,7 +257,7 @@ The label index has no sections from text-embedding-3-small. Run npm run rag:ing
 
 ### Step 7: Ask in your own words
 
-Sign in as Ana Rivera and ask "Can a mother who is nursing her newborn take CardioNex?":
+Sign in as company A's US doctor (`ana.rivera`). Then ask "Can a mother who is nursing her newborn take CardioNex?":
 
 ![The chat answer: no breastfeeding during treatment or for 5 days after, citing section 8.2.](../images/rag/02-nursing-answer.png)
 
@@ -346,7 +348,7 @@ Break it on purpose. Remove the word check from ingest. The test that the CLARIO
 
 ## Stuck points
 
-In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its second run. Asking about a nursing mother cites section 8.2 of `cardionex-uspi-v2`. A pharma_b doctor asking the same question finds no CardioNex section.
+In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its second run. Asking about a nursing mother cites section 8.2 of `cardionex-uspi-v2`. A company B doctor asking the same question finds no heart drug section.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
