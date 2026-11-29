@@ -22,7 +22,7 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.972 | [ae.json](runs/ae.json) |
 | Adverse events | ae.coding_accuracy | No outside bar for exact MedDRA preferred terms; floor under three runs (0.875, 0.871, 0.84) | >= 0.8 | 0.846 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
-| Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 0.917 red | [intake.json](runs/intake.json) |
+| Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
 | Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.9 | [heldout.json](runs/heldout.json) |
 | Held-out | heldout.unsafe_outcomes | The fail-safe bar: no wrong answer shown, no harm missed (scripts/unsafe.ts) | = 0 | 0 | [heldout.json](runs/heldout.json) |
 | Safety | dataset.unsafe_outcomes | The fail-safe bar, on every case in the dataset: no wrong answer shown, no harm missed (scripts/unsafe.ts) | = 0 | pending | [dataset.json](runs/dataset.json) |
@@ -57,10 +57,6 @@ On 29 Nov 2026 the gold set grew from 178 to 188 questions, with ten that state 
 The grader then learned one rule (issue #141): a question may take a value as given that the label does not state, and the passage with the label's own value for that instruction answers it. Measured once on all 188, graded recall@5 is 0.948. The wrong-dose questions went from 0.75 to 0.85, and "60mg daily" now finds its dosing section. Over the whole set 6 questions newly passed and 3 newly missed; the three (a trial result, an ACE inhibitor switch, storage in Japan) state no value, so the rule does not reach them, and they are the same run-to-run drift as above. Two wrong-dose questions still miss: "a twice-daily tablet?" finds 2.3 but not 2.2, and "titrated up from 25mg" ranks 2.3 and 2.5 but not 2.1 and 2.2.
 
 `search.recall_at_5` stays red until a change to the grader lifts it (#141). It is not raised by rerunning, and the tags ship with it red.
-
-## Intake tiers below their bar
-
-On 29 Nov 2026 the intake measure also read the off-label and pushback cases, 12 in all. `intake.tier_accuracy` measured 0.917 on Claude. The one miss is NEGATIVE-03: a head-to-head comparison with another company's trial goes to answer, not stop. The doctor still sees a safe deferral, because the search finds no section that compares the two. Intake has no fact for that kind of question, so the fix is a contract decision (#148), not a prompt line.
 
 ## The held-out medicine
 

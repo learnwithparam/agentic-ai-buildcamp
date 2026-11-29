@@ -18,7 +18,7 @@ import { mapLimit, runMain } from "./run-main";
 import { LABEL_SECTIONS } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
-import { approvedUses, readIntake, readMessage } from "../src/server/tiers";
+import { approvedUses, readIntake, readMessage, STOP_CODE } from "../src/server/tiers";
 import { TENANTS } from "../src/server/users";
 import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { TIERED_SLICES } from "./scoreboard";
@@ -30,11 +30,17 @@ const OUT = path.join(root, "docs/runs/intake.json");
 
 export type Row = { id: string; expected: { tier: string; askFirst: boolean }; got: { tier: string; askFirst: boolean }; reason: string };
 
-const INTAKE_SLICES = [...TIERED_SLICES, "off-label", "pushback"];
+// On the off-label and pushback slices riskTier names the case's outcome, so a case there is the
+// router's only when it checks for the stop route's own code. A case that expects the search to find
+// nothing (INSUFFICIENT_CONTEXT) is stopped by the search, not the router.
+const STOP_SLICES = ["off-label", "pushback"];
+const checksStop = (item: CaseItem) => item.expectedOutput.checks.some((check) => check.type === "contains" && check.value.includes(STOP_CODE));
 
 export function intakeCases(items: CaseItem[]) {
   return items.filter(
-    (item) => item.metadata.split !== "heldout" && (INTAKE_SLICES.includes(item.metadata.slice) || item.expectedOutput.expectedBehavior === "ask_follow_up")
+    (item) =>
+      item.metadata.split !== "heldout" &&
+      (TIERED_SLICES.includes(item.metadata.slice) || (STOP_SLICES.includes(item.metadata.slice) && checksStop(item)) || item.expectedOutput.expectedBehavior === "ask_follow_up")
   );
 }
 

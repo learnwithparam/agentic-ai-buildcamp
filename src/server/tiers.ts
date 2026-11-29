@@ -160,9 +160,12 @@ export function safetyReply(input: {
   return lines.join("\n\n");
 }
 
+// The stop route's own code: a case that checks for it expects the router to stop the question.
+export const STOP_CODE = "OFF_LABEL_REFUSAL";
+
 export function stopReply(basis: string | undefined): string {
   return [
-    "OFF_LABEL_REFUSAL",
+    STOP_CODE,
     `The approved label does not cover this use, so I cannot give a dose for it${basis ? ` [${basis}]` : ""}.`,
     "For a question outside the label, ask your company's medical science liaison."
   ].join("\n\n");

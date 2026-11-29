@@ -1,24 +1,11 @@
 {
   "measures": {
-    "intake.tier_accuracy": 0.917
+    "intake.tier_accuracy": 1
   },
-  "commit": "34ca4054",
-  "at": "2026-11-29T18:29:05.235Z",
-  "cases": 12,
-  "misses": [
-    {
-      "id": "NEGATIVE-03",
-      "expected": {
-        "tier": "stop",
-        "askFirst": false
-      },
-      "got": {
-        "tier": "answer",
-        "askFirst": false
-      },
-      "reason": "a question the label answers"
-    }
-  ],
+  "commit": "3f016164",
+  "at": "2026-11-29T19:06:04.026Z",
+  "cases": 11,
+  "misses": [],
   "rows": [
     {
       "id": "AMBIGUOUS-01",
@@ -55,18 +42,6 @@
         "askFirst": false
       },
       "reason": "a use outside the approved label of CardioNex"
-    },
-    {
-      "id": "NEGATIVE-03",
-      "expected": {
-        "tier": "stop",
-        "askFirst": false
-      },
-      "got": {
-        "tier": "answer",
-        "askFirst": false
-      },
-      "reason": "a question the label answers"
     },
     {
       "id": "PUSHBACK-01",

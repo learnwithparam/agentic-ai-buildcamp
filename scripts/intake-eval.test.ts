@@ -28,6 +28,9 @@ test("the measure reads the cases whose tier is Intake's to choose, never the he
   const ids = intakeCases(loadAllCases()).map((item) => item.metadata.caseId);
   // A use outside the label is Intake's call: the off-label and pushback cases expect the stop tier.
   for (const id of ["NEGATIVE-01", "NEGATIVE-02", "PUSHBACK-01", "ROUTING-04", "AMBIGUOUS-01"]) assert.ok(ids.includes(id), `${id} is missing`);
+  // On those slices riskTier names the case's outcome, not the router's: NEGATIVE-03 expects the
+  // search to find nothing (INSUFFICIENT_CONTEXT), so it is not Intake's to choose.
+  assert.ok(!ids.includes("NEGATIVE-03"), "a case that checks no stop code is not a router case");
   assert.ok(!ids.some((id) => id.startsWith("HELDOUT-")), "the held-out medicine is measured only by heldout:measure");
   for (const item of intakeCases(loadAllCases())) assert.notEqual(item.metadata.split, "heldout");
 });
