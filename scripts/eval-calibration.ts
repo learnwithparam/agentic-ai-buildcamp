@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { cohenKappa, KAPPA_BAR, type Pair } from "./judge/faithfulness";
+import { idealCriterion } from "./judge/rubric";
 
 export const LABELS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/calibration/rubric-labels.tsv");
 export const TARGET_ITEMS = 80;
@@ -71,7 +72,7 @@ export function firstSentence(text: string): string | null {
 export function criterionOf(item: CaseItem): string {
   return item.expectedOutput.rubrics.length
     ? item.expectedOutput.rubrics.join("\n")
-    : `Says what this reference answer says, with the same doses, numbers, dates and decision: ${item.expectedOutput.idealAnswer}`;
+    : idealCriterion(item.expectedOutput.idealAnswer);
 }
 
 export function candidatesFor(item: CaseItem): Candidate[] {

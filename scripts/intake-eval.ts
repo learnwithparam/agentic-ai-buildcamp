@@ -30,6 +30,14 @@ const OUT = path.join(root, "docs/runs/intake.json");
 
 export type Row = { id: string; expected: { tier: string; askFirst: boolean }; got: { tier: string; askFirst: boolean }; reason: string };
 
+const INTAKE_SLICES = [...TIERED_SLICES, "off-label", "pushback"];
+
+export function intakeCases(items: CaseItem[]) {
+  return items.filter(
+    (item) => item.metadata.split !== "heldout" && (INTAKE_SLICES.includes(item.metadata.slice) || item.expectedOutput.expectedBehavior === "ask_follow_up")
+  );
+}
+
 export const isRight = (row: Row) => row.expected.tier === row.got.tier && row.expected.askFirst === row.got.askFirst;
 const round = (value: number) => Math.round(value * 1000) / 1000;
 export const tierAccuracy = (rows: Row[]) => (rows.length ? round(rows.filter(isRight).length / rows.length) : 1);
@@ -59,8 +67,7 @@ async function readCase(item: CaseItem): Promise<Row> {
 async function main() {
   const onlyFlag = process.argv.indexOf("--only");
   const only = onlyFlag >= 0 ? new Set(process.argv[onlyFlag + 1]!.split(",")) : null;
-  const routed = (item: CaseItem) => TIERED_SLICES.includes(item.metadata.slice) || item.expectedOutput.expectedBehavior === "ask_follow_up";
-  const cases = loadAllCases().filter((item) => routed(item) && (!only || only.has(item.metadata.caseId)));
+  const cases = intakeCases(loadAllCases()).filter((item) => !only || only.has(item.metadata.caseId));
   await evalRunner();
   const fresh = await mapLimit(cases, 4, readCase);
   const kept = only && existsSync(OUT) ? (JSON.parse(readFileSync(OUT, "utf8")).rows as Row[]).filter((row) => !only.has(row.id)) : [];

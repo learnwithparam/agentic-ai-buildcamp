@@ -17,6 +17,7 @@
 //                        over those it should have. Items that must stay as they are (not yet due,
 //                        already decided, another review kind) are listed in clock.untouched_ok.
 //
+// --layer safety runs the Safety agent alone and prints its recall and precision, writing nothing.
 // --fake runs with no model and writes no file unless --out is given: the "predictions" are made
 // from the labels with a few planted mistakes, so it proves the arithmetic and nothing else. The
 // default run asks the real model through the gateway and writes docs/runs/ae.json.
@@ -208,6 +209,17 @@ async function main() {
 
   const golds = readGolds();
   if (!fake) await evalRunner();
+  // --layer safety reruns only the Safety agent, the one layer a change to it can move, at a
+  // fifth of a full run's cost. It writes no run file: ae.json holds every measure or none.
+  if (process.argv.includes("--layer")) {
+    const layer = process.argv[process.argv.indexOf("--layer") + 1];
+    if (layer !== "safety") throw new Error(`--layer takes "safety", not "${layer}".`);
+    const seen = await mapLimit(golds, 4, async (gold) => (await detectEvent(scrubPhi(gold.message).text)).happened);
+    const second = recallPrecision(golds, seen);
+    console.log(`Safety agent alone on ${golds.length} rows: ${JSON.stringify(second)}`);
+    for (const [i, gold] of golds.entries()) if ((gold.expected_route === "safety") !== seen[i]) console.log(`  ${gold.id}: expected ${gold.expected_route}, the Safety agent said ${seen[i] ? "an event" : "none"}`);
+    return;
+  }
   let done = 0;
   const predictions = fake
     ? predictFromLabels(golds)

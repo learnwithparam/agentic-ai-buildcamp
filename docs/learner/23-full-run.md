@@ -106,7 +106,7 @@ You change these files. The first four lines fix the demo, and the rest rebuild 
 - `src/server/desk-prompt.ts`: `deskFacts` and `fillDeskPrompt`, one prompt per company.
 - `src/shared/run.ts` and `src/client/chat/RunSteps.tsx`: the run record and its panel.
 - `src/server/agents.ts`, `src/server/supervisor.ts`, `src/server/research.ts`, `src/server/writer.ts` and `src/server/verifier.ts`: the agents, their typed results and the supervisor's rules.
-- `src/server/gateway.ts` and `src/server/providers.ts`: one door for every model call, on OpenRouter or Anthropic. It keeps the budget and the spend ledger.
+- `src/server/gateway.ts`: one door for every model call, on OpenRouter or Anthropic. It keeps the budget and the spend ledger.
 - `src/server/rag/chunk.ts`, `src/server/rag/grade.ts`, `src/server/rag/rewrite.ts`, `src/server/rag/search.ts` and `src/server/migrations/011_label_search.sql`: passages, the search by words, the grader and the follow-up rewrite. Search also takes the question's country and shows each score.
 - `scripts/search-eval.ts`, `scripts/citations-eval.ts` and `scripts/faults-eval.ts`: `npm run search:measure`, `npm run citations:measure` and `npm run faults:measure`.
 - `src/server/faults/`: the broken tools the fault run hands the agent.

@@ -64,7 +64,7 @@ export function parseLabelDoc(raw: string): LabelSection[] {
 }
 
 // SPL section codes the desk reads by kind, whatever number a country's label gives the section.
-export const SPL = { boxedWarning: "34066-1", dosage: "34068-7", contraindications: "34070-3", warnings: "43685-7" } as const;
+export const SPL = { boxedWarning: "34066-1", indications: "34067-9", dosage: "34068-7", contraindications: "34070-3", warnings: "43685-7" } as const;
 
 const SECTION_CODES = JSON.parse(readFileSync(path.join(DATA_DIR, "sections.json"), "utf8")) as Record<string, Record<string, string>>;
 

@@ -17,7 +17,9 @@ import { definePrompt, readPrompt } from "./prompt-store";
 export const fold = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 
 // A digit inside a name (CYP3A4) is part of the name, not a number a doctor acts on.
-export const numbersIn = (text: string) => [...text.matchAll(/(?<![A-Za-z0-9.])\d+(?:\.\d+)?/g)].map(([value]) => Number(value));
+// A digit joined to letters is part of a name, not a quantity: CYP3A4, or a trial or record id
+// such as XANO-1. A range such as 20-40mg is still two numbers.
+export const numbersIn = (text: string) => [...text.matchAll(/(?<![A-Za-z0-9.]|[A-Za-z]-)\d+(?:\.\d+)?/g)].map(([value]) => Number(value));
 
 export const sectionText = (docId: string, section: string) => LABEL_SECTIONS.find((s) => s.docId === docId && s.section === section);
 

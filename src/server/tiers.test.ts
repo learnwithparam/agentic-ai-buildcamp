@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LABEL_SECTIONS } from "./labels";
 import { scrubPhi } from "./phi";
 import type { IntakeFacts } from "./agents";
+import { LABEL_SECTIONS, SPL } from "./labels";
 import { approvedUses, ASK_WHICH_MEDICINE, reportingProcedure, routerInput, safetyReply, stopReply, SAFETY_HOURS, tierOf } from "./tiers";
 
 // Lesson 13. The parts of the tiers that are code, not a model: no model calls.
@@ -31,6 +31,16 @@ test("Intake compares with the approved uses this user may read, and nothing els
     assert.equal(use.status, "active");
   }
   assert.deepEqual(approvedUses(new Set(), LABEL_SECTIONS), []);
+});
+
+test("the approved uses are every section the label codes as its indications, limits included, however it is worded", () => {
+  const everyLabel = new Set(LABEL_SECTIONS.map((section) => section.docId));
+  const uses = approvedUses(everyLabel, LABEL_SECTIONS);
+  const indications = LABEL_SECTIONS.filter((section) => section.status === "active" && section.code === SPL.indications);
+  assert.ok(indications.length > 0);
+  assert.deepEqual(uses.map((section) => `${section.docId} ${section.section}`).sort(), indications.map((section) => `${section.docId} ${section.section}`).sort());
+  // Each active prescribing label with an indications section has its use on the list, whatever words it uses.
+  for (const docId of new Set(indications.map((section) => section.docId))) assert.ok(uses.some((section) => section.docId === docId), docId);
 });
 
 test("the safety reply cites the company's procedure, quotes the deadline and gives no advice", () => {

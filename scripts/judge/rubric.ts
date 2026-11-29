@@ -39,6 +39,11 @@ export function renderRubricPrompt(question: string, rubric: string, answer: str
   return RUBRIC_JUDGE_PROMPT.replace("{{question}}", () => question).replace("{{rubric}}", () => rubric).replace("{{answer}}", () => answer);
 }
 
+// The criterion the judge was calibrated on for a case with no rubric: its ideal answer.
+export function idealCriterion(idealAnswer: string) {
+  return `Says what this reference answer says, with the same doses, numbers, dates and decision: ${idealAnswer}`;
+}
+
 export async function judgeRubric(question: string, rubric: string, answer: string): Promise<RubricVerdict> {
   try {
     return await structured({

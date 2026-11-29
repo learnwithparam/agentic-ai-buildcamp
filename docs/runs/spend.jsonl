@@ -174,3 +174,17 @@
 {"script":"Judge measure","at":"2026-11-29T17:40:02.018Z","budget_usd":0.1,"cost_usd":0.005221,"calls":80,"calls_without_cost":0,"seconds":137.6,"stopped_on_budget":false}
 {"script":"Judge measure","at":"2026-11-29T17:43:54.845Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.144146,"calls":80,"calls_without_cost":0,"seconds":156.5,"stopped_on_budget":false}
 {"script":"Judge measure","at":"2026-11-29T17:50:04.226Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.143282,"calls":80,"calls_without_cost":0,"seconds":153.4,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T17:52:34.975Z","provider":"anthropic","budget_usd":0.5,"cost_usd":0.022772,"calls":9,"calls_without_cost":0,"seconds":27.4,"stopped_on_budget":false}
+{"script":"Adverse event measure","at":"2026-11-29T17:59:40.296Z","provider":"anthropic","budget_usd":0.5,"cost_usd":0.516089,"calls":156,"calls_without_cost":0,"seconds":41.3,"stopped_on_budget":true}
+{"script":"Held-out measure","at":"2026-11-29T18:02:20.868Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.117786,"calls":99,"calls_without_cost":0,"seconds":242.8,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:17:25.864Z","provider":"anthropic","budget_usd":1,"cost_usd":0.764378,"calls":482,"calls_without_cost":15,"seconds":1340.5,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:26:46.717Z","provider":"anthropic","budget_usd":1,"cost_usd":0.127688,"calls":52,"calls_without_cost":4,"seconds":216.4,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:27:23.929Z","provider":"anthropic","budget_usd":1,"cost_usd":0.003162,"calls":3,"calls_without_cost":0,"seconds":15.1,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:27:41.038Z","provider":"anthropic","budget_usd":1,"cost_usd":0.003081,"calls":3,"calls_without_cost":0,"seconds":15.2,"stopped_on_budget":false}
+{"script":"Intake measure","at":"2026-11-29T18:28:40.526Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.002806,"calls":24,"calls_without_cost":0,"seconds":20.3,"stopped_on_budget":false}
+{"script":"Intake measure","at":"2026-11-29T18:29:05.238Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.00329,"calls":24,"calls_without_cost":0,"seconds":12.9,"stopped_on_budget":false}
+{"script":"Held-out measure","at":"2026-11-29T18:33:40.115Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.132708,"calls":89,"calls_without_cost":0,"seconds":238.4,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:37:08.798Z","provider":"anthropic","budget_usd":1,"cost_usd":0.046955,"calls":17,"calls_without_cost":0,"seconds":34.5,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-29T18:37:55.354Z","provider":"anthropic","budget_usd":1,"cost_usd":0.013366,"calls":5,"calls_without_cost":0,"seconds":17.7,"stopped_on_budget":false}
+{"script":"Held-out measure","at":"2026-11-29T18:40:52.938Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.111025,"calls":94,"calls_without_cost":0,"seconds":165.4,"stopped_on_budget":false}
+{"script":"Held-out measure","at":"2026-11-29T18:48:01.615Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.131942,"calls":90,"calls_without_cost":0,"seconds":185.8,"stopped_on_budget":false}

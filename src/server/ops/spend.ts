@@ -35,8 +35,9 @@ export type BudgetedRun = { script: string; budget: TurnBudget; ledger?: string 
 export const SCRIPT_BUDGETS = {
   ops: { calls: 600, costUsd: 0.25 },
   search: { calls: 2000, costUsd: 0.5 },
-  citations: { calls: 2000, costUsd: 0.5 },
-  ae: { calls: 2000, costUsd: 0.5 },
+  citations: { calls: 2000, costUsd: 1 },
+  // 79 rows, Safety plus extract and coding: about 40 rows cost $0.52 on Claude (29 Nov 2026).
+  ae: { calls: 2000, costUsd: 1.5 },
   // Two cheap-model calls per case, on the routing cases.
   intake: { calls: 400, costUsd: 0.1 },
   // Research's steps and the search grader, on the 178 retrieval questions.
@@ -46,7 +47,8 @@ export const SCRIPT_BUDGETS = {
   release: { calls: 2000, costUsd: 0.5 },
   // Ten cases of the held-out medicine, once.
   heldout: { calls: 600, costUsd: 0.25 },
-  dataset: { calls: 2000, costUsd: 0.5 },
+  // All 83 cases once. 3 cases cost $0.023 on Claude (29 Nov 2026), so a full run is near $0.65.
+  dataset: { calls: 2000, costUsd: 1 },
   // One rubric-judge call per calibration row, on the chat model (80 rows cost $0.14 on Sonnet 5.5).
   judge: { calls: 200, costUsd: 0.25 }
 } satisfies Record<string, TurnBudget>;

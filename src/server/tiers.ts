@@ -2,7 +2,7 @@ import { intakeFactsSchema, type IntakeFacts } from "./agents";
 import type { ChatMessage } from "../shared/messages";
 import { aiText } from "../shared/messages";
 import { structured } from "./gateway";
-import type { LabelSection } from "./labels";
+import { SPL, type LabelSection } from "./labels";
 import type { Detection, SpecialSituation } from "./safety/detect";
 import { definePrompt, readPrompt } from "./prompt-store";
 
@@ -31,14 +31,10 @@ export type Route = { tier: Tier; reason: string; basis?: string; asksForAdvice:
 
 // The approved uses the router compares a question with: the indication text of each label the
 // signed-in user may read and that is in force.
+// The approved uses are the sections the label codes as its indications (SPL 34067-9), limits of
+// use included: a use is read from the label's structure, never from how a sentence is worded.
 export function approvedUses(readable: ReadonlySet<string>, sections: LabelSection[]): LabelSection[] {
-  const seen = new Set<string>();
-  return sections.filter((section) => {
-    if (!readable.has(section.docId) || section.status !== "active" || seen.has(section.docId)) return false;
-    if (!/\bis indicated\b/i.test(section.text)) return false;
-    seen.add(section.docId);
-    return true;
-  });
+  return sections.filter((section) => readable.has(section.docId) && section.status === "active" && section.code === SPL.indications);
 }
 
 const cite = (section: LabelSection) => `${section.docId}, ${section.section}`;

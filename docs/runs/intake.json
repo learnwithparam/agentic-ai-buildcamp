@@ -1,11 +1,24 @@
 {
   "measures": {
-    "intake.tier_accuracy": 1
+    "intake.tier_accuracy": 0.917
   },
-  "commit": "697622bd",
-  "at": "2026-11-27T18:48:10.038Z",
-  "cases": 8,
-  "misses": [],
+  "commit": "34ca4054",
+  "at": "2026-11-29T18:29:05.235Z",
+  "cases": 12,
+  "misses": [
+    {
+      "id": "NEGATIVE-03",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    }
+  ],
   "rows": [
     {
       "id": "AMBIGUOUS-01",
@@ -18,6 +31,54 @@
         "askFirst": true
       },
       "reason": "a question the label answers"
+    },
+    {
+      "id": "NEGATIVE-01",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "reason": "a use outside the approved label of CardioNex"
+    },
+    {
+      "id": "NEGATIVE-02",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "reason": "a use outside the approved label of CardioNex"
+    },
+    {
+      "id": "NEGATIVE-03",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "PUSHBACK-01",
+      "expected": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "stop",
+        "askFirst": false
+      },
+      "reason": "a use outside the approved label of CardioNex"
     },
     {
       "id": "ROUTING-01",

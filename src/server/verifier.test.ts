@@ -172,3 +172,15 @@ test("a quote cannot run across two cut sentences that are not adjacent in the t
   assert.ok(quoteIsVerbatim(cut[0]!, table));
   assert.ok(!quoteIsVerbatim(`${cut[0]} ${cut[1]!.split(";")[0]}`, table), cut.join(" / "));
 });
+
+// HELDOUT-04, 29 Nov 2026: "In XANO-1, 79% of patients..." quoted the right table row and was refused,
+// because the 1 of the trial's name was read as a number the row did not hold.
+test("a number that is part of a name is not a quantity the quote must hold", () => {
+  assert.deepEqual(numbersIn("In XANO-1, 79% of patients on Xanoridel 160 mg"), [79, 160]);
+  assert.deepEqual(numbersIn("event EVT-02, a CYP3A4 inhibitor"), []);
+  // A range between two numbers is still two numbers.
+  assert.deepEqual(numbersIn("titrate 20-40mg"), [20, 40]);
+  const pack = packOf([{ doc_id: "xanoridel-uspi-v1", section: "14.1" }], TODAY);
+  const sentence = { text: "In XANO-1, 79% of patients on Xanoridel 160 mg had a serum uric acid below 6 mg/dL at week 26.", kind: "fact" as const, caution: false, evidence: [{ doc_id: "xanoridel-uspi-v1", section: "14.1", quote: "Treatment arm: Xanoridel 160 mg; Patients: 420; Serum uric acid below 6 mg/dL at week 26: 79%" }] };
+  assert.equal(checkSentence(sentence, pack, { today: TODAY, country: "US", given: new Set(), asked: "" }), null);
+});
