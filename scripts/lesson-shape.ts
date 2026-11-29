@@ -2,7 +2,8 @@
 // then the build. Many readers stop after "How it works", so that part must come first and must
 // not read like a tool tour. A product is named by its job inside the page, never in the title,
 // a heading or "The problem".
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { entryOf, expand, holds, loadManifest, versionsOf, youAdd } from "./lesson-tags";
 import { withoutFrontMatter } from "./plain-english";
 
@@ -140,6 +141,14 @@ export function readmeProblems(readme: string, pages: Array<{ file: string; page
   return problems;
 }
 
+// A page must not show an image the repo does not hold. A web address is left alone.
+export function imageProblems(file: string, page: string, exists = existsSync): string[] {
+  const targets = [...page.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map((found) => found[1]);
+  return targets
+    .filter((target) => !/^https?:/.test(target) && !exists(join(dirname(file), target)))
+    .map((target) => `${file}: shows ${target}, which is not in the repo`);
+}
+
 export function lessonFiles(): string[] {
   return readdirSync(LESSONS).filter((name) => /^\d\d-.*\.md$/.test(name)).sort().map((name) => `${LESSONS}/${name}`);
 }
@@ -147,6 +156,8 @@ export function lessonFiles(): string[] {
 if (import.meta.main) {
   const pages = lessonFiles().map((file) => ({ file, page: readFileSync(file, "utf8") }));
   const problems = [...pages.flatMap(({ file, page }) => shapeProblems(file, page)), ...readmeProblems(readFileSync("README.md", "utf8"), pages)];
+  const studies = readdirSync("case-studies").filter((name) => name.endsWith(".md")).map((name) => `case-studies/${name}`);
+  for (const file of ["README.md", ...studies, ...lessonFiles()]) problems.push(...imageProblems(file, readFileSync(file, "utf8")));
   for (const problem of problems) console.error(problem);
   if (problems.length) {
     console.error(`${problems.length} lesson shape problems.`);
