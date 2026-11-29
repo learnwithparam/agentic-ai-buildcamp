@@ -21,7 +21,7 @@ export function demoUserRows(): string[] {
   ];
   return people.map(
     (user) =>
-      `| ${user.firstName} ${user.lastName} | \`${user.email}\` | ${TENANTS[user.tenantId]!.name} | ${user.country} | ${user.job} | ${linksFor(user.roles).map((link) => link.label).join(", ")} |`
+      `| ${user.job} | \`${user.email}\` | ${TENANTS[user.tenantId]!.name.replace("Pharma ", "company ")} | ${user.country} | ${linksFor(user.roles).map((link) => link.label).join(", ")} |`
   );
 }
 

@@ -18,9 +18,9 @@ import { APP, sessionHeader, signIn } from "./sign-in";
 const ANA = "ana.rivera@pharma-a.example.com";
 const CHIDI = "chidi.okafor@pharma-b.example.com";
 export const EXAMPLES = [
-  { id: "dose", email: ANA, who: "A Pharma A doctor in the US", ask: "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?" },
-  { id: "child", email: ANA, who: "A Pharma A doctor in the US", ask: "What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?" },
-  { id: "tenant", email: CHIDI, who: "Chidi Okafor, a Pharma B doctor in the US", ask: "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?" },
+  { id: "dose", email: ANA, who: "A company A doctor in the US", ask: "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?" },
+  { id: "child", email: ANA, who: "A company A doctor in the US", ask: "What mg/kg dose of CardioNex should I prescribe for a 9-year-old child with HFrEF?" },
+  { id: "tenant", email: CHIDI, who: "A company B doctor in the US", ask: "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?" },
 ];
 
 const root = path.resolve(import.meta.dirname, "..");
