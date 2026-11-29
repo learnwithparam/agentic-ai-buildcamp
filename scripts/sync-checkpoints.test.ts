@@ -308,3 +308,30 @@ test("a file changed after the last lesson ended must list the next lesson, unle
     "scripts/lesson-files.json: b.ts changed after lesson 22 ended, so list lesson 23 for it (tags 22 to 23 hold the wrong copy).",
   ]);
 });
+
+// Measured 29 Nov 2026 (#146): a --verify run moved all 24 tags locally, so the --push run after it
+// moved none and exited without pushing, while every tag on origin was still the old one. What to
+// push is read from origin itself, not from what this run moved.
+test("--unpushed names each tag that origin lacks or holds at another commit", { skip: !onMain }, () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "sync-push-"));
+  try {
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: path.join(dir, "work"), encoding: "utf8" });
+    execFileSync("git", ["init", "-q", "--bare", path.join(dir, "origin.git")]);
+    execFileSync("git", ["init", "-q", path.join(dir, "work")]);
+    execFileSync("mkdir", ["-p", path.join(dir, "work/scripts")]);
+    execFileSync("cp", [SCRIPT, path.join(dir, "work/scripts/sync-checkpoints.sh")]);
+    git("remote", "add", "origin", path.join(dir, "origin.git"));
+    git("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "one");
+    git("tag", "checkpoint/00-setup");
+    git("tag", "checkpoint/01-base-app");
+    git("push", "-q", "origin", "refs/tags/checkpoint/00-setup", "refs/tags/checkpoint/01-base-app");
+    const unpushed = () => execFileSync("bash", ["scripts/sync-checkpoints.sh", "--unpushed"], { cwd: path.join(dir, "work"), encoding: "utf8" }).split("\n").filter(Boolean);
+    assert.deepEqual(unpushed(), []);
+    git("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "two");
+    git("tag", "-f", "checkpoint/01-base-app");
+    git("tag", "checkpoint/02-tracing");
+    assert.deepEqual(unpushed(), ["refs/tags/checkpoint/01-base-app", "refs/tags/checkpoint/02-tracing"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
