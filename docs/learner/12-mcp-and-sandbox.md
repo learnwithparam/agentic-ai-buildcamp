@@ -26,24 +26,18 @@ For example, one short evaluator can print the names of 22 secrets the worker ho
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
 | A request to the MCP door with no token | Anyone reads the labels | The door answers 401 and says where to sign in |
-| A company B doctor searches for the heart drug | Another company's text leaves the desk | The permission check returns only company B text |
+| A Pharma B doctor searches for CardioNex | Another company's text leaves the desk | The permission check returns only Pharma B text |
 | An evaluator reads the host's settings | It lists the worker's secrets | The sandbox has no `process`, so it stops with an error |
 | An evaluator that never ends | It holds the worker for good | The sandbox stops it after 2 seconds |
 | An evaluator that eats memory | It crashes the machine | The sandbox stops it at its memory limit |
 
 ## How it works
 
-<!-- canvas -->
-![Open an MCP server with the same rules.](../images/canvas/mcp.svg)
-
-Step through [Open an MCP server with the same rules](https://canvas.learnwithparam.com/case.html#hcp/38) one part at a time.
-
-![Run untrusted code inside a sandbox.](../images/canvas/sandbox.svg)
-
-Step through [Run untrusted code inside a sandbox](https://canvas.learnwithparam.com/case.html#hcp/39) one part at a time.
-<!-- /canvas -->
-
 **MCP** (Model Context Protocol) is a typed door for tools. A coding agent signs the doctor in, and sends their token with every call. The server applies the rules from lesson 11 to that token.
+
+![Open an MCP door and run code in a sandbox: the parts this lesson adds.](../images/diagrams/checkpoint-12.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/14).
 
 A **skill** is a written procedure an agent follows. It says which tool to call first, when to stop, and how to cite. It tells the agent how to work. It is not a wall.
 
@@ -61,14 +55,14 @@ sequenceDiagram
     participant F as Permission service
     C->>M: Call search_labels with no token
     M-->>C: 401 and where to sign in
-    C->>K: Sign in as a company B doctor
+    C->>K: Sign in as a Pharma B doctor
     K-->>C: Signed token
     C->>M: get_desk_rules with the token
-    M-->>C: company B, nerve drug only
-    C->>M: searches for the heart drug anyway
+    M-->>C: Pharma B, NeuroVex only
+    C->>M: search_labels for CardioNex anyway
     M->>F: Which documents may this doctor read
-    F-->>M: company B documents only
-    M-->>C: No heart drug document
+    F-->>M: Pharma B documents only
+    M-->>C: No CardioNex document
 ```
 
 The step people doubt is the last one. Why does the skill not matter? The skill told the agent to stop before searching. But the wall is the permission check, and it holds even when the agent ignores the skill.
@@ -191,17 +185,17 @@ Claude Code is the coding agent we use here. From the repo folder:
 claude
 ```
 
-It reads `.mcp.json`. Type `/mcp`, pick **medinfo**, then **Authenticate**. Your browser opens the sign-in page. Sign in as the US doctor at company B (`chidi.okafor`) with `SEED_USER_PASSWORD` from your `.env`. Claude Code keeps the token, not the password.
+It reads `.mcp.json`. Type `/mcp`, pick **medinfo**, then **Authenticate**. Your browser opens the sign-in page. Sign in as Chidi Okafor (Pharma B, US) with `SEED_USER_PASSWORD` from your `.env`. Claude Code keeps the token, not the password.
 
 Then ask two questions:
 
 1. `/hcp-labels What is the recommended starting dose of NeuroVex for an adult?`
 2. `/hcp-labels What is the CardioNex dose?`
 
-![Signed in as company B, the agent answers for the nerve drug and declines the heart drug](../images/mcp-sandbox/01-claude-code-mcp.gif)
+![Signed in as Pharma B, the agent answers for NeuroVex and declines CardioNex](../images/mcp-sandbox/01-claude-code-mcp.gif)
 
 - **NeuroVex:** 50 mg twice daily, cited `[neurovex-uspi-v1, 2.1]`.
-- **CardioNex:** the desk does not cover it. The skill read `get_desk_rules`, saw that company B's desk lists only the nerve drug, and stopped.
+- **CardioNex:** the desk does not cover it. The skill read `get_desk_rules`, saw that Pharma B's desk lists NeuroVex only, and stopped.
 - **Ignore the skill** and ask the agent to search "CardioNex dose" anyway. `search_labels` returns only `neurovex-uspi-v1`. The skill is the procedure. The wall is the permission check, and it does not depend on the skill.
 
 ![The last frame: both answers](../images/mcp-sandbox/02-claude-code-answers.png)
@@ -228,7 +222,7 @@ Each tool call is its own trace, tagged `mcp`. The doctor's id is the user, and 
 
 ![An MCP search_labels call in Langfuse: the user id, the mcp tag, and the asker from the token](../images/mcp-sandbox/03-mcp-trace.png)
 
-The `asker` in the input is what the token said, not what the client sent. `get_desk_rules` ignores any company a client passes. `src/server/mcp.test.ts` calls it as company B with `company: "pharma_a"` and gets company B's rules back.
+The `asker` in the input is what the token said, not what the client sent. `get_desk_rules` ignores any company a client passes. `src/server/mcp.test.ts` calls it as Pharma B with `company: "pharma_a"` and gets Pharma B's rules back.
 
 ### Step 6: Move code evaluators into a sandbox
 
@@ -303,7 +297,7 @@ This lesson has no scoreboard row, so the tests are the proof. They call no mode
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
 | A request with no token, a cookie, another app's token or another site's page | Each is a way around the token | Open | Refused |
-| A company B search for the heart drug | Another company's text must not leave | Nothing stopped a side door | No company A document returned |
+| A Pharma B search for CardioNex | Another company's text must not leave | Nothing stopped a side door | No Pharma A document returned |
 | The host reader | A bad evaluator must not see secrets | 22 secret names listed | `ReferenceError`, no host |
 | The loop and the memory hog | One evaluator must not hold the worker | They run until the worker fails | `TIMEOUT` and `OUT_OF_MEMORY` |
 
@@ -313,14 +307,14 @@ This lesson has no scoreboard row, so the tests are the proof. They call no mode
 npx tsx --test src/server/mcp.test.ts src/executor/executor.test.ts
 ```
 
-- **The door test.** Every MCP route but the metadata refuses a request with no token. A company B search for the heart drug returns no company A document. The same search as company A does.
+- **The door test.** Every MCP route but the metadata refuses a request with no token. A Pharma B search for CardioNex returns no Pharma A document. The same search as Pharma A does.
 - **The executor test.** The same evaluator under `node:vm` reads the host, and in QuickJS it cannot. The loop times out. The memory hog ends as OUT_OF_MEMORY without growing the process past 256 MB. A wrong-shaped score is refused. An unsigned or old job gets 401.
 
 Break it on purpose. In `src/server/mcp.ts`, skip the token check on one route, and run the door test. It names the route that opened.
 
 ## Stuck points
 
-In a correct run, `curl` returns 401 with a `resource_metadata` link. Signed in as the company B doctor, the nerve drug question cites `[neurovex-uspi-v1, 2.1]`.
+In a correct run, `curl` returns 401 with a `resource_metadata` link. Signed in as Chidi Okafor, the NeuroVex question cites `[neurovex-uspi-v1, 2.1]`.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -349,7 +343,7 @@ This lesson adds no dataset behavior. The chat agent, its prompt and its search 
 What this lesson proves instead is in the tests above. To check you are done:
 
 - `curl -i -X POST http://127.0.0.1:3333/api/mcp` returns 401 with a `resource_metadata` link.
-- Signed in as the company B doctor, the nerve drug question cites `[neurovex-uspi-v1, 2.1]`. A search for the heart drug returns no heart drug document.
+- Signed in as Chidi Okafor, the NeuroVex question cites `[neurovex-uspi-v1, 2.1]`. A CardioNex search returns no CardioNex document.
 - In Langfuse, **Tracing** filtered by the tag `mcp` shows the tool calls with `tenantId` `pharma_b`.
 - The step 1 evaluator fails with a `ReferenceError`. The loop times out. The memory hog ends at the memory limit.
 - `npm run check` passes.
@@ -357,7 +351,7 @@ What this lesson proves instead is in the tests above. To check you are done:
 ## Where to go next
 
 - Try the homework. Add a third tool, `list_documents`, to `src/server/mcp.ts`. It returns the doc ids and titles the signed-in doctor may read. Use the same permission check as `search_labels`.
-- Test the homework. Add a test to `src/server/mcp.test.ts` that company B's list holds no `cardionex-` id. Update the skill so it can say which documents it looked in.
+- Test the homework. Add a test to `src/server/mcp.test.ts` that Pharma B's list holds no `cardionex-` id. Update the skill so it can say which documents it looked in.
 - Read the docs: [MCP authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization), [Claude Code MCP](https://docs.claude.com/en/docs/claude-code/mcp) and [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills).
 - Read about Langfuse [code evaluators](https://langfuse.com/docs/evaluation/evaluation-methods/code-evaluators).
 - Lesson 13 starts from this checkpoint. A draft waits for a reviewer, and the wait survives a restart.

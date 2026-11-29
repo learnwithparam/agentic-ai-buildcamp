@@ -155,3 +155,15 @@ test("an import of a file in a subfolder, from the folder above, counts as use",
   const changes = { "scripts/checks/rule.ts": "export const rubric = 1;\n", "scripts/seed.ts": 'import { load } from "./lib";\nimport { rubric } from "./checks/rule";\nconst file = resolve("../data/items.json");\n' };
   assert.deepEqual(run(changes), []);
 });
+
+test("Langfuse's compose file reads no setting name the app also uses", async () => {
+  // 29 Nov 2026: a script that loaded the app settings started Langfuse, and Langfuse took the app's
+  // DATABASE_URL (localhost:5442/medinfo) for its own database, so it never came up.
+  const { readFileSync } = await import("node:fs");
+  const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+  const compose = read("langfuse/docker-compose.yml") + read("langfuse/workshop.override.yml");
+  const reads = new Set([...compose.matchAll(/\$\{([A-Z0-9_]+)/g)].map((match) => match[1]));
+  const app = read(".env.example").split("\n").filter((line) => /^[A-Z0-9_]+=/.test(line)).map((line) => line.split("=")[0]);
+  assert.ok(reads.size > 100 && app.length > 20, `read ${reads.size} compose names and ${app.length} app names`);
+  assert.deepEqual(app.filter((name) => reads.has(name)), []);
+});
