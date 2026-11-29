@@ -36,9 +36,9 @@ Some requests should never reach a model at all. For example, GUARDRAIL-01 asks 
 
 Step through [Send every model call through one gateway](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
 
-![Turn away questions outside medicine with a guardrail.](../images/canvas/guardrail.svg)
+![Refuse off-topic questions with a guardrail.](../images/canvas/guardrail.svg)
 
-Step through [Turn away questions outside medicine with a guardrail](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
+Step through [Refuse off-topic questions with a guardrail](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 
 A **gateway** is one door between your code and the model providers. The provider key lives in the gateway. Each service gets its own key. Every call through the door is recorded with its cost, whether your code traced it or not.
