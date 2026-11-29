@@ -33,11 +33,15 @@ When an answer is wrong, you cannot point at the step that went wrong. And the c
 
 ## How it works
 
+<!-- canvas -->
+![See every step the agent takes with a trace.](../images/canvas/trace.svg)
+
+Step through [See every step the agent takes with a trace](https://canvas.learnwithparam.com/case.html#hcp/6) one part at a time.
+<!-- /canvas -->
+
 A trace is the record of one request. A span is one step inside it. You wrap each function once with `observe(...)`. After that, every call writes a span with its input, output and time.
 
 Spans nest, so the trace has the shape of the code. A turn holds agent and tools steps. Each agent step holds its model call.
-
-![One traced chat turn: the turn holds agent steps, tools steps and model calls.](../images/diagrams/traced-chat-turn.svg)
 
 ### The flow
 
