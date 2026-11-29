@@ -35,11 +35,13 @@ Each of these arrives as an event from another system. Wire it straight into the
 
 ## How it works
 
+<!-- canvas -->
+![Catch every event once with a durable inbox.](../images/canvas/durable-inbox.svg)
+
+Step through [Catch every event once with a durable inbox](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
+<!-- /canvas -->
+
 An event is work nobody asked for in a chat. It needs the same rules a chat has. A signed event says who sent it. The company in the URL must match the company in the body.
-
-![React to events: the parts this lesson adds.](../images/diagrams/checkpoint-16.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/18).
 
 A queue delivers at least once. So the store and each handler must be safe to run twice. That is idempotency.
 
