@@ -21,6 +21,7 @@ import {
   tagLock,
   tagPackage,
   tagScripts,
+  unlistedChanges,
   versionOn,
   versionsOf,
   youAdd
@@ -294,4 +295,16 @@ test("on main the walk row names its run file, so no tag carries it", { skip: !o
   assert.match(row, /\]\(runs\/checkpoints\.json\)/);
   const manifest = loadManifest();
   for (const tag of LESSONS) assert.ok(!tagFiles(manifest, tag).includes("docs/runs/checkpoints.json"), `tag ${tag} carries the walk's run file`);
+});
+
+test("a file changed after the last lesson ended must list the next lesson, unless it is on every tag or main only", () => {
+  const manifest = {
+    lessonEnd: { "21": "aaa", "22": "bbb" },
+    files: { "a.yaml": 15, "b.ts": [14, 21], "c.ts": [14, 23], "d.md": 0, "e.yml": "main" as const },
+  };
+  const problems = unlistedChanges(manifest, ["a.yaml", "b.ts", "c.ts", "d.md", "e.yml", "new.ts"]);
+  assert.deepEqual(problems, [
+    "scripts/lesson-files.json: a.yaml changed after lesson 22 ended, so list lesson 23 for it (tags 16 to 23 hold the wrong copy).",
+    "scripts/lesson-files.json: b.ts changed after lesson 22 ended, so list lesson 23 for it (tags 22 to 23 hold the wrong copy).",
+  ]);
 });
