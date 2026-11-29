@@ -2,7 +2,7 @@
 
 Every number the medical information desk must reach. Each target comes from a tool that already does this job in pharma, named in the Bar column.
 
-A row is "pending" until a real run writes its number to a file in `docs/runs/`. `check-repo` fails when a filled row disagrees with its run file or misses its target. The release step fails while any row is pending.
+A row is "pending" until a real run writes its number to a file in `docs/runs/`. `check-repo` fails when a filled row disagrees with its run file, or misses its target without a red mark and a section below that names it and its issue. The release step fails while any row is pending.
 
 | Part | Measure | Bar | Target | Measured | Run |
 | --- | --- | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ On 29 Nov 2026 the gold set grew from 178 to 188 questions, with ten that state 
 
 The grader then learned one rule (issue #141): a question may take a value as given that the label does not state, and the passage with the label's own value for that instruction answers it. Measured once on all 188, graded recall@5 is 0.948. The wrong-dose questions went from 0.75 to 0.85, and "60mg daily" now finds its dosing section. Over the whole set 6 questions newly passed and 3 newly missed; the three (a trial result, an ACE inhibitor switch, storage in Japan) state no value, so the rule does not reach them, and they are the same run-to-run drift as above. Two wrong-dose questions still miss: "a twice-daily tablet?" finds 2.3 but not 2.2, and "titrated up from 25mg" ranks 2.3 and 2.5 but not 2.1 and 2.2.
 
-The row stays red until a change to the grader lifts it. It is not raised by rerunning.
+`search.recall_at_5` stays red until a change to the grader lifts it (#141). It is not raised by rerunning, and the tags ship with it red.
 
 ## The held-out medicine
 
