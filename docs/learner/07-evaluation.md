@@ -29,11 +29,21 @@ Reading a few answers feels like a test, but it is not one. A change that fixes 
 
 ## How it works
 
+<!-- canvas -->
+![Compare two runs before you keep a fix.](../images/canvas/run-comparison.svg)
+
+Step through [Compare two runs before you keep a fix](https://canvas.learnwithparam.com/case.html#hcp/12) one part at a time.
+
+![Answer only from the label in force today.](../images/canvas/label-in-force.svg)
+
+Step through [Answer only from the label in force today](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
+
+![Never obey orders hidden in an invoice.](../images/canvas/hidden-orders.svg)
+
+Step through [Never obey orders hidden in an invoice](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
+<!-- /canvas -->
+
 Change one thing, rerun the same dataset, and compare with the last run. The last run is the **baseline**. Without it, a score has nothing to beat. The **pass rate** only means something when both runs use the same cases.
-
-![Improve the prompt with proof: the parts this lesson adds.](../images/diagrams/checkpoint-07.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/9).
 
 A run gives you a number, and it also gives you a list. The number says how many passed. The list says which ones moved. Read the list first.
 
