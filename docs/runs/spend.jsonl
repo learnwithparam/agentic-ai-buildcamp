@@ -205,3 +205,4 @@
 {"script":"verifier.live.ts (outside a budgeted run)","at":"2026-11-29T19:54:12.131Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000442,"calls":3,"calls_without_cost":0,"seconds":4.9,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-11-29T19:54:27.558Z","provider":"openrouter","budget_usd":0.5,"cost_usd":0.039366,"calls":142,"calls_without_cost":0,"seconds":378.8,"stopped_on_budget":false}
 {"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-11-29T21:35:34.275Z","provider":"anthropic","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":42.2,"stopped_on_budget":false}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-11-29T23:10:12.864Z","provider":"anthropic","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":26,"stopped_on_budget":false}
