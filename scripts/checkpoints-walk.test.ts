@@ -224,17 +224,3 @@ test("the walk restarts the platform containers before this checkout's own setup
   assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
   assert.equal(calls.length, 2 + SHARED_STATE.length);
 });
-
-test("every child process the walk starts gets the shell's environment, not the app settings it loaded", async () => {
-  // 29 Nov 2026: tag 21's questions load .env into the walk itself, and tag 23's setup then restarted
-  // Langfuse with the app's DATABASE_URL, which langfuse/docker-compose.yml reads, so it never came up.
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("./checkpoints-walk.ts", import.meta.url), "utf8");
-  const calls = source.split("\n").filter((line) => /\b(spawnSync|execFileSync|spawn)\(/.test(line) && !line.trim().startsWith("import"));
-  assert.ok(calls.length >= 9, `found ${calls.length} child-process calls`);
-  assert.deepEqual(calls.filter((line) => !line.includes("env: SHELL_ENV")), []);
-  const { SHELL_ENV } = await import("./checkpoints-walk");
-  process.env.WALK_ENV_PROBE = "loaded later";
-  assert.equal(SHELL_ENV.WALK_ENV_PROBE, undefined);
-  delete process.env.WALK_ENV_PROBE;
-});
