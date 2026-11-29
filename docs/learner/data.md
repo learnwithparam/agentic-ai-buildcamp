@@ -1,10 +1,11 @@
 # The data behind the desk
 
-Everything the agents read comes from `data/hcp`. It is a pinned copy of the
-[learnwithparam/dataset](https://github.com/learnwithparam/dataset) repo, fictional from end to end:
-two companies, Pharma A and Pharma B, their medicines CardioNex and NeuroVex, and the doctors they
-serve. `data/hcp/dataset.lock.json` names the commit it came from and a hash for every file. A
-changed file fails `npm run check` until the lock is synced again.
+Everything the agents read comes from `data/hcp`, a pinned copy of the
+[learnwithparam/dataset](https://github.com/learnwithparam/dataset) repo. It has two made-up
+companies, company A (`pharma_a`) and company B (`pharma_b`), and their doctors.
+Their drugs are the heart drug `CardioNex` and the nerve drug `NeuroVex`.
+`data/hcp/dataset.lock.json` names the source commit and a hash for every file. A changed file
+fails `npm run check` until the lock is synced again.
 
 ## The folders
 
