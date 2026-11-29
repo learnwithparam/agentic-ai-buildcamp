@@ -32,15 +32,17 @@ cd "$ROOT"
 
 PUSH=0
 VERIFY=0
+UNPUSHED=0
 for arg in "$@"; do
   case "$arg" in
     --push) PUSH=1 ;;
     --verify) VERIFY=1 ;;
+    --unpushed) UNPUSHED=1 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
 
-if [[ "$PUSH" -eq 1 ]]; then
+if [[ "$UNPUSHED" -eq 0 && "$PUSH" -eq 1 ]]; then
   echo "==> measures (release)"
   npx tsx scripts/measures.ts --release
 fi
@@ -71,6 +73,21 @@ TAGS=(
   checkpoint/22-insights
   checkpoint/23-full-run
 )
+
+# Each local tag that origin lacks or holds at another commit. --push reads this, not the tags this
+# run moved: a --verify run before it may already have moved them all locally (#146).
+unpushed_tags() {
+  local remote tag sha
+  remote="$(git ls-remote --tags origin 'refs/tags/checkpoint/*')"
+  for tag in "${TAGS[@]}"; do
+    sha="$(git rev-parse -q --verify "refs/tags/$tag" 2>/dev/null)" || continue
+    grep -qx "$sha"$'\t'"refs/tags/$tag" <<<"$remote" || echo "refs/tags/$tag"
+  done
+}
+if [[ "$UNPUSHED" -eq 1 ]]; then
+  unpushed_tags
+  exit 0
+fi
 
 if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "Working tree must be clean before syncing checkpoints." >&2
@@ -277,14 +294,17 @@ MSG
   echo "    updated $(git rev-parse --short HEAD)"
 done
 
-if [[ "${#MOVED[@]}" -eq 0 ]]; then
-  echo "All checkpoint tags already match $SOURCE_REF."
-  exit 0
-fi
-
 if [[ "$PUSH" -eq 1 ]]; then
-  git push --atomic --force origin "${MOVED[@]}"
-  echo "Pushed ${#MOVED[@]} tag(s)."
+  STALE=()
+  while IFS= read -r ref; do [[ -n "$ref" ]] && STALE+=("$ref"); done < <(unpushed_tags)
+  if [[ "${#STALE[@]}" -eq 0 ]]; then
+    echo "Every checkpoint tag on origin already matches $SOURCE_REF."
+    exit 0
+  fi
+  git push --atomic --force origin "${STALE[@]}"
+  echo "Pushed ${#STALE[@]} tag(s)."
+elif [[ "${#MOVED[@]}" -eq 0 ]]; then
+  echo "All checkpoint tags already match $SOURCE_REF."
 else
   echo "Updated ${#MOVED[@]} tag(s) locally. Re-run with --push to publish them."
 fi

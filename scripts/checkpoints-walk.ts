@@ -23,7 +23,7 @@
 import { runMain } from "./run-main";
 import { SHARED_STATE } from "./setup";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -337,7 +337,14 @@ export async function walkTag(tag: string): Promise<WalkRow> {
       step("infra:up");
       cleanups.push(() => void spawnSync("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "down"], { cwd: tree }));
     }
-    const child = spawn("npm", ["run", scripts.dev ? "dev" : "start"], { cwd: tree, detached: true, stdio: "ignore" });
+    // The app's own output goes to a log that outlives the worktree, so a failed question can be
+    // read back: on 28 Nov 2026 tag 21 answered "" and the row could not say why.
+    const appLog = path.join(os.tmpdir(), `walk-${name}-app.log`);
+    const out = openSync(appLog, "w");
+    const child = spawn("npm", ["run", scripts.dev ? "dev" : "start"], { cwd: tree, detached: true, stdio: ["ignore", out, out] });
+    cleanups.push(() => {
+      if (failures.length) console.error(`${tag}: the app's output is in ${appLog}`);
+    });
     cleanups.push(() => stopTree(child));
     await waitFor(`${app}/api/health`, child, 180);
 

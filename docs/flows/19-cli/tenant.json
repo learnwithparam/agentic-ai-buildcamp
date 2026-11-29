@@ -1,0 +1,44 @@
+{
+  "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
+  "who": "Chidi Okafor, a Pharma B doctor in the US",
+  "tier": "answer",
+  "trace": "957cb1baa20ede3ada4e6b6cb303deb5",
+  "captured": "2026-11-29",
+  "hops": [
+    {
+      "from": "turn",
+      "to": "router",
+      "call": "router",
+      "in": "{\"id\":\"35f54bc9-36cd-4de2-bfcb-faa2dad17306\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+    },
+    {
+      "from": "router",
+      "to": "model",
+      "call": "route",
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use provided, and no adverse event or draft request is described.\"}",
+      "ms": 1081
+    },
+    {
+      "from": "router",
+      "to": "reply",
+      "call": "tier answer",
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed among the medicines in the desk rules, so I cannot answer its dose."
+    },
+    {
+      "from": "agent",
+      "to": "get_desk_rules",
+      "call": "get_desk_rules",
+      "in": "{\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "{\"ok\":true,\"company\":\"pharma_b\",\"medicines\":[\"NeuroVex\"],\"asker_country\":\"US\",\"approved_in_asker_country\":true,\"today\":\"2026-11-23\",\"rules\":[\"Answer only from label text returned by search_labels whose status is active: that text is in force today.\",\"Cite every fact as [doc_id, section], for example [cardionex-uspi-v2,...",
+      "ms": 0
+    },
+    {
+      "from": "agent",
+      "to": "search",
+      "call": "search_labels",
+      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis, United States. Find label guidance for renal impairment including dose, titration and weeks.\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "neurovex-uspi-v1 2.1  NaN",
+      "ms": 5
+    }
+  ]
+}
