@@ -31,11 +31,13 @@ For example, a colleague removes the bracket citations from the prompt because t
 
 ## How it works
 
+<!-- canvas -->
+![Block a bad change with a release gate.](../images/canvas/release-gate.svg)
+
+Step through [Block a bad change with a release gate](https://canvas.learnwithparam.com/case.html#hcp/42) one part at a time.
+<!-- /canvas -->
+
 A gate turns the cases you already keep green into a rule. Nothing reaches production unless they all pass. For a prompt, the gate tests one pinned version and moves the label only on green. For code, the hook runs the same cases on push.
-
-![Gate the release: the parts this lesson adds.](../images/diagrams/checkpoint-18.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/20).
 
 ### The flow
 
