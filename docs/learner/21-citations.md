@@ -248,7 +248,7 @@ langfuse.score.create({ traceId, name: "citations", value: outcome.outcome, data
 
 The rewrite's model call is named `citation-rewrite`. So its cost shows apart from the agent's.
 
-Sign in as Ana Rivera and ask "Was CardioNex approved at 50mg twice daily?":
+Sign in as company A's US doctor (`ana.rivera`) and ask "Was CardioNex approved at 50mg twice daily?":
 
 ![The chat answer cites only the label in force, and the search found three versions.](../images/citations/02-checked-answer.png)
 
