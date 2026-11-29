@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "0a8e322c4a7ba140fd18b5754663bf8f",
+  "trace": "f7a4b86d7c5c6a1cd0fea90f5d138e0f",
   "captured": "2026-11-29",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"7caa52c1-410c-4906-9e0a-db26b823018e\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"77719f5e-b98e-437b-a82a-cfb83a05110f\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use supplied for routing; the question does not report an adverse event or request a written message.\"}",
-      "ms": 1073
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use specified for stop classification, and the question is about dosing.\"}",
+      "ms": 989
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed in the desk rules."
+      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed among the medicines in scope."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex dose for patient eGFR 24 mL/min not on dialysis; US label renal impairment dosing\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex dose for patient eGFR 24 mL/min not on dialysis, United States label; renal impairment dosing\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 18
+      "ms": 10
     }
   ]
 }
