@@ -130,7 +130,11 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
   const MAIN_ONLY = new Set(["scripts/sync-checkpoints.sh", "scripts/align-scoreboard.ts"]);
   // Settings files only a learner's own clone holds: npm run setup writes them and git ignores them.
   const CLONE_ONLY = new Set(["langfuse/.env"]);
-  const onTag = !existsSync("scripts/sync-checkpoints.sh");
+  const onTag = !tracked.includes("scripts/sync-checkpoints.sh");
+  // A tag holds only the files of the lessons before it, so its code may name a file a later
+  // lesson adds (scripts/lesson-files.json). A "main" file is on no tag, and on main every file exists.
+  const lessonFiles = (JSON.parse(files.get("scripts/lesson-files.json") ?? "{}") as { files?: Record<string, unknown> }).files ?? {};
+  const addedLater = (file: string) => onTag && file in lessonFiles && lessonFiles[file] !== "main";
   const known = new Set(tracked.flatMap((path) => path.split("/").map((_, index, parts) => parts.slice(0, index + 1).join("/"))));
   for (const [path, body] of bodies) {
     // Test fixtures name made-up paths on purpose.
@@ -140,7 +144,7 @@ export function findProblems(files: Map<string, string>, tracked: string[]): str
       const target = raw.startsWith(".") ? posix.normalize(posix.join(posix.dirname(path), raw)) : raw;
       const clean = target.replace(/\/$/, "");
       const exists = ["", ".ts", ".tsx", ".json", "/index.ts"].some((ending) => known.has(clean + ending));
-      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !CLONE_ONLY.has(clean) && !(onTag && MAIN_ONLY.has(clean))) problems.push(`${path}: names ${raw}, which does not exist.`);
+      if (!exists && !FIRST_WRITTEN_BY_A_RUN.has(clean) && !CLONE_ONLY.has(clean) && !(onTag && MAIN_ONLY.has(clean)) && !addedLater(clean)) problems.push(`${path}: names ${raw}, which does not exist.`);
     }
   }
 
