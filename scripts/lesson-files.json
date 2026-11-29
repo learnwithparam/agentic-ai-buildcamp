@@ -584,6 +584,7 @@
     "src/server/ops/spend.live.ts": 23,
     "src/server/ops/review-events.ts": 23,
     "src/server/ops/spend.ts": 0,
+    "src/server/ops/spend.test.ts": "main",
     "src/server/ops/today.ts": 23,
     "src/server/permissions.test.ts": [11, 12, 13, 23],
     "src/server/permissions.ts": [11, 13, 14, 17, 20, 23],
