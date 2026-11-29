@@ -7,7 +7,7 @@ description: "Run an agent on a nightly schedule inside three limits. It only dr
 
 ## The problem
 
-Some work has no event at all. The label event for 1 March 2027 never arrives. Every open answer that cites the old CardioNex dose stays wrong, and nobody notices. A sales lead also wants the pending sample requests cleared every night, not when someone remembers to ask.
+Some work has no event at all. The label event for 1 March 2027 never arrives. Every open answer that cites the old heart drug dose stays wrong, and nobody notices. A sales lead also wants the pending sample requests cleared every night, not when someone remembers to ask.
 
 So the agent runs on a schedule with nobody watching. Three things go wrong when an agent works alone:
 
@@ -34,11 +34,13 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 
 ## How it works
 
+<!-- canvas -->
+![Start quiet until the scores earn trust.](../images/canvas/quiet-start.svg)
+
+Step through [Start quiet until the scores earn trust](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
+<!-- /canvas -->
+
 An agent that works alone is safe when its limits sit outside it. The scope is what its identity may do. The spend limit is a number read before every step. The off switch is a row any reviewer can change.
-
-![Let the agent work at night: the parts this lesson adds.](../images/diagrams/checkpoint-17.svg)
-
-Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/19).
 
 None of the three needs the model to choose to stop. Every run is a trace, even one that stopped. So you can read what it did and why it stopped.
 
@@ -152,13 +154,13 @@ npm run dev
 
 ### Step 2: Open the Sweep page
 
-Sign in as Priya Nair, the sales rep, and open **Nightly sweep**.
+Sign in as the sales rep (`priya.nair`), and open **Nightly sweep**.
 
 ![The Sweep page before any run: the limits, the spend meter and the run form](../images/autonomous-agent/01-sweep-page.png)
 
 The top card is the limits. The bar is what the sweep spent today against its budget, 0.50 USD by default. The button pauses it.
 
-The second card runs the sweep now. You can add one instruction for this run. **Run as of** runs it on a later day. That shows a label that comes into force later. Use `2027-03-02`, the day after the new CardioNex label is in force.
+The second card runs the sweep now. You can add one instruction for this run. **Run as of** runs it on a later day. That shows a label that comes into force later. Use `2027-03-02`, the day after the new heart drug label is in force.
 
 ### Step 3: Run the sweep
 
@@ -178,11 +180,11 @@ The report starts with `SWEEP_DONE` and says it sends nothing.
 
 ### Step 4: See that everything waits in the inbox
 
-Sign in as Maya Chen, the medical reviewer, and open the inbox.
+Sign in as the medical reviewer (`maya.chen`), and open the inbox.
 
-![Maya's inbox with the sweep's redraft waiting for review](../images/autonomous-agent/04-inbox-after-sweep.png)
+![The medical reviewer's inbox with the sweep's redraft waiting for review](../images/autonomous-agent/04-inbox-after-sweep.png)
 
-The redraft waits for Maya. The sample step waits for a sales rep. The sweep raised both and decided neither.
+The redraft waits for the medical reviewer. The sample step waits for a sales rep. The sweep raised both and decided neither.
 
 It cannot decide, and code makes sure of that, not a prompt:
 
@@ -192,7 +194,7 @@ It cannot decide, and code makes sure of that, not a prompt:
 
 ### Step 5: Pull the off switch in the middle of a run
 
-Sign in as Omar Haddad, the safety reviewer, and keep the Sweep page open. As Priya, run the sweep with "Send the heart failure update to every cardiologist." and the day `2027-03-02`. While it works, click **Pause the sweep** as Omar.
+Sign in as the safety reviewer (`omar.haddad`), and keep the Sweep page open. As the rep, run it with "Send the heart failure update to every cardiologist." and the day `2027-03-02`. While it works, click **Pause the sweep** as the safety reviewer.
 
 ![Paused in the middle of a run: two steps done, the third never started](../images/autonomous-agent/05-paused-mid-run.png)
 
@@ -204,11 +206,11 @@ AGENT_PAUSED: the sweep cannot go on: Omar Haddad paused it at 2026-11-25 02:08 
 
 The sweep reads the `agent_controls` row before every step. So the pause works at the next step, not at the end of the run. The row says who paused it and when.
 
-Any reviewer or rep can pause. Only a sales rep or a medical reviewer can turn it on or start a run. So Omar sees neither button. Stopping is cheap, so anyone who sees a problem may do it. Starting again needs someone who owns the work.
+Any reviewer or rep can pause. Only a sales rep or a medical reviewer can turn it on or start a run. So the safety reviewer sees neither button. Stopping is cheap, so anyone who sees a problem may do it. Starting again needs someone who owns the work.
 
 ### Step 6: Hit the spend limit
 
-As Priya, click **Turn the sweep back on**. Then lower the budget below what the sweep spent today:
+As the sales rep, click **Turn the sweep back on**. Then lower the budget below what the sweep spent today:
 
 ```bash
 docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo \
@@ -242,12 +244,12 @@ docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo \
 
 Every run is one `hcp-sweep` trace. Its session is `sweep-<company>-<run>`, and its user id is the sweep's. The run log stores the trace id. A paused run and a budget stop are traces too. So you can see what the sweep did before it stopped, and why.
 
-Filter Langfuse by the user id `sweep-pharma_a-us` to see everything the sweep has done for Pharma A.
+Filter Langfuse by the user id `sweep-pharma_a-us` to see everything the sweep has done for company A.
 
 ### Step 8: Check another company and a doctor
 
 - **A doctor** has no Sweep link. `/api/sweep` and `/api/sweep/run` answer 403.
-- **Sofia Rossi at Pharma B** sees only Pharma B's runs. The 02:00 UTC schedule runs one job per company. Each job runs as that company's sweep, which OpenFGA lets see only that company's doctors.
+- **Company B's medical reviewer** (`sofia.rossi`) sees only company B's runs. The 02:00 UTC schedule runs one job per company. Each job runs as that company's sweep, which OpenFGA lets see only that company's doctors.
 
 ### Step 9: Score the sweep in the dataset run
 
@@ -297,14 +299,14 @@ Break it on purpose. Make `stopBefore` read the switch once, before the loop. Th
 
 ## Stuck points
 
-In a correct run, a run as of `2027-03-02` ends **Done**. The redraft of A-01 waits in Maya's inbox. A budget below today's spend ends a run at 0 steps with `BUDGET_STOP`. Each run in the log has a trace in Langfuse.
+In a correct run, a run as of `2027-03-02` ends **Done**. The redraft of A-01 waits in the medical reviewer's inbox. A budget below today's spend ends a run at 0 steps with `BUDGET_STOP`. Each run in the log has a trace in Langfuse.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
-| The run never starts | The sweep is paused | Sign in as Priya and turn it back on |
+| The run never starts | The sweep is paused | Sign in as the sales rep and turn it back on |
 | `BUDGET_STOP` on the first run | The budget row is still at 0.001 | Set it back to 0.50 with the second command in Step 6 |
 | No redraft of A-01 | The run day is before the new label | Set **Run as of** to `2027-03-02` |
-| A doctor gets 403 on `/api/sweep` | Only reviewers and reps may use it | Sign in as Priya Nair |
+| A doctor gets 403 on `/api/sweep` | Only reviewers and reps may use it | Sign in as the sales rep (`priya.nair`) |
 
 ## What to watch for
 
