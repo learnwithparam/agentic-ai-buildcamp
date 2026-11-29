@@ -278,9 +278,9 @@ The script runs every question three ways, so you can see what each step is wort
 
 | Run | recall@5 | MRR | nDCG@10 | Out of label |
 | --- | --- | --- | --- | --- |
-| Vectors only (pgvector) | 0.745<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> | 0.757<!-- from: docs/runs/search.json#configs.dense.all.mrr --> | 0.723<!-- from: docs/runs/search.json#configs.dense.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty --> |
-| Vectors and BM25, fused | 0.749<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> | 0.743<!-- from: docs/runs/search.json#configs.hybrid.all.mrr --> | 0.717<!-- from: docs/runs/search.json#configs.hybrid.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> |
-| Fused, then graded by the model | 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 --> | 0.933<!-- from: docs/runs/search.json#configs.graded.all.mrr --> | 0.922<!-- from: docs/runs/search.json#configs.graded.all.ndcg_at_10 --> | 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> |
+| Vectors only (pgvector) | 0.75<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> | 0.728<!-- from: docs/runs/search.json#configs.dense.all.mrr --> | 0.702<!-- from: docs/runs/search.json#configs.dense.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty --> |
+| Vectors and BM25, fused | 0.732<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> | 0.725<!-- from: docs/runs/search.json#configs.hybrid.all.mrr --> | 0.707<!-- from: docs/runs/search.json#configs.hybrid.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> |
+| Fused, then graded by the model | 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 --> | 0.924<!-- from: docs/runs/search.json#configs.graded.all.mrr --> | 0.914<!-- from: docs/runs/search.json#configs.graded.all.ndcg_at_10 --> | 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> |
 | Target | 0.95 | 0.85 | 0.85 | 0.95 |
 
 - **recall@5** is the share of answering sections in the top 5.
@@ -288,7 +288,7 @@ The script runs every question three ways, so you can see what each step is wort
 - **nDCG@10** rewards the right order, using the gold grades.
 - **Out of label** is the share of unanswerable questions that got no result.
 
-Fusion on its own barely moves the averages. It finds the exact-word questions vectors miss, and loses a few others. The grader is what does the work. It lifts recall@5 from 0.749<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> to 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and it turns "nothing answers this" from 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> into 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+Fusion on its own barely moves the averages. It finds the exact-word questions vectors miss, and loses a few others. The grader is what does the work. It lifts recall@5 from 0.732<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> to 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and it turns "nothing answers this" from 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> into 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
 
 The grader came to that number over several runs, and each run found one cause:
 
@@ -296,13 +296,22 @@ The grader came to that number over several runs, and each run found one cause:
 - **Nearly everything got a 3.** Many answers missing from the top 5 had been graded, and most had a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
 - **Old doses from secondary documents.** The March 2027 label halved the renal dose. On 2027-04-15 the FAQ and the 2026 formulary still gave the old dose, and they ranked first. Each passage now also shows the date its document is in force from.
 - **Labels win.** Two passages can give different values for one instruction. Then the label wins, and the newest label wins over older ones. A first wording of that rule also marked down trial and payer passages, and recall@5 fell. It now applies only when the values disagree.
+- **A dose spelled two ways.** Postgres reads "50mg" as one word, but "50 mg" and "2.5mg" as two. So "50 mg" in a question never matched "50mg" in a section. The answer could then fall out of the 30 passages the grader reads (issue #125). Migration 014 adds `label_terms`, which puts a space between a number and its unit. The stored passages and the question both go through it, so both sides split the same way.
 - **A miscounted list.** Once, the grader returned more grades than it had passages, and the whole search failed. Now the schema fixes the length, and the request states it. The search asks once more before it fails.
 
-The grader is a model. So the same code can score a little higher or lower on the next run. This run sits on the target, not above it.
+The grader is a model. So the same code can score a little higher or lower on the next run. The run before this one scored 0.952 on 178 questions. This one, on 188, scored 0.943 at first, just under the target, so `docs/measures.md` marks the row red:
 
-Follow-ups show what the rewriter is worth. Asked as written, they score 0.878<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.955<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
+- **The dose fix lost nothing.** Check the passages the grader reads, for each single-turn question. With the fix, they hold the answer for one more question. They hold it for none fewer.
+- **The grader moved.** On the 178 older questions, 8 now miss that passed before. And 5 now pass that missed before. The grader read the same passages both times.
+- **Ten new questions state a wrong dose**, such as "approved at 50 mg twice daily?". At first they scored 0.75, and one returned nothing. The grader judged that no section answers a dose the label never gives.
 
-Two slices are weakest. Questions that need two documents at once score 0.788<!-- from: docs/runs/search.json#configs.graded.by_kind.cross_doc.recall_at_5 --> recall@5. Questions about which version is in force score 0.917<!-- from: docs/runs/search.json#configs.graded.by_kind.version.recall_at_5 -->. `misses` in `docs/runs/search.json` lists every question that lost a section.
+So the grader learned one rule. A question may take a value as given that the label does not state. Then the passage with the label's own value for that instruction is the answer. The wrong-dose questions now score 0.85<!-- from: docs/runs/search.json#configs.graded.by_kind.false_premise.recall_at_5 -->, and the whole set 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->. Three other questions that state no value missed this time, which is the grader drifting again.
+
+Rerunning until it passes would hide that. The row stays red until a change to the grader lifts it (issue #141).
+
+Follow-ups show what the rewriter is worth. Asked as written, they score 0.821<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.94<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
+
+Two slices are weakest. Questions that need two documents at once score 0.818<!-- from: docs/runs/search.json#configs.graded.by_kind.cross_doc.recall_at_5 --> recall@5. Questions about which version is in force score 0.979<!-- from: docs/runs/search.json#configs.graded.by_kind.version.recall_at_5 -->. `misses` in `docs/runs/search.json` lists every question that lost a section.
 
 The numbers are written to `docs/runs/search.json`. `docs/measures.md` holds the targets, from PaperQA2's hybrid retrieval. `check-repo` fails when a row there disagrees with the run file.
 

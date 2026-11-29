@@ -1,14 +1,15 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { currentMeter, measureTurn, withinBudget, type MeterHandle, type TurnBudget } from "./meter";
+import { currentMeter, markBudgeted, measureTurn, takeOutsideSpend, withinBudget, type MeterHandle, type TurnBudget } from "./meter";
 
 // The spend ledger (docs/adr/0001-desk-agents.md, Cost). A script that calls models runs inside one
 // outer meter: every turn it measures inside reports to this meter as well. Before each case the
 // script calls checkBudget, which throws once the run is past its budget, so a run never writes a
 // run file from part of its cases. When it ends, for any reason, one line with what it spent goes
 // to docs/runs/spend.jsonl, so every run's cost can be read back.
-export const SPEND_LEDGER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../docs/runs/spend.jsonl");
+// SPEND_LEDGER_PATH moves it, so the reconciliation live test (spend.live.ts) reads a ledger of its own.
+export const SPEND_LEDGER = process.env.SPEND_LEDGER_PATH || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../docs/runs/spend.jsonl");
 
 export type SpendLine = {
   script: string;
@@ -54,6 +55,50 @@ export async function checkBudget(): Promise<void> {
   await active?.();
 }
 
+function appendLine(ledger: string, line: SpendLine) {
+  mkdirSync(path.dirname(ledger), { recursive: true });
+  appendFileSync(ledger, `${JSON.stringify(line)}\n`);
+}
+
+// Writes the calls no budgeted run counted (an app turn, a live test, a script's child process) as
+// one ledger line, and starts the tally again, so a second flush writes nothing twice. Issue #126:
+// the ledger has to add up to what the provider charged, not only to what budgeted runs saw.
+export function flushOutsideSpend(ledger: string = SPEND_LEDGER, script: string = path.basename(process.argv[1] ?? "node")): void {
+  const spent = takeOutsideSpend();
+  if (spent.calls === 0) return;
+  appendLine(ledger, {
+    script: `${script} (outside a budgeted run)`,
+    at: new Date().toISOString(),
+    budget_usd: 0,
+    cost_usd: Math.round(spent.costUsd * 1e6) / 1e6,
+    calls: spent.calls,
+    calls_without_cost: spent.callsWithoutCost,
+    seconds: Math.round(process.uptime() * 10) / 10,
+    stopped_on_budget: false
+  });
+}
+
+// Flushes the outside tally when the process ends: on exit, and on Ctrl-C or a stop signal, which
+// skip the exit event when nothing else handles them. With no other handler the signal is raised
+// again after the flush, so the process still stops the way it would have. The gateway calls this
+// once, since every model call goes through it.
+let flushing = false;
+export function ledgerOutsideSpendOnExit(): void {
+  if (flushing) return;
+  flushing = true;
+  process.on("exit", () => flushOutsideSpend());
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    const onSignal = () => {
+      flushOutsideSpend();
+      if (process.listenerCount(signal) === 1) {
+        process.off(signal, onSignal);
+        process.kill(process.pid, signal);
+      }
+    };
+    process.on(signal, onSignal);
+  }
+}
+
 export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () => Promise<void>) => Promise<T>): Promise<T> {
   let stopped = false;
   // The run's own meter, taken when it starts. A check from inside a case's nested turn still
@@ -70,6 +115,7 @@ export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () =>
   return measureTurn(
     () => {
       own = currentMeter();
+      if (own) markBudgeted(own);
       return work(check);
     },
     (metrics) => {
@@ -86,8 +132,7 @@ export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () =>
         seconds: Math.round(metrics.seconds * 10) / 10,
         stopped_on_budget: stopped
       };
-      const ledger = run.ledger ?? SPEND_LEDGER;
-      mkdirSync(path.dirname(ledger), { recursive: true });
-      appendFileSync(ledger, `${JSON.stringify(line)}\n`);    }
+      appendLine(run.ledger ?? SPEND_LEDGER, line);
+    }
   );
 }
