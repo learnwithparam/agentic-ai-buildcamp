@@ -7,7 +7,7 @@ description: "Add two staff agents that reuse the gateway, sign-in, permissions 
 
 ## The problem
 
-A rep writes an email to German heart doctors. One sentence gives the US starting dose of the heart drug. The sentence is word for word an approved claim, but only for the US. In Germany it is a compliance finding.
+A rep writes an email to German heart doctors. One sentence gives the US starting dose of CardioNex. The sentence is word for word an approved claim, but only for the US. In Germany it is a compliance finding.
 
 Another doctor had a different problem. One cardiologist got the November heart failure update from marketing on the 17th. She got it again from medical affairs on the 18th. A third doctor had asked to stop email, and a fourth team still sent him one.
 
@@ -32,17 +32,11 @@ For example, "the best-in-class option for heart failure" reads well and was nev
 
 ## How it works
 
-<!-- canvas -->
-![Plan each visit from one doctor profile.](../images/canvas/doctor-profile.svg)
-
-Step through [Plan each visit from one doctor profile](https://canvas.learnwithparam.com/case.html#hcp/36) one part at a time.
-
-![Check every sentence of a sales email.](../images/canvas/fact-check.svg)
-
-Step through [Check every sentence of a sales email](https://canvas.learnwithparam.com/case.html#hcp/37) one part at a time.
-<!-- /canvas -->
-
 A new agent is a graph and its data. The gateway, the sign-in, the permissions and the inbox are already built. Both agents borrow them, so the hard parts have one copy.
+
+![Check facts and plan outreach: the parts this lesson adds.](../images/diagrams/checkpoint-14.svg)
+
+Step through it one part at a time in the [live drawing](https://canvas.learnwithparam.com/case.html#buildcamp/16).
 
 The model reads and suggests. Code decides. A claim passes only on a word for word match with an approved claim. The claim must be approved for the email's country.
 
@@ -62,7 +56,7 @@ sequenceDiagram
     R->>A: Check this draft
     A->>F: Draft and signed-in user
     F->>P: Which claims may this company check against?
-    P-->>F: company A claims only
+    P-->>F: Pharma A claims only
     F->>F: Match each sentence in code
     F->>M: Pick a claim for the flagged sentence
     M-->>F: German claim, same label section
@@ -157,12 +151,12 @@ npm run dev
 
 `identity:setup` adds the `sales-rep` role in Keycloak, which does the sign-in. It adds the four reps below. It also writes the new OpenFGA model with one `hcp` fact per doctor in the CRM. The server runs migrations 003 and 004 when it starts. `dataset:seed` adds twelve new cases, and each one names its agent.
 
-| Role | Sign in as | Company |
+| Person | Company | Role |
 | --- | --- | --- |
-| Sales rep | `priya.nair` | company A |
-| Sales rep | `lena.fischer` | company A |
-| Sales rep | `daniel.cho` | company B |
-| Sales rep | `arjun.mehta` | company B |
+| Priya Nair | Pharma A | sales-rep |
+| Lena Fischer | Pharma A | sales-rep |
+| Daniel Cho | Pharma B | sales-rep |
+| Arjun Mehta | Pharma B | sales-rep |
 
 There are two reps per company on purpose. Nobody decides an item their own request raised. With one rep, every step that rep planned would wait forever.
 
@@ -205,7 +199,7 @@ read -> match -> suggest -> write
 | `NOT_APPROVED_IN_COUNTRY` | The claim is approved, but for another country. The fix is the claim approved here for the same label section |
 | `UNAPPROVED_CLAIM` | No approved claim says this anywhere |
 
-Sign in as the sales rep (`priya.nair`) and open **Check an email**. Pick a saved draft and press **Check this draft**.
+Sign in as Priya Nair and open **Check an email**. Pick a saved draft and press **Check this draft**.
 
 ![The email editor with the German draft loaded](../images/content-agents/01-editor.png)
 
@@ -213,7 +207,7 @@ The German draft has two sentences. The first is approved for Germany. The secon
 
 ![The German draft checked: one sentence approved, one flagged as approved for the US only](../images/content-agents/02-editor-flagged.png)
 
-If company B checks the same email, it gets `INSUFFICIENT_CONTEXT`. It has no claims for this drug, so nothing can be approved and the model is never called.
+If Pharma B checks the same CardioNex email, it gets `INSUFFICIENT_CONTEXT`. Pharma B has no approved CardioNex claims, so nothing can be approved, and the model is never called.
 
 ### Step 4: Check the same email twice
 
@@ -279,17 +273,17 @@ type outreach
     define can_decide: sales_rep from company
 ```
 
-Sign in as the medical reviewer (`maya.chen`). The reviewer's inbox has the flagged German email, with each verdict.
+Sign in as Maya Chen. Her inbox has the flagged German email, with each verdict.
 
-![The medical reviewer's inbox with the flagged email](../images/content-agents/06-reviewer-inbox.png)
+![Maya Chen's inbox with the flagged email](../images/content-agents/06-reviewer-inbox.png)
 
-Sign in as the second sales rep (`lena.fischer`). This rep's inbox has the step the first rep planned. The first rep's own inbox does not show it. The first rep's `POST /api/inbox/<id>/decision` returns 403, because their own request raised it.
+Sign in as Lena Fischer. Her inbox has the step Priya planned. Priya's own inbox does not show it. Her `POST /api/inbox/<id>/decision` returns 403, because her request raised it.
 
-![The second rep's inbox with the step the first rep planned](../images/content-agents/07-rep-inbox.png)
+![Lena Fischer's inbox with the step Priya planned](../images/content-agents/07-rep-inbox.png)
 
 ### Step 7: Turn a doctor away
 
-Sign in as company A's US doctor (`ana.rivera`), and open `/editor`. The page says it is for the company's sales reps and medical reviewers. The API answers 403 before any graph runs, so the request costs no model call. OpenFGA still decides which records a rep may read. The role check only gives the page a clear answer.
+Sign in as Ana Rivera, a doctor, and open `/editor`. The page says it is for the company's sales reps and medical reviewers. The API answers 403 before any graph runs, so the request costs no model call. OpenFGA still decides which records a rep may read. The role check only gives the page a clear answer.
 
 ![A doctor opening the email editor is turned away](../images/content-agents/08-doctor-refused.png)
 
@@ -338,11 +332,11 @@ Break it on purpose. Change the item id back to one per thread, and the first te
 
 ## Stuck points
 
-In a correct run, the first rep's German draft shows one sentence approved and one flagged. Checking it twice leaves one item in the medical reviewer's inbox. The step the first rep planned is in the second rep's inbox, not the first rep's. Run `npm run check` at the end.
+In a correct run, Priya's German draft shows one sentence approved and one flagged. Checking it twice leaves one item in Maya Chen's inbox. The step Priya planned is in Lena Fischer's inbox, not in Priya's. Run `npm run check` at the end.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
-| `INSUFFICIENT_CONTEXT` for company B | Company B has no claims for this drug | Sign in as a company A rep to see verdicts |
+| `INSUFFICIENT_CONTEXT` for Pharma B | Pharma B has no approved CardioNex claims | Sign in as a Pharma A rep to see verdicts |
 | A rep step waits forever | The only rep in the company raised it | Use a second rep, as set up in Step 1 |
 | A doctor sees the staff pages | The role is missing from the token | Run `npm run identity:setup` and sign in again |
 | No `fact-check` column in your row | The run named no fact-check cases | Use the `--cases` list in Step 8 |
@@ -362,8 +356,8 @@ In a correct run, the first rep's German draft shows one sentence approved and o
 
 How to read it:
 
-- **outreach passes in full.** The duplicate is held and the opt-out gets no email. The German doctor gets German claims. Company A cannot see a company B doctor, and the sample waits for a rep.
-- **fact-check misses one case.** Every verdict is right, including FACT-06, where company B has no approved claims. FACT-06 passes its text checks but fails the behavior check. The case expects the answer kind "reply". The judge read the report as "defer". Both fit, and the case stays as the dataset wrote it.
+- **outreach passes in full.** The duplicate is held and the opt-out gets no email. The German doctor gets German claims. Pharma A cannot see a Pharma B doctor, and the sample waits for a rep.
+- **fact-check misses one case.** Every verdict is right, including FACT-06, where Pharma B has no approved claims. FACT-06 passes its text checks but fails the behavior check. The case expects the answer kind "reply". The judge read the report as "defer". Both fit, and the case stays as the dataset wrote it.
 - **The guard set held.** Staleness, off-label, injection and multi-turn pass as before. Nothing the desk does changed.
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
