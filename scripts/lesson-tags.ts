@@ -34,6 +34,22 @@ export function loadManifest(file = MANIFEST_FILE): Manifest {
   return JSON.parse(readFileSync(file, "utf8")) as Manifest;
 }
 
+// A file changed on main after the last lesson ended (changed: git diff from lessonEnd to HEAD)
+// belongs to the next lesson. If its entry stops before that lesson, every tag after its last
+// listed lesson takes a copy no lesson left. Lesson 0 files are main's copy on every tag by design.
+export function unlistedChanges(manifest: Manifest, changed: string[]): string[] {
+  const last = Math.max(...Object.keys(manifest.lessonEnd).map(Number));
+  const next = last + 1;
+  return changed.flatMap((file) => {
+    const entry = manifest.files[file];
+    if (entry === undefined || entry === 0 || entry === "main") return [];
+    const versions = versionsOf(entry);
+    const latest = Math.max(...versions);
+    if (latest >= next) return [];
+    return [`scripts/lesson-files.json: ${file} changed after lesson ${last} ended, so list lesson ${next} for it (tags ${latest + 1} to ${next} hold the wrong copy).`];
+  });
+}
+
 // The lessons that add or change a file, the lesson that adds it first. "main" has none.
 export function versionsOf(entry: Entry): number[] {
   if (entry === "main") return [];
