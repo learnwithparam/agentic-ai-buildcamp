@@ -62,33 +62,24 @@ function readBody(request: IncomingMessage): Promise<string | null> {
 
 // The hard limit: QuickJS's own deadline plus a little, after which the thread is ended.
 export const HARD_LIMIT_MS = LIMITS.timeMs + 500;
-// How long the thread may take to load the engine before the evaluator starts. Under load this
-// took longer than the hard limit's margin, so it is counted apart from the evaluator's time.
-export const STARTUP_LIMIT_MS = 5_000;
 
-// Each evaluation runs in its own thread with its own memory cap, ended HARD_LIMIT_MS after the
-// evaluator starts, or STARTUP_LIMIT_MS after the thread starts if the engine never loads.
+// Each evaluation runs in its own thread with its own memory cap, ended at HARD_LIMIT_MS.
 export function runIsolated(source: string, payload: unknown, limitMs = HARD_LIMIT_MS): Promise<Outcome> {
   return new Promise((resolve) => {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), {
       workerData: { source, payload },
       resourceLimits: { maxOldGenerationSizeMb: 256 }
     });
-    const end = (message: string) => {
+    const timer = setTimeout(() => {
       void worker.terminate();
-      resolve({ error: { code: "TIMEOUT", message } });
-    };
-    let timer = setTimeout(() => end(`The evaluator did not start within ${STARTUP_LIMIT_MS / 1000} seconds; the server ended it.`), STARTUP_LIMIT_MS);
+      resolve({ error: { code: "TIMEOUT", message: `The evaluator ran longer than ${LIMITS.timeMs / 1000} seconds.` } });
+    }, limitMs);
     const finish = (outcome: Outcome) => {
       clearTimeout(timer);
       resolve(outcome);
       void worker.terminate();
     };
-    worker.on("message", (message: Outcome | "started") => {
-      if (message !== "started") return finish(message);
-      clearTimeout(timer);
-      timer = setTimeout(() => end(`The evaluator ran longer than ${LIMITS.timeMs / 1000} seconds; the server ended it.`), limitMs);
-    });
+    worker.once("message", finish);
     worker.once("error", (error) =>
       finish({ error: { code: /memory/i.test(String(error)) ? "OUT_OF_MEMORY" : "USER_CODE_ERROR", message: "The evaluator stopped unexpectedly." } })
     );
