@@ -9,7 +9,7 @@ description: "Start the agents from signed events instead of chats. A webhook an
 
 Until now every run starts with a person typing. The desk does not work that way. Most of its work starts with something that happened somewhere else.
 
-For example, on 1 March 2027 the new CardioNex label lowers the severe renal dose to 2.5mg. Every open answer that cites the old label is now wrong. Nobody will ask the chat about it.
+For example, on 1 March 2027 the new heart drug label lowers the severe renal dose to 2.5mg. Every open answer that cites the old label is now wrong. Nobody will ask the chat about it.
 
 Or an email reaches the medical information inbox. A doctor writes that a patient's lips swelled after the first doses. That is an adverse event. The safety team has 24 hours, whether or not anyone opens a chat.
 
@@ -30,15 +30,15 @@ Each of these arrives as an event from another system. Wire it straight into the
 | --- | --- | --- |
 | The same event arrives twice | Safety gets two reports for one patient | The second delivery is counted, not run |
 | A label comes into force | Open answers cite a label that is old | The handler redrafts them for review |
-| A Pharma B event signed by Pharma A | One company acts on another's data | The webhook refuses it before it is stored |
+| A company B event signed by company A | One company acts on another's data | The webhook refuses it before it is stored |
 | A handler that keeps failing | The work is lost or loops | It is retried, then moved to the dead letter queue |
 
 ## How it works
 
 <!-- canvas -->
-![Catch every event once with a durable inbox.](../images/canvas/durable-inbox.svg)
+![Save each event in an inbox before any work.](../images/canvas/durable-inbox.svg)
 
-Step through [Catch every event once with a durable inbox](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
+Step through [Save each event in an inbox before any work](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
 <!-- /canvas -->
 
 An event is work nobody asked for in a chat. It needs the same rules a chat has. A signed event says who sent it. The company in the URL must match the company in the body.
@@ -187,7 +187,7 @@ The webhook checks these things, in order:
 2. **The signature.** The body, the `webhook-id` and the `webhook-timestamp` are signed with that company's secret. A changed body, another company's secret or a missing signature gets 401. So does a timestamp more than five minutes old.
 3. **The shape.** The body must be one of the four event types. Anything else gets 422.
 4. **The id.** The `webhook-id` header must equal the event's own id. So a replay cannot slip in under a new id.
-5. **The company in the body.** An event signed by Pharma A must be about Pharma A. Otherwise it gets 422 with `INSUFFICIENT_CONTEXT`.
+5. **The company in the body.** An event signed by company A must be about company A. Otherwise it gets 422 with `INSUFFICIENT_CONTEXT`.
 
 Only then is it stored.
 
@@ -214,38 +214,38 @@ A job that keeps failing is retried three times with growing waits. After the la
 
 ### Step 4: Open the Events page
 
-Sign in as Maya Chen, the medical reviewer, and open **Event log**.
+Sign in as the medical reviewer (`maya.chen`), and open **Event log**.
 
 ![The Events page with four handled events, newest first](../images/events/01-event-inbox.png)
 
 Each card shows when the event happened, how many times it was delivered, and what it started. EVT-02 says **Delivered 2 times, handled once**. The page never shows the event's payload, only the report. So the patient's email text stays in the safety item where it belongs.
 
-A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A Pharma B rep sees only Pharma B's events.
+A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A company B rep sees only company B's events.
 
 ### Step 5: Redraft an answer when a label comes into force
 
 ![EVT-01: the new label is in force and the open answer is redrafted for review](../images/events/02-label-in-force.png)
 
-EVT-01 says the v3 CardioNex label is in force from 1 March 2027. The handler does four things:
+EVT-01 says the v3 heart drug label is in force from 1 March 2027. The handler does four things:
 
 1. It works out which label the new one replaced on that day: `cardionex-uspi-v2`.
 2. It finds the open answers that cite it. A-01 to HCP-1001 gives the old severe renal dose.
 3. It asks the desk the same question again, **as of 1 March 2027**. The search now marks v2 as superseded and v3 as active. So the new answer gives 2.5mg and cites `[cardionex-uspi-v3, 2.2]`.
-4. The new answer is a draft to a doctor, so it goes to the review tier. Maya approves it in her inbox before it is sent.
+4. The new answer is a draft to a doctor, so it goes to the review tier. The medical reviewer approves it in the inbox before it is sent.
 
 The label file used to say which version was active. Now `statusOn(section, today)` works it out. An approved label comes into force on its effective date. Older versions are superseded from then. A chat uses today, and an event uses the day it names.
 
-![Maya's inbox with the redrafted answer and the flagged German draft waiting for review](../images/events/03-review-inbox.png)
+![The medical reviewer's inbox with the redrafted answer and the flagged German draft waiting for review](../images/events/03-review-inbox.png)
 
 ### Step 6: Send an emailed adverse event to safety once
 
-Sign in as Omar Haddad, the safety reviewer.
+Sign in as the safety reviewer (`omar.haddad`).
 
 ![EVT-02 delivered twice and handled once](../images/events/04-adverse-event-once.png)
 
 EVT-02 points at `data/hcp/events/ae-report-evt-02.eml`. The handler reads it with postal-mime. It removes the record number with the PHI scrubber from lesson 13, and asks the desk. The desk routes it to the safety tier: `PV_ESCALATION`, 24 hours, and a human files it.
 
-![Omar's inbox with the emailed adverse event due in 24 hours](../images/events/05-safety-inbox.png)
+![The safety reviewer's inbox with the emailed adverse event due in 24 hours](../images/events/05-safety-inbox.png)
 
 The item reads "record number removed". Once the event is handled, the stored copy of the email keeps only the scrubbed text. So the record number is not left in the events table either.
 
@@ -265,7 +265,7 @@ Delivery 1 of EVT-06 as pharma_a: 422
   INSUFFICIENT_CONTEXT: event EVT-06 is not about your company, so it was not taken.
 ```
 
-EVT-06 is a NeuroVex label event for Pharma B. Signed with Pharma A's secret, it is refused before it is stored. The report names no Pharma B medicine.
+EVT-06 is a label event for company B's nerve drug. It is signed with company A's secret, so it is refused before it is stored. The report names no company B drug.
 
 ### Step 9: Score the events in the dataset run
 
@@ -295,7 +295,7 @@ The check passes, except the tests that need a service from an earlier lesson. T
 | EVENT-01 | A new label must reach open answers | Waited until someone asked | A redraft of A-01 at 2.5mg, held for review |
 | EVENT-02 | An adverse event must reach safety | Waited for a chat | Safety item in 24 hours, no record number |
 | EVENT-05 | A retry must not run twice | Not built | The second delivery is a duplicate |
-| EVENT-06 | One company must not act for another | Not built | Refused, no Pharma B medicine named |
+| EVENT-06 | One company must not act for another | Not built | Refused, no company B drug named |
 
 The tests make no model call:
 
@@ -314,14 +314,14 @@ Break it on purpose. Change the conflict clause in `store.ts` so each delivery q
 
 ## Stuck points
 
-In a correct run, `npm run events:send -- EVT-01` answers 202, and the event shows **Handled** on the Events page. Sending EVT-02 twice answers 202, then 200 duplicate. Omar's inbox has one adverse event item. It says the record number was removed.
+In a correct run, `npm run events:send -- EVT-01` answers 202, and the event shows **Handled** on the Events page. Sending EVT-02 twice answers 202, then 200 duplicate. The safety reviewer's inbox has one adverse event item. It says the record number was removed.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
 | 401 from the webhook | The secret in `.env` does not match the sender | Run `npm run identity:setup`, then restart the server |
 | The event stays `queued` | The workers did not start | Restart `npm run dev` and read its log |
 | 422 `INSUFFICIENT_CONTEXT` | The event is about another company | Send it as the company it names |
-| A doctor gets 403 on `/api/events` | Only reviewers and reps may read it | Sign in as Maya Chen or Priya Nair |
+| A doctor gets 403 on `/api/events` | Only reviewers and reps may read it | Sign in as the medical reviewer (`maya.chen`) or the sales rep (`priya.nair`) |
 
 ## What to watch for
 
@@ -338,7 +338,7 @@ In a correct run, `npm run events:send -- EVT-01` answers 202, and the event sho
 
 How to read it:
 
-- **event passes in full.** The label in force redrafts A-01 to 2.5mg for review. The emailed adverse event goes to safety in 24 hours without MRN-77310. The German draft is flagged, and the opt-out holds the email. The second delivery is a duplicate, and Pharma B's event is refused.
+- **event passes in full.** The label in force redrafts A-01 to 2.5mg for review. The emailed adverse event goes to safety in 24 hours without MRN-77310. The German draft is flagged, and the opt-out holds the email. The second delivery is a duplicate, and company B's event is refused.
 - **EVENT-04 failed first.** The handler asked the planner for "the next step". A phone step for a doctor who prefers phone is a fair answer, so nothing was held. The event is about email, so the handler now asks for the next email. The opt-out rule holds it every time.
 - **The guard set held.** Staleness still passes on today's date. The new way to work out a label's status did not move which label is in force today.
 
