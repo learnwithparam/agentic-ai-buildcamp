@@ -7,7 +7,7 @@ description: "Tour the medical information agent before tracing it: an agent wit
 
 ## The problem
 
-A doctor asks the desk for the CardioNex dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
+A doctor asks the desk for the heart drug dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
 
 If the agent answers from memory, or picks the wrong label, the dose can be wrong. It will still read as sure as a right one. For example, a dose from the replaced label looks the same as the dose in force.
 
@@ -34,9 +34,17 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 
 ## How it works
 
-One chat turn is one trip around a small graph. The agent node asks the model. If the model asks for tools, the tools node runs them and the agent asks again. When the model answers, the review node checks if this was a draft request. If so, the run pauses.
+<!-- canvas -->
+![Let the agent look things up with tools.](../images/canvas/tool-use.svg)
 
-![One chat turn: a draft stops at the review node.](../images/diagrams/base-app.svg)
+Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/2) one part at a time.
+
+![Follow one doctor's question through the whole system.](../images/canvas/hcp-whole-map.svg)
+
+Step through [Follow one doctor's question through the whole system](https://canvas.learnwithparam.com/case.html#hcp/47) one part at a time.
+<!-- /canvas -->
+
+One chat turn is one trip around a small graph. The agent node asks the model. If the model asks for tools, the tools node runs them and the agent asks again. When the model answers, the review node checks if this was a draft request. If so, the run pauses.
 
 ### The flow
 
@@ -94,6 +102,8 @@ The review node is marked because it is the one part that can stop a turn.
 - [Agent](../walkthrough.md#c-agent)
 - [Tool](../walkthrough.md#c-tool)
 - [Label](../walkthrough.md#c-label)
+- [LangGraph](../walkthrough.md#c-langgraph)
+- [Postgres](../walkthrough.md#c-postgres)
 
 ## Build it
 
