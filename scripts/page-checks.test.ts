@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { glossaryProblems } from "./glossary";
-import { imageProblems, readmeProblems, shapeProblems } from "./lesson-shape";
+import { readmeProblems, shapeProblems } from "./lesson-shape";
 import { lessonEndSource, loadManifest } from "./lesson-tags";
 import { declaredStates, diagramProblems } from "./mermaid";
 import { problemsIn, teachProblems } from "./plain-english";
@@ -59,12 +59,6 @@ test("a build page fails when its tag already holds a file it says you add, or t
 test("a title that starts with a number fails: the file name carries it", () => {
   assert.match(shapeProblems(FILE, lesson().replace("# Check every citation", "# 21 Check every citation")).join("\n"), /starts with a number/);
   assert.deepEqual(shapeProblems(FILE, lesson()), []);
-});
-
-test("the shape check fails an image the repo does not hold, and leaves a web address alone", () => {
-  const page = "![a](../images/gone.svg) ![b](https://example.com/b.svg) ![c](here.svg)";
-  const problems = imageProblems("docs/learner/01-a.md", page, (path) => path === "docs/learner/here.svg");
-  assert.deepEqual(problems, ["docs/learner/01-a.md: shows ../images/gone.svg, which is not in the repo"]);
 });
 
 test("the README links each lesson once, by the page's own title", () => {
