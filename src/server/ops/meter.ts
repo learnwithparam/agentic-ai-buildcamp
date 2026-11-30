@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import type { Provider } from "../providers";
 
 // What one turn cost and how it went, read from the model calls it made. The gateway
 // (src/server/gateway.ts) reports each call here while a turn runs; outside a turn it does nothing.
@@ -16,6 +17,8 @@ export type TurnMetrics = {
   parseFailures: number;
   // Where the turn's time went, one entry per run of a stage, in the order they finished.
   stages: StageTiming[];
+  // The providers the calls ran on, as the gateway named them. A call that named none adds nothing.
+  providers?: Provider[];
 };
 
 // startedAt is seconds after the turn began, so two stages that overlap can be told from two that
@@ -27,7 +30,7 @@ export type StageTiming = { stage: string; seconds: number; startedAt: number };
 // of npm run ops:measure read 0 model calls and $0.
 // budgeted marks the meter of a budgeted run (src/server/ops/spend.ts), which writes its own ledger
 // line, so a call under it is not counted again as outside spend.
-type Meter = Omit<TurnMetrics, "seconds"> & { pending: Promise<void>[]; parent?: Meter; began: number; budgeted?: boolean };
+type Meter = Omit<TurnMetrics, "seconds" | "providers"> & { providers: Provider[]; pending: Promise<void>[]; parent?: Meter; began: number; budgeted?: boolean };
 
 const current = new AsyncLocalStorage<Meter>();
 
@@ -35,16 +38,23 @@ const current = new AsyncLocalStorage<Meter>();
 //   cost       dollars, or null when the answer carried none and no price was known
 //   structured the call asked for a typed answer (structured output, or a tool call it must make)
 //   parsed     that answer matched its schema; always true for a call that asked for none
+//   provider   the provider the call ran on; an older gateway (a tag before lesson 23) names none
 export type Call = {
   cost: number | null;
   structured: boolean;
   parsed: boolean;
+  provider?: Provider;
 };
+
+function note(providers: Provider[], provider: Provider | undefined) {
+  if (provider && !providers.includes(provider)) providers.push(provider);
+}
 
 function add(meter: Meter | undefined, call: Call) {
   if (!meter) return;
   add(meter.parent, call);
   meter.calls += 1;
+  note(meter.providers, call.provider);
   if (call.cost === null) meter.callsWithoutCost += 1;
   else meter.costUsd += call.cost;
   if (call.structured) {
@@ -67,8 +77,9 @@ export function recordCall(call: Call | Promise<Call>) {
 // Calls no budgeted run counts: app turns, live tests, a child process a script starts (issue #126).
 // Each process writes them to the ledger as one line when it ends (flushOutsideSpend in spend.ts). A
 // call whose cost has not arrived when it is read counts as a call without cost.
-type Outside = { calls: number; costUsd: number; callsWithoutCost: number; unsettled: number };
-let outside: Outside = { calls: 0, costUsd: 0, callsWithoutCost: 0, unsettled: 0 };
+type Outside = { calls: number; costUsd: number; callsWithoutCost: number; unsettled: number; providers: Provider[] };
+const freshOutside = (): Outside => ({ calls: 0, costUsd: 0, callsWithoutCost: 0, unsettled: 0, providers: [] });
+let outside: Outside = freshOutside();
 
 function underBudgetedRun(meter: Meter | undefined): boolean {
   for (let at = meter; at; at = at.parent) if (at.budgeted) return true;
@@ -79,23 +90,24 @@ function tallyOutside(call: Call | Promise<Call>) {
   const tally = outside;
   tally.unsettled += 1;
   void Promise.resolve(call).then(
-    (done) => settle(tally, done.cost),
-    () => settle(tally, null)
+    (done) => settle(tally, done.cost, done.provider),
+    () => settle(tally, null, undefined)
   );
 }
 
-function settle(tally: Outside, cost: number | null) {
+function settle(tally: Outside, cost: number | null, provider: Provider | undefined) {
   tally.unsettled -= 1;
   tally.calls += 1;
+  note(tally.providers, provider);
   if (cost === null) tally.callsWithoutCost += 1;
   else tally.costUsd += cost;
 }
 
 // What was spent outside every budgeted run since the last take, and a fresh tally from here on.
-export function takeOutsideSpend(): { calls: number; costUsd: number; callsWithoutCost: number } {
+export function takeOutsideSpend(): { calls: number; costUsd: number; callsWithoutCost: number; providers: Provider[] } {
   const taken = outside;
-  outside = { calls: 0, costUsd: 0, callsWithoutCost: 0, unsettled: 0 };
-  return { calls: taken.calls + taken.unsettled, costUsd: taken.costUsd, callsWithoutCost: taken.callsWithoutCost + taken.unsettled };
+  outside = freshOutside();
+  return { calls: taken.calls + taken.unsettled, costUsd: taken.costUsd, callsWithoutCost: taken.callsWithoutCost + taken.unsettled, providers: taken.providers };
 }
 
 // Marks a meter as a budgeted run's own (src/server/ops/spend.ts budgetedRun).
@@ -106,7 +118,7 @@ export function markBudgeted(meter: MeterHandle): void {
 // Runs one turn and returns what it cost. The metrics are reported even when the turn throws.
 export async function measureTurn<T>(run: () => Promise<T>, report: (metrics: TurnMetrics) => void | Promise<void>): Promise<T> {
   const started = performance.now();
-  const meter: Meter = { calls: 0, costUsd: 0, callsWithoutCost: 0, structuredCalls: 0, parseFailures: 0, stages: [], pending: [], parent: current.getStore(), began: started };
+  const meter: Meter = { calls: 0, costUsd: 0, callsWithoutCost: 0, structuredCalls: 0, parseFailures: 0, stages: [], providers: [], pending: [], parent: current.getStore(), began: started };
   try {
     return await current.run(meter, run);
   } finally {
