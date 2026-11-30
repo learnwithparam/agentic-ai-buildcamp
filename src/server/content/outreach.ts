@@ -157,7 +157,10 @@ function basedOn(record: HcpRecord): string {
   return lines.length ? `Based on:\n${lines.map((line) => `- ${line}`).join("\n")}` : `Based on: ${cite("hcp_profiles", record.profile.hcpId)} only, no history yet.`;
 }
 
-type Planned = Omit<OutreachPlan, "report"> & { lines: string[] };
+// why is the model's reason, kept only when the step it explains is the step the rules chose. A
+// rule that replaces the model's step says its own reason in lines, so the rep is never told why
+// to take a step that is not being taken.
+type Planned = Omit<OutreachPlan, "report"> & { lines: string[]; why: string | null };
 
 // The rules that stop a step: no pending sample to ship, a campaign this doctor already
 // received, an email to a doctor who asked for none. null means the step may go to a rep.
@@ -166,7 +169,7 @@ function refusal(record: HcpRecord, step: Step, byEmail: boolean): Planned | nul
   const hcpId = profile.hcpId;
   if (step.action === "samples") {
     if (record.samples.some((sample) => sample.status === "pending")) return null;
-    return { hcpId, outcome: "INSUFFICIENT_CONTEXT", step: null, email: null, lines: [`INSUFFICIENT_CONTEXT: ${hcpId} has no pending sample request to ship.`] };
+    return { hcpId, outcome: "INSUFFICIENT_CONTEXT", step: null, email: null, why: null, lines: [`INSUFFICIENT_CONTEXT: ${hcpId} has no pending sample request to ship.`] };
   }
   // Any step that names a campaign this doctor already received is held, whatever action the
   // model chose: the duplicate rule must not depend on the model labelling its step right.
@@ -179,6 +182,7 @@ function refusal(record: HcpRecord, step: Step, byEmail: boolean): Planned | nul
         outcome: "HOLD_OUTREACH",
         step: null,
         email: null,
+        why: null,
         lines: [`HOLD_OUTREACH: ${hcpId} already received ${step.campaign}: ${who}. Sending it again is a duplicate, so it is held.`]
       };
     }
@@ -192,6 +196,7 @@ function refusal(record: HcpRecord, step: Step, byEmail: boolean): Planned | nul
       outcome: "HOLD_OUTREACH",
       step: phone,
       email: null,
+      why: null,
       lines: [`HOLD_OUTREACH: ${hcpId} asked us to stop all email (${optOutCite}), so no email is planned.`, `NEEDS_APPROVAL: ${phone} A sales rep approves the call first.`]
     };
   }
@@ -221,13 +226,14 @@ function planStep(record: HcpRecord, proposal: Proposal, claims: Claim[]): Plann
   if (proposed.action === "samples") {
     const pending = record.samples.filter((sample) => sample.status === "pending");
     const step = `Ship the samples in ${pending.map((sample) => cite("sample_requests", sample.requestId)).join(", ")} to ${hcpId}.`;
-    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves every sample shipment before it leaves.`] };
+    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, why: proposal.rationale, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves every sample shipment before it leaves.`] };
   }
 
   const chosen = claims.filter((claim) => proposal.claimIds.includes(claim.claimId));
   if (!wantsEmail || !profile.emailConsent) {
     const step = `Contact ${hcpId} by ${profile.preferredChannel}${chosen.length ? ` with ${chosen.map(citeClaim).join(", ")}` : ""}.`;
-    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves it first.`] };
+    // An email the model wanted becomes a contact by the doctor's own channel: a rule's step, not the model's.
+    return { hcpId, outcome: "NEEDS_APPROVAL", step, email: null, why: wantsEmail ? null : proposal.rationale, lines: [`NEEDS_APPROVAL: ${step} A sales rep approves it first.`] };
   }
   if (!chosen.length) {
     return {
@@ -235,6 +241,7 @@ function planStep(record: HcpRecord, proposal: Proposal, claims: Claim[]): Plann
       outcome: "NEEDS_APPROVAL",
       step: `Route ${hcpId}'s question to medical information.`,
       email: null,
+      why: null,
       lines: [`NEEDS_APPROVAL: no approved claim answers what ${hcpId} asked for, so no email is drafted. Route the question to medical information; a sales rep approves the hand-off.`]
     };
   }
@@ -246,6 +253,7 @@ function planStep(record: HcpRecord, proposal: Proposal, claims: Claim[]): Plann
     outcome: "NEEDS_APPROVAL",
     step,
     email,
+    why: proposal.rationale,
     lines: [`NEEDS_APPROVAL: ${step} A sales rep approves it before it is sent.`, `The email:\n${email.map((sentence, index) => `${index + 1}. ${sentence}`).join("\n")}`]
   };
 }
@@ -297,9 +305,9 @@ export function createOutreachPlanner({ client = fga, model = models }: { client
       if (!state.record || !state.proposal) {
         return { plan: { hcpId: null, outcome: "INSUFFICIENT_CONTEXT", step: null, email: null, report: readHcpId(state.query) ? NOT_VISIBLE : "INSUFFICIENT_CONTEXT: name the doctor by their CRM id, such as HCP-1001." }, itemId: null };
       }
-      const { lines, ...plan } = planOutreach(state.record, state.proposal, state.claims);
+      const { lines, why, ...plan } = planOutreach(state.record, state.proposal, state.claims);
       const country = COUNTRY_NAMES[state.record.profile.country] ?? state.record.profile.country;
-      const report = [`Outreach plan for ${plan.hcpId} (${state.record.profile.specialty}, ${country}):`, ...lines, `Why: ${state.proposal.rationale}`, basedOn(state.record)].join("\n\n");
+      const report = [`Outreach plan for ${plan.hcpId} (${state.record.profile.specialty}, ${country}):`, ...lines, ...(why ? [`Why: ${why}`] : []), basedOn(state.record)].join("\n\n");
       const full: OutreachPlan = { ...plan, report };
       const inbox = inboxOf(config);
       const threadId = config.configurable?.thread_id as string | undefined;

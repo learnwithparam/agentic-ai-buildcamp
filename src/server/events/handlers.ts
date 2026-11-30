@@ -90,9 +90,15 @@ async function labelInForce(desk: EventDesk, event: Extract<HcpEvent, { type: "l
 
 // An email reached the inbox. Its text goes to the desk as the doctor's words, so an adverse
 // event takes the safety tier: identifiers removed, a report to the safety team, no advice.
+// The body text the desk reads from an email; the eval's behavior judge reads the same text.
+export async function emailText(rawEmail: string) {
+  const email = await PostalMime.parse(rawEmail);
+  return { subject: email.subject, text: (email.text ?? "").trim() };
+}
+
 async function emailReceived(desk: EventDesk, event: Extract<HcpEvent, { type: "email.received" }>): Promise<EventResult> {
-  const email = await PostalMime.parse(event.raw_email);
-  const text = (email.text ?? "").trim();
+  const email = await emailText(event.raw_email);
+  const text = email.text;
   if (!text) return insufficient("the email has no text to read.");
   const reply = await askOnce(desk, threadFor(event), eventWorker(event.tenant_id, event.country), text, dayOf(event));
   // The subject is scrubbed too: a sender may put the record number there.

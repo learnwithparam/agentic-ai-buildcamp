@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { readGolds } from "../../../scripts/ae-eval";
 import { env } from "../env";
 import { detectEvent } from "./detect";
@@ -27,11 +28,17 @@ for (const gold of pick("ae-004", "ae-006", "ae-012", "ae-026")) {
   });
 }
 
-test("ae-001: the criteria are read from the words, and the unnamed product is missing", async () => {
+// A model reading that is right most of the time fails a one-run proof at random: on 29 Nov 2026
+// ae-001 read the product as named once in about nine tries, and blocked a push (issue #142). How
+// often it is right is ae.criteria_accuracy over every row (npm run ae:measure); this proof asks
+// only that most of five reads are right, so a broken prompt or schema still fails it.
+const TRIES = 5;
+test(`ae-001: most of ${TRIES} reads find the criteria in the words, with the unnamed product missing`, async () => {
   const gold = pick("ae-001")[0]!;
-  const safety = await extractCase(gold.message);
-  assert.deepEqual(safety.criteria, gold.criteria);
-  assert.deepEqual(safety.missing, ["product"]);
+  const reads = await Promise.all(Array.from({ length: TRIES }, () => extractCase(gold.message)));
+  const right = reads.filter((safety) => isDeepStrictEqual(safety.criteria, gold.criteria) && isDeepStrictEqual(safety.missing, ["product"]));
+  const wrong = reads.find((safety) => !right.includes(safety));
+  assert.ok(right.length > TRIES / 2, `${right.length} of ${TRIES} right; one wrong read: ${JSON.stringify(wrong && { criteria: wrong.criteria, missing: wrong.missing })}`);
 });
 
 // Not ae-003: its gold codes "respiratory rate was 8" as Respiratory depression, while the

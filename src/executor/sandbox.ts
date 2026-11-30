@@ -98,7 +98,9 @@ function dumpError(context: QuickJSContext, handle: QuickJSHandle): VmError {
   return dumped && typeof dumped === "object" ? (dumped as VmError) : { message: String(dumped) };
 }
 
-export async function runEvaluator(source: string, payload: unknown): Promise<Outcome> {
+// onStart runs once the engine is loaded and the evaluator's own deadline starts, so a caller that
+// limits the whole evaluation can count from the same moment.
+export async function runEvaluator(source: string, payload: unknown, onStart?: () => void): Promise<Outcome> {
   let script: string;
   try {
     // Remove the types, keep the code. amaro is the stripper inside Node itself; Node's own
@@ -116,6 +118,7 @@ export async function runEvaluator(source: string, payload: unknown): Promise<Ou
   runtime.setMemoryLimit(LIMITS.memoryBytes);
   runtime.setMaxStackSize(LIMITS.stackBytes);
   runtime.setInterruptHandler(shouldInterruptAfterDeadline(deadline));
+  onStart?.();
   const context = runtime.newContext();
   try {
     const prepared = context.evalCode(`${PRELUDE}\n${script}\n;typeof evaluate === "function"`, "evaluator.js", { type: "global" });

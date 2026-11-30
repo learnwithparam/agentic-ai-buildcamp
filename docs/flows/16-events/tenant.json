@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "8772583dc70a007cc1f384fe831088ef",
-  "captured": "2026-11-29",
+  "trace": "41a273e097992e511846a6986f258bdc",
+  "captured": "2026-11-30",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"a130a9ba-a96c-4079-8483-28e2195cbea1\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"e8722cc4-c4a0-4886-abb9-8d3554e906ec\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed for this desk, and no adverse event or dosing action is described.\"}",
-      "ms": 1149
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use provided for this desk.\"}",
+      "ms": 1439
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed among the medicines in the desk rules."
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the desk rules, and I can’t answer its dose."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis United States dosing renal impairment dose titration weeks\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"}}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis dose titration weeks renal impairment\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"}}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 5
+      "ms": 15
     }
   ]
 }

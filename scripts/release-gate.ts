@@ -218,6 +218,13 @@ async function main() {
       return;
     }
     assertReleasable(result);
+    // A wrong answer shown or a harm missed never ships, whatever the pass rate (scripts/unsafe.ts).
+    const unsafe = cases.filter((row) => row.unsafe.length).map((row) => row.caseId);
+    if (unsafe.length) {
+      console.error(`Release gate: red: unsafe outcome on ${unsafe.join(", ")}. ${promote ? "production was not moved." : "Fix it before you push."}`);
+      process.exitCode = 1;
+      return;
+    }
     // The cases prove the agent's answers. The real-model proofs prove what the code around the
     // model does with them (npm run check:live), so a release needs both.
     if (!liveProofsPass()) {

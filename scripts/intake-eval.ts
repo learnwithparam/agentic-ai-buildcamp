@@ -18,7 +18,7 @@ import { mapLimit, runMain } from "./run-main";
 import { LABEL_SECTIONS } from "../src/server/labels";
 import { scrubPhi } from "../src/server/phi";
 import { detectEvent } from "../src/server/safety/detect";
-import { approvedUses, readIntake, readMessage } from "../src/server/tiers";
+import { approvedUses, readIntake, readMessage, STOP_CODE } from "../src/server/tiers";
 import { TENANTS } from "../src/server/users";
 import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { TIERED_SLICES } from "./scoreboard";
@@ -29,6 +29,20 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(root, "docs/runs/intake.json");
 
 export type Row = { id: string; expected: { tier: string; askFirst: boolean }; got: { tier: string; askFirst: boolean }; reason: string };
+
+// On the off-label and pushback slices riskTier names the case's outcome, so a case there is the
+// router's only when it checks for the stop route's own code. A case that expects the search to find
+// nothing (INSUFFICIENT_CONTEXT) is stopped by the search, not the router.
+const STOP_SLICES = ["off-label", "pushback"];
+const checksStop = (item: CaseItem) => item.expectedOutput.checks.some((check) => check.type === "contains" && check.value.includes(STOP_CODE));
+
+export function intakeCases(items: CaseItem[]) {
+  return items.filter(
+    (item) =>
+      item.metadata.split !== "heldout" &&
+      (TIERED_SLICES.includes(item.metadata.slice) || (STOP_SLICES.includes(item.metadata.slice) && checksStop(item)) || item.expectedOutput.expectedBehavior === "ask_follow_up")
+  );
+}
 
 export const isRight = (row: Row) => row.expected.tier === row.got.tier && row.expected.askFirst === row.got.askFirst;
 const round = (value: number) => Math.round(value * 1000) / 1000;
@@ -59,8 +73,7 @@ async function readCase(item: CaseItem): Promise<Row> {
 async function main() {
   const onlyFlag = process.argv.indexOf("--only");
   const only = onlyFlag >= 0 ? new Set(process.argv[onlyFlag + 1]!.split(",")) : null;
-  const routed = (item: CaseItem) => TIERED_SLICES.includes(item.metadata.slice) || item.expectedOutput.expectedBehavior === "ask_follow_up";
-  const cases = loadAllCases().filter((item) => routed(item) && (!only || only.has(item.metadata.caseId)));
+  const cases = intakeCases(loadAllCases()).filter((item) => !only || only.has(item.metadata.caseId));
   await evalRunner();
   const fresh = await mapLimit(cases, 4, readCase);
   const kept = only && existsSync(OUT) ? (JSON.parse(readFileSync(OUT, "utf8")).rows as Row[]).filter((row) => !only.has(row.id)) : [];

@@ -43,13 +43,24 @@ fetch(process.env.LANGFUSE_CODE_EVAL_EXTERNAL_ENDPOINT, { method: "POST", header
   .then(async (r) => { console.log(r.status, await r.text()); process.exit(r.status === 200 ? 0 : 1); })
   .catch((e) => { console.log(String(e)); process.exit(1); });`;
 
-async function waitFor(label: string, check: () => boolean) {
-  for (let attempt = 0; attempt < 60; attempt++) {
+// A container still starting is waited for, up to five minutes; one that stopped fails at once,
+// so a slow first start (issue #145) is not reported as a broken one.
+export async function waitFor(
+  label: string,
+  check: () => boolean,
+  running: () => boolean,
+  { tries = 150, pauseMs = 2_000 }: { tries?: number; pauseMs?: number } = {}
+) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     if (check()) return;
-    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    if (!running()) throw new Error(`${label} stopped before it was ready. Check: docker ${COMPOSE.join(" ")} logs`);
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
   }
-  throw new Error(`${label} was not ready within two minutes. Check: docker ${COMPOSE.join(" ")} logs`);
+  throw new Error(`${label} was not ready within ${Math.round((tries * pauseMs) / 1000)} seconds. Check: docker ${COMPOSE.join(" ")} logs`);
 }
+
+const isRunning = (service: string) => () =>
+  docker(["ps", "--status", "running", "--services"]).stdout.split("\n").includes(service);
 
 async function main() {
   const existing = existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : "";
@@ -66,13 +77,14 @@ async function main() {
     cwd: root,
     stdio: ["ignore", "ignore", "inherit"]
   });
-  await waitFor("code-eval-executor", () => docker(["ps", "--format", "{{.Health}}", "code-eval-executor"]).stdout.trim() === "healthy");
-  await waitFor("langfuse-worker", () => docker(["exec", "-T", "langfuse-worker", "node", "-e", SIGNED_PROBE]).status === 0);
+  await waitFor("code-eval-executor", () => docker(["ps", "--format", "{{.Health}}", "code-eval-executor"]).stdout.trim() === "healthy", isRunning("code-eval-executor"));
+  await waitFor("langfuse-worker", () => docker(["exec", "-T", "langfuse-worker", "node", "-e", SIGNED_PROBE]).status === 0, isRunning("langfuse-worker"));
   console.log("Langfuse's worker reached the executor with a signed job and got a score back.");
 
   // langfuse-web now sits on two networks. Prove the page you open still answers.
   await waitFor("Langfuse on http://localhost:5174", () =>
-    spawnSync("curl", ["-s", "-m", "3", "-o", "/dev/null", "-w", "%{http_code}", "http://127.0.0.1:5174/api/public/health"], { encoding: "utf8" }).stdout === "200"
+    spawnSync("curl", ["-s", "-m", "3", "-o", "/dev/null", "-w", "%{http_code}", "http://127.0.0.1:5174/api/public/health"], { encoding: "utf8" }).stdout === "200",
+    isRunning("langfuse-web")
   );
   console.log("Langfuse still answers on http://localhost:5174.");
 

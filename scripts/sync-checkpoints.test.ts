@@ -341,3 +341,13 @@ test("--unpushed names each tag that origin lacks or holds at another commit", {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the sync puts the start branch back before it pushes the tags", { skip: !onMain }, () => {
+  // 29 Nov 2026: the push ran from the last tag's checkout, so git ran that tag's pre-push hook
+  // against main's packages, and the hook failed on a package main no longer has.
+  const script = read("scripts/sync-checkpoints.sh");
+  const restore = script.indexOf('git checkout -q -f "$START_REF"', script.indexOf('if [[ "$PUSH" -eq 1 ]]; then'));
+  const push = script.indexOf("git push --atomic --force origin");
+  assert.ok(push > 0, "the sync no longer pushes tags");
+  assert.ok(restore > 0 && restore < push, "the push must run from the start branch, after the checkout goes back to it");
+});

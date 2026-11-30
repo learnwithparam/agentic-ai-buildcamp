@@ -6,7 +6,9 @@ import { MemorySaver } from "@langchain/langgraph";
 import type { FactChecker } from "../src/server/content/fact-check";
 import type { OutreachPlanner } from "../src/server/content/outreach";
 import { fixtureById } from "../src/server/events/events";
-import { createEventHandler } from "../src/server/events/handlers";
+import { createEventHandler, emailText } from "../src/server/events/handlers";
+import { scrubPhi } from "../src/server/phi";
+import type { CaseInput } from "./hcp-cases";
 import { deliver } from "../src/server/events/send";
 import { InlineQueue, MemoryEventStore } from "../src/server/events/store";
 import { createEventRouter } from "../src/server/events/webhook";
@@ -48,4 +50,15 @@ export async function startEvents(agents: { factChecker: FactChecker; outreachPl
   }
 
   return { send, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+}
+
+// What the behavior judge reads as the user's words. An emailed event reaches the desk as the
+// email's text with identifiers removed (the store scrubs it), so the judge reads that text too.
+// Only the first delivery reaches the desk; a redelivery is answered as a duplicate, unread.
+// Any other case keeps its own messages.
+export async function judgedMessages(input: CaseInput): Promise<CaseInput["messages"]> {
+  if (!input.event || input.event.delivery !== 1) return input.messages;
+  const event = fixtureById(input.event.eventId);
+  if (event.type !== "email.received") return input.messages;
+  return [{ role: "user", content: (await emailText(scrubPhi(event.raw_email).text)).text }];
 }

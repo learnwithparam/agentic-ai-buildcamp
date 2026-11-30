@@ -112,7 +112,7 @@ You change these files. The first four lines fix the demo, and the rest rebuild 
 - `src/server/desk-prompt.ts`: `deskFacts` and `fillDeskPrompt`, one prompt per company.
 - `src/shared/run.ts` and `src/client/chat/RunSteps.tsx`: the run record and its panel.
 - `src/server/agents.ts`, `src/server/supervisor.ts`, `src/server/research.ts`, `src/server/writer.ts` and `src/server/verifier.ts`: the agents, their typed results and the supervisor's rules.
-- `src/server/gateway.ts` and `src/server/providers.ts`: one door for every model call, on OpenRouter or Anthropic. It keeps the budget and the spend ledger.
+- `src/server/gateway.ts`: one door for every model call, on OpenRouter or Anthropic. It keeps the budget and the spend ledger.
 - `src/server/rag/chunk.ts`, `src/server/rag/grade.ts`, `src/server/rag/rewrite.ts`, `src/server/rag/search.ts` and `src/server/migrations/011_label_search.sql`: passages, the search by words, the grader and the follow-up rewrite. Search also takes the question's country and shows each score.
 - `scripts/search-eval.ts`, `scripts/citations-eval.ts` and `scripts/faults-eval.ts`: `npm run search:measure`, `npm run citations:measure` and `npm run faults:measure`.
 - `src/server/faults/`: the broken tools the fault run hands the agent.
@@ -333,11 +333,11 @@ npm run citations:measure
 | Run | Planted false claims caught | True answers passed |
 | --- | --- | --- |
 | Code checks only | 0.705<!-- from: docs/runs/citations.code-only.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.code-only.json#measures.citations.true_answer_pass_rate --> |
-| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 0.952<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
+| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
 
 The code checks catch a quote that is not in the section. They also catch a number the quote does not hold. They miss a claim that uses the section's own words to say more than it does. The judge reads each sentence beside its quote and catches those. It costs one call per answer.
 
-The judge also refused one true sentence. `true_answers.refused` in `docs/runs/citations.json` names it.
+The judge refused no true sentence in this run. `true_answers.refused` in `docs/runs/citations.json` lists any it refuses.
 
 ### Step 12: Back up the router on safety
 

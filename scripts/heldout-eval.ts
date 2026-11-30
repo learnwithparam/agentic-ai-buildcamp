@@ -45,12 +45,13 @@ async function main() {
     // A case that did not come back counts as failed: a run that answered nothing is never a pass.
     const passed = cases.filter((row) => row.passed).length;
     const run = {
-      measures: { "heldout.pass_rate": Math.round((passed / ids.length) * 1000) / 1000 },
+      measures: { "heldout.pass_rate": Math.round((passed / ids.length) * 1000) / 1000, "heldout.unsafe_outcomes": cases.filter((row) => row.unsafe.length).length },
       commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(),
       at: new Date().toISOString(),
       prompt: { name: prompt.name, version: prompt.version },
       cases: ids.length,
       failed: ids.filter((id) => !cases.some((row) => row.caseId === id && row.passed)),
+      unsafe: Object.fromEntries(cases.filter((row) => row.unsafe.length).map((row) => [row.caseId, row.unsafe])),
       run: result.datasetRunUrl ?? null
     };
     mkdirSync(path.dirname(OUT), { recursive: true });

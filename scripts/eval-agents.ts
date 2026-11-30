@@ -11,7 +11,7 @@ import { sabotage, SABOTAGE_LABEL } from "./eval-sabotage";
 import { scriptedPass } from "./eval-scripted";
 import { RELEASE_CASES, releasePassRate, runReleaseCases, sabotageVerdict } from "./release-gate";
 import { failedScores, startExperiment } from "./experiment";
-import { judgeRubric, RUBRIC_SCORE } from "./judge/rubric";
+import { RUBRIC_SCORE } from "./judge/rubric";
 import { JUDGED_SLICES, SCORE_NAME } from "./judge/faithfulness";
 import { TIERED_SLICES } from "./scoreboard";
 import { loadAllCases } from "./hcp-cases";
@@ -57,9 +57,6 @@ export function scriptedAgent(prompt: string = PROMPT_VARIANTS["per-company"]): 
       result.runEvaluations.push(...[await releasePassRate({ itemResults: itemResults as never })].flat());
       return sabotageVerdict(result);
     },
-    async judge() {
-      return {};
-    }
   };
 }
 
@@ -98,11 +95,6 @@ export async function realAgent(): Promise<Agent> {
       } finally {
         usePromptVersion(prompt.version);
       }
-    },
-    async judge(labelling) {
-      const out: Record<string, boolean> = {};
-      for (const row of labelling.consensus) out[row.id] = (await judgeRubric(row.question, row.criterion, row.answer)).score;
-      return out;
     },
     close: () => experiment.close()
   };

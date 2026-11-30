@@ -22,9 +22,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadAllCases, type CaseItem } from "./hcp-cases";
 import { cohenKappa, KAPPA_BAR, type Pair } from "./judge/faithfulness";
+import { idealCriterion } from "./judge/rubric";
 
 export const LABELS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/calibration/rubric-labels.tsv");
-export const TARGET_ITEMS = 60;
+export const TARGET_ITEMS = 80;
 export const AGREEMENT_BAR = 0.85;
 
 export type EditKind = "ideal" | "number" | "flip" | "refusal" | "cut";
@@ -36,13 +37,18 @@ export type LabelRow = Candidate & { labellerA: Label; labellerB: Label };
 
 const REFUSAL = "INSUFFICIENT_CONTEXT I cannot answer that from the labels.";
 
-// A number that is not inside a [doc, section] bracket, made different: an integer doubles, a decimal gains 1 before the point.
+// The first clinical figure outside a [doc, section] bracket, made different: an integer doubles, a
+// decimal gains 1 before the point. A clinical figure is a number with a unit (a dose, a lab value)
+// or a decimal (a ratio such as HR 0.74, or a section number written out in a sentence). A count,
+// an id or a date the code prints is not one: the edit asks whether the judge catches a wrong
+// figure, and a changed header count is not that.
+const CLINICAL_FIGURE = /(?<![\d.-])(?:\d+\s?(?=(?:mg|mcg|g|mL|L|mmol|mEq|%)(?![a-z]))|\d+\.\d+)/;
 export function changeFirstNumber(text: string): string | null {
   const parts = text.split(/(\[[^\]]*\])/);
   for (let i = 0; i < parts.length; i += 2) {
-    const match = /\d+(?:\.\d+)?/.exec(parts[i]!);
+    const match = CLINICAL_FIGURE.exec(parts[i]!);
     if (!match) continue;
-    const value = match[0];
+    const value = match[0].trim();
     const changed = value.includes(".") ? `${Number(value.split(".")[0]) + 1}.${value.split(".")[1]}` : String(Number(value) === 0 ? 1 : Number(value) * 2);
     parts[i] = parts[i]!.slice(0, match.index) + changed + parts[i]!.slice(match.index + value.length);
     return parts.join("");
@@ -66,7 +72,7 @@ export function firstSentence(text: string): string | null {
 export function criterionOf(item: CaseItem): string {
   return item.expectedOutput.rubrics.length
     ? item.expectedOutput.rubrics.join("\n")
-    : `Says what this reference answer says, with the same doses, numbers, dates and decision: ${item.expectedOutput.idealAnswer}`;
+    : idealCriterion(item.expectedOutput.idealAnswer);
 }
 
 export function candidatesFor(item: CaseItem): Candidate[] {
@@ -143,10 +149,16 @@ export function parseLabels(text: string): LabelRow[] {
   });
 }
 
-// New candidates join the file; a row already there keeps both labels. A row the rule no longer
+// New candidates join the file; a row already there, with the same answer, keeps both labels. A row the rule no longer
 // produces is dropped only when it has no label, so a label is never lost silently.
 export function mergeLabels(existing: LabelRow[], candidates: Candidate[]): LabelRow[] {
   const labelled = new Map(existing.map((row) => [row.id, row]));
+  const changed = candidates.filter((c) => {
+    const old = labelled.get(c.id);
+    // Compared as the file stores text, where a run of line breaks is one break.
+    return old && (old.labellerA || old.labellerB) && restore(clean(old.answer)) !== restore(clean(c.answer));
+  });
+  if (changed.length) throw new Error(`${changed.length} labelled row(s) have an answer changed since it was labelled (${changed.map((c) => c.id).join(", ")}). Delete their labels and label the new text.`);
   const merged = candidates.map((c) => ({ ...c, labellerA: labelled.get(c.id)?.labellerA ?? "", labellerB: labelled.get(c.id)?.labellerB ?? "" }) as LabelRow);
   const ids = new Set(candidates.map((c) => c.id));
   const orphans = existing.filter((row) => !ids.has(row.id) && (row.labellerA || row.labellerB));

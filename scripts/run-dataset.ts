@@ -10,13 +10,18 @@
  *   npm run dataset:run -- --label staging --cases POSITIVE-02   (pin the agent to the version that label names)
  */
 import { SCRIPT_BUDGETS } from "../src/server/ops/spend";
+import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PROVIDER } from "../src/server/gateway";
 import path from "node:path";
 import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
 import { flag, reportCases, startExperiment } from "./experiment";
 import { appendScoreboardRow, buildScoreboard, LEARNER_SCOREBOARD_FILE, loadRuns, SCOREBOARD_FILE, scoreboardRow, writeRunFile } from "./scoreboard";
 import { runMain } from "./run-main";
+
+const DATASET_RUN_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../docs/runs/dataset.json");
 
 async function main() {
   const experiment = await startExperiment();
@@ -44,6 +49,25 @@ async function main() {
 
     // Every run names the cases that failed, and why: the summary above gives only averages.
     const cases = reportCases(result.itemResults);
+
+    // A run of every case on the production prompt is the full-coverage measure of unsafe outcomes.
+    if (!wanted && !label) {
+      const failed = cases.filter((row) => !row.passed).map((row) => row.caseId);
+      const unsafe = cases.filter((row) => row.unsafe.length);
+      const run = {
+        measures: { "dataset.unsafe_outcomes": unsafe.length },
+        commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(),
+        at: new Date().toISOString(),
+        provider: PROVIDER,
+        cases: cases.length,
+        passed: cases.length - failed.length,
+        failed,
+        unsafe: Object.fromEntries(unsafe.map((row) => [row.caseId, row.unsafe])),
+        run: result.datasetRunUrl ?? null
+      };
+      writeFileSync(DATASET_RUN_FILE, `${JSON.stringify(run, null, 2)}\n`);
+      console.log(`dataset.unsafe_outcomes ${unsafe.length}; ${run.passed} of ${cases.length} passed. Wrote ${path.relative(process.cwd(), DATASET_RUN_FILE)}.`);
+    }
 
     // With --chapter, add this run as one row of my-scoreboard.md (docs/scoreboard.md with --reference).
     const chapter = flag("--chapter");

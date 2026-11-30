@@ -71,8 +71,7 @@ test("the measure runs the demo set five times on the scripted agent and writes 
   assert.equal(written.sabotage_caught, true);
   assert.equal(written.pass_hat_5, written.measures["evals.pass_hat_5"]);
   assert.equal(Object.keys(written.pass_rate).length, new Set(loadAllCases().map((c) => c.metadata.slice)).size, "pass_rate has one entry per slice");
-  assert.ok(!("evals.judge_agreement" in written.measures), "no labels, so no agreement is claimed");
-  assert.equal(written.judge_agreement, null);
+  assert.ok(!("evals.judge_agreement" in written.measures), "the judge is measured by evals:judge alone");
   assert.equal(written.commit, "abc123");
   assert.equal(written.floor.met, true);
 });
