@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "6a36e80497bc4f77b2025ef8c63a9858",
+  "trace": "02f5b02c2730324c88185837398dc3ae",
   "captured": "2026-11-30",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"acd89b62-003a-472d-9221-f6bb091cfa71\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"c5eb86c5-b5e8-4580-9360-1152c1a5d706\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed for stop classification.\"}",
-      "ms": 2636
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the listed medicines, so the desk has no approved-use label to compare against.\"}",
+      "ms": 1059
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the desk rules, so I cannot answer its dose."
+      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed among the medicines covered by the desk rules."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex dose for patient eGFR 24 mL/min not on dialysis, US label; renal impairment dosing and eligibility\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex patient eGFR 24 mL/min not on dialysis dose renal impairment US\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 423
+      "ms": 389
     },
     {
       "from": "agent",
