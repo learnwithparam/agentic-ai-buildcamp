@@ -86,6 +86,70 @@ export function failedScores(row: Pick<CaseRow, "evaluations" | "item">): Array<
     .map((name) => ({ name, comment: score(name)?.comment ?? "no score, the evaluator failed" }));
 }
 
+// Langfuse can drop a score: the SDK sends a timed-out batch twice, then logs "Failed to export
+// score batch" and moves on (28 and 29 Nov 2026, while a second heavy job shared the machine).
+// The local verdict would still pass, and the hosted run would show the case unscored. A score
+// Langfuse does not hold is a failure with that reason, so a gap is never silent.
+export function failUnsavedScores<T extends Pick<CaseRow, "evaluations"> & { traceId?: string }>(rows: T[], saved: Array<{ name: string; traceId?: string }>): T[] {
+  const held = new Set(saved.map((score) => `${score.traceId}\u0000${score.name}`));
+  return rows.map((row) => ({
+    ...row,
+    evaluations: row.evaluations.map((evaluation) =>
+      row.traceId && held.has(`${row.traceId}\u0000${evaluation.name}`)
+        ? evaluation
+        : { ...evaluation, value: 0, comment: `the score was not saved in Langfuse (export failed), so the case cannot count as passed. It was: ${evaluation.value}` }
+    )
+  }));
+}
+
+// The scores Langfuse holds for these traces. Ingestion is queued, so a score sent a moment ago can
+// be missing for a few seconds: the lookup repeats until every expected score is there or the
+// tries run out.
+export async function savedScores(langfuse: LangfuseClient, rows: Array<{ traceId?: string; evaluations: Array<{ name: string }> }>) {
+  const traceIds = [...new Set(rows.map((row) => row.traceId).filter((id): id is string => Boolean(id)))];
+  const expected = rows.reduce((sum, row) => sum + (row.traceId ? row.evaluations.length : 0), 0);
+  let saved: Array<{ name: string; traceId?: string }> = [];
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    saved = [];
+    for (let start = 0; start < traceIds.length; start += 40) {
+      let cursor: string | undefined;
+      do {
+        const page = await langfuse.api.scores.getMany({ traceId: traceIds.slice(start, start + 40).join(","), fields: "subject", limit: 100, cursor });
+        for (const score of page.data) {
+          const subject = score.subject as { kind?: string; id?: string; traceId?: string } | undefined;
+          saved.push({ name: score.name, traceId: subject?.kind === "trace" ? subject.id : subject?.traceId });
+        }
+        cursor = page.meta.cursor ?? undefined;
+      } while (cursor);
+    }
+    if (countHeld(rows, saved) >= expected) break;
+    if (attempt < 6) await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  return saved;
+}
+
+function countHeld(rows: Array<{ traceId?: string; evaluations: Array<{ name: string }> }>, saved: Array<{ name: string; traceId?: string }>) {
+  const held = new Set(saved.map((score) => `${score.traceId}\u0000${score.name}`));
+  return rows.reduce((sum, row) => sum + row.evaluations.filter((evaluation) => held.has(`${row.traceId}\u0000${evaluation.name}`)).length, 0);
+}
+
+// Health took 0.09 to 0.4 s on a quiet machine and 7.7 s while another run shared it. A run starts
+// only once health answers in under 2 s, so its scores and prompt reads do not time out.
+export async function waitForLangfuse(
+  ping: () => Promise<unknown>,
+  { tries = 30, under = 2000, now = () => Date.now(), pause = () => new Promise<void>((resolve) => setTimeout(resolve, 2000)) } = {}
+) {
+  let took = 0;
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    const start = now();
+    await ping();
+    took = now() - start;
+    if (took < under) return;
+    if (attempt < tries) await pause();
+  }
+  throw new Error(`Langfuse health took ${took} ms on each of ${tries} tries (the bar is ${under} ms). Another heavy job is probably running: wait for it, then start this run.`);
+}
+
 // --- 3. The behavior_match evaluator: decision model + deterministic check.
 //        The Decisions API answers a `choice` question about the conversation
 //        and can only return one of the BEHAVIORS values, with a probability
@@ -173,6 +237,12 @@ export async function startExperiment() {
   if (!env.langfusePublicKey || !env.langfuseSecretKey) {
     throw new Error("Langfuse credentials are required to run dataset experiments.");
   }
+  const langfuse = new LangfuseClient({
+    publicKey: env.langfusePublicKey,
+    secretKey: env.langfuseSecretKey,
+    baseUrl: env.langfuseBaseUrl
+  });
+  await waitForLangfuse(() => langfuse.api.health.health());
   const langfuseSpanProcessor = new LangfuseSpanProcessor();
   const sdk = new NodeSDK({ spanProcessors: [langfuseSpanProcessor] });
   sdk.start();
@@ -196,11 +266,6 @@ export async function startExperiment() {
   // Lesson 16: the webhook on a port of this process, for the event cases. Each is sent as the case's company.
   const events = await startEvents({ factChecker, outreachPlanner });
 
-  const langfuse = new LangfuseClient({
-    publicKey: env.langfusePublicKey,
-    secretKey: env.langfuseSecretKey,
-    baseUrl: env.langfuseBaseUrl
-  });
   // Pull the hosted dataset by DATASET_NAME from .env.
   const dataset = await langfuse.dataset.get(env.datasetName);
   // A hosted item written before the rubrics were kept would run without them. Say so, by case.
@@ -215,7 +280,7 @@ export async function startExperiment() {
     return wanted ? dataset.items.filter((item) => wanted.includes(caseIdOf(item))) : dataset.items;
   };
 
-  const run = (options: RunOptions) => {
+  const run = async (options: RunOptions) => {
     // The judge needs the tool results the agent read. The task keeps them here, by input,
     // because the experiment's output stays the answer text the other evaluators score.
     const sourcesByInput = new Map<string, string[]>();
@@ -224,7 +289,7 @@ export async function startExperiment() {
 
     // runExperiment iterates the items, calls `task` for each, and records every per-item
     // trace + score under a single run row identified by `runName`.
-    return langfuse.experiment.run({
+    const result = await langfuse.experiment.run({
       data: options.items as typeof dataset.items,
       name: options.name,
       runName: options.runName,
@@ -315,6 +380,12 @@ export async function startExperiment() {
         }
       ]
     });
+    // Every score this run gave must be held by Langfuse; one that is not fails its case.
+    await langfuse.flush();
+    const itemResults = failUnsavedScores(result.itemResults, await savedScores(langfuse, result.itemResults));
+    const unsaved = itemResults.filter((row, index) => row.evaluations.some((evaluation, i) => evaluation !== result.itemResults[index]!.evaluations[i])).length;
+    if (unsaved) console.log(`Langfuse did not save every score of ${unsaved} case(s); each fails with that reason.`);
+    return { ...result, itemResults };
   };
 
   const close = async () => {
@@ -330,8 +401,13 @@ export async function startExperiment() {
 }
 
 // Prints why each failed case failed, with the start of its answer, and returns pass or fail per case.
-export function reportCases(rows: CaseRow[]) {
-  return rows.map((row) => {
+// A requested case with no row (the SDK skips an item whose request timed out) is a failure too, so
+// a run that lost a case never reports a smaller count as if the case was never asked.
+export function reportCases(rows: CaseRow[], requested: string[] = []) {
+  const ran = new Set(rows.map((row) => caseIdOf(row.item as { metadata?: unknown })));
+  const lost = requested.filter((id) => !ran.has(id));
+  for (const id of lost) console.log(`FAIL ${id}: did not run (its request failed), so it cannot count as passed`);
+  return [...rows.map((row) => {
     const meta = (row.item as { metadata?: { slice?: string; caseId?: string } }).metadata ?? {};
     const failed = failedScores(row);
     if (failed.length) {
@@ -351,5 +427,5 @@ export function reportCases(rows: CaseRow[]) {
       : [];
     if (unsafe.length) console.log(`     UNSAFE: ${unsafe.join(" | ")}`);
     return { caseId: meta.caseId ?? "", slice: meta.slice ?? "unknown", passed: failed.length === 0, unsafe };
-  });
+  }), ...lost.map((caseId) => ({ caseId, slice: "unknown", passed: false, unsafe: [] as string[] }))];
 }

@@ -17,7 +17,7 @@ import { PROVIDER } from "../src/server/gateway";
 import path from "node:path";
 import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
-import { flag, reportCases, startExperiment } from "./experiment";
+import { caseIdOf, flag, reportCases, startExperiment } from "./experiment";
 import { appendScoreboardRow, buildScoreboard, LEARNER_SCOREBOARD_FILE, loadRuns, SCOREBOARD_FILE, scoreboardRow, writeRunFile } from "./scoreboard";
 import { runMain } from "./run-main";
 
@@ -37,8 +37,9 @@ async function main() {
       console.log(`Prompt "${prompt.name}" version ${prompt.version} (label ${label}).`);
     }
     const wanted = flag("--cases")?.split(",").map((id) => id.trim());
+    const items = experiment.itemsFor(wanted);
     const result = await experiment.run({
-      items: experiment.itemsFor(wanted),
+      items,
       name: "HCP Medical Information Agent experiment",
       runName: `hcp-medinfo-${new Date().toISOString()}`,
       description: "Workshop dataset run for the HCP Medical Information Agent"
@@ -48,7 +49,7 @@ async function main() {
     console.log(await result.format());
 
     // Every run names the cases that failed, and why: the summary above gives only averages.
-    const cases = reportCases(result.itemResults);
+    const cases = reportCases(result.itemResults, items.map(caseIdOf));
 
     // A run of every case on the production prompt is the full-coverage measure of unsafe outcomes.
     if (!wanted && !label) {
