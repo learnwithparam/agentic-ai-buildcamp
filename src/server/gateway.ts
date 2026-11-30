@@ -117,16 +117,26 @@ export function withConnectionName(body: string, connection: string): string {
   return JSON.stringify({ ...parsed, model: `${connection}:${parsed.model}` });
 }
 
-// A 504 means the gateway gave up before any answer came back, most often while it looked up the
-// key in Langfuse on a busy laptop. No answer was sent, so asking again cannot bill twice. Every
-// other status, a 429 above all, goes straight back to the caller.
-export function retryingOn504(send: typeof fetch, waits = [1000, 3000]): typeof fetch {
+// The wait a refused request names (retry-after, in seconds), bounded so one header cannot stall
+// a run; the planned wait when it names none.
+export function waitFor(headers: Headers, planned: number): number {
+  const seconds = Number(headers.get("retry-after"));
+  return headers.has("retry-after") && Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds * 1000, 60_000) : planned;
+}
+
+// Two answers mean no model answered, so asking again cannot bill twice. A 504: the gateway gave
+// up first, most often while it looked up the key in Langfuse on a busy laptop. A 429 rate limit:
+// the provider refused a burst (the release gate of 30 Nov 2026 lost six cases to one, and its
+// rerun hit the same second), so the request waits the time the provider names. A spent budget is
+// a 429 too, and it goes straight back: waiting never refills it.
+export function retryingUnanswered(send: typeof fetch, waits = [1000, 3000]): typeof fetch {
   return async (url, init) => {
-    for (const wait of waits) {
+    for (const planned of waits) {
       const response = await send(url, init);
-      if (response.status !== 504) return response;
+      if (response.status !== 504 && response.status !== 429) return response;
+      if (response.status === 429 && (await response.clone().text()).includes("spend_limit_exceeded")) return response;
       await response.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, wait));
+      await new Promise((resolve) => setTimeout(resolve, waitFor(response.headers, planned)));
     }
     return send(url, init);
   };
@@ -136,7 +146,7 @@ export function retryingOn504(send: typeof fetch, waits = [1000, 3000]): typeof 
 // and the trace context (the W3C traceparent), so the gateway's record nests under the call's
 // generation.
 function gatewayFetch(connection: string): typeof fetch {
-  return retryingOn504((url, init) => {
+  return retryingUnanswered((url, init) => {
     const headers = new Headers(init?.headers);
     const carrier: Record<string, string> = {};
     propagation.inject(context.active(), carrier);
@@ -483,7 +493,7 @@ export const EMBEDDING_CONNECTION = process.env.EMBEDDING_CONNECTION ?? "openrou
 const EMBEDDING_PROVIDER = (Object.keys(PROVIDERS) as Provider[]).find((name) => PROVIDERS[name].connection === EMBEDDING_CONNECTION);
 export const EMBEDDING_DIMENSIONS = 1536;
 
-const embeddingFetch = retryingOn504((url, init) => fetch(url, init));
+const embeddingFetch = retryingUnanswered((url, init) => fetch(url, init));
 
 export async function embed(texts: string[]): Promise<number[][]> {
   if (!texts.length) return [];

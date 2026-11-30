@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { APICallError } from "ai";
 import { loadMedinfoCases } from "../../scripts/hcp-cases";
-import { cacheTail, callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingOn504, STAGES, statusOf, toModelMessages, withConnectionName, type Provider, type Stage } from "./gateway";
+import { cacheTail, callSettings, checkInput, portableSchema, isBudgetSpent, PROVIDERS, retryingUnanswered, STAGES, waitFor, statusOf, toModelMessages, withConnectionName, type Provider, type Stage } from "./gateway";
 import { connectionSteps } from "../../scripts/setup";
 import { requiredKeys } from "../../scripts/doctor";
 import { answerConversation } from "./medinfo-agent";
@@ -70,25 +70,39 @@ test("only the gateway's spent-budget refusal counts as a spent budget", () => {
   assert.equal(statusOf(new Error("no answer")), null);
 });
 
-test("a 504 is asked again, and a 429 goes straight back", async () => {
-  const replies = (statuses: number[]) => {
+test("a request no model answered is asked again, and a spent budget goes straight back", async () => {
+  const replies = (answers: Array<{ status: number; body?: string; headers?: Record<string, string> }>) => {
     const sent: number[] = [];
     const send: typeof fetch = async () => {
-      const status = statuses[sent.length] ?? 200;
-      sent.push(status);
-      return new Response("{}", { status });
+      const answer = answers[sent.length] ?? { status: 200 };
+      sent.push(answer.status);
+      return new Response(answer.body ?? "{}", { status: answer.status, headers: answer.headers });
     };
     return { send, sent };
   };
-  const timeout = replies([504, 504, 200]);
-  assert.equal((await retryingOn504(timeout.send, [0, 0])("http://gateway")).status, 200);
+  const timeout = replies([{ status: 504 }, { status: 504 }, { status: 200 }]);
+  assert.equal((await retryingUnanswered(timeout.send, [0, 0])("http://gateway")).status, 200);
   assert.deepEqual(timeout.sent, [504, 504, 200]);
-  const spent = replies([429]);
-  assert.equal((await retryingOn504(spent.send, [0, 0])("http://gateway")).status, 429);
+  // The release gate of 30 Nov 2026: six cases hit the provider's rate limit at once, and the one
+  // rerun the gate allows hit it again in the same second. A rate limit answered nothing, so it is
+  // asked again after the wait it names.
+  const limited = replies([{ status: 429, body: '{"type":"rate_limit_error"}', headers: { "retry-after": "0" } }, { status: 200 }]);
+  assert.equal((await retryingUnanswered(limited.send, [0, 0])("http://gateway")).status, 200);
+  assert.deepEqual(limited.sent, [429, 200]);
+  const spent = replies([{ status: 429, body: '{"error":{"code":"spend_limit_exceeded"}}' }]);
+  assert.equal((await retryingUnanswered(spent.send, [0, 0])("http://gateway")).status, 429);
   assert.deepEqual(spent.sent, [429]);
-  const down = replies([504, 504, 504, 504]);
-  assert.equal((await retryingOn504(down.send, [0, 0])("http://gateway")).status, 504);
+  assert.equal(await (await retryingUnanswered(replies([{ status: 429, body: "spend_limit_exceeded" }]).send, [0, 0])("http://gateway")).text(), "spend_limit_exceeded", "the caller still reads the body");
+  const down = replies([{ status: 504 }, { status: 504 }, { status: 504 }, { status: 504 }]);
+  assert.equal((await retryingUnanswered(down.send, [0, 0])("http://gateway")).status, 504);
   assert.equal(down.sent.length, 3);
+});
+
+test("the wait before asking again is the one the provider names, within a bound", () => {
+  assert.equal(waitFor(new Headers({ "retry-after": "7" }), 1000), 7000);
+  assert.equal(waitFor(new Headers({ "retry-after": "600" }), 1000), 60_000);
+  assert.equal(waitFor(new Headers({ "retry-after": "soon" }), 1000), 1000);
+  assert.equal(waitFor(new Headers(), 3000), 3000);
 });
 
 // Each provider's request, from the stage settings. Claude 4.7 and later refuse a temperature, and
