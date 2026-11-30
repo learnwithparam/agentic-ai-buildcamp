@@ -333,11 +333,11 @@ npm run citations:measure
 | Run | Planted false claims caught | True answers passed |
 | --- | --- | --- |
 | Code checks only | 0.705<!-- from: docs/runs/citations.code-only.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.code-only.json#measures.citations.true_answer_pass_rate --> |
-| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 0.952<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
+| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
 
 The code checks catch a quote that is not in the section. They also catch a number the quote does not hold. They miss a claim that uses the section's own words to say more than it does. The judge reads each sentence beside its quote and catches those. It costs one call per answer.
 
-The judge also refused one true sentence. `true_answers.refused` in `docs/runs/citations.json` names it.
+The judge refused no true sentence in this run. `true_answers.refused` in `docs/runs/citations.json` lists any it refuses.
 
 ### Step 12: Back up the router on safety
 
