@@ -21,9 +21,9 @@ You build a medical information desk. A doctor types a question, and an agent an
 It all runs on your own laptop with Docker. The drug names and the doctors are made up.
 
 <!-- canvas -->
-![See the whole desk with every part.](../docs/images/canvas/hcp-whole-map.svg)
+![Look at the desk that runs today.](../docs/images/canvas/look-at-the-desk-that-runs-today.svg)
 
-Step through [See the whole desk with every part](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
+Step through [Look at the desk that runs today](https://canvas.learnwithparam.com/case.html#hcp/31) one part at a time.
 <!-- /canvas -->
 
 ## Build it

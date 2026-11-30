@@ -36,9 +36,9 @@ Each of these arrives as an event from another system. Wire it straight into the
 ## How it works
 
 <!-- canvas -->
-![Start agents from events without handling any twice.](../images/canvas/event.svg)
+![Start agents from events without handling any twice.](../images/canvas/start-agents-from-events-without-handling-any-twice.svg)
 
-Step through [Start agents from events without handling any twice](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
+Step through [Start agents from events without handling any twice](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
 <!-- /canvas -->
 
 An event is work nobody asked for in a chat. It needs the same rules a chat has. A signed event says who sent it. The company in the URL must match the company in the body.

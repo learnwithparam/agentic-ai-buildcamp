@@ -32,9 +32,9 @@ For example, a colleague removes the bracket citations from the prompt because t
 ## How it works
 
 <!-- canvas -->
-![Block a bad change before it ships.](../images/canvas/release-gate.svg)
+![Block a bad change before it ships.](../images/canvas/block-a-bad-change-before-it-ships.svg)
 
-Step through [Block a bad change before it ships](https://canvas.learnwithparam.com/case.html#hcp/19) one part at a time.
+Step through [Block a bad change before it ships](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
 <!-- /canvas -->
 
 A gate turns the cases you already keep green into a rule. Nothing reaches production unless they all pass. For a prompt, the gate tests one pinned version and moves the label only on green. For code, the hook runs the same cases on push.

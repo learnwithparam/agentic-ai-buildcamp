@@ -38,9 +38,9 @@ For example, these go wrong on a shared connection:
 ## How it works
 
 <!-- canvas -->
-![Let the analyst query only their company's sales.](../images/canvas/tenant-query.svg)
+![Let the analyst query only their company's sales.](../images/canvas/let-the-analyst-query-only-their-company-s-sales.svg)
 
-Step through [Let the analyst query only their company's sales](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
+Step through [Let the analyst query only their company's sales](https://canvas.learnwithparam.com/case.html#hcp/29) one part at a time.
 <!-- /canvas -->
 
 The model writes SQL, and it never holds a connection. Three layers decide what runs, and each one is enough on its own for some attacks. If one has a gap, the next still holds.

@@ -35,9 +35,9 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 ## How it works
 
 <!-- canvas -->
-![Let the agent look things up with tools.](../images/canvas/tool-use.svg)
+![Let the agent look things up with tools.](../images/canvas/let-the-agent-look-things-up-with-tools.svg)
 
-Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/2) one part at a time.
+Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
 <!-- /canvas -->
 
 One chat turn is one trip around a small graph. The agent node asks the model. If the model asks for tools, the tools node runs them and the agent asks again. When the model answers, the review node checks if this was a draft request. If so, the run pauses.

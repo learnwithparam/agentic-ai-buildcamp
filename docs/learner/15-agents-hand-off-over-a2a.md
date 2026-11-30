@@ -35,9 +35,9 @@ A wrong answer here is quiet. The checker would answer a company B rep with a co
 ## How it works
 
 <!-- canvas -->
-![Hand work between agents without losing who asked.](../images/canvas/handoff.svg)
+![Hand work between agents without losing who asked.](../images/canvas/hand-work-between-agents-without-losing-who-asked.svg)
 
-Step through [Hand work between agents without losing who asked](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
+Step through [Hand work between agents without losing who asked](https://canvas.learnwithparam.com/case.html#hcp/22) one part at a time.
 <!-- /canvas -->
 
 A2A is an open way for agents to call each other. An agent shares a card. Work is an agent task with a state, and the caller's code can act on that state.

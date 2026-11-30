@@ -30,9 +30,9 @@ A doctor in Germany gets the wrong country's text. A superseded label gets cited
 ## How it works
 
 <!-- canvas -->
-![Turn each failure into a test case.](../images/canvas/dataset.svg)
+![Turn each failure into a test case.](../images/canvas/turn-each-failure-into-a-test-case.svg)
 
-Step through [Turn each failure into a test case](https://canvas.learnwithparam.com/case.html#hcp/6) one part at a time.
+Step through [Turn each failure into a test case](https://canvas.learnwithparam.com/case.html#hcp/12) one part at a time.
 <!-- /canvas -->
 
 You write each case once, in a file. A seed script reads the file and creates one dataset item per case. The items are the same every run, so a score today and a score next week compare.

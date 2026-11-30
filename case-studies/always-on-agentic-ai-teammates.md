@@ -17,9 +17,9 @@ An always-on teammate is a program that wakes when something happens and does on
 The teammates work in three real apps. LMail holds the mail, LDrive holds the files and QuirkBooks holds the books.
 
 <!-- canvas -->
-![See the whole teammate system.](../docs/images/canvas/teammates-whole-map.svg)
+![See what runs inside the core.](../docs/images/canvas/see-what-runs-inside-the-core.svg)
 
-Step through [See the whole teammate system](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
+Step through [See what runs inside the core](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
 <!-- /canvas -->
 
 ## The five parts

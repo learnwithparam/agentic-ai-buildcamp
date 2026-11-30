@@ -30,9 +30,9 @@ A loop fixes this. You trace a request, find the failures, add cases, change one
 ## How it works
 
 <!-- canvas -->
-![See the measuring steps as one loop.](../images/canvas/improvement-loop.svg)
+![See the measuring steps as one loop.](../images/canvas/see-the-measuring-steps-as-one-loop.svg)
 
-Step through [See the measuring steps as one loop](https://canvas.learnwithparam.com/case.html#hcp/9) one part at a time.
+Step through [See the measuring steps as one loop](https://canvas.learnwithparam.com/case.html#hcp/15) one part at a time.
 <!-- /canvas -->
 
 The **improvement loop** has six moves. Trace, find failures, add cases, change one thing, measure, then ship. Each turn makes the agent a bit better. The scoreboard keeps one row for each turn.
