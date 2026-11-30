@@ -324,9 +324,15 @@ The grader is a model. So the same code can score a little higher or lower on th
 - **The grader moved.** On the 178 older questions, 8 now miss that passed before. And 5 now pass that missed before. The grader read the same passages both times.
 - **Ten new questions state a wrong dose**, such as "approved at 50 mg twice daily?". At first they scored 0.75, and one returned nothing. The grader judged that no section answers a dose the label never gives.
 
-So the grader learned one rule. A question may take a value as given that the label does not state. Then the passage with the label's own value for that instruction is the answer. The wrong-dose questions now score 0.85<!-- from: docs/runs/search.json#configs.graded.by_kind.false_premise.recall_at_5 -->, and the whole set 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->. Three other questions that state no value missed this time, which is the grader drifting again.
+So the grader learned one rule. A question may take a value as given that the label does not state. Then the passage with the label's own value for that instruction is the answer.
 
-Rerunning until it passes would hide that. The row stays red until a change to the grader lifts it (issue #141).
+Written into the grader's prompt, the rule went too far on Claude. It called the interactions list the answer to "does it interact with digoxin?". No label names digoxin. So the rule moved into code, and the grader grades as strictly as before.
+
+Only when nothing answers does a second call run. It records two facts: does the question state a value, and which passages give the label's own value? Code lifts only those passages.
+
+Two runs then stopped part way. Haiku 5.5 thinks before it answers, out of sight. That thinking filled the grader's token cap before the grades were done. Turned off, the grades got worse, so the cap grew instead. Now the wrong-dose questions score 0.9<!-- from: docs/runs/search.json#configs.graded.by_kind.false_premise.recall_at_5 -->, and the whole set 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->.
+
+One row is still red. On Claude, a question the label does not answer comes back empty only 0.85<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the time. Ask about orange juice and you get the interactions list. Rerunning until it passes would hide that. The row stays red until a change to the grader lifts it (issue #163).
 
 Follow-ups show what the rewriter is worth. Asked as written, they score 0.821<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.94<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
 

@@ -63,8 +63,11 @@ export const STAGE_MODEL = env.stageModel || PROVIDERS[PROVIDER].stage;
 // Thinking counts against the cap: measured on 2026-11-27, the grader spent all 1500 tokens on
 // reasoning for "Is CardioNex approved in Japan for HFrEF?" and returned no JSON, three runs in a
 // row. With low effort asked for, the same question graded on the next run. So every stage asks for
-// low effort, and on Claude no structured stage thinks at all: Claude cannot think while it is
-// made to call a tool, and Research is (requireTool).
+// low effort. Claude Haiku 5.5 still thinks, hidden, unless told not to: measured on 30 Nov 2026,
+// the grader's replies held about 200 tokens of JSON yet used 884 output tokens at the median and
+// up to 1485 of its 1500, so two search runs stopped on a cut-off reply. With thinking turned off
+// the same run finished, but the grades were worse (recall@5 0.907, out_of_label_empty 0.70), so
+// the grader keeps its thinking and its cap leaves room for it.
 type Effort = "low" | "medium" | "high";
 type StageSettings = { tier: "chat" | "stage"; cap?: number; effort: Record<Provider, Effort> };
 const low: Record<Provider, Effort> = { openrouter: "low", anthropic: "low" };
@@ -72,7 +75,7 @@ const low: Record<Provider, Effort> = { openrouter: "low", anthropic: "low" };
 export const STAGES = {
   intake: { tier: "stage", cap: 800, effort: low },
   rewrite: { tier: "stage", cap: 400, effort: low },
-  grade: { tier: "stage", cap: 1500, effort: low },
+  grade: { tier: "stage", cap: 4000, effort: low },
   // The judge reads every sentence of one answer in one call, so its cap covers a verdict for each.
   judge: { tier: "stage", cap: 1200, effort: low },
   detect: { tier: "stage", effort: low },

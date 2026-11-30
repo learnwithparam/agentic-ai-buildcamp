@@ -10,7 +10,7 @@ import { inForceDocuments, LABEL_SECTIONS, parseLabelDoc, TODAY, type LabelSecti
 import { passages, sectionPath } from "./chunk";
 import { missingFromExtraction, pdfToMarkdown, sectionsFromMarkdown } from "./extract";
 import type { ManifestDoc } from "./ingest";
-import { GradeCountError, GradeReplyError, readGrades, retryOnMiscount } from "./grade";
+import { GradeCountError, GradeReplyError, gradeSchema, gradesInOrder, liftStatedValue, readGrades, retryOnMiscount } from "./grade";
 import { candidatePool, fuse, hybridSearch } from "./search";
 import { LabelChunkStore, type LabelChunk } from "./store";
 
@@ -233,6 +233,18 @@ test("a question about another country searches only the company's documents fro
   assert.deepEqual([...documentsIn(new Set(["neurovex-uspi-v1"]), "DE")], []);
 });
 
+// On Claude the API does not enforce an array's minItems or maxItems, so a grade list of the wrong
+// length came back twice in one run (31 and 28 grades for 30 passages, 30 Nov 2026), each ending the
+// measure. Required properties are enforced: one named grade per passage pins the count by schema.
+test("the grade schema names one required grade per passage, read back in passage order", () => {
+  const schema = gradeSchema(3) as { properties: { grades: { required: string[]; properties: Record<string, unknown> } } };
+  assert.deepEqual(schema.properties.grades.required, ["1", "2", "3"]);
+  assert.deepEqual(Object.keys(schema.properties.grades.properties), ["1", "2", "3"]);
+  assert.deepEqual(gradesInOrder({ "3": 0, "1": 2, "2": 3 }, 3), [2, 3, 0]);
+  // A missing grade is a broken reply, never a guess.
+  assert.throws(() => gradesInOrder({ "1": 2, "3": 0 }, 3), GradeCountError);
+});
+
 test("a miscounted grade list is asked for once more, and a second miscount fails the search", async () => {
   const passages = [{ source: "d", path: "1", text: "t" }];
   let calls = 0;
@@ -262,4 +274,18 @@ test("a grade list of the wrong length is a retryable error, and a good one read
   });
   assert.deepEqual(await once("q", [{ source: "s", path: "p", text: "t" } as never]), { grades: [3], best: [0] });
   assert.equal(calls, 2);
+});
+
+// Issue #141. A prompt rule told the grader that the label's own value answers a question that
+// states a wrong one. On Claude it reached past values: the interactions list was graded as the
+// answer to "does it interact with digoxin?", which no label names (out_of_label_empty 0.95 to
+// 0.85). The rule is now code over two facts, read only when the strict grades find no answer.
+test("the label's own value answers a question that states a value, and nothing else is lifted", () => {
+  const grading = { grades: [1, 0, 1], best: [] };
+  const facts = { checks_stated_value: true, states_label_value: [1, 3] };
+  assert.deepEqual(liftStatedValue(grading, facts), { grades: [3, 0, 3], best: [] });
+  // The same passages, for a question that states no value: the grades stand, and so nothing answers.
+  assert.deepEqual(liftStatedValue(grading, { ...facts, checks_stated_value: false }), grading);
+  // A number that names no passage changes nothing.
+  assert.deepEqual(liftStatedValue(grading, { ...facts, states_label_value: [0, 9] }), grading);
 });

@@ -6,10 +6,10 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 
 | Part | Measure | Bar | Target | Measured | Run |
 | --- | --- | --- | --- | --- | --- |
-| Search | search.recall_at_5 | PaperQA2 hybrid retrieval | >= 0.95 | 0.948 red | [search.json](runs/search.json) |
-| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.924 | [search.json](runs/search.json) |
-| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.914 | [search.json](runs/search.json) |
-| Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.95 | [search.json](runs/search.json) |
+| Search | search.recall_at_5 | PaperQA2 hybrid retrieval | >= 0.95 | 0.952 | [search.json](runs/search.json) |
+| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.963 | [search.json](runs/search.json) |
+| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.944 | [search.json](runs/search.json) |
+| Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.85 red | [search.json](runs/search.json) |
 | Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
 | Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
 | Research | research.finished | Turn budget, 20 calls or $0.02 | = 1 | 1 | [research.json](runs/research.json) |
@@ -58,7 +58,16 @@ On 29 Nov 2026 the gold set grew from 178 to 188 questions, with ten that state 
 
 The grader then learned one rule (issue #141): a question may take a value as given that the label does not state, and the passage with the label's own value for that instruction answers it. Measured once on all 188, graded recall@5 is 0.948. The wrong-dose questions went from 0.75 to 0.85, and "60mg daily" now finds its dosing section. Over the whole set 6 questions newly passed and 3 newly missed; the three (a trial result, an ACE inhibitor switch, storage in Japan) state no value, so the rule does not reach them, and they are the same run-to-run drift as above. Two wrong-dose questions still miss: "a twice-daily tablet?" finds 2.3 but not 2.2, and "titrated up from 25mg" ranks 2.3 and 2.5 but not 2.1 and 2.2.
 
-`search.recall_at_5` stays red until a change to the grader lifts it (#141). It is not raised by rerunning, and the tags ship with it red.
+On Claude the rule went too far. It counted the interactions list as an answer to "does it interact with digoxin?", which no label names, and out-of-label questions came back empty 0.85 of the time. Two more designs were measured on Claude on 30 Nov 2026, once each:
+
+- The rule as two facts in the same call (does the question state a value, and which passages give the label's own value). Every grade got looser: recall@5 0.909, out-of-label 0.75.
+- The grader graded as strictly as before, and a second, narrow call read those two facts only when nothing answered. Code then lifts only the passages that give the label's own value (`liftStatedValue`). This is the design that shipped.
+
+Two runs of the shipped design stopped part way, on a grade list of the wrong length and then on a reply cut off at the cap. Claude does not enforce an array's length, so the grader now returns one named, required grade per passage (`gradeSchema`). The cut-off came from hidden thinking. Haiku 5.5 thinks unless told not to, so a 200-token reply used 884 output tokens at the median and up to 1485 of the 1500 cap. With thinking off, the run finished but graded worse (recall@5 0.907, out-of-label 0.70). With thinking on and a cap of 4000, graded recall@5 is 0.952. The wrong-dose questions score 0.9, and no slice fell by more than one question.
+
+## Out-of-label questions on Claude
+
+`search.out_of_label_empty` is 0.85 on Claude, against 0.95 on every earlier OpenRouter run. Both complete Claude runs miss the same questions, and each gets its nearest-subject section: the interactions list for orange juice, How Supplied for a price, and an FAQ entry for sickle cell disease. The Writer and the Verifier still check every sentence against that section, so nothing wrong reaches the doctor, but the desk should say the label does not answer. Tracked in #163. It is not raised by rerunning, and the tags ship with it red.
 
 ## The held-out medicine
 
