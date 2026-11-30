@@ -410,6 +410,7 @@
     "scripts/events-runner.ts": [16, 23],
     "scripts/events-send.ts": 16,
     "scripts/experiment.ts": [18, 20, 22, 23],
+    "scripts/experiment.test.ts": [23],
     "scripts/faults-eval.test.ts": 23,
     "scripts/faults-eval.ts": 23,
     "scripts/fga-model.test.ts": 11,
