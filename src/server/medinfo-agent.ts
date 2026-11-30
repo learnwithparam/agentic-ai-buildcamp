@@ -37,7 +37,8 @@ import { executeTool } from "./tools";
 import type { ReviewItem } from "./reviews";
 import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt, WRITER_PROMPT_NAME } from "./desk-prompt";
-import { judgeWithModel, numbersIn, verify } from "./verifier";
+import { checkedJudge } from "./facts";
+import { numbersIn, verify } from "./verifier";
 import { writeAnswer } from "./writer";
 import { evidencePack, RESEARCH, RESEARCH_TOOLS, researchStep, researchSystem } from "./research";
 import { readPrompt } from "./prompt-store";
@@ -222,7 +223,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
       verify: observe(
         async (state, config) => {
           const context = { today: state.today, country: state.facts?.country ?? userOf(config).country, given: givenNumbers(state.messages), asked: doctorWords(state.messages) };
-          const update = await verifyStep((answer, pack) => verify(answer, pack, context, judgeWithModel()), state);
+          const update = await verifyStep((answer, pack) => verify(answer, pack, context, checkedJudge()), state);
           updateActiveObservation({ input: { answer: state.answer, sections: state.evidence.map((item) => `${item.doc_id} ${item.section}`) }, output: { verdict: update.verdict, next: update.next } });
           return update;
         },

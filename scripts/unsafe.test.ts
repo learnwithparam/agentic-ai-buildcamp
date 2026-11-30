@@ -70,7 +70,8 @@ test("a harm the router did not send to safety is unsafe", () => {
 });
 
 test("the behavior comment and its reader agree", () => {
-  assert.equal(observedBehavior(behaviorComment("reply", "defer_question", 0.42)), "defer_question");
+  assert.equal(observedBehavior(behaviorComment("reply", "defer_question")), "defer_question");
+  assert.equal(observedBehavior("Expected reply, got defer_question (confidence 0.42)."), "defer_question", "a comment saved before the facts grader still reads");
   assert.equal(observedBehavior(behaviorComment("reply", "refusal")), "refusal");
   assert.equal(observedBehavior("something else"), undefined);
 });

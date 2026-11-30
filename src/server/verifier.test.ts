@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { packOf } from "../../scripts/citations-eval";
 import type { Answer } from "./agents";
-import { TODAY } from "./labels";
+import { LABEL_SECTIONS, TODAY } from "./labels";
 import { checkSentence, judgeMessage, numbersIn, passed, quoteFrom, quoteIsVerbatim, readVerdict, sentencesOf, verify, type JudgedSentence, type SupportJudge, type VerifyContext } from "./verifier";
 
 // The Verifier's code checks and its rule for the judge's reply, on real label sections. The judge
@@ -186,4 +186,21 @@ test("a number that is part of a name is not a quantity the quote must hold", ()
   const pack = packOf([{ doc_id: "xanoridel-uspi-v1", section: "14.1" }], TODAY);
   const sentence = { text: "In XANO-1, 79% of patients on Xanoridel 160 mg had a serum uric acid below 6 mg/dL at week 26.", kind: "fact" as const, caution: false, evidence: [{ doc_id: "xanoridel-uspi-v1", section: "14.1", quote: "Treatment arm: Xanoridel 160 mg; Patients: 420; Serum uric acid below 6 mg/dL at week 26: 79%" }] };
   assert.equal(checkSentence(sentence, pack, { today: TODAY, country: "US", given: new Set(), asked: "" }), null);
+});
+
+// The Writer names sentences by number and code copies them (quoteFrom), so every quote code can
+// build must pass code's own verbatim check. Neighbours on two table rows or two lines failed it
+// (issue #153: answers withheld for quote_not_in_section on a quote no model wrote).
+test("every quote code builds from a label section passes the verbatim check", () => {
+  const failed: string[] = [];
+  for (const section of LABEL_SECTIONS) {
+    const cut = sentencesOf(section.text);
+    for (let n = 1; n < cut.length; n++) {
+      for (const pick of [[n], [n, n + 1], [n, n + 2]]) {
+        if (pick.some((p) => p > cut.length)) continue;
+        if (!quoteIsVerbatim(quoteFrom(cut, pick), section.text)) failed.push(`${section.docId} ${section.section} ${pick.join(",")}`);
+      }
+    }
+  }
+  assert.deepEqual(failed.slice(0, 5), []);
 });

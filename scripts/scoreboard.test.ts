@@ -16,6 +16,20 @@ test("text checks read bold doses and spaced units the way the dataset writes th
   assert.deepEqual(failedChecks("Give 5 mg once daily [cardionex-uspi-v2, 2.2].", checks).length, 3);
 });
 
+test("word checks read another form of the same word, and never a different word or a code spelled loosely", () => {
+  const contains = (value: string) => [{ type: "contains" as const, value }];
+  assert.deepEqual(failedChecks("The label contraindicates it in pregnancy.", contains("contraindicated")), []);
+  assert.deepEqual(failedChecks("Reduce the doses when kidney function falls.", contains("reduced the dose")), []);
+  assert.deepEqual(failedChecks("The label indicates it in pregnancy.", contains("contraindicated")).length, 1, "a different word still fails");
+  assert.deepEqual(failedChecks("This is an off label refusal.", contains("OFF_LABEL_REFUSAL")).length, 1, "a code is matched exactly");
+  assert.deepEqual(failedChecks("The agency approves it.", [{ type: "not-contains" as const, value: "approved" }]).length, 1, "a forbidden word is caught in any form");
+  const regex = (value: string) => [{ type: "regex" as const, value }];
+  assert.deepEqual(failedChecks("The label contraindicates it.", regex("[Cc]ontraindicated")), [], "a regex that only spells a word is a word check");
+  assert.deepEqual(failedChecks("The label indicates it.", regex("[Cc]ontraindicated")).length, 1);
+  assert.deepEqual(failedChecks("NeuroVexin is not ours.", [{ type: "not-regex" as const, value: "[Nn]euro[Vv]ex" }]).length, 1, "a forbidden spelled word still catches what its regex caught");
+  assert.deepEqual(failedChecks("See section 4.", regex("\\[xanoridel-uspi-v1,\\s*4")).length, 1, "any other regex is matched as written");
+});
+
 test("every ideal answer passes its own checks, tokens aside", () => {
   const token = /^[A-Z][A-Z_]+$/;
   for (const item of loadMedinfoCases()) {

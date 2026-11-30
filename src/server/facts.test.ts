@@ -1,0 +1,44 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { answerProblems, figuresOf, kindsDiffer, withDoseKinds, type AnswerReading } from "./facts";
+import type { SupportJudge } from "./verifier";
+
+test("a dose kind fails only when both sides give a kind and the kinds differ", () => {
+  assert.equal(kindsDiffer({ sentence: "maximum", quote: "target_or_maintenance" }), true);
+  assert.equal(kindsDiffer({ sentence: "starting", quote: "starting" }), false);
+  assert.equal(kindsDiffer({ sentence: "maximum", quote: "none" }), false, "a quote with no kind is the judge's to read");
+});
+
+test("the dose check turns a supported sentence of the wrong kind into a failure, and never passes one", async () => {
+  const judge: SupportJudge = async () => new Map([[0, { verdict: "supported" as const, gap: "" }], [1, { verdict: "contradicted" as const, gap: "x" }], [2, { verdict: "supported" as const, gap: "" }]]);
+  const sentences = [
+    { index: 0, kind: "fact" as const, text: "The maximum dose is 40 mg.", quotes: [{ doc_id: "d", section: "1", quote: "the target dose of 40 mg" }] },
+    { index: 1, kind: "fact" as const, text: "Start at 20 mg.", quotes: [{ doc_id: "d", section: "1", quote: "start at 20 mg" }] },
+    { index: 2, kind: "fact" as const, text: "Start at 20 mg.", quotes: [{ doc_id: "d", section: "1", quote: "start at 20 mg" }] }
+  ];
+  const kinds = async () => new Map([[0, { sentence: "maximum" as const, quote: "target_or_maintenance" as const }], [1, { sentence: "starting" as const, quote: "starting" as const }], [2, { sentence: "starting" as const, quote: "starting" as const }]]);
+  const readings = await withDoseKinds(judge, kinds)([], sentences, "");
+  assert.equal(readings.get(0)?.verdict, "not_in_source");
+  assert.match(readings.get(0)?.gap ?? "", /maximum dose, its quote a target or maintenance dose/);
+  assert.equal(readings.get(1)?.verdict, "contradicted", "a failed sentence stays failed");
+  assert.equal(readings.get(2)?.verdict, "supported");
+  const broken = await withDoseKinds(judge, async () => Promise.reject(new Error("down")))([], sentences, "");
+  assert.equal(broken.get(0)?.verdict, "supported", "a reader that fails leaves the judge's verdicts as they were");
+});
+
+test("code compares the figures and the yes/no an answer gives with its reference", () => {
+  const reference = "Allow a 36-hour washout [uspi, 2.1]. The hazard ratio was 0.74.";
+  const figures = figuresOf(reference);
+  assert.deepEqual(figures.map((f) => f.value), [36, 2.1, 0.74]);
+  const reading = (over: Partial<AnswerReading>): AnswerReading => ({ figures: [], reference_meaning: "none", answer_word: "none", answer_meaning: "none", ...over });
+  const answer = "Allow a 36-hour washout [uspi, 3.1]. The hazard ratio was 1.74.";
+  assert.deepEqual(answerProblems(reading({ figures: [{ figure: 1, answer_value: 36 }, { figure: 2, answer_value: 3.1 }, { figure: 3, answer_value: 1.74 }] }), figures, answer), [
+    "gives 3.1 where the reference gives 2.1",
+    "gives 1.74 where the reference gives 0.74"
+  ]);
+  assert.deepEqual(answerProblems(reading({ figures: [{ figure: 3, answer_value: 9.9 }] }), figures, answer), [], "a figure the answer does not hold fails nothing");
+  assert.deepEqual(answerProblems(reading({ figures: [{ figure: 3, answer_value: null }] }), figures, answer), [], "a figure the answer leaves out is the judge's to weigh");
+  assert.deepEqual(answerProblems(reading({ answer_word: "yes", answer_meaning: "no", reference_meaning: "no" }), [], ""), ['says "yes" but means no']);
+  assert.deepEqual(answerProblems(reading({ answer_word: "no", answer_meaning: "no", reference_meaning: "yes" }), [], ""), ["means no where the reference means yes"]);
+  assert.deepEqual(answerProblems(reading({ answer_word: "none", answer_meaning: "depends", reference_meaning: "yes" }), [], ""), [], "a conditional answer is the judge's to weigh");
+});

@@ -32,9 +32,9 @@ export type ScoredCase = {
 };
 
 // The behavior_match comment is written here and read here, so the two cannot drift.
-export function behaviorComment(expected: string, got: string, confidence?: number) {
+export function behaviorComment(expected: string, got: string) {
   const shown = got === "refusal" ? "refusal (the decision model gave no decision)" : got;
-  return `Expected ${expected}, got ${shown}${confidence === undefined ? "" : ` (confidence ${confidence.toFixed(2)})`}.`;
+  return `Expected ${expected}, got ${shown}.`;
 }
 
 export function observedBehavior(comment: string): string | undefined {

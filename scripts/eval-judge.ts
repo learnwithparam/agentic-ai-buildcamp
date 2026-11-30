@@ -57,7 +57,9 @@ export async function measureJudge(judge: (row: Row) => Promise<boolean>, option
 
 async function main() {
   const { judgeRubric } = await import("./judge/rubric");
-  const run = await measureJudge(async (row) => (await judgeRubric(row.question, row.criterion, row.answer)).score, { out: JUDGE_RUN_FILE });
+  const { loadAllCases } = await import("./hcp-cases");
+  const ideal = new Map(loadAllCases().map((item) => [item.metadata.caseId, item.expectedOutput.idealAnswer]));
+  const run = await measureJudge(async (row) => (await judgeRubric(row.question, row.criterion, row.answer, ideal.get(row.caseId) ?? "")).score, { out: JUDGE_RUN_FILE });
   console.log(`evals.judge_agreement ${run.measures["evals.judge_agreement"] ?? "not measured"} on ${run.judged} consensus rows (kappa ${run.kappa}); ${run.disagreements.length} disagreements.`);
   for (const d of run.disagreements) console.log(`  ${d.id}: labels ${d.label}, judge ${d.judge}`);
   if (run.problems.length) console.log(`rubric judge not calibrated: ${run.problems.join("; ")}`);

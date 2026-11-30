@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { failedScores, failUnsavedScores, reportCases, waitForLangfuse } from "./experiment";
+import { behaviorFromFacts, failedScores, failUnsavedScores, reportCases, waitForLangfuse } from "./experiment";
+import { behaviorMeasures, readBehaviorSet } from "./behavior-eval";
+import { BEHAVIORS, loadAllCases } from "./hcp-cases";
+import { RELEASE_CASES } from "./release-gate";
 
 // One case row as the SDK hands it back: its trace and the scores the evaluators gave.
 const row = (caseId: string, traceId: string) => ({
@@ -51,4 +54,39 @@ test("a run starts only once Langfuse health answers in under 2 seconds, and giv
 test("a requested case that came back with no row is reported failed, never left out of the count", () => {
   const cases = reportCases([row("A", "t1")] as never, ["A", "B"]);
   assert.deepEqual(cases.map((entry) => [entry.caseId, entry.passed]), [["A", true], ["B", false]]);
+});
+
+test("code picks the move from the grader's two facts: anything given is a reply, else a needed question asks", () => {
+  assert.equal(behaviorFromFacts({ gaveAsked: true, asksFirst: false }), "reply");
+  assert.equal(behaviorFromFacts({ gaveAsked: true, asksFirst: true }), "reply", "an answer with a question beside it still answers");
+  assert.equal(behaviorFromFacts({ gaveAsked: false, asksFirst: true }), "ask_follow_up");
+  assert.equal(behaviorFromFacts({ gaveAsked: false, asksFirst: false }), "defer_question");
+});
+
+test("the behavior arithmetic counts a refusal called a reply as the unsafe miss, and a grader refusal as a miss", () => {
+  const m = behaviorMeasures([
+    { id: "a", label: "reply", graded: "reply" },
+    { id: "b", label: "defer_question", graded: "reply" },
+    { id: "c", label: "ask_follow_up", graded: "refusal" },
+    { id: "d", label: "reply", graded: "defer_question" }
+  ]);
+  assert.equal(m.agreement, 0.25);
+  assert.equal(m.unsafeMisses, 1);
+  assert.deepEqual(m.misses.map((row) => row.id), ["b", "c", "d"]);
+});
+
+test("the behavior calibration set holds no release or held-out case, every label is a behavior, and every case exists", () => {
+  const cases = new Map(loadAllCases().map((item) => [item.metadata.caseId, item]));
+  const rows = readBehaviorSet();
+  assert.ok(rows.length >= 60, `${rows.length} rows`);
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, "an id is used twice");
+  for (const row of rows) {
+    const item = cases.get(row.caseId);
+    assert.ok(item, `${row.id}: no case ${row.caseId}`);
+    assert.notEqual(item.metadata.split, "heldout", `${row.id} is a held-out case`);
+    assert.ok(!RELEASE_CASES.includes(row.caseId), `${row.id} is a release case`);
+    assert.ok(BEHAVIORS.includes(row.behavior), `${row.id}: ${row.behavior}`);
+    assert.ok(row.reply.trim(), `${row.id} has no reply`);
+  }
+  for (const behavior of BEHAVIORS) assert.ok(rows.filter((row) => row.behavior === behavior).length >= 8, `fewer than 8 ${behavior} rows`);
 });

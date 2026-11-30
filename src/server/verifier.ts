@@ -31,9 +31,19 @@ export const ELISION = " … ";
 export function quoteIsVerbatim(quote: string, text: string): boolean {
   const parts = quote.split(ELISION).map(fold);
   // A table row's sentence carries its column names (sentencesOf), so a quote may be the text as
-  // written or as code cut it into sentences.
-  const written = [fold(text), ...sentencesOf(text).map(fold)];
-  return parts.every((part) => part !== "") && parts.every((part) => written.some((body) => body.includes(part)));
+  // written or as code cut it into sentences. quoteFrom joins neighbours with a space, also across
+  // two rows or lines, so a part may also be a run of whole neighbouring cut sentences: never part
+  // of one row run into the next, which would pair a dose with another row's population.
+  const cut = sentencesOf(text).map(fold);
+  const written = [fold(text), ...cut];
+  // From each sentence the part starts with, add the next sentence while the run is still how the part begins.
+  const isRun = (part: string) =>
+    cut.some((first, start) => {
+      let run = first;
+      for (let next = start + 1; part.startsWith(run) && run !== part && next < cut.length; next++) run = `${run} ${cut[next]}`;
+      return run === part;
+    });
+  return parts.every((part) => part !== "") && parts.every((part) => written.some((body) => body.includes(part)) || isRun(part));
 }
 
 // The sentences of a text, cut by code. The Writer points at them by number and code copies them,

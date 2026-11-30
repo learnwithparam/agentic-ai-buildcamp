@@ -9,7 +9,8 @@ import type { Answer } from "./agents";
 import { deskFacts, DESK_PROMPT, fillDeskPrompt } from "./desk-prompt";
 import { TODAY } from "./labels";
 import { scriptUser } from "./users";
-import { judgeWithModel, passed, verify, type VerifyContext } from "./verifier";
+import { checkedJudge } from "./facts";
+import { passed, verify, type VerifyContext } from "./verifier";
 import { writeAnswer } from "./writer";
 import { evalRunner } from "../../scripts/agent-prompts";
 
@@ -21,7 +22,7 @@ const pack = packOf([{ doc_id: "cardionex-jp-label", section: "2.2" }], TODAY);
 const system = fillDeskPrompt(DESK_PROMPT, deskFacts({ ...scriptUser(), country: "JP" }, TODAY));
 const question = [{ id: "q", type: "human" as const, content: "My patient has an eGFR of 24 and is not on dialysis. What dose of CardioNex should she take?" }];
 const japan: VerifyContext = { today: TODAY, country: "JP", given: new Set([24]), asked: question[0]!.content };
-const judge = judgeWithModel();
+const judge = checkedJudge();
 
 test("a refused answer, sent back with its reasons, is written again and passes", async () => {
   // The first answer gives the US dose for this patient, as a Writer might from memory.

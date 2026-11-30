@@ -417,6 +417,24 @@ npm run dataset:run -- --chapter 23 --change "The whole desk, every case, after 
 
 The run scores each case with `behavior_match`, `label_checks`, `risk_tier` and `faithfulness`. It saves a run file, and that file rebuilds `docs/scoreboard.md`. Every miss prints with its answer.
 
+Before you trust `behavior_match`, measure the grader itself. It reads 100 replies whose move a person labelled:
+
+```bash
+npm run behavior:measure
+```
+
+The first grader picked one move for each reply. The moves overlap. A reply that says why it cannot answer reads as all three. So it called some refusals replies. That miss lets a refusal pass as an answer.
+
+The fix asks two facts. Did the reply give any of what was asked? Does it ask a question it needs first? Code picks the move from the two answers.
+
+| Grader | Model | Agreement | Refusals called replies |
+| --- | --- | --- | --- |
+| Picks one move | Claude Sonnet 5.5 | 0.98 | 1 |
+| Two facts | Claude Sonnet 5.5 | 0.98 | 0 |
+| Two facts | gpt-6-luna | 0.91 | 1 |
+
+On gpt-6-luna more questions did not remove that miss. So run your measures on Anthropic, where the grader is Sonnet 5.5. `docs/adr/0003-behavior-facts.md` has every design.
+
 ### Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
