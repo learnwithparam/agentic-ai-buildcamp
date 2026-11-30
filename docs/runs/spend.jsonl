@@ -285,3 +285,4 @@
 {"script":"zz-probe.ts (outside a budgeted run)","at":"2026-11-30T17:43:29.868Z","provider":"anthropic","budget_usd":0,"cost_usd":0.001389,"calls":1,"calls_without_cost":0,"seconds":3.8,"stopped_on_budget":false}
 {"script":"Search measure","at":"2026-11-30T17:46:43.075Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.264865,"calls":462,"calls_without_cost":0,"seconds":150.2,"stopped_on_budget":false}
 {"script":"Search measure","at":"2026-11-30T17:53:00.339Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.341671,"calls":466,"calls_without_cost":0,"seconds":322.3,"stopped_on_budget":false}
+{"script":"count.test.ts (outside a budgeted run)","at":"2026-11-30T17:57:27.866Z","provider":"openrouter","budget_usd":0,"cost_usd":0.0161,"calls":9,"calls_without_cost":0,"seconds":1.2,"stopped_on_budget":false}

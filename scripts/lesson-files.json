@@ -561,7 +561,7 @@
     "src/server/desk-prompt.ts": 23,
     "src/server/durable.test.ts": [13, 21, 23],
     "src/server/env.ts": [0, 10, 11, 20, 22, 23],
-    "src/server/events/events.test.ts": 16,
+    "src/server/events/events.test.ts": [16, 23],
     "src/server/events/events.ts": 16,
     "src/server/events/handlers.ts": [16, 17, 23],
     "src/server/events/send.ts": 16,

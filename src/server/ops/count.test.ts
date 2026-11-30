@@ -25,7 +25,7 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   sent.push({ url: String(url), body });
   if (String(url).endsWith("/embeddings")) return json({ data: [{ index: 0, embedding: new Array(1536).fill(0) }], usage: { prompt_tokens: 1, cost: 0.0001 } });
   const format = (body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name;
-  const content = format === "grades" ? '{"grades":[3],"best":[1]}' : format === "verdicts" ? '{"verdicts":[{"sentence":0,"verdict":"supported"}]}' : "What is the dose?";
+  const content = format === "grades" ? '{"grades":{"1":3},"best":[1]}' : format === "verdicts" ? '{"verdicts":[{"sentence":0,"verdict":"supported"}]}' : "What is the dose?";
   return json({ id: "r", created: 0, model: "m", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2, cost: 0.002 } });
 }) as typeof fetch;
 test.after(() => void (globalThis.fetch = realFetch));
