@@ -35,9 +35,9 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 ## How it works
 
 <!-- canvas -->
-![Start quiet until the scores earn trust.](../images/canvas/quiet-start.svg)
+![Let an agent work alone inside limits code enforces.](../images/canvas/night-sweep.svg)
 
-Step through [Start quiet until the scores earn trust](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
+Step through [Let an agent work alone inside limits code enforces](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
 <!-- /canvas -->
 
 An agent that works alone is safe when its limits sit outside it. The scope is what its identity may do. The spend limit is a number read before every step. The off switch is a row any reviewer can change.

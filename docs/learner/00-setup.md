@@ -33,9 +33,9 @@ Every later lesson builds on this one. So we start with a check that proves your
 ## How it works
 
 <!-- canvas -->
-![Follow one doctor's question through the whole system.](../images/canvas/hcp-whole-map.svg)
+![Follow one doctor's question through the desk.](../images/canvas/model-call.svg)
 
-Step through [Follow one doctor's question through the whole system](https://canvas.learnwithparam.com/case.html#hcp/47) one part at a time.
+Step through [Follow one doctor's question through the desk](https://canvas.learnwithparam.com/case.html#hcp/1) one part at a time.
 <!-- /canvas -->
 
 Everything runs on your laptop. The chat page talks to a small API server. The server runs the agent, and the agent calls a model through OpenRouter. Langfuse starts in Docker now, but the app does not send it anything yet. You connect them in lesson 02.

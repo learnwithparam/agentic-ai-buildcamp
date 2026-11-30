@@ -39,7 +39,7 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 <!-- canvas -->
 ![Check every citation before the answer goes out.](../images/canvas/citation-check.svg)
 
-Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/21) one part at a time.
+Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/22) one part at a time.
 <!-- /canvas -->
 
 The model writes the answer, and code decides if it goes out. The check reads only what the doctor asked and what the search returned. So it needs no second model, and a right answer costs nothing.

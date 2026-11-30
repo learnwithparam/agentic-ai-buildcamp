@@ -37,15 +37,7 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 <!-- canvas -->
 ![Route each question by its risk.](../images/canvas/risk-routing.svg)
 
-Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/32) one part at a time.
-
-![Keep the review waiting when the server restarts.](../images/canvas/durable-review.svg)
-
-Step through [Keep the review waiting when the server restarts](https://canvas.learnwithparam.com/case.html#hcp/33) one part at a time.
-
-![Get each side effect report to safety fast.](../images/canvas/safety-report.svg)
-
-Step through [Get each side effect report to safety fast](https://canvas.learnwithparam.com/case.html#hcp/35) one part at a time.
+Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/14) one part at a time.
 <!-- /canvas -->
 
 A **router** is the first step of every turn. It reads the last few messages and picks one **risk tier**: answer, review, safety or stop. The model can only pick one of the four. After that, code acts.

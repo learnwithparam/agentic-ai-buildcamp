@@ -2,68 +2,36 @@
 
 ## The problem
 
-Most teams lose hours every day on repeat digital jobs. Inboxes fill up. Sales leads go cold. Expense receipts pile up. Software bugs wait, and nobody fixes them.
+A design studio gets bills as files, all day and all night. A person opens each one, checks it against the books and types it in. For example, a bill arrives with a new bank account. If nobody notices, the money goes to a stranger.
 
-<!-- canvas -->
-![Follow one invoice email through the whole system.](../docs/images/canvas/teammates-whole-map.svg)
-
-Step through [Follow one invoice email through the whole system](https://canvas.learnwithparam.com/case.html#teammates/33) one part at a time.
-<!-- /canvas -->
-
-Normal AI chatbots cannot fix this. They work only when you type a prompt. They forget everything when you close the tab. They cannot take real action in your company apps.
-
-```mermaid
-flowchart LR
-  Type[You type a prompt] --> Answer[Chatbot answers]
-  Answer --> Forget[Chatbot forgets everything]
-```
-
-## Project goals
-
-- **Hire digital coworkers:** Make special AI teammates. Each one owns a whole job, from start to finish. They work day and night.
-- **Work in real tools:** Connect the bots to email, chat, code and documents. They do real work, not only talk.
-- **Stay in control and safe:** People control the big actions. The bots run on your own servers, with the AI models you choose.
+A chat window does not help here. It works only while a person types, and the bill arrives when nobody is typing.
 
 ## What the system does
 
-We build Mission Control. It is a team of AI bots. They work next to you, like employees.
+An always-on teammate is a program that wakes when something happens and does one job. You build Mission Control, a board of three such teammates.
 
-```mermaid
-flowchart LR
-  You[You] --> Board[Mission Control board]
-  Board --> Inbox[Inbox Manager]
-  Board --> Sales[Sales Outbound]
-  Board --> Expense[Expense Manager]
-  Board --> Bugs[Bug Triage and Coding Agent]
-  Board --> Chief[Chief of Staff]
-  Chief -.->|hands tasks to| Inbox
-  Chief -.->|hands tasks to| Bugs
-```
+- **Invoice teammate:** reads each bill and checks it in plain code. A clean bill is posted to the books. A doubtful one waits for a person.
+- **News teammate:** collects the morning's stories and writes short cards. Code refuses a card whose link no source gave.
+- **Payments teammate:** finds the bills due and asks a person to approve one pay run. No bank money moves.
 
-For example, the Inbox Manager sorts your emails every morning. It archives spam. It holds an important draft for you to read. You stay in charge of what gets sent.
+The teammates work in three real apps. LMail holds the mail, LDrive holds the files and QuirkBooks holds the books.
 
-Each bot has one job:
+<!-- canvas -->
+![See the whole teammate system.](../docs/images/canvas/teammates-whole-map.svg)
 
-- **Inbox Manager:** Sorts unread emails. Archives spam. Replies to routine meeting emails. Holds important drafts for you.
-- **Sales Outbound:** Finds new leads. Tracks prospects who went quiet. Prepares follow-up emails.
-- **Expense Manager:** Matches receipts to bank payments. Files expense reports.
-- **Bug Triage and Coding Agent:** Repeats reported bugs. Writes the steps in GitHub issues. Makes code changes.
-- **Talent Scout:** Reads job applications. Picks the best candidates.
-- **Account Manager and Paid Media:** Tracks customer renewals. Checks daily ad spend changes.
-- **Chief of Staff:** Writes a daily summary. Coordinates the other bots.
+Step through [See the whole teammate system](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
+<!-- /canvas -->
 
-The system has these main features:
+## The five parts
 
-- **Works in your apps (MCP):** Bots connect to Gmail, GitHub, Notion and custom tools. MCP is a standard way for AI to use apps. A bot can also use a computer screen to click and type.
-- **Message them anywhere:** Talk to your bots in Slack, Microsoft Teams, iMessage, SMS, WhatsApp, Telegram or a phone app.
-- **Wakes up on its own:** Bots run on a schedule, like every weekday morning. They also start when a webhook fires or a new GitHub issue opens. This works even when your computer is off.
-- **Learns by watching:** You record yourself doing a task once. The bot saves those exact steps as a skill it can reuse.
-- **Remembers and shares:** Bots remember rules, like "keep replies short". They share this memory across the team.
-- **Hands off work:** Bots pass tasks to each other. Groups of bots finish big jobs together. This is called agent-to-agent (A2A) handoff.
-- **Strict limits and voice calls:** You choose which actions a bot can take alone. Other actions need you to click **Approve** or **Deny**. If a bot faces an urgent choice, it calls you in the app.
-- **Self-hosted and model choice:** Run everything on your own computer or private cloud. Pick a different AI brain for each bot. You can use Claude, ChatGPT, Grok, or private models with Ollama and LM Studio.
+Each teammate uses the same five parts, so a new teammate does not mean a new system.
 
-## What you will build in this project
+- **Inbox:** keeps each event until the work is done.
+- **Timers:** wake a teammate on a schedule or at a set time.
+- **Memory:** keeps what people decided before.
+- **Permissions:** decide what each action may do, and who may approve it.
+- **Outbox:** holds each message until it is sent.
 
-1. **Mission Control board:** A main dashboard. You assign jobs here, track progress, and approve or deny risky bot actions.
-2. **Multi-agent team:** At least two bots, such as an Inbox Manager and a Chief of Staff. They wake on triggers, use real app tools, hand tasks to each other, and save memory safely.
+## Build it
+
+The lessons and the code are in [agentic-ai-teammates](https://github.com/learnwithparam/agentic-ai-teammates). You build one part per lesson, on your own laptop first.

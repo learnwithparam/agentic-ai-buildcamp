@@ -34,7 +34,7 @@ The people who know the medicine are not the people who ship code. So the fix wa
 <!-- canvas -->
 ![Change the prompt without shipping new code.](../images/canvas/prompt-management.svg)
 
-Step through [Change the prompt without shipping new code](https://canvas.learnwithparam.com/case.html#hcp/7) one part at a time.
+Step through [Change the prompt without shipping new code](https://canvas.learnwithparam.com/case.html#hcp/4) one part at a time.
 <!-- /canvas -->
 
 On each agent step, the app asks the store for the version that has the `production` label. The store returns the prompt text. The agent sends that text to the model. The model call is logged with a link to that version.

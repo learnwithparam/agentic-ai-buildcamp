@@ -35,13 +35,9 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 ## How it works
 
 <!-- canvas -->
-![Check who is asking before the model reads anything.](../images/canvas/sign-in.svg)
+![Check who is asking before the model reads anything.](../images/canvas/label-access.svg)
 
-Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
-
-![Show each doctor only the labels approved for them.](../images/canvas/label-access.svg)
-
-Step through [Show each doctor only the labels approved for them](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
+Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/12) one part at a time.
 <!-- /canvas -->
 
 A **token** is a signed note from the sign-in service. It says who the doctor is, which company they belong to and where they practise. The server checks its signature, issuer, audience and expiry. The browser never sees it.
