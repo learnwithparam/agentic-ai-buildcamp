@@ -103,6 +103,26 @@ test("a sign the model says a listed diagnosis explains is folded into it, and e
   assert.equal(uncoded.events.length, 2);
 });
 
+test("folding never loses an event: two signs that point at each other, or at a sign, are both kept", () => {
+  const loop = buildCase({
+    ...full,
+    events: [
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "low blood pressure" },
+      { reported_term: "low blood pressure", term: "Hypotension", explained_by: "dizzy" }
+    ]
+  });
+  assert.deepEqual(loop.events.map((event) => event.reportedTerm), ["dizzy", "low blood pressure"]);
+  const chain = buildCase({
+    ...full,
+    events: [
+      { reported_term: "fainted", term: "Syncope", explained_by: "dizzy" },
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "blood pressure fell" },
+      { reported_term: "blood pressure fell", term: "Hypotension", explained_by: null }
+    ]
+  });
+  assert.deepEqual(chain.events.map((event) => event.reportedTerm), ["fainted", "blood pressure fell"], "a sign folds only into a diagnosis that is itself kept");
+});
+
 test("each criterion is decided from the fields: any one patient identifier is enough", () => {
   assert.equal(criteriaOf({ ...full, patient: { age: null, sex: "female", initials_or_label: null } }).patient, true);
   assert.equal(criteriaOf({ ...full, patient: { age: " ", sex: null, initials_or_label: null } }).patient, false);

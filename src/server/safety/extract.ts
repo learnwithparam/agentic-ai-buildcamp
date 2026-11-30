@@ -82,13 +82,16 @@ export function criteriaOf(extracted: Extracted): Criteria {
 // A sign the model says another listed event explains is folded into that diagnosis, as MedDRA's
 // term selection guide codes it: the model reads which explains which, code drops the sign. Only a
 // coded diagnosis other than the sign itself takes it in, so nothing is lost to a bad pointer (#123).
+// The diagnosis must itself be explained by nothing: two terms that point at each other, or a sign
+// pointing at another sign, are all kept, so folding can never empty a case. The model's full list
+// stays in extracted.events for the reviewer.
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export function buildCase(extracted: Extracted): SafetyCase {
   const criteria = criteriaOf(extracted);
   const all = extracted.events.map((event) => ({ event, coded: event.term ? dictionary().code(event.term) : null }));
   const folded = (event: Extracted["events"][number]) =>
-    event.explained_by !== null && all.some((other) => other.event !== event && other.coded && same(other.event.reported_term, event.explained_by!));
+    event.explained_by !== null && all.some((other) => other.event !== event && other.coded && other.event.explained_by === null && same(other.event.reported_term, event.explained_by!));
   const events = all.filter(({ event }) => !folded(event)).map(({ event, coded }) => ({ reportedTerm: event.reported_term, coded }));
   return {
     extracted,
