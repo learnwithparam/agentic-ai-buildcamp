@@ -128,9 +128,9 @@ export function waitFor(headers: Headers, planned: number): number | null {
 
 // Two answers mean no model answered, so asking again cannot bill twice. A 504: the gateway gave
 // up first, most often while it looked up the key in Langfuse on a busy laptop. A 429 rate limit:
-// the provider refused a burst (the release gate of 30 Nov 2026 lost six cases to one, and its
-// rerun hit the same second), so the request waits the time the provider names. A spent budget is
-// a 429 too, and it goes straight back: waiting never refills it.
+// the provider refused a burst, so the request waits the time the provider names. A spent budget is
+// a 429 too, and it goes straight back: waiting never refills it (on 30 Nov 2026 the release gate
+// lost six cases to the key's daily budget, and its rerun met the same refusal).
 export function retryingUnanswered(send: typeof fetch, waits = [1000, 3000]): typeof fetch {
   return async (url, init) => {
     for (const planned of waits) {

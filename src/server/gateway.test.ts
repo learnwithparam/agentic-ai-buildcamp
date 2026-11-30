@@ -87,9 +87,7 @@ test("a request no model answered is asked again, and a spent budget goes straig
   const timeout = replies([{ status: 504 }, { status: 504 }, { status: 200 }]);
   assert.equal((await retryingUnanswered(timeout.send, [0, 0])("http://gateway")).status, 200);
   assert.deepEqual(timeout.sent, [504, 504, 200]);
-  // The release gate of 30 Nov 2026: six cases hit the provider's rate limit at once, and the one
-  // rerun the gate allows hit it again in the same second. A rate limit answered nothing, so it is
-  // asked again after the wait it names.
+  // A rate limit answered nothing, so it is asked again after the wait it names.
   const limited = replies([{ status: 429, body: '{"type":"rate_limit_error"}', headers: { "retry-after": "0" } }, { status: 200 }]);
   assert.equal((await retryingUnanswered(limited.send, [0, 0])("http://gateway")).status, 200);
   assert.deepEqual(limited.sent, [429, 200]);
