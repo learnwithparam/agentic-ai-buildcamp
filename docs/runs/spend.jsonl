@@ -228,3 +228,12 @@
 {"script":".case-tmp.mts (outside a budgeted run)","at":"2026-11-30T10:23:01.205Z","provider":"anthropic","budget_usd":0,"cost_usd":0.000078,"calls":1,"calls_without_cost":0,"seconds":1.6,"stopped_on_budget":false}
 {"script":"doctor.ts (outside a budgeted run)","at":"2026-11-30T10:23:11.523Z","provider":"anthropic","budget_usd":0,"cost_usd":0.000025,"calls":1,"calls_without_cost":0,"seconds":1.8,"stopped_on_budget":false}
 {"script":"doctor.ts (outside a budgeted run)","at":"2026-11-30T10:23:13.164Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000005,"calls":1,"calls_without_cost":0,"seconds":1.4,"stopped_on_budget":false}
+{"script":"Dataset run","at":"2026-11-30T10:24:02.930Z","provider":"anthropic","budget_usd":1,"cost_usd":0.006989,"calls":4,"calls_without_cost":0,"seconds":15.5,"stopped_on_budget":false}
+{"script":"a2a.live.ts (outside a budgeted run)","at":"2026-11-30T10:32:14.240Z","provider":"openrouter","budget_usd":0,"cost_usd":0.003336,"calls":11,"calls_without_cost":0,"seconds":39.1,"stopped_on_budget":false}
+{"script":"sweep.live.ts (outside a budgeted run)","at":"2026-11-30T10:32:36.997Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000204,"calls":3,"calls_without_cost":0,"seconds":21.9,"stopped_on_budget":false}
+{"script":"content.live.ts (outside a budgeted run)","at":"2026-11-30T10:33:09.235Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000998,"calls":9,"calls_without_cost":0,"seconds":32.2,"stopped_on_budget":false}
+{"script":"phi.live.ts (outside a budgeted run)","at":"2026-11-30T10:33:32.249Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000271,"calls":5,"calls_without_cost":0,"seconds":9.8,"stopped_on_budget":false}
+{"script":"rag.live.ts (outside a budgeted run)","at":"2026-11-30T10:33:49.391Z","provider":"openrouter","budget_usd":0,"cost_usd":0.003232,"calls":9,"calls_without_cost":0,"seconds":16.7,"stopped_on_budget":false}
+{"script":"safety.live.ts (outside a budgeted run)","at":"2026-11-30T10:34:11.677Z","provider":"openrouter","budget_usd":0,"cost_usd":0.001609,"calls":15,"calls_without_cost":0,"seconds":22.3,"stopped_on_budget":false}
+{"script":"verifier.live.ts (outside a budgeted run)","at":"2026-11-30T10:34:18.342Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000459,"calls":3,"calls_without_cost":0,"seconds":6.6,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-30T10:34:36.468Z","provider":"openrouter","budget_usd":0.5,"cost_usd":0.034158,"calls":144,"calls_without_cost":0,"seconds":466.8,"stopped_on_budget":false}
