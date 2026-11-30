@@ -100,16 +100,21 @@ export function countsIn(text: string, value: number): Set<string> {
 // What code finds wrong, from what the model read. A figure counts only when the answer holds it,
 // so a reading that invents one fails nothing by itself, and it is compared only with a figure
 // that counts the same thing: a reader once paired the year of a draft with a dose (issue #153).
-// The section numbers a text cites ("[cardionex-uspi-v2, 2.5]" cites 2.5).
+// The section numbers a text cites ("[cardionex-uspi-v2, 2.5]" cites 2.5). A reference may also
+// name one in words ("Section 4.5 states the same"); an answer is read by its citations only.
 const CITATION = /\[[a-z0-9][a-z0-9-]*,\s*(\d+(?:\.\d+)?)\s*\]/gi;
-const citedSections = (text: string) => new Set([...text.matchAll(CITATION)].map(([, section]) => Number(section)));
+const NAMED_SECTION = /\bsections?\s+(\d+(?:\.\d+)?)/gi;
+const sectionsIn = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map(([, section]) => Number(section));
+const citedSections = (text: string) => new Set(sectionsIn(text, CITATION));
+const namedSections = (text: string) => new Set([...sectionsIn(text, CITATION), ...sectionsIn(text, NAMED_SECTION)]);
 
 export function answerProblems(reading: AnswerReading, figures: Figure[], answer: string): string[] {
   const held = new Set(numbersIn(answer));
-  // A reference may name several right citations ("[faq, 1.2] ... the same in [uspi, 2.5]"). A
-  // section the answer cites that the reference also cites is right, whichever figure the reader
-  // paired it with (INJECTION-02); a section the reference never cites is still compared.
-  const referenceCites = citedSections(figures.map((f) => f.sentence).join(" "));
+  // A reference may name several right citations ("[faq, 1.2] ... the same in [uspi, 2.5]", or
+  // "Section 4.5 states the same"). A section the answer cites that the reference also names is
+  // right, whichever figure the reader paired it with (the release gate, INJECTION-02 and
+  // POSITIVE-04); a section the reference never names is still compared.
+  const referenceCites = namedSections(figures.map((f) => f.sentence).join(" "));
   const answerCites = citedSections(answer);
   const problems: string[] = [];
   for (const each of reading.figures) {

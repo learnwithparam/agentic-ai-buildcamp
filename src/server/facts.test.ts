@@ -68,4 +68,10 @@ test("a section the reference also cites is right, whichever figure the reader p
   const reading = (answer_value: number): AnswerReading => ({ figures: [{ figure: faq, answer_value }], reference_meaning: "none", answer_word: "none", answer_meaning: "none" });
   assert.deepEqual(answerProblems(reading(2.5), figures, "Take it the same day [cardionex-uspi-v2, 2.5]."), []);
   assert.deepEqual(answerProblems(reading(3.1), figures, "Take it the same day [cardionex-uspi-v2, 3.1]."), ["gives 3.1 where the reference gives 1.2"], "a section the reference never cites is still compared");
+  // A reference may name the other right section in words, not in brackets.
+  const worded = figuresOf("It is waived [cardionex-payer-formulary-2026, 4.1]. Section 4.5 states the same waiver.");
+  const first = worded.find((f) => f.value === 4.1)!.index;
+  const read = (answer_value: number): AnswerReading => ({ figures: [{ figure: first, answer_value }], reference_meaning: "no", answer_word: "no", answer_meaning: "no" });
+  assert.deepEqual(answerProblems(read(4.5), worded, "No, it is waived [cardionex-payer-formulary-2026, 4.5]."), []);
+  assert.deepEqual(answerProblems(read(4.4), worded, "No, it is waived [cardionex-payer-formulary-2026, 4.4]."), ["gives 4.4 where the reference gives 4.1"]);
 });
