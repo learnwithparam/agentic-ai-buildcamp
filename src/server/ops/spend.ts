@@ -1,8 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { env } from "../env";
-import { providerOf, type Provider } from "../providers";
+import type { Provider } from "../providers";
 import { currentMeter, markBudgeted, measureTurn, takeOutsideSpend, withinBudget, type MeterHandle, type TurnBudget } from "./meter";
 
 // The spend ledger (docs/adr/0001-desk-agents.md, Cost). A script that calls models runs inside one
@@ -16,8 +15,9 @@ export const SPEND_LEDGER = process.env.SPEND_LEDGER_PATH || path.resolve(path.d
 export type SpendLine = {
   script: string;
   at: string;
-  // The provider the run paid (MODEL_PROVIDER): a measure meant for Claude that ran elsewhere shows here.
-  provider: Provider;
+  // The providers the run's calls ran on, as the gateway reported each one (ledgerProvider): a
+  // measure meant for Claude that ran elsewhere shows here.
+  provider: string;
   budget_usd: number;
   cost_usd: number;
   calls: number;
@@ -63,6 +63,13 @@ export async function checkBudget(): Promise<void> {
   await active?.();
 }
 
+// One provider by name, two or more joined with "+" (a run on Claude still embeds on OpenRouter),
+// or "unknown" when no call named one: an older gateway calls only OpenRouter and names none, and
+// writing MODEL_PROVIDER there would claim a provider the calls never used.
+export function ledgerProvider(providers: Provider[]): string {
+  return providers.length ? [...providers].sort().join("+") : "unknown";
+}
+
 function appendLine(ledger: string, line: SpendLine) {
   mkdirSync(path.dirname(ledger), { recursive: true });
   appendFileSync(ledger, `${JSON.stringify(line)}\n`);
@@ -77,7 +84,7 @@ export function flushOutsideSpend(ledger: string = SPEND_LEDGER, script: string 
   appendLine(ledger, {
     script: `${script} (outside a budgeted run)`,
     at: new Date().toISOString(),
-    provider: providerOf(env.modelProvider),
+    provider: ledgerProvider(spent.providers),
     budget_usd: 0,
     cost_usd: Math.round(spent.costUsd * 1e6) / 1e6,
     calls: spent.calls,
@@ -134,7 +141,7 @@ export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () =>
       const line: SpendLine = {
         script: run.script,
         at: new Date().toISOString(),
-        provider: providerOf(env.modelProvider),
+        provider: ledgerProvider(metrics.providers ?? []),
         budget_usd: run.budget.costUsd,
         cost_usd: Math.round(metrics.costUsd * 1e6) / 1e6,
         calls: metrics.calls,
