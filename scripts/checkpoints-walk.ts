@@ -23,6 +23,7 @@
 import { runMain } from "./run-main";
 import { SHARED_STATE } from "./setup";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -291,10 +292,20 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
   return exists("src/server/auth.ts");
 }
 
-// The id a row names: the hash of the files the tag holds.
+// The id a row names: a hash of what the walk reads on the tag. That is every file except the lesson
+// pages and the manifest, plus the walk and run blocks of the tag's own page. Hashing the whole tree
+// made one fixed number in a page stale all 24 rows (issue #157).
+const UNREAD = (file: string) => file.startsWith("docs/learner/") || file === "scripts/lesson-files.json";
 export function tagTree(tag: string, cwd: string): string | undefined {
-  const found = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${tag}^{tree}`], { cwd, encoding: "utf8" });
-  return found.status === 0 ? found.stdout.trim() : undefined;
+  const listed = spawnSync("git", ["ls-tree", "-r", "--full-tree", tag], { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (listed.status !== 0) return undefined;
+  const files = listed.stdout.split("\n").filter((line) => line && !UNREAD(line.slice(line.indexOf("\t") + 1)));
+  const lesson = walkedLesson(tag.replace("checkpoint/", ""));
+  const page = lesson && listed.stdout.split("\n").map((line) => line.slice(line.indexOf("\t") + 1)).find((file) => new RegExp(`^docs/learner/${lesson}-[^/]*\\.md$`).test(file));
+  const text = page ? execFileSync("git", ["show", `${tag}:${page}`], { cwd, encoding: "utf8" }) : "";
+  const { asks, errors } = parseWalk(text);
+  const walked = { page, asks, errors: errors.map((error) => error.replace(/line \d+/, "line")), runs: parseRuns(text).map(({ command, quoted }) => ({ command, quoted })) };
+  return createHash("sha1").update(`${files.join("\n")}\n${JSON.stringify(walked)}`).digest("hex");
 }
 
 // Each tag's setup wrote its own prompts, dataset and index into the one running stack. This

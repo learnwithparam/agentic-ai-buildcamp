@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -209,6 +209,52 @@ test("a tag rebuilt with the same files by another sync keeps its walked row", (
     assert.equal(walkedGreen({ text: walked, tags: ["checkpoint/20-rag"], treeOf: (tag) => tagTree(tag, repo) }), 1);
   } finally {
     // A failed assertion must not leave the repo behind (two were left on 28 Nov 2026).
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+// Seen 30 Nov 2026 (issue #157): fixing one number in a lesson page moved all 24 tag trees, so every
+// row went stale and only a paid walk of all 24 tags could clear check-repo. The walk reads a tag's
+// code and the walk and run blocks of its own lesson page, never the prose around them.
+test("a lesson page prose edit keeps a walked row; a code edit or a walk block edit makes it stale", () => {
+  const repo = mkdtempSync(path.join(os.tmpdir(), "walk-key-"));
+  try {
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
+    const write = (file: string, text: string) => {
+      mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+      writeFileSync(path.join(repo, file), text);
+    };
+    const page = (prose: string, ask: string) => `# Lesson 19\n\n${prose}\n\n\`\`\`walk\n${JSON.stringify({ user: "doctor", ask, route: "answer" })}\n\`\`\`\n\n<!-- run -->\n\`\`\`bash\nnpm run evals\n\`\`\`\n`;
+    const cut = () => {
+      git("add", "-A");
+      git("commit", "-qm", "sync");
+      git("tag", "-f", "checkpoint/20-rag");
+    };
+    const stale = (walked: string) => walkedGreen({ text: walked, tags: ["checkpoint/20-rag"], treeOf: (tag) => tagTree(tag, repo) }) === 0;
+    git("init", "-q");
+    write("src/app.ts", "export const a = 1;\n");
+    write("docs/learner/19-rag.md", page("The dose is 5 mg.", "What is the dose?"));
+    write("docs/learner/18-evals.md", "Another lesson.\n");
+    write("scripts/lesson-files.json", "{}\n");
+    cut();
+    const walked = writeRow(undefined, { ...row, tree: tagTree("checkpoint/20-rag", repo) ?? "" });
+
+    write("docs/learner/19-rag.md", page("The dose is 10 mg, fixed after a review.\n\nA new paragraph.", "What is the dose?"));
+    write("docs/learner/18-evals.md", "Another lesson, edited.\n");
+    write("docs/learner/diagram.png", "png");
+    write("scripts/lesson-files.json", '{"moved": 1}\n');
+    cut();
+    assert.equal(stale(walked), false, "prose, other pages, images and the manifest are not read by the walk");
+
+    write("docs/learner/19-rag.md", page("The dose is 10 mg, fixed after a review.\n\nA new paragraph.", "What is the maximum dose?"));
+    cut();
+    assert.equal(stale(walked), true, "a walk question the walk asks changed");
+
+    write("docs/learner/19-rag.md", page("The dose is 5 mg.", "What is the dose?"));
+    write("src/app.ts", "export const a = 2;\n");
+    cut();
+    assert.equal(stale(walked), true, "code changed");
+  } finally {
     rmSync(repo, { recursive: true, force: true });
   }
 });
