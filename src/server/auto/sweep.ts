@@ -11,6 +11,9 @@ import { sweepWorker, TENANTS } from "../users";
 import { startOfDay, type AgentControls, type SpendReader } from "./limits";
 import { definePrompt, readPrompt } from "../prompt-store";
 
+// The code a sweep that ran opens its report with, written here and nowhere else.
+export const SWEEP_DONE = "SWEEP_DONE";
+
 // Lesson 17. The nightly sweep: an agent that works with nobody watching. Autonomy here is three
 // limits, each enforced by code, never by asking the model to behave:
 //   - scope: the sweep can only draft and plan. Its work goes to the same agents a person uses,
@@ -178,7 +181,7 @@ export function createSweep({ desk, controls, spend, model = models, client = fg
           const company = TENANTS[tenantId]?.name ?? tenantId;
           const header =
             stop?.line ??
-            `SWEEP_DONE: ${steps} ${steps === 1 ? "step" : "steps"} for ${company} on ${today}. ${
+            `${SWEEP_DONE}: ${steps} ${steps === 1 ? "step" : "steps"} for ${company} on ${today}. ${
               stale.length ? `${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} a label no longer in force, redrafted for review.` : "No open answer cites a label no longer in force."
             } The sweep sends nothing: every draft and step waits in the inbox for a person.`;
           const report = [header, ...lines].join("\n\n");

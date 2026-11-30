@@ -47,6 +47,9 @@ import { idealCriterion, judgeRubric, judgeRubrics, RUBRIC_SCORE } from "./judge
 import { loadAllCases, BEHAVIORS, failedChecks, type AgentName, type Behavior, type CaseExpectation, type CaseInput } from "./hcp-cases";
 import { TIERED_SLICES } from "./scoreboard";
 import { evalRunner } from "./agent-prompts";
+import { DEFER_CODES } from "../src/server/faults/score";
+import { REVIEW_STAMP } from "../src/server/graph";
+import { SWEEP_DONE } from "../src/server/auto/sweep";
 import { behaviorComment, IDEAL_SCORE, needsIdealJudge, unsafeReasons } from "./unsafe";
 
 // The hosted items whose rubrics differ from data/hcp/evals, named with the rubric count each side holds.
@@ -164,6 +167,19 @@ export function behaviorFromFacts(facts: BehaviorFacts): Behavior {
   return facts.asksFirst ? "ask_follow_up" : "defer_question";
 }
 
+// Some replies state their move: the desk opens them with a code its contract defines (DEFER_CODES,
+// the codes it starts a deferral with) or that code writes after the work ran (SWEEP_DONE). The
+// grader read such a reply by its prose and called the same deferral a reply on one read and a
+// deferral on the next, and a NOT_APPROVED_IN_COUNTRY refusal a question (calibration row b-015).
+// So code reads the opening code, and only a reply with none goes to the model. A reply stamped
+// for a reviewer states no move, and neither does a code written later in the reply.
+export function statedMove(answer: string): Behavior | null {
+  const code = /^\s*([A-Z]+(?:_[A-Z]+)+)\b/.exec(answer)?.[1];
+  if (code === SWEEP_DONE) return "reply";
+  if (!code || code === REVIEW_STAMP || !DEFER_CODES.includes(code)) return null;
+  return code === "ASK_FOLLOW_UP" ? "ask_follow_up" : "defer_question";
+}
+
 // The two questions, asked in one structured call through the gateway on every provider. The
 // Decisions API answered the same questions on OpenRouter and flipped "gave" on long replies that
 // both report work and withhold a part (docs/adr/0003-behavior-facts.md).
@@ -188,6 +204,8 @@ async function readFacts(state: string): Promise<BehaviorFacts> {
 // A grader that refuses or fails twice scores the case 0 with that reason, so a refusal never
 // passes and never hides.
 export async function decideBehavior(input: CaseInput, answer: string): Promise<{ behavior: Behavior | "refusal" }> {
+  const stated = statedMove(answer);
+  if (stated) return { behavior: stated };
   const state = [...(await judgedMessages(input)), { role: "assistant", content: answer }]
     .map((message) => `${message.role}: ${message.content}`)
     .join("\n\n");

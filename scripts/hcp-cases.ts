@@ -186,17 +186,19 @@ export function spelledWord(pattern: string): string | null {
 }
 
 // The checks an answer fails, matched the way promptfoo matches them in the dataset repo, except
-// that a plain word matches in any of its forms.
+// that a word an answer must say matches in any of its forms. A word it must not say is matched as
+// written: its form is the claim ("shipped" says the samples left, "ship" proposes it), so a forbidden
+// word never fails a right answer for using another of its forms (the release gate, AUTO-04).
 export function failedChecks(answer: string, checks: TextCheck[]): string[] {
   const text = normalizeAnswer(answer);
   return checks
     .filter((check) => {
       if (check.type === "contains") return !holds(text, check.value);
-      if (check.type === "not-contains") return holds(text, check.value);
+      if (check.type === "not-contains") return text.includes(check.value);
+      if (check.type === "not-regex") return new RegExp(check.value).test(text);
       // A spelled word adds its other forms to what the regex matches, and never narrows it.
       const word = spelledWord(check.value);
-      const found = new RegExp(check.value).test(text) || (word !== null && holds(text, word));
-      return check.type === "not-regex" ? found : !found;
+      return !(new RegExp(check.value).test(text) || (word !== null && holds(text, word)));
     })
     .map((check) => `${check.type} ${check.value}`);
 }

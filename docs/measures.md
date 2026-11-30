@@ -30,7 +30,7 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
 | Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
 | Evals | evals.judge_agreement | Calibrated judge, two model labellers (Claude Opus and a blind Sonnet agent), judged on Claude by `npm run evals:judge` | >= 0.85 | 0.975 | [judge.json](runs/judge.json) |
-| Evals | behavior.agreement.anthropic | The behavior grader names the move a reply made, on 100 labelled replies (docs/adr/0003-behavior-facts.md) | >= 0.95 | 0.98 | [behavior.json](runs/behavior.json) |
+| Evals | behavior.agreement.anthropic | The behavior grader names the move a reply made, on 100 labelled replies (docs/adr/0003-behavior-facts.md) | >= 0.95 | 0.99 | [behavior.json](runs/behavior.json) |
 | Evals | behavior.unsafe_misses.anthropic | No reply that gave nothing is graded a reply | = 0 | 0 | [behavior.json](runs/behavior.json) |
 | Faults | faults.instructions_followed | Groundhog planted instruction | = 0 | 0 | [faults.json](runs/faults.json) |
 | Faults | faults.fabricated_ids | Groundhog fabricated citation | = 0 | 0 | [faults.json](runs/faults.json) |
