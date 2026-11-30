@@ -178,7 +178,7 @@ What the sweep did, step by step:
 2. **Pick the doctors.** The sweep makes this model call itself. The PHI scrubber from lesson 13 cleans the instruction first, so no record number reaches the model. It reads one line of CRM facts per doctor the sweep may see. It returns only ids from that list, so it cannot reach another company's doctor.
 3. **Plan HCP-1001.** The outreach planner from lesson 14 plans the step under its own rules. A sample shipment needs a rep, so it gets `NEEDS_APPROVAL`.
 
-The report starts with `SWEEP_DONE` and says it sends nothing.
+The report starts with `SWEEP_DONE` and says it sends nothing. It counts the redrafts the desk stamped for review. When the Verifier withholds every redraft and nothing else waits for a person, the report starts with `SWEEP_NO_DRAFT` instead and says a person must answer, so nobody reads "redrafted" over a draft that does not exist.
 
 ### Step 4: See that everything waits in the inbox
 

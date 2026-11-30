@@ -4,7 +4,7 @@ import { aiText, type AiMessage, type ChatMessage } from "../../shared/messages"
 import { ANSWERS, type SentAnswer } from "../content/records";
 import type { FactChecker } from "../content/fact-check";
 import type { OutreachPlanner } from "../content/outreach";
-import type { ReviewInbox } from "../graph";
+import { REVIEW_STAMP, type ReviewInbox } from "../graph";
 import { LABEL_SECTIONS, replacedBy, statusOn } from "../labels";
 import type { MedinfoAgent } from "../medinfo-agent";
 import { scrubPhi } from "../phi";
@@ -67,7 +67,9 @@ export async function redraftAnswer(desk: EventDesk, answer: SentAnswer, today: 
   const threadId = ["redraft", answer.tenantId, answer.answerId, inForce].join("-");
   const draft = await askOnce(desk, threadId, user, `Draft a reply to ${answer.hcpId}. Their question: "${answer.question}"`, today);
   const replaces = `Replaces the answer of ${answer.askedAt}, which cited ${answer.docId} ${answer.section}. ${inForce} is in force from ${today}.`;
-  return `${answer.answerId} for ${answer.hcpId} [answers, ${answer.answerId}]: ${replaces}\n\n${draft}`;
+  // A redraft waits for a reviewer, so the desk stamps it. A reply without the stamp is the desk
+  // withholding or refusing: no draft exists, and a person must answer the doctor.
+  return { line: `${answer.answerId} for ${answer.hcpId} [answers, ${answer.answerId}]: ${replaces}\n\n${draft}`, drafted: draft.trimStart().startsWith(REVIEW_STAMP) };
 }
 
 // A new label version is in force: every open answer that cites the version it replaced gets a
@@ -84,7 +86,7 @@ async function labelInForce(desk: EventDesk, event: Extract<HcpEvent, { type: "l
   const lines = [
     `LABEL_IN_FORCE: ${event.doc_id} replaced ${replaced} on ${today} ${cite(event.event_id)}. ${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} the old label.`
   ];
-  for (const answer of stale) lines.push(await redraftAnswer(desk, answer, today, event.doc_id));
+  for (const answer of stale) lines.push((await redraftAnswer(desk, answer, today, event.doc_id)).line);
   return { outcome: "HANDLED", report: lines.join("\n\n"), itemIds: [] };
 }
 

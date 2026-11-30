@@ -60,7 +60,7 @@ Two facts on Sonnet met the bar. On the release gate it still read a deferral th
 ("INSUFFICIENT_CONTEXT: ... no approved claims to check against") as a check that ran, and a sweep
 report as nothing done. Both replies state their move: the desk opens them with a code its contract
 defines (`DEFER_CODES` in `src/server/faults/score.ts`) or that code writes after the work ran
-(`SWEEP_DONE`). So `statedMove` reads that opening code in code, and only a reply with none goes to
+(`SWEEP_DONE`, or `SWEEP_NO_DRAFT` when the sweep left nothing for a person to review). So `statedMove` reads that opening code in code, and only a reply with none goes to
 the model. A reply stamped for a reviewer states no move. Calibration went from 0.98 to 0.99 (row
 b-015, a NOT_APPROVED_IN_COUNTRY refusal read as a question, is now right). This is the grader every
 Anthropic run uses.

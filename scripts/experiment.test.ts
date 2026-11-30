@@ -68,6 +68,7 @@ test("a move the desk states with its opening code is read in code, and any othe
   assert.equal(statedMove("NOT_APPROVED_IN_COUNTRY\n\nCardioNex has no label in force in BR. If you meant another country, tell me which."), "defer_question");
   assert.equal(statedMove("ASK_FOLLOW_UP Which medicine do you mean?"), "ask_follow_up");
   assert.equal(statedMove("SWEEP_DONE: 1 step for Pharma A on 2026-11-23.\nNEEDS_APPROVAL: Ship the samples."), "reply", "a sweep that ran reports what it did");
+  assert.equal(statedMove("SWEEP_NO_DRAFT: 1 step for Pharma A on 2027-03-02. 1 open answer cites a label no longer in force: 0 redrafted for review."), "defer_question", "a sweep that drafted nothing gave nothing");
   // A code written later in the reply, or a reply stamped for a reviewer, states no move.
   assert.equal(statedMove("Start at 10mg [cardionex-uspi-v2, 2.2]. INSUFFICIENT_CONTEXT for children."), null);
   assert.equal(statedMove("REVIEW_REQUIRED Start at 10mg."), null);
