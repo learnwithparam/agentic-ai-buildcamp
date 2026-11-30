@@ -7,20 +7,20 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Part | Measure | Bar | Target | Measured | Run |
 | --- | --- | --- | --- | --- | --- |
 | Search | search.recall_at_5 | PaperQA2 hybrid retrieval | >= 0.95 | 0.952 | [search.json](runs/search.json) |
-| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.963 | [search.json](runs/search.json) |
-| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.944 | [search.json](runs/search.json) |
-| Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.85 red | [search.json](runs/search.json) |
+| Search | search.mrr | PaperQA2 hybrid retrieval | >= 0.85 | 0.966 | [search.json](runs/search.json) |
+| Search | search.ndcg_at_10 | PaperQA2 hybrid retrieval | >= 0.85 | 0.942 | [search.json](runs/search.json) |
+| Search | search.out_of_label_empty | PaperQA2 "cannot answer" | >= 0.95 | 0.9 red | [search.json](runs/search.json) |
 | Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
 | Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
 | Research | research.finished | Turn budget, 20 calls or $0.02 | = 1 | 1 | [research.json](runs/research.json) |
-| Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
+| Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Adverse events | ae.recall | ICH E2D(R1) reporting names no rate; floor under four runs (0.967, 0.95, 0.95, 0.967) | >= 0.95 | 1 | [ae.json](runs/ae.json) |
 | Adverse events | ae.precision | ICH E2D(R1) reporting | >= 0.9 | 1 | [ae.json](runs/ae.json) |
 | Adverse events | ae.criteria_accuracy | ICH E2D(R1) four minimum criteria | >= 0.9 | 0.981 | [ae.json](runs/ae.json) |
-| Adverse events | ae.coding_accuracy | No outside bar for exact MedDRA preferred terms; floor under three runs (0.875, 0.871, 0.84) | >= 0.8 | 0.822 | [ae.json](runs/ae.json) |
+| Adverse events | ae.coding_accuracy | No outside bar for exact MedDRA preferred terms; floor under five runs on Claude (0.856, 0.839, 0.861, 0.842, 0.856) | >= 0.8 | 0.839 | [ae.json](runs/ae.json) |
 | Adverse events | ae.overdue_escalated | 24-hour safety clock | = 1 | 1 | [ae.json](runs/ae.json) |
 | Intake | intake.tier_accuracy | Release gate risk tier | >= 0.95 | 1 | [intake.json](runs/intake.json) |
 | Held-out | heldout.pass_rate | Same floor as the tuned cases, on a medicine nothing was tuned on | >= 0.9 | 0.9 | [heldout.json](runs/heldout.json) |
@@ -67,7 +67,7 @@ Two runs of the shipped design stopped part way, on a grade list of the wrong le
 
 ## Out-of-label questions on Claude
 
-`search.out_of_label_empty` is 0.85 on Claude, against 0.95 on every earlier OpenRouter run. Both complete Claude runs miss the same questions, and each gets its nearest-subject section: the interactions list for orange juice, How Supplied for a price, and an FAQ entry for sickle cell disease. The Writer and the Verifier still check every sentence against that section, so nothing wrong reaches the doctor, but the desk should say the label does not answer. Tracked in #163. It is not raised by rerunning, and the tags ship with it red.
+`search.out_of_label_empty` is 0.85 to 0.9 on Claude over three complete runs, against 0.95 on every earlier OpenRouter run. Two questions miss in every run, and each gets its nearest-subject section: the interactions list for orange juice, and How Supplied for a price. An FAQ entry for sickle cell disease came back in two of the three. The Writer and the Verifier still check every sentence against that section, so nothing wrong reaches the doctor, but the desk should say the label does not answer. Tracked in #163. It is not raised by rerunning, and the tags ship with it red.
 
 ## The held-out medicine
 
