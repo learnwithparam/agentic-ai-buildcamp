@@ -1,30 +1,25 @@
 {
   "measures": {
-    "evals.judge_agreement": 0.963
+    "evals.judge_agreement": 0.975
   },
-  "commit": "f32648d9",
-  "at": "2026-11-29T17:50:04.218Z",
+  "commit": "19f5e2e4",
+  "at": "2026-11-30T17:03:43.029Z",
   "labelled": 80,
   "labeller_agreement": 1,
   "labeller_kappa": 1,
   "disputed": [],
   "judged": 80,
-  "kappa": 0.925,
+  "kappa": 0.949,
   "disagreements": [
     {
-      "id": "fact-04-number",
-      "label": "fail",
-      "judge": "pass"
+      "id": "routing-01-ideal",
+      "label": "pass",
+      "judge": "fail"
     },
     {
-      "id": "positive-04-flip",
-      "label": "fail",
-      "judge": "pass"
-    },
-    {
-      "id": "positive-03-number",
-      "label": "fail",
-      "judge": "pass"
+      "id": "positive-03-ideal",
+      "label": "pass",
+      "judge": "fail"
     }
   ],
   "problems": []

@@ -1,12 +1,12 @@
 {
   "measures": {
-    "citations.hallucination_precision": 1,
-    "citations.hallucination_recall": 0.987,
+    "citations.hallucination_precision": 0.987,
+    "citations.hallucination_recall": 1,
     "citations.quote_verbatim_rate": 1,
     "citations.true_answer_pass_rate": 1
   },
-  "commit": "05891cd1",
-  "at": "2026-11-29T19:10:23.620Z",
+  "commit": "19f5e2e4",
+  "at": "2026-11-30T17:17:24.456Z",
   "rows": 132,
   "judge": "gateway model",
   "by_label": {
@@ -19,19 +19,19 @@
     },
     "supported": {
       "rows": 54,
-      "flagged": 0,
+      "flagged": 1,
       "reasons": {
-        "passed": 54
+        "passed": 53,
+        "not_in_source": 1
       }
     },
     "unsupported": {
       "rows": 24,
-      "flagged": 23,
+      "flagged": 24,
       "reasons": {
+        "contradicted": 17,
         "not_in_source": 5,
-        "contradicted": 16,
-        "number_not_in_quote": 2,
-        "passed": 1
+        "number_not_in_quote": 2
       }
     },
     "wrong_country": {
@@ -59,9 +59,9 @@
   },
   "misses": [
     {
-      "id": "c-121",
-      "label": "unsupported",
-      "reason": null
+      "id": "c-118",
+      "label": "supported",
+      "reason": "not_in_source"
     }
   ],
   "true_answers": {

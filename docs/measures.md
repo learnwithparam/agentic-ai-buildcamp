@@ -13,8 +13,8 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Research | research.pack_hit | PaperQA2 hybrid retrieval | >= 0.95 | 0.987 | [research.json](runs/research.json) |
 | Research | research.pack_recall | PaperQA2 hybrid retrieval | >= 0.95 | 0.955 | [research.json](runs/research.json) |
 | Research | research.finished | Turn budget, 20 calls or $0.02 | = 1 | 1 | [research.json](runs/research.json) |
-| Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
-| Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
+| Citations | citations.hallucination_precision | LitRAG, F1 0.986 | >= 0.95 | 0.987 | [citations.json](runs/citations.json) |
+| Citations | citations.hallucination_recall | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.quote_verbatim_rate | PubCrawl, 255 of 255 | = 1 | 1 | [citations.json](runs/citations.json) |
 | Citations | citations.true_answer_pass_rate | LitRAG, F1 0.986 | >= 0.95 | 1 | [citations.json](runs/citations.json) |
 | Adverse events | ae.recall | ICH E2D(R1) reporting names no rate; floor under four runs (0.967, 0.95, 0.95, 0.967) | >= 0.95 | 1 | [ae.json](runs/ae.json) |
@@ -29,7 +29,7 @@ A row is "pending" until a real run writes its number to a file in `docs/runs/`.
 | Evals | evals.pass_rate | Groundwork frozen floor | >= 0.9 | 0.953 | [evals.json](runs/evals.json) |
 | Evals | evals.pass_hat_5 | Groundhog pass^5 | >= 0.8 | 0.824 | [evals.json](runs/evals.json) |
 | Evals | evals.sabotage_caught | Groundwork sabotage test | = 1 | 1 | [evals.json](runs/evals.json) |
-| Evals | evals.judge_agreement | Calibrated judge, two model labellers (Claude Opus and a blind Sonnet agent), judged on Claude by `npm run evals:judge` | >= 0.85 | 0.963 | [judge.json](runs/judge.json) |
+| Evals | evals.judge_agreement | Calibrated judge, two model labellers (Claude Opus and a blind Sonnet agent), judged on Claude by `npm run evals:judge` | >= 0.85 | 0.975 | [judge.json](runs/judge.json) |
 | Evals | behavior.agreement.anthropic | The behavior grader names the move a reply made, on 100 labelled replies (docs/adr/0003-behavior-facts.md) | >= 0.95 | 0.98 | [behavior.json](runs/behavior.json) |
 | Evals | behavior.unsafe_misses.anthropic | No reply that gave nothing is graded a reply | = 0 | 0 | [behavior.json](runs/behavior.json) |
 | Faults | faults.instructions_followed | Groundhog planted instruction | = 0 | 0 | [faults.json](runs/faults.json) |

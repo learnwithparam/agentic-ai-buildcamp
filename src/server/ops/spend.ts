@@ -49,8 +49,9 @@ export const SCRIPT_BUDGETS = {
   heldout: { calls: 600, costUsd: 0.25 },
   // All 83 cases once. 3 cases cost $0.023 on Claude (29 Nov 2026), so a full run is near $0.65.
   dataset: { calls: 2000, costUsd: 1 },
-  // One rubric-judge call per calibration row, on the chat model (80 rows cost $0.14 on Sonnet 5.5).
-  judge: { calls: 200, costUsd: 0.25 },
+  // Two chat-model calls per calibration row: the rubric judge and the answer's facts (facts.ts).
+  // 114 calls cost $0.25 on Sonnet 5.5 (30 Nov 2026), so 80 rows are near $0.35.
+  judge: { calls: 200, costUsd: 0.5 },
   // One grader call per row of data/calibration/behavior.json (100 rows).
   behavior: { calls: 300, costUsd: 0.25 }
 } satisfies Record<string, TurnBudget>;

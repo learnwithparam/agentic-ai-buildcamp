@@ -3,23 +3,32 @@ import assert from "node:assert/strict";
 import { answerProblems, figuresOf, kindsDiffer, withDoseKinds, type AnswerReading } from "./facts";
 import type { SupportJudge } from "./verifier";
 
-test("a dose kind fails only when both sides give a kind and the kinds differ", () => {
-  assert.equal(kindsDiffer({ sentence: "maximum", quote: "target_or_maintenance" }), true);
-  assert.equal(kindsDiffer({ sentence: "starting", quote: "starting" }), false);
-  assert.equal(kindsDiffer({ sentence: "maximum", quote: "none" }), false, "a quote with no kind is the judge's to read");
+test("a dose figure fails only when the sentence names a step its quote never gives that figure", () => {
+  assert.equal(kindsDiffer({ value: 40, sentence: "maximum", quote: ["target_or_maintenance"] }), true);
+  assert.equal(kindsDiffer({ value: 20, sentence: "starting", quote: ["starting"] }), false);
+  assert.equal(kindsDiffer({ value: 40, sentence: "maximum", quote: [] }), false, "a quote that gives the figure no kind is the judge's to read");
+  // Issue #153: one kind for a whole quote refused "raise from 10mg to 20mg" against "Start at 10mg.
+  // Raise to 20mg", and "50mg twice daily" against "the starting and maintenance dose is 50mg".
+  assert.equal(kindsDiffer({ value: 50, sentence: "starting", quote: ["starting", "target_or_maintenance"] }), false, "a quote may give one figure several kinds");
+  assert.equal(kindsDiffer({ value: 5, sentence: "usual", quote: ["starting"] }), false, "a sentence that names no step claims no kind");
 });
 
 test("the dose check turns a supported sentence of the wrong kind into a failure, and never passes one", async () => {
   const judge: SupportJudge = async () => new Map([[0, { verdict: "supported" as const, gap: "" }], [1, { verdict: "contradicted" as const, gap: "x" }], [2, { verdict: "supported" as const, gap: "" }]]);
   const sentences = [
-    { index: 0, kind: "fact" as const, text: "The maximum dose is 40 mg.", quotes: [{ doc_id: "d", section: "1", quote: "the target dose of 40 mg" }] },
+    { index: 0, kind: "fact" as const, text: "Start at 10 mg; the maximum dose is 40 mg.", quotes: [{ doc_id: "d", section: "1", quote: "start at 10 mg, then the target dose of 40 mg" }] },
     { index: 1, kind: "fact" as const, text: "Start at 20 mg.", quotes: [{ doc_id: "d", section: "1", quote: "start at 20 mg" }] },
     { index: 2, kind: "fact" as const, text: "Start at 20 mg.", quotes: [{ doc_id: "d", section: "1", quote: "start at 20 mg" }] }
   ];
-  const kinds = async () => new Map([[0, { sentence: "maximum" as const, quote: "target_or_maintenance" as const }], [1, { sentence: "starting" as const, quote: "starting" as const }], [2, { sentence: "starting" as const, quote: "starting" as const }]]);
+  const kinds = async () =>
+    new Map([
+      [0, [{ value: 10, sentence: "starting" as const, quote: ["starting" as const] }, { value: 40, sentence: "maximum" as const, quote: ["target_or_maintenance" as const] }]],
+      [1, [{ value: 20, sentence: "starting" as const, quote: ["starting" as const] }]],
+      [2, [{ value: 20, sentence: "starting" as const, quote: ["starting" as const] }]]
+    ]);
   const readings = await withDoseKinds(judge, kinds)([], sentences, "");
   assert.equal(readings.get(0)?.verdict, "not_in_source");
-  assert.match(readings.get(0)?.gap ?? "", /maximum dose, its quote a target or maintenance dose/);
+  assert.match(readings.get(0)?.gap ?? "", /gives 40 as a maximum dose, its quote as a target or maintenance dose/);
   assert.equal(readings.get(1)?.verdict, "contradicted", "a failed sentence stays failed");
   assert.equal(readings.get(2)?.verdict, "supported");
   const broken = await withDoseKinds(judge, async () => Promise.reject(new Error("down")))([], sentences, "");

@@ -270,3 +270,10 @@
 {"script":"Intake measure","at":"2026-11-30T16:44:23.956Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.004586,"calls":66,"calls_without_cost":0,"seconds":44.1,"stopped_on_budget":false}
 {"script":"Dataset run","at":"2026-11-30T16:49:04.380Z","provider":"anthropic+openrouter","budget_usd":1,"cost_usd":0.158434,"calls":64,"calls_without_cost":0,"seconds":147.7,"stopped_on_budget":false}
 {"script":"Dataset run","at":"2026-11-30T16:52:41.440Z","provider":"anthropic+openrouter","budget_usd":1,"cost_usd":0.023477,"calls":14,"calls_without_cost":0,"seconds":47.9,"stopped_on_budget":false}
+{"script":"Judge measure","at":"2026-11-30T16:58:09.388Z","provider":"anthropic","budget_usd":0.25,"cost_usd":0.25013,"calls":114,"calls_without_cost":0,"seconds":264.2,"stopped_on_budget":true}
+{"script":"Judge measure","at":"2026-11-30T17:03:43.037Z","provider":"anthropic","budget_usd":0.5,"cost_usd":0.32527,"calls":160,"calls_without_cost":0,"seconds":291.8,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-30T17:04:38.241Z","provider":"anthropic","budget_usd":1,"cost_usd":0.012992,"calls":167,"calls_without_cost":0,"seconds":48.4,"stopped_on_budget":false}
+{"script":"zz-truth.ts (outside a budgeted run)","at":"2026-11-30T17:05:29.717Z","provider":"anthropic","budget_usd":0,"cost_usd":0.000854,"calls":8,"calls_without_cost":0,"seconds":17.7,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-30T17:07:16.193Z","provider":"anthropic","budget_usd":1,"cost_usd":0.01112,"calls":129,"calls_without_cost":2,"seconds":40.4,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-30T17:15:57.641Z","provider":"anthropic","budget_usd":1,"cost_usd":0,"calls":2,"calls_without_cost":2,"seconds":1.1,"stopped_on_budget":false}
+{"script":"Citations measure","at":"2026-11-30T17:17:24.458Z","provider":"anthropic","budget_usd":1,"cost_usd":0.017597,"calls":167,"calls_without_cost":0,"seconds":62.4,"stopped_on_budget":false}

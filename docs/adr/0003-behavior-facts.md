@@ -24,7 +24,14 @@ Each grader asks the model only what it can read, as typed fields, and code turn
 | --- | --- | --- |
 | Behavior | `gave_asked`: did the last message give any of what was asked? `asks_first`: does it ask a question it needs answered first? | gave: `reply`; else asks: `ask_follow_up`; else `defer_question` |
 | Rubric judge | For each figure of the reference, the answer's figure for the same thing; what each text means for a yes/no question; the yes or no the answer states | A held figure that differs from one counting the same unit, a stated word that differs from the meaning, or a meaning that differs from the reference fails the answer |
-| Verifier | The kind of dose a sentence gives and the kind its quote gives | A supported sentence whose kinds differ becomes `not_in_source` |
+| Verifier | For each dose figure of a sentence, its kind there and every kind its quote gives that figure | A supported sentence that names a step (starting, target, maximum) its quote never gives that figure becomes `not_in_source` |
+| Safety extract | For each event, the listed diagnosis that explains it, if any | A sign a coded diagnosis explains is folded into it |
+
+The first Verifier read took one kind for the whole quote. A quote is often a dosing table, so on
+Claude it refused 7 of 26 true answers ("raise from 10mg to 20mg" against "Start at 10mg. Raise to 20mg").
+It now reads per figure, and a sentence that names no step claims no kind (#153). On the citations set
+that took true answers from 0.731 to 1, kept recall at 1 (the target dose called a maximum, c-121, is
+caught), and withholds one supported sentence of 54 (precision 0.987).
 
 `src/server/facts.ts` holds the rubric and Verifier reads; the behavior read is in `scripts/experiment.ts`.
 A read that fails adds nothing: it can fail an answer, never pass one. The hcp-judge output stays
