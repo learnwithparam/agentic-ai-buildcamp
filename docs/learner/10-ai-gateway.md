@@ -145,7 +145,7 @@ Open Langfuse and choose **AI Gateway** in the organization menu. The setup asks
 
 ### Step 2: Connect the model provider
 
-Under **Connections & Models**, add an OpenRouter connection. OpenRouter is the service that reaches many model makers with one key. Paste your OpenRouter key there. This is the one place the provider key lives from now on.
+Under **Connections & Models**, add an OpenRouter connection. OpenRouter is the service that reaches many model makers with one key. Paste your OpenRouter key there. This is the one place the provider key lives from now on. The full run adds an Anthropic connection the same way, to run every agent on Claude.
 
 ![The OpenRouter connection](../images/ai-gateway/02-connection.png)
 
