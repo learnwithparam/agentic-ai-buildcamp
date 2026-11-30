@@ -213,7 +213,7 @@ To run every agent on Claude, the key goes into Langfuse, never into `.env`:
 1. In Langfuse, under **AI Gateway**, **Connections & Models**, add an Anthropic connection and paste your Anthropic key.
 2. Keep the OpenRouter connection. Anthropic has no embeddings, so the label search still embeds on OpenRouter.
 3. Under **Gateway keys**, allow `anthropic:claude-sonnet-5-5` and `anthropic:claude-haiku-5-5` on both keys, next to the embedding model.
-4. Set `MODEL_PROVIDER=anthropic` in `.env`, then run `npm run doctor`. It makes one call through the gateway and names the models a key must allow if it is refused.
+4. Set `MODEL_PROVIDER=anthropic` in `.env`, then run `npm run doctor`. It makes one call through the gateway. If the gateway refuses the key, it names the models the key must allow.
 
 On Anthropic the behavior grader asks Claude through the gateway, so `OPENAI_API_KEY` is not needed.
 
