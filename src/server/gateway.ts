@@ -117,11 +117,13 @@ export function withConnectionName(body: string, connection: string): string {
   return JSON.stringify({ ...parsed, model: `${connection}:${parsed.model}` });
 }
 
-// The wait a refused request names (retry-after, in seconds), bounded so one header cannot stall
-// a run; the planned wait when it names none.
-export function waitFor(headers: Headers, planned: number): number {
+// The wait a refused request names (retry-after, in seconds), or the planned wait when it names
+// none. A wait past the bound is not sat out in a run: null, and the refusal goes back.
+const LONGEST_WAIT_MS = 60_000;
+export function waitFor(headers: Headers, planned: number): number | null {
   const seconds = Number(headers.get("retry-after"));
-  return headers.has("retry-after") && Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds * 1000, 60_000) : planned;
+  if (!headers.has("retry-after") || !Number.isFinite(seconds) || seconds < 0) return planned;
+  return seconds * 1000 <= LONGEST_WAIT_MS ? seconds * 1000 : null;
 }
 
 // Two answers mean no model answered, so asking again cannot bill twice. A 504: the gateway gave
@@ -134,9 +136,10 @@ export function retryingUnanswered(send: typeof fetch, waits = [1000, 3000]): ty
     for (const planned of waits) {
       const response = await send(url, init);
       if (response.status !== 504 && response.status !== 429) return response;
-      if (response.status === 429 && (await response.clone().text()).includes("spend_limit_exceeded")) return response;
+      const wait = waitFor(response.headers, planned);
+      if (wait === null || (response.status === 429 && isSpentBody(await response.clone().text()))) return response;
       await response.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, waitFor(response.headers, planned)));
+      await new Promise((resolve) => setTimeout(resolve, wait));
     }
     return send(url, init);
   };
@@ -527,11 +530,17 @@ export async function embed(texts: string[]): Promise<number[][]> {
   );
 }
 
-// The gateway answers 429 spend_limit_exceeded once a key's budget is spent. The doctor sees a
-// plain sentence; the amount and the key stay in the gateway's log.
+// The gateway answers 429 once a key's budget is spent: spend_limit_exceeded on the OpenRouter
+// route, and on the Anthropic route Anthropic's own error shape with a sentence that names the
+// daily budget (30 Nov 2026). The doctor sees a plain sentence; the amount and the key stay in the
+// gateway's log.
+export function isSpentBody(body: string): boolean {
+  return body.includes("spend_limit_exceeded") || /has spent \$[\d.]+ of its \$[\d.]+ daily budget/.test(body);
+}
+
 export function isBudgetSpent(error: unknown): boolean {
   if (RetryError.isInstance(error)) return isBudgetSpent(error.lastError);
-  return APICallError.isInstance(error) && error.statusCode === 429 && (error.responseBody ?? "").includes("spend_limit_exceeded");
+  return APICallError.isInstance(error) && error.statusCode === 429 && isSpentBody(error.responseBody ?? "");
 }
 
 // The HTTP status a failed model call came back with, or null when it never reached an answer.

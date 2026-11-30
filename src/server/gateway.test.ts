@@ -66,6 +66,10 @@ test("only the gateway's spent-budget refusal counts as a spent budget", () => {
   assert.equal(isBudgetSpent(refusal("spend_limit_exceeded")), true);
   assert.equal(isBudgetSpent(refusal("rate_limit_exceeded")), false);
   assert.equal(isBudgetSpent(new Error("spend_limit_exceeded")), false);
+  // On the Anthropic route the gateway shapes the same refusal as Anthropic's own error (30 Nov 2026).
+  const anthropicSpent = JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "This API key has spent $10.00 of its $10.00 daily budget. The budget resets at 2026-12-01T00:00:00Z." } });
+  assert.equal(isBudgetSpent(new APICallError({ message: "limit", url: "http://gateway", requestBodyValues: {}, statusCode: 429, responseBody: anthropicSpent })), true);
+  assert.equal(isBudgetSpent(new APICallError({ message: "limit", url: "http://gateway", requestBodyValues: {}, statusCode: 429, responseBody: JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "Number of request tokens has exceeded your per-minute rate limit" } }) })), false);
   assert.equal(statusOf(refusal("rate_limit_exceeded")), 429);
   assert.equal(statusOf(new Error("no answer")), null);
 });
@@ -92,15 +96,22 @@ test("a request no model answered is asked again, and a spent budget goes straig
   const spent = replies([{ status: 429, body: '{"error":{"code":"spend_limit_exceeded"}}' }]);
   assert.equal((await retryingUnanswered(spent.send, [0, 0])("http://gateway")).status, 429);
   assert.deepEqual(spent.sent, [429]);
+  // The same spent budget on the Anthropic route names a wait of hours; the gate of 30 Nov 2026 hung on it.
+  const spentAnthropic = replies([{ status: 429, body: '{"type":"error","error":{"type":"rate_limit_error","message":"This API key has spent $10.00 of its $10.00 daily budget."}}', headers: { "retry-after": "10017" } }]);
+  assert.equal((await retryingUnanswered(spentAnthropic.send, [0, 0])("http://gateway")).status, 429);
+  assert.deepEqual(spentAnthropic.sent, [429]);
+  const longWait = replies([{ status: 429, body: "{}", headers: { "retry-after": "3600" } }]);
+  assert.equal((await retryingUnanswered(longWait.send, [0, 0])("http://gateway")).status, 429);
+  assert.deepEqual(longWait.sent, [429], "a wait longer than the bound is never sat out");
   assert.equal(await (await retryingUnanswered(replies([{ status: 429, body: "spend_limit_exceeded" }]).send, [0, 0])("http://gateway")).text(), "spend_limit_exceeded", "the caller still reads the body");
   const down = replies([{ status: 504 }, { status: 504 }, { status: 504 }, { status: 504 }]);
   assert.equal((await retryingUnanswered(down.send, [0, 0])("http://gateway")).status, 504);
   assert.equal(down.sent.length, 3);
 });
 
-test("the wait before asking again is the one the provider names, within a bound", () => {
+test("the wait before asking again is the one the provider names, or none past the bound", () => {
   assert.equal(waitFor(new Headers({ "retry-after": "7" }), 1000), 7000);
-  assert.equal(waitFor(new Headers({ "retry-after": "600" }), 1000), 60_000);
+  assert.equal(waitFor(new Headers({ "retry-after": "600" }), 1000), null, "too long to wait in a run");
   assert.equal(waitFor(new Headers({ "retry-after": "soon" }), 1000), 1000);
   assert.equal(waitFor(new Headers(), 3000), 3000);
 });
