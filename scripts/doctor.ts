@@ -8,7 +8,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { PROVIDERS, providerOf, type Provider } from "../src/server/providers";
+import { PROVIDERS, gatewayModels, providerOf, type Provider } from "../src/server/providers";
 import { checkNode, missingKeys } from "./setup";
 import { runMain } from "./run-main";
 
@@ -226,6 +226,12 @@ async function checkServices(values: Record<string, string | undefined>): Promis
   return fail("services", `no answer from ${down.join(", ")}`, "Wait a minute after a start and run this again. If it stays, run npm run setup.");
 }
 
+// A 403 is a wrong key, or a key that does not allow the provider's models (model_not_allowed), so
+// the hint names both, with the models for the provider in .env.
+export function refusedKeyHint(provider: Provider): string {
+  return `Copy GATEWAY_KEY_MEDINFO_APP again from Langfuse, under AI Gateway, Gateway keys, and check the key allows ${gatewayModels(provider).join(" and ")}.`;
+}
+
 async function checkModel(): Promise<Result> {
   const { text, isBudgetSpent, statusOf, PROVIDER, PROVIDERS } = await import("../src/server/gateway");
   try {
@@ -235,7 +241,7 @@ async function checkModel(): Promise<Result> {
   } catch (error) {
     if (isBudgetSpent(error)) return fail("model", "the medinfo-app key spent its daily budget", "Raise the key's daily budget in Langfuse, under AI Gateway, Gateway keys, or wait until tomorrow.");
     const status = statusOf(error);
-    if (status === 401 || status === 403) return fail("model", `the gateway refused the key (${status})`, "Copy GATEWAY_KEY_MEDINFO_APP again from Langfuse, under AI Gateway, Gateway keys.");
+    if (status === 401 || status === 403) return fail("model", `the gateway refused the key (${status})`, refusedKeyHint(PROVIDER));
     return fail("model", `the model call failed${status ? ` (${status})` : ""}`, `Check the ${PROVIDER} connection (${PROVIDERS[PROVIDER].key}) and its credit, under AI Gateway, Connections & Models in Langfuse.`);
   }
 }
