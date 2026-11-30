@@ -92,7 +92,9 @@ export const STAGES = {
   handoff: { tier: "chat", effort: low },
   eval_judge: { tier: "chat", effort: low },
   behavior: { tier: "chat", effort: low },
-  ready_check: { tier: "stage", cap: 5, effort: low }
+  // Claude answers an empty string below about 64 tokens (30 Nov 2026: empty at 32, "ready" at 64),
+  // so at 5 setup and the doctor failed on Claude. 128 leaves room; the reply is one word.
+  ready_check: { tier: "stage", cap: 128, effort: low }
 } satisfies Record<string, StageSettings>;
 export type Stage = keyof typeof STAGES;
 
