@@ -208,6 +208,15 @@ The supervisor in `src/server/supervisor.ts` reads the Verifier's reason. A fact
 
 Every model call goes through `src/server/gateway.ts`. `MODEL_PROVIDER` picks OpenRouter or Anthropic, and the gateway keeps the budget and writes each call's cost to `docs/runs/spend.jsonl`.
 
+To run every agent on Claude, the key goes into Langfuse, never into `.env`:
+
+1. In Langfuse, under **AI Gateway**, **Connections & Models**, add an Anthropic connection and paste your Anthropic key.
+2. Keep the OpenRouter connection. Anthropic has no embeddings, so the label search still embeds on OpenRouter.
+3. Under **Gateway keys**, allow `anthropic:claude-sonnet-5-5` and `anthropic:claude-haiku-5-5` on both keys, next to the embedding model.
+4. Set `MODEL_PROVIDER=anthropic` in `.env`, then run `npm run doctor`. It makes one call through the gateway. If the gateway refuses the key, it names the models the key must allow.
+
+On Anthropic the behavior grader asks Claude through the gateway, so `OPENAI_API_KEY` is not needed.
+
 ### Step 7: Search two ways, inside the permissions
 
 `hybridSearch` first keeps only the documents in force on the day, among those OpenFGA lets this doctor read. An old label version is never a candidate, so it can never be cited. The `label_versions` tool answers questions about history.

@@ -4,27 +4,27 @@ One row per checkpoint tag, written by `npm run walk`. Do not edit a row by hand
 
 | Tag | Tree | Date | Questions | Run blocks | Traces | First failure |
 | --- | --- | --- | --- | --- | --- | --- |
-| checkpoint/00-setup | c9231694a430 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
-| checkpoint/01-base-app | c9231694a430 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
-| checkpoint/02-tracing | c9231694a430 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/03-prompt-management | 2cc85042f47c | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
-| checkpoint/04-monitoring | 6fd1cb627c36 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/05-dataset | 29dc4adcf141 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
-| checkpoint/06-experiments | c3e013e55265 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
-| checkpoint/07-evaluation | 7333881b9036 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/08-midpoint | 7333881b9036 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/09-advanced-evals | 7333881b9036 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/10-ai-gateway | 526591cadaa1 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
-| checkpoint/11-sign-in | 7e412e7f027a | 2026-11-30 | 0 of 0 | 2 of 2 | none | none |
-| checkpoint/12-mcp-sandbox | e7c6d332ae70 | 2026-11-30 | 0 of 0 | 1 of 1 | cb17bf5bdbcbca95634a18cb3ff41c70, 3b678978c7f22f98d1ef1474f81c35db, 0fd99b65fad8ccba730a410fdd380ec9 | none |
-| checkpoint/13-durable-review | 73f75a507b0e | 2026-11-30 | 0 of 0 | 1 of 1 | 782542681daf1e466cb2dd7038100ff4, 26f8f00a3ef2be7c1035da0fd131cbff, 581b3790caf2ebb81630cf4de062453d | none |
-| checkpoint/14-content-agents | b5d71d6a67de | 2026-11-30 | 0 of 0 | 1 of 1 | 63f916fe66eeddd09fd63a39e80dcf21, 328728154cb0334def0e035568db29b3, 23149fb12d8ea88248cc417b3efbf597 | none |
-| checkpoint/15-a2a | b6f452d487cd | 2026-11-30 | 0 of 0 | 1 of 1 | 6eb4e04a5ade3503ad1368827822c2f4, 44abed983974e66b7aee6f0bfb30dc74, 6e8f9d567a1a189664f958b45e5066a9 | none |
-| checkpoint/16-events | d494218e2bbf | 2026-11-30 | 0 of 0 | 1 of 1 | 610ee31340494ff03bde5c44e445cd2e, 0d8ce8cc70ce40577db8484c9dfdecd9, 41a273e097992e511846a6986f258bdc | none |
-| checkpoint/17-autonomy | e32e87377d30 | 2026-11-30 | 0 of 0 | 1 of 1 | a3d295f32895122f5397c59d625d6c70, cdad00634e12fe1f0235df03256e9d1f, 3dabdeef47c168544d11560e275e58c3 | none |
-| checkpoint/18-release-gate | 9103053859ce | 2026-11-30 | 0 of 0 | 1 of 1 | 817aa2e96aec418b43063fb57de6f5bc, d5974faa0f83b70fd60d0147425f9d28, ebfe24c122926af2e9e4a75e9d4e1c2b | none |
-| checkpoint/19-cli | f3918a62ce17 | 2026-11-30 | 0 of 0 | 1 of 1 | 7a51ba155e23d1374d6ebca29bd4d424, 8e8e75a48813a82523c94fabf488986f, 4a597abffa4cb4cf307fb901b679fd01 | none |
-| checkpoint/20-rag | f615c24cb26d | 2026-11-30 | 0 of 0 | 1 of 1 | c8e3e33333bf4bd2666e4059637265a2, 337df779aebf26caa56445746619b79e, 9f227ecd314e0a2228f968edd336f535 | none |
-| checkpoint/21-citations | 6d7035722b90 | 2026-11-30 | 2 of 2 | 1 of 1 | 08f7a04d5586c90aef8e44ea5937b57f, 2b4ab7d5b2e6a5c78e5cb9fe9512fb54, 77bdda79daf41515edd9e6fe6d8b514b | none |
-| checkpoint/22-insights | 064b78ccd2aa | 2026-11-30 | 0 of 0 | 1 of 1 | 6b88c715d542980fae868d79a05c176d, 2bd70dbb51426fda85eecc4160190199, 2d9523e8919079ef9ec8cd88599fc068 | none |
-| checkpoint/23-full-run | 693882ae6410 | 2026-11-30 | 0 of 0 | 1 of 1 | 74eb9feac506ef8f9d9c6078de4bbe13, b9cc455fc2929efa3ceee79df4429014, 862e3c7d20972cc5fb415cc1f16ad1ed | none |
+| checkpoint/00-setup | 99c2c418c92b | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
+| checkpoint/01-base-app | 99c2c418c92b | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
+| checkpoint/02-tracing | 99c2c418c92b | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/03-prompt-management | ba13bc2e2335 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
+| checkpoint/04-monitoring | eda1358e0620 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/05-dataset | 93ed709f8929 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
+| checkpoint/06-experiments | ff58d49f9647 | 2026-11-30 | 0 of 0 | 0 of 0 | none | none |
+| checkpoint/07-evaluation | 042e6d23e14f | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/08-midpoint | 042e6d23e14f | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/09-advanced-evals | 042e6d23e14f | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/10-ai-gateway | bb4d3152f440 | 2026-11-30 | 0 of 0 | 1 of 1 | none | none |
+| checkpoint/11-sign-in | 7b5a0e112894 | 2026-11-30 | 0 of 0 | 2 of 2 | none | none |
+| checkpoint/12-mcp-sandbox | b720e589bc2d | 2026-11-30 | 0 of 0 | 1 of 1 | d1f6d9760ce0342c1693abc5c53e6da8, 20cd0c7fefa7c67dd5b485f13644919e, fb2529954f422508fdf34bd32d22ad7b | none |
+| checkpoint/13-durable-review | 46138cc78f49 | 2026-11-30 | 0 of 0 | 1 of 1 | ee1f901ae71731393fed85cdfde203b5, 88587594e04c799a3f3d51b256981714, a522c93d14cacbf5db5b8cf9e114ffec | none |
+| checkpoint/14-content-agents | e45086189e52 | 2026-11-30 | 0 of 0 | 1 of 1 | 3b94069ef2fd43e3e7cf465f4a8c5095, 2484df54a038359051eb7dd2d89d6f4a, 3a01dec75436b7d70c5e6bab87d30821 | none |
+| checkpoint/15-a2a | f26db527cdbc | 2026-11-30 | 0 of 0 | 1 of 1 | 782ad1d52db69ca71203f4c674175d20, 3e214d9a86a2560833c9a8243e17e11d, 8086621fd855f0093b1c7ab613e6cd9e | none |
+| checkpoint/16-events | a00b7886cba4 | 2026-11-30 | 0 of 0 | 1 of 1 | 02e248e38eed3aaa34813c2eb4c5539f, 8f3dec3e3a6b98b1ee037489ffa095a8, c8666f180d2e1f4471bcfd5ea3560d82 | none |
+| checkpoint/17-autonomy | a87ce169716e | 2026-11-30 | 0 of 0 | 1 of 1 | 037310d88e1570feec38a2bfd1403aea, e9f89f2bb6cfa5f8648704ef2124b107, b867c270d5a83c335c78488faee4b84d | none |
+| checkpoint/18-release-gate | 34b031f56b3f | 2026-11-30 | 0 of 0 | 1 of 1 | 3afc9b59125535c724791a5634a6444c, 1591e8764459a8288211e026403d35f3, a77b08ab6c8ca7f1e8d23649f5c9a0ed | none |
+| checkpoint/19-cli | ccfeec0b5d3e | 2026-11-30 | 0 of 0 | 1 of 1 | 1acff38336956c536d828d9e9cc184a2, 4dcfb6bfb8db324261f3d1ed89ca95be, c55d32bff78e370ddc930c887f329d3c | none |
+| checkpoint/20-rag | 423ce15af09d | 2026-11-30 | 0 of 0 | 1 of 1 | 1eddf81974b4a7f175785dbf4b72d550, c3341c3b25a4a40d5dd9c81a9443c878, bf0e33b90ec0cbc182f9a556dfa6fd15 | none |
+| checkpoint/21-citations | 88621ee3f05b | 2026-11-30 | 2 of 2 | 1 of 1 | 671e0a52259feb0d0c95ef5b82f566b6, 859c630dc569b95bddf484d43f226c45, 980d0f3dcfc2af95ee43e293d1cd6266 | none |
+| checkpoint/22-insights | a46e17a0916e | 2026-11-30 | 0 of 0 | 1 of 1 | 29b4defb24022e5b2fcbc825785508e6, cf6cec1be7cd26b8f35d6a35f61d1df4, fc27c51e4c98ca65ecf0333604d75f46 | none |
+| checkpoint/23-full-run | dc7fb580046e | 2026-11-30 | 0 of 0 | 1 of 1 | a6ff3c8269d4a459315c848df6784c2e, e88eefcb4162f922de9506ecc7e7c027, 6a36e80497bc4f77b2025ef8c63a9858 | none |

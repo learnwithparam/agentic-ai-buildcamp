@@ -50,3 +50,12 @@ test("only a down service's port is tried, so a running stack never blames itsel
   assert.deepEqual(portsToTry([]), []);
   assert.deepEqual(portsToTry(["infra:openfga", "langfuse:redis"]), [[8280, "OpenFGA"]]);
 });
+
+// A key that does not allow the provider's models also gets 403 (model_not_allowed). Told only to
+// copy the key again, a student who switched MODEL_PROVIDER to anthropic copies a good key forever.
+test("a refused key names the models it must allow on the chosen provider", async () => {
+  const { refusedKeyHint } = await import("./doctor");
+  const hint = refusedKeyHint("anthropic");
+  for (const model of ["anthropic:claude-sonnet-5-5", "anthropic:claude-haiku-5-5"]) assert.ok(hint.includes(model), `${model} is named`);
+  assert.match(hint, /GATEWAY_KEY_MEDINFO_APP/);
+});

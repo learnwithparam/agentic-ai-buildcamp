@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { measureTurn, recordCall, withinBudget, TURN_BUDGET } from "./meter";
+import { measureTurn, recordCall, takeOutsideSpend as takeOutsideSpendForTest, withinBudget, TURN_BUDGET } from "./meter";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, flushOutsideSpend, OverBudget } from "./spend";
-import { PROVIDER } from "../gateway";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -77,7 +76,7 @@ test("a turn stays within its budget of calls and dollars, read from the meter",
 });
 
 test("a budgeted script stops at its cap and writes what it spent to the ledger", async () => {
-  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true });
+  const send = async () => recordCall({ cost: 0.01, structured: false, parsed: true, provider: "anthropic" });
   const dir = mkdtempSync(path.join(tmpdir(), "spend-"));
   const ledger = path.join(dir, "spend.jsonl");
   try {
@@ -98,8 +97,9 @@ test("a budgeted script stops at its cap and writes what it spent to the ledger"
     assert.equal(lines[0].calls, 4);
     assert.ok(Math.abs(lines[0].cost_usd - 0.04) < 1e-9);
     assert.equal(lines[0].stopped_on_budget, true);
-    // Which provider the run paid, so a ledger line shows a measure ran on the intended one.
-    assert.equal(lines[0].provider, PROVIDER);
+    // The provider the calls ran on, as the gateway reported each one, not what MODEL_PROVIDER
+    // says: a measure meant for Claude that ran elsewhere shows.
+    assert.equal(lines[0].provider, "anthropic");
     // A check made inside a case's own turn still reads the whole run: 2 cases of 2 calls each
     // reach the 3-call cap, though each case alone made only 2.
     let nested = 0;
@@ -180,4 +180,33 @@ test("the turn's dollar cap is the spend cap per question in docs/measures.md", 
     .find((line) => line.includes("ops.cost_per_question_usd"));
   const cap = Number(row?.match(/\|\s*<=\s*([\d.]+)\s*\|/)?.[1]);
   assert.equal(TURN_BUDGET.costUsd, cap);
+});
+
+// A tag before lesson 23 keeps an older gateway that calls only OpenRouter and names no provider,
+// and an older env.ts with no MODEL_PROVIDER, so the ledger reads the provider from the calls.
+test("a ledger line names the providers its calls ran on, or unknown when none said", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "spend-"));
+  const ledger = path.join(dir, "spend.jsonl");
+  try {
+    await budgetedRun({ script: "mixed", budget: { calls: 10, costUsd: 1 }, ledger }, async () => {
+      recordCall({ cost: 0.01, structured: false, parsed: true, provider: "openrouter" });
+      recordCall({ cost: 0.01, structured: true, parsed: true, provider: "anthropic" });
+    });
+    await budgetedRun({ script: "unnamed", budget: { calls: 10, costUsd: 1 }, ledger }, async () => {
+      recordCall({ cost: 0.01, structured: false, parsed: true });
+    });
+    takeOutsideSpendForTest();
+    recordCall({ cost: 0.02, structured: false, parsed: true, provider: "anthropic" });
+    await new Promise((resolve) => setImmediate(resolve));
+    flushOutsideSpend(ledger, "outside");
+    const lines = readFileSync(ledger, "utf8").trim().split("\n").map((text) => JSON.parse(text) as { script: string; provider: string });
+    assert.deepEqual(lines.map((line) => [line.script, line.provider]), [
+      ["mixed", "anthropic+openrouter"],
+      ["unnamed", "unknown"],
+      ["outside (outside a budgeted run)", "anthropic"]
+    ]);
+  } finally {
+    if (existsSync(ledger)) unlinkSync(ledger);
+    rmdirSync(dir);
+  }
 });

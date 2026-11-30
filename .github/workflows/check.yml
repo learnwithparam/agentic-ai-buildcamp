@@ -33,6 +33,15 @@ jobs:
       - name: Start Postgres and OpenFGA
         run: ./.github/start-test-services.sh
 
+      # The walk rows name each tag's tree. Cut the tags in this runner from the commit under test,
+      # the same way the sync workflow cuts them after merge, so the check compares the rows to the
+      # tags main will publish and nobody force-pushes tags by hand before a PR can go green.
+      - name: Cut checkpoint tags from this commit (local only, never pushed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SOURCE_REF=HEAD ./scripts/sync-checkpoints.sh
+
       - name: Typecheck, tests and repo checks
         run: npm run check
 

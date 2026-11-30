@@ -92,7 +92,9 @@ export const STAGES = {
   handoff: { tier: "chat", effort: low },
   eval_judge: { tier: "chat", effort: low },
   behavior: { tier: "chat", effort: low },
-  ready_check: { tier: "stage", cap: 5, effort: low }
+  // Claude answers an empty string below about 64 tokens (30 Nov 2026: empty at 32, "ready" at 64),
+  // so at 5 setup and the doctor failed on Claude. 128 leaves room; the reply is one word.
+  ready_check: { tier: "stage", cap: 128, effort: low }
 } satisfies Record<string, StageSettings>;
 export type Stage = keyof typeof STAGES;
 
@@ -257,12 +259,12 @@ async function traced<T>(call: Traced, run: () => Promise<Done<T>>): Promise<T> 
     try {
       done = await run();
     } catch (error) {
-      meterCall({ cost: null, structured: true, parsed: false });
+      meterCall({ cost: null, structured: true, parsed: false, provider: PROVIDER });
       generation?.update({ level: "ERROR", statusMessage: error instanceof Error ? error.message.slice(0, 300) : String(error) });
       throw error;
     }
     const cost = costOf(model, done.usage, done.metadata);
-    meterCall(cost.then((dollars): Call => ({ cost: dollars, structured: done.structured, parsed: done.parsed })).catch((): Call => ({ cost: null, structured: done.structured, parsed: done.parsed })));
+    meterCall(cost.then((dollars): Call => ({ cost: dollars, structured: done.structured, parsed: done.parsed, provider: PROVIDER })).catch((): Call => ({ cost: null, structured: done.structured, parsed: done.parsed, provider: PROVIDER })));
     const dollars = await cost.catch(() => null);
     generation?.update({ output: done.output, usageDetails: usageDetails(done.usage), ...(dollars !== null && { costDetails: { total: dollars } }) });
     return done.value;
@@ -471,6 +473,8 @@ export const models = (): Models => ({ structured, text, streamTurn });
 // Read here, not in env.ts: this file reaches lesson 10, whose env.ts does not know it.
 export const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL ?? "openai/text-embedding-3-small";
 export const EMBEDDING_CONNECTION = process.env.EMBEDDING_CONNECTION ?? "openrouter";
+// The provider behind that connection, for the spend ledger; none when the connection is not one of ours.
+const EMBEDDING_PROVIDER = (Object.keys(PROVIDERS) as Provider[]).find((name) => PROVIDERS[name].connection === EMBEDDING_CONNECTION);
 export const EMBEDDING_DIMENSIONS = 1536;
 
 const embeddingFetch = retryingOn504((url, init) => fetch(url, init));
@@ -491,11 +495,11 @@ export async function embed(texts: string[]): Promise<number[][]> {
       );
       const raw = await response.text();
       if (!response.ok) {
-        meterCall({ cost: null, structured: false, parsed: true });
+        meterCall({ cost: null, structured: false, parsed: true, provider: EMBEDDING_PROVIDER });
         throw new APICallError({ message: `Embedding request failed (${response.status})`, url: response.url, requestBodyValues: {}, statusCode: response.status, responseBody: raw });
       }
       const body = JSON.parse(raw) as { data: Array<{ index: number; embedding: number[] }>; usage?: { prompt_tokens?: number; cost?: number } };
-      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: false, parsed: true });
+      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: false, parsed: true, provider: EMBEDDING_PROVIDER });
       const vectors = [...body.data].sort((a, b) => a.index - b.index).map((item) => item.embedding);
       if (vectors.length !== texts.length || vectors.some((vector) => vector.length !== EMBEDDING_DIMENSIONS)) {
         throw new Error(`The embedding model did not return one ${EMBEDDING_DIMENSIONS}-number vector per text.`);
@@ -565,7 +569,7 @@ export async function decide<T>(request: DecisionsRequest): Promise<T> {
         throw new Error(`Decisions request failed (${response.status}): ${text}`);
       }
       const body = JSON.parse(text) as T & { usage?: { input_tokens?: number; output_tokens?: number; cost?: number } };
-      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: true, parsed: true });
+      meterCall({ cost: typeof body.usage?.cost === "number" ? body.usage.cost : null, structured: true, parsed: true, provider: "openrouter" });
       generation.update({
         output: body,
         ...(body.usage && {

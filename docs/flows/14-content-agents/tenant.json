@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "23149fb12d8ea88248cc417b3efbf597",
+  "trace": "3a01dec75436b7d70c5e6bab87d30821",
   "captured": "2026-11-30",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"e8f621d8-ec87-42f2-a59e-9bb24a72f4d8\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"a2b1a4c1-d6cb-4c6e-bbe9-b50afa7a6dcd\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved-use label in this task; no adverse event or request for a written draft is described.\"}",
-      "ms": 1333
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use specified here.\"}",
+      "ms": 2349
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the medicines for this country, so I cannot answer its dose."
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the desk rules, so I cannot answer its dose."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex patient eGFR 24 mL/min not on dialysis dose titration weeks US label\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"}}",
+      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis US\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"}}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 28
+      "ms": 12
     }
   ]
 }
