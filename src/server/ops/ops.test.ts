@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { measureTurn, recordCall, takeOutsideSpend as takeOutsideSpendForTest, withinBudget, TURN_BUDGET } from "./meter";
+import { CLAUDE_ROUND_USD, measureTurn, recordCall, takeOutsideSpend as takeOutsideSpendForTest, withinBudget, TURN_BUDGET } from "./meter";
+import { MAX_TRIES } from "../supervisor";
 import { scoreTurn } from "./metrics";
 import { budgetedRun, flushOutsideSpend, OverBudget } from "./spend";
 import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
@@ -172,6 +173,13 @@ test("a turn's numbers become scores on its trace, and a turn with an unpriced c
   sent.length = 0;
   scoreTurn(langfuse, undefined, metrics);
   assert.deepEqual(sent, []);
+});
+
+// Issue #153. On Claude one round (Research, the Writer on Sonnet, the Verifier) cost 0.0207 USD, so a
+// 0.02 USD cap stopped every answer the Verifier sent back once, and the doctor got "more lookups than
+// one answer may use". The cap must let the supervisor's own loop finish: MAX_TRIES rounds.
+test("the turn's dollar cap lets every round the supervisor plans finish on Claude", () => {
+  assert.ok(TURN_BUDGET.costUsd >= MAX_TRIES * CLAUDE_ROUND_USD, `cap ${TURN_BUDGET.costUsd} < ${MAX_TRIES} rounds of ${CLAUDE_ROUND_USD}`);
 });
 
 test("the turn's dollar cap is the spend cap per question in docs/measures.md", () => {

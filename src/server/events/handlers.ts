@@ -59,15 +59,15 @@ export function staleAnswers(tenantId: string, today: string): Array<{ answer: S
 // force. The event and the sweep share that name, so whichever comes second reads the draft the
 // first one made instead of drafting it again.
 // It runs as whoever started it: the event worker, or the sweep (lesson 17), so its cost is theirs.
+// The desk is asked for a draft reply to the doctor's own question, so it goes to a reviewer, and
+// answers it from the label in force that day. What the draft replaces is a fact code holds, so code
+// states it. Asked to correct an answer it cannot see, the desk wrote "the earlier reply gave 5 mg"
+// and cited the new label, which the Verifier rightly refused, and the doctor got no draft (#153).
 export async function redraftAnswer(desk: EventDesk, answer: SentAnswer, today: string, inForce: string, user = eventWorker(answer.tenantId, answer.country)) {
-  const question = [
-    `Draft a corrected reply to ${answer.hcpId}.`,
-    `On ${answer.askedAt} they asked: "${answer.question}"`,
-    `That answer cited ${answer.docId} ${answer.section}, which is no longer in force. Answer the same question from the label in force today.`
-  ].join(" ");
   const threadId = ["redraft", answer.tenantId, answer.answerId, inForce].join("-");
-  const draft = await askOnce(desk, threadId, user, question, today);
-  return `${answer.answerId} for ${answer.hcpId} [answers, ${answer.answerId}]:\n\n${draft}`;
+  const draft = await askOnce(desk, threadId, user, `Draft a reply to ${answer.hcpId}. Their question: "${answer.question}"`, today);
+  const replaces = `Replaces the answer of ${answer.askedAt}, which cited ${answer.docId} ${answer.section}. ${inForce} is in force from ${today}.`;
+  return `${answer.answerId} for ${answer.hcpId} [answers, ${answer.answerId}]: ${replaces}\n\n${draft}`;
 }
 
 // A new label version is in force: every open answer that cites the version it replaced gets a

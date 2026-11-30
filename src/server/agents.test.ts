@@ -7,7 +7,7 @@ import { TENANTS } from "./users";
 // The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). No model call: each
 // contract is checked by what it accepts and what it refuses.
 
-const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, use_outside_label: false, approved_use: null, asks_for_advice: false, country: null };
+const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, asks_for: "how_to_give", use_outside_label: false, approved_use: null, asks_for_advice: false, country: null };
 
 test("Intake may name only the signed-in tenant's own medicines, other or none", () => {
   for (const tenant of Object.values(TENANTS)) {

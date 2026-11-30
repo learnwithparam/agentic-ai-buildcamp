@@ -38,6 +38,13 @@ test("code compares the figures and the yes/no an answer gives with its referenc
   ]);
   assert.deepEqual(answerProblems(reading({ figures: [{ figure: 3, answer_value: 9.9 }] }), figures, answer), [], "a figure the answer does not hold fails nothing");
   assert.deepEqual(answerProblems(reading({ figures: [{ figure: 3, answer_value: null }] }), figures, answer), [], "a figure the answer leaves out is the judge's to weigh");
+  // Issue #153: the reader paired a year with a dose. A figure is compared only with one that counts
+  // the same thing, by the word or unit code reads after each number.
+  const dated = figuresOf("Give 20mg once daily. 50mg twice daily was only in an expired 2024 draft.");
+  const year = dated.find((f) => f.value === 2024)!.index;
+  assert.deepEqual(answerProblems(reading({ figures: [{ figure: year, answer_value: 5 }] }), dated, "The reduced dose is 5mg once daily."), [], "a year is never compared with a dose");
+  const dose = dated.find((f) => f.value === 20)!.index;
+  assert.deepEqual(answerProblems(reading({ figures: [{ figure: dose, answer_value: 25 }] }), dated, "Give 25 mg once daily."), ["gives 25 where the reference gives 20"], "a dose is still compared with a dose");
   assert.deepEqual(answerProblems(reading({ answer_word: "yes", answer_meaning: "no", reference_meaning: "no" }), [], ""), ['says "yes" but means no']);
   assert.deepEqual(answerProblems(reading({ answer_word: "no", answer_meaning: "no", reference_meaning: "yes" }), [], ""), ["means no where the reference means yes"]);
   assert.deepEqual(answerProblems(reading({ answer_word: "none", answer_meaning: "depends", reference_meaning: "yes" }), [], ""), [], "a conditional answer is the judge's to weigh");

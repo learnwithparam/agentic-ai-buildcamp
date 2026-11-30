@@ -87,6 +87,7 @@ const facts = (over: Partial<IntakeFacts> = {}): IntakeFacts => ({
   special_situation: null,
   wants_written_draft: false,
   medicine: "CardioNex",
+  asks_for: "how_to_give",
   use_outside_label: false,
   approved_use: null,
   asks_for_advice: false,
@@ -102,6 +103,9 @@ test("the tier is code over Intake's facts: a draft goes to review, a use outsid
   assert.equal(stop.basis, "cardionex-uspi-v2, 1.1");
   // A medicine this desk has no label for is answered (the search finds nothing), never refused.
   for (const medicine of ["other", "none"]) assert.equal(tierOf(facts({ medicine, use_outside_label: true })).route.tier, "answer", medicine);
+  // Issue #153: Intake marked a coverage question off-label, from the patient's history. Only a
+  // request to give the medicine is stopped; the rest is answered from the documents.
+  for (const asks_for of ["coverage", "information", "other"] as const) assert.equal(tierOf(facts({ asks_for, use_outside_label: true })).route.tier, "answer", asks_for);
 });
 
 test("advice asked with no medicine named asks which one first, and never on a report or a draft", () => {

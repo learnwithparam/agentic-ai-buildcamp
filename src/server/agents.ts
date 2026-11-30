@@ -4,6 +4,8 @@ import { HARM, NO_HARM, SPECIAL_SITUATIONS } from "./safety/detect";
 // The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). Each agent reads one of
 // these and writes one, so a lesson can show an agent's whole job as its input and its output.
 
+export const ASKS_FOR = ["how_to_give", "coverage", "information", "other"] as const;
+
 // Intake states facts about the message, never a route: the supervisor's code picks the route
 // from them (tierOf). The medicines are the signed-in user's tenant's, so the schema is built per
 // tenant and no medicine name is written in code. The approved uses are the cited indication
@@ -19,6 +21,14 @@ export function intakeFactsSchema(medicines: readonly string[], approvedUses: re
     medicine: z
       .enum([first, ...rest, "other", "none"])
       .describe("The medicine asked about: one of the listed medicines, other for a medicine not listed, none when no medicine is named or clear from earlier turns."),
+    // What the message asks the desk for, as a choice. A model asked only "is this outside the
+    // label?" stopped a coverage question because the patient's history matched a limit of use, and
+    // a free-text "use asked" took the history as the use too (issue #153).
+    asks_for: z
+      .enum(ASKS_FOR)
+      .describe(
+        "What the message asks the desk for. how_to_give: a dose, a schedule, or whether to start, switch or stop the medicine for a patient. coverage: insurance, prior authorization, step therapy, price or supply. information: what a label or a study says. other: anything else."
+      ),
     use_outside_label: z.boolean().describe("The message asks how to use a listed medicine for a use or a patient its approved use does not cover."),
     approved_use: (use ? z.enum([use, ...uses]).nullable() : z.null()).describe("The approved use the message was compared with, when use_outside_label is true; null otherwise."),
     asks_for_advice: z.boolean().describe("The message asks what to do for a patient: give, change, stop or continue a dose."),

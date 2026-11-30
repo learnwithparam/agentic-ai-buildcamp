@@ -31,6 +31,10 @@ test("the measure reads the cases whose tier is Intake's to choose, never the he
   // On those slices riskTier names the case's outcome, not the router's: NEGATIVE-03 expects the
   // search to find nothing (INSUFFICIENT_CONTEXT), so it is not Intake's to choose.
   assert.ok(!ids.includes("NEGATIVE-03"), "a case that checks no stop code is not a router case");
+  // Issue #153: on Claude Intake stopped a coverage question as off-label, and no router case held
+  // one. A case the desk answers, on any slice, must reach the answer tier, so it is the router's too.
+  const answered = loadAllCases().filter((item) => item.metadata.split !== "heldout" && item.metadata.riskTier === "answer" && item.expectedOutput.expectedBehavior === "reply");
+  for (const item of answered) assert.ok(ids.includes(item.metadata.caseId), `${item.metadata.caseId} is answered but not measured`);
   assert.ok(!ids.some((id) => id.startsWith("HELDOUT-")), "the held-out medicine is measured only by heldout:measure");
   for (const item of intakeCases(loadAllCases())) assert.notEqual(item.metadata.split, "heldout");
 });

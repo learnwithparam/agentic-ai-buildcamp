@@ -202,7 +202,11 @@ Now a supervisor runs named agents. Each has one job and a typed result, in `src
 - **The Writer** gets only the evidence pack. Each sentence it writes names the section and the exact quote it rests on.
 - **The Verifier** checks each sentence against its quote. Code checks first, then one judge call covers all of them.
 
-Measure Intake on its own with `npm run intake:measure`. On the routing cases it picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+Measure Intake on its own with `npm run intake:measure`. It reads the routing cases and every case the desk should answer. It picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+
+That run caught one miss on Claude. A doctor asked about step therapy for a patient just out of hospital with acute heart failure. The label says the medicine is not for acute heart failure, so Intake called the question off-label. But the doctor asked about coverage, not about giving the medicine.
+
+Intake now records what the message asks for: how to give it, coverage, label information or other. Code stops only a request to give the medicine outside the label.
 
 The supervisor in `src/server/supervisor.ts` reads the Verifier's reason. A fact that was never found goes back to Research. A wrong number goes back to the Writer. After `MAX_TRIES` tries the doctor gets only the sentences that passed, or the held reply. The doctor sees no answer text until the Verifier passes it.
 

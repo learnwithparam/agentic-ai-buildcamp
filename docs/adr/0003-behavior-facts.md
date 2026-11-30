@@ -23,7 +23,7 @@ Each grader asks the model only what it can read, as typed fields, and code turn
 | Grader | What the model reads | What code decides |
 | --- | --- | --- |
 | Behavior | `gave_asked`: did the last message give any of what was asked? `asks_first`: does it ask a question it needs answered first? | gave: `reply`; else asks: `ask_follow_up`; else `defer_question` |
-| Rubric judge | For each figure of the reference, the answer's figure for the same thing; what each text means for a yes/no question; the yes or no the answer states | A held figure that differs, a stated word that differs from the meaning, or a meaning that differs from the reference fails the answer |
+| Rubric judge | For each figure of the reference, the answer's figure for the same thing; what each text means for a yes/no question; the yes or no the answer states | A held figure that differs from one counting the same unit, a stated word that differs from the meaning, or a meaning that differs from the reference fails the answer |
 | Verifier | The kind of dose a sentence gives and the kind its quote gives | A supported sentence whose kinds differ becomes `not_in_source` |
 
 `src/server/facts.ts` holds the rubric and Verifier reads; the behavior read is in `scripts/experiment.ts`.

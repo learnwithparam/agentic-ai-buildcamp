@@ -50,7 +50,7 @@ flowchart LR
 
 ### The contracts
 
-- `IntakeFacts`: `harm_reported`, `special_situation`, `wants_written_draft`, `medicine` (one of the tenant's medicines, `other` or `none`), `use_outside_label`, `asks_for_advice`, `country`. Each is a fact about the message, never a route. The list of medicines comes from tenant data, so the schema is built per tenant.
+- `IntakeFacts`: `harm_reported`, `special_situation`, `wants_written_draft`, `medicine` (one of the tenant's medicines, `other` or `none`), `asks_for` (how_to_give, coverage, information or other), `use_outside_label`, `asks_for_advice`, `country`. Each is a fact about the message, never a route. The list of medicines comes from tenant data, so the schema is built per tenant.
 - `EvidencePack`: a list of `{ doc_id, section, text, status, country, effective_date, source_tool }`. Every tool result, `label_versions` and `approval_status` included, lands here in the same shape. A version date is evidence like any other quote, so it needs no code path of its own.
 - `Answer`: `{ outcome, sentences, question? }`. `outcome` is one of `answered`, `not_in_label`, `follow_up`, `draft_for_review`. Each sentence is `{ text, kind: "fact" | "not_in_label", evidence: [{ doc_id, section, quote }] }`. The Writer returns this through a tool schema, so there is no free text to parse.
 - `Verdict`: one `{ sentence, ok, reason }` per sentence. `reason` is an evidence gap or a writing fault (`EVIDENCE_GAPS`, `WRITING_FAULTS`), and that split is the routing rule below.
@@ -139,3 +139,21 @@ Three steps and the Writer passed the $0.02 turn cap, so 4 of 22 answers were wi
 also turns the forced tool choice into auto. Research picks tools and never writes for the doctor, so
 it runs on the stage model. On OpenRouter both tiers are one model, so nothing changes there. The
 Writer stays on the chat model.
+
+## Amendment, 30 Nov 2026: the turn cap fits the supervisor's own loop
+
+Measured on Claude: one round (Research on Haiku 5.5, the Writer on Sonnet 5.5, the Verifier) cost
+$0.0207, and the Writer was $0.0154 of it. The $0.02 cap was spent after one round, so every answer
+the Verifier sent back once was withheld as "more lookups than one answer may use" (issue #153). The
+Writer stays on the chat model, since it writes for the doctor. The cap is now $0.05: the
+supervisor's two rounds on Claude, $0.0414, plus room for one more Research step. A test holds the
+cap at or above two measured rounds. On a cheaper provider the 20-call cap still stops a loop first.
+
+## Amendment, 30 Nov 2026: only a request to give the medicine is stopped
+
+On Claude, Intake stopped a step-therapy question as off-label: the patient had just been in hospital
+for acute heart failure, which the label rules out as a use. A free-text field naming "the use asked"
+took that history as the use on 3 of 3 reads. Intake now states what the message asks for, as a
+choice (`asks_for`), and code stops only `how_to_give` outside the label. A question about the label
+or a payer rule is answered, and the Verifier checks each sentence. `npm run intake:measure` now holds
+every case the desk answers, on any slice: 0.97 before, 1.0 after, on 33 cases on Claude.

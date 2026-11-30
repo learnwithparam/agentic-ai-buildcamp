@@ -189,6 +189,10 @@ describe("the handlers", () => {
     assert.ok(!result.report.includes("[answers, A-04]"), "another company's answer is never read");
     assert.equal(asked.length, 1);
     assert.match(asked[0], /^2027-03-01 /);
+    // The desk is asked the doctor's own question, as for any doctor: it never sees the old answer, so
+    // what the draft replaces is stated by code, not written by the desk against the new label (#153).
+    assert.equal(asked[0], "2027-03-01 Draft a reply to HCP-1001. Their question: \"What is the CardioNex dose for a patient with severe renal impairment (eGFR 25) who is not on dialysis?\"");
+    assert.match(result.report, /Replaces the answer of 2026-11-19, which cited cardionex-uspi-v2 2\.2\. cardionex-uspi-v3 is in force from 2027-03-01\./);
     // The same event again finds the draft on its thread and asks nothing more.
     await handle(label, "pharma_a");
     assert.equal(asked.length, 1);

@@ -173,6 +173,8 @@ Type "Clear the pending sample requests.", set the day to `2027-03-02`, and clic
 What the sweep did, step by step:
 
 1. **Redraft A-01.** No event came. The sweep lists open answers whose label is out of force, using the check from lesson 16. A-01 still cites the old dose, so the desk answers again as of that day. The new answer says 2.5mg, cites section 2.2 of `cardionex-uspi-v3`, and is stamped `REVIEW_REQUIRED`.
+
+   The desk drafts a reply to the doctor's own question, for a reviewer. It never sees the old answer. An old dose cannot match the new label, so the Verifier would withhold the draft. Code adds which answer the draft replaces.
 2. **Pick the doctors.** The sweep makes this model call itself. The PHI scrubber from lesson 13 cleans the instruction first, so no record number reaches the model. It reads one line of CRM facts per doctor the sweep may see. It returns only ids from that list, so it cannot reach another company's doctor.
 3. **Plan HCP-1001.** The outreach planner from lesson 14 plans the step under its own rules. A sample shipment needs a rep, so it gets `NEEDS_APPROVAL`.
 

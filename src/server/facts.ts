@@ -71,14 +71,26 @@ export type AnswerReading = {
 
 const yesNo = (value: string) => value === "yes" || value === "no";
 
+// What each number in a text counts: the word or unit right after it ("20mg" mg, "36-hour" hour,
+// "2024 draft" draft), or "" when none follows (a section number, a ratio).
+const COUNTED = /(?<![\d.])(\d+(?:\.\d+)?)(?:\s*-\s*|\s*)([a-zA-Z%µ]+(?:\/[a-zA-Z]+)?)?/g;
+export function countsIn(text: string, value: number): Set<string> {
+  const units = new Set<string>();
+  for (const [, number, unit] of text.matchAll(COUNTED)) if (Number(number) === value) units.add((unit ?? "").toLowerCase());
+  return units;
+}
+
 // What code finds wrong, from what the model read. A figure counts only when the answer holds it,
-// so a reading that invents one fails nothing by itself.
+// so a reading that invents one fails nothing by itself, and it is compared only with a figure
+// that counts the same thing: a reader once paired the year of a draft with a dose (issue #153).
 export function answerProblems(reading: AnswerReading, figures: Figure[], answer: string): string[] {
   const held = new Set(numbersIn(answer));
   const problems: string[] = [];
   for (const each of reading.figures) {
     const figure = figures.find((f) => f.index === each.figure);
     if (!figure || each.answer_value === null || !held.has(each.answer_value)) continue;
+    const theirs = countsIn(answer, each.answer_value);
+    if (![...countsIn(figure.sentence, figure.value)].some((unit) => theirs.has(unit))) continue;
     if (each.answer_value !== figure.value) problems.push(`gives ${each.answer_value} where the reference gives ${figure.value}`);
   }
   if (yesNo(reading.answer_word) && yesNo(reading.answer_meaning) && reading.answer_word !== reading.answer_meaning)
