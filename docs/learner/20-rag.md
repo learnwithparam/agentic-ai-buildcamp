@@ -269,14 +269,14 @@ Sign in as company A's US doctor (`ana.rivera`). Then ask "Can a mother who is n
 
 The floor and the agent held on the dataset cases. A larger set shows where this search stops. Lesson 23 scores search on 188 graded questions, each with the sections that answer it.
 
-Search by vectors alone puts an answering section in the top 5 for 0.75<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> of them. That share is recall@5. Of the questions no label answers, it returns nothing for only 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty -->. Every other one gets the nearest text, and the agent alone must see that it does not answer.
+Search by vectors alone puts an answering section in the top 5 for 0.756<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> of them. That share is recall@5. Of the questions no label answers, it returns nothing for only 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty -->. Every other one gets the nearest text, and the agent alone must see that it does not answer.
 
 Two causes sit under those numbers:
 
 - **A vector blurs exact words.** "36 hours" or "CYP3A4" lands near any section about timing or interactions.
 - **Near is not the same as answering.** The boxed warning is near the alcohol question. It says nothing about alcohol. A fixed floor cannot tell the two apart.
 
-Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, just under the 0.95 target. And 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section.
+Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, over the 0.95 target. And 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section, under its 0.95 target.
 
 ### Step 9: Let the agent read the whole library
 
