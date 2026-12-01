@@ -335,3 +335,5 @@
 {"script":".probe.ts (outside a budgeted run)","at":"2026-12-01T11:07:57.861Z","provider":"anthropic","budget_usd":0,"cost_usd":0.026227,"calls":10,"calls_without_cost":0,"seconds":3.8,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-12-01T11:15:41.798Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.355095,"calls":165,"calls_without_cost":0,"seconds":297.9,"stopped_on_budget":false}
 {"script":"Citations measure","at":"2026-12-01T11:43:06.568Z","provider":"anthropic","budget_usd":1,"cost_usd":0.016688,"calls":167,"calls_without_cost":0,"seconds":58.8,"stopped_on_budget":false}
+{"script":"index.ts (outside a budgeted run)","at":"2026-12-01T13:15:33.399Z","provider":"anthropic","budget_usd":0,"cost_usd":0.002297,"calls":7,"calls_without_cost":3,"seconds":2248.2,"stopped_on_budget":false}
+{"script":"index.ts (outside a budgeted run)","at":"2026-12-01T13:27:24.559Z","provider":"anthropic+openrouter","budget_usd":0,"cost_usd":0.159247,"calls":114,"calls_without_cost":0,"seconds":391.7,"stopped_on_budget":false}

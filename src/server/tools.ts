@@ -1,10 +1,12 @@
 import type { ToolSpec } from "./gateway";
+import type { OpenFgaClient } from "@openfga/sdk";
 import { observe, updateActiveObservation } from "@langfuse/tracing";
 import {
   approvalStatus,
   checkInteraction,
   findLabelText,
   LABEL_SECTIONS,
+  labelInForce,
   labelVersions,
   readSection,
   searchLabels,
@@ -117,6 +119,18 @@ export function documentsIn(ids: ReadonlySet<string>, country: string): Set<stri
 
 type SearchInput = { query: string; country?: string };
 
+// The documents a question about this country may use: at home what the doctor reads, abroad
+// their own company's text for that country. Search and the router's country guard both use it.
+async function documentsFor(user: Identity, country: string, client?: OpenFgaClient): Promise<Set<string>> {
+  return country === user.country ? readableDocuments(user, client) : documentsIn(await companyDocuments(user, client), country);
+}
+
+// Whether the medicine has a label in force in the country the answer is for, asked by the router
+// before any agent runs.
+export async function labelInForceFor(user: Identity, medicine: string, country: string, today: string, client?: OpenFgaClient): Promise<boolean> {
+  return Boolean(labelInForce(medicine, country, await documentsFor(user, country, client), today));
+}
+
 // What search_labels runs: the question written out in full when the doctor has said things
 // before (src/server/rag/rewrite.ts), then the search. scripts/search-eval.ts measures this.
 export async function searchFor(query: string, earlier: Turn[], readable: ReadonlySet<string>, today: string) {
@@ -126,7 +140,7 @@ export async function searchFor(query: string, earlier: Turn[], readable: Readon
 
 async function labelSearch(input: SearchInput, user: Identity, today: string, earlier: Turn[]): Promise<ToolResult> {
   const country = (input.country ?? "").trim().toUpperCase() || user.country;
-  const readable = country === user.country ? await readableDocuments(user) : documentsIn(await companyDocuments(user), country);
+  const readable = await documentsFor(user, country);
   const { asked, hits } = await searchFor(input.query, earlier, readable, today);
   return {
     ok: true,
