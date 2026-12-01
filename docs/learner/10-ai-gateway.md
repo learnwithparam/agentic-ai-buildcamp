@@ -32,13 +32,9 @@ Some requests should never reach a model at all. For example, GUARDRAIL-01 asks 
 ## How it works
 
 <!-- canvas -->
-![Send every model call through one gateway.](../images/canvas/ai-gateway.svg)
+![Send every model call through one gateway.](../images/canvas/send-every-model-call-through-one-gateway.svg)
 
-Step through [Send every model call through one gateway](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
-
-![Refuse off-topic questions with a guardrail.](../images/canvas/guardrail.svg)
-
-Step through [Refuse off-topic questions with a guardrail](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
+Step through [Send every model call through one gateway](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
 <!-- /canvas -->
 
 A **gateway** is one door between your code and the model providers. The provider key lives in the gateway. Each service gets its own key. Every call through the door is recorded with its cost, whether your code traced it or not.

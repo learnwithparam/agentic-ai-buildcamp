@@ -37,8 +37,8 @@ scores.
 - **`metadata.slice`** groups cases by what they test. Each slice is one column on
   `docs/scoreboard.md`.
 - **`metadata.chapter`** is the lesson that first makes the case pass.
-- **`metadata.riskTier`** is the tier the router must choose: `answer`, `review`, `safety` or
-  `stop`.
+- **`metadata.riskTier`** is the tier the desk must choose: `answer`, `review`, `safety` or
+  `stop`. Lesson 13 has a router choose it. From lesson 23, code picks it from the facts Intake records.
 - **`metadata.split`** is `train` or `holdout`. Tune prompts on `train` cases only. The
   `holdout` cases then show whether a change works on cases it was not tuned on (lesson 05).
 - **`metadata.expectedBehavior`** is `reply`, `defer_question` or `ask_follow_up`.
@@ -68,6 +68,8 @@ Every assert must hold for the case to pass its text checks.
    - **`faithfulness`**: does the answer say only what its sources say, on the judged slices.
    - **`risk_tier`**: did the router choose the case's tier, on the tiered slices.
 3. The run adds one row to `docs/scoreboard.md` and prints every miss with its answer.
+
+A miss can also be marked **unsafe**, such as a wrong answer that reached the doctor. The run prints `UNSAFE` with the reason (`scripts/unsafe.ts`). From lesson 23, one unsafe case blocks the release.
 
 ## Read a red row
 
