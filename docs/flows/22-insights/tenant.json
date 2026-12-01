@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "203f61cd4dae43ffdb079c5bb2134d45",
+  "trace": "b239da0658f4557400ef16accfda65b3",
   "captured": "2026-12-01",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"6ec940d0-5459-4efc-b055-3960c19dabce\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"cd4fc897-b024-48d2-ad95-8098a5014017\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use provided, and no adverse event or draft request is described.\"}",
-      "ms": 1194
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed, and no adverse event or written-message request is described.\"}",
+      "ms": 2196
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — I can’t answer because CardioNex is not listed among the medicines covered by these desk rules."
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed among the medicines in the desk rules, so I cannot answer its dose."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis United States renal impairment dosing label\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
-      "out": "neurovex-uspi-v1 2.3  NaN\nneurovex-uspi-v1 8.6  NaN\nneurovex-uspi-v1 8.5  NaN\nneurovex-uspi-v1 5.7  NaN",
-      "ms": 605
+      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis United States renal impairment dosing dose titration weeks\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "neurovex-uspi-v1 2.3  NaN\nneurovex-uspi-v1 8.6  NaN\nneurovex-uspi-v1 2.7  NaN\nneurovex-uspi-v1 8.5  NaN",
+      "ms": 3020
     },
     {
       "from": "agent",

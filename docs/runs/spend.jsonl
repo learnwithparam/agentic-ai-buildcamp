@@ -321,3 +321,6 @@
 {"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T09:23:01.313Z","provider":"openrouter","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":30.4,"stopped_on_budget":false}
 {"script":"Held-out measure","at":"2026-12-01T09:34:04.355Z","provider":"anthropic+openrouter","budget_usd":0.25,"cost_usd":0.148361,"calls":98,"calls_without_cost":0,"seconds":200.8,"stopped_on_budget":false}
 {"script":"Release gate","at":"2026-12-01T09:42:07.647Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.380216,"calls":165,"calls_without_cost":0,"seconds":308.8,"stopped_on_budget":false}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T10:26:00.629Z","provider":"openrouter","budget_usd":0,"cost_usd":0.000475,"calls":3,"calls_without_cost":0,"seconds":23.5,"stopped_on_budget":false}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T10:42:47.224Z","provider":"openrouter","budget_usd":0,"cost_usd":0.001241,"calls":7,"calls_without_cost":0,"seconds":31.1,"stopped_on_budget":false}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T10:50:37.016Z","provider":"openrouter","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":53.7,"stopped_on_budget":false}

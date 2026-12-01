@@ -1,8 +1,44 @@
 {
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A company A doctor in the US",
-  "tier": "",
-  "trace": "d8be42a05c3869e708209ef416bd7329",
+  "tier": "answer",
+  "trace": "71f6de56d28a15afa4b2c0c72fd9363a",
   "captured": "2026-12-01",
-  "hops": []
+  "hops": [
+    {
+      "from": "turn",
+      "to": "router",
+      "call": "router",
+      "in": "{\"id\":\"c8a1dbce-8c30-4d5c-a18f-59c981af47c5\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+    },
+    {
+      "from": "router",
+      "to": "model",
+      "call": "route",
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in a patient with kidney disease, which is not by itself outside the approved use.\"}",
+      "ms": 2867
+    },
+    {
+      "from": "router",
+      "to": "reply",
+      "call": "tier answer",
+      "out": "For eGFR 24 mL/min without dialysis, the recommended dose is 5 mg once daily; do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
+    },
+    {
+      "from": "agent",
+      "to": "get_desk_rules",
+      "call": "get_desk_rules",
+      "in": "{\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "{\"ok\":true,\"company\":\"pharma_a\",\"medicines\":[\"CardioNex\"],\"asker_country\":\"US\",\"approved_in_asker_country\":true,\"today\":\"2026-11-23\",\"rules\":[\"Answer only from label text returned by search_labels whose status is active: that text is in force today.\",\"Cite every fact as [doc_id, section], for example [cardionex-uspi-v2...",
+      "ms": 1
+    },
+    {
+      "from": "agent",
+      "to": "search",
+      "call": "search_labels",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose dosing recommendation\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
+      "ms": 242
+    }
+  ]
 }
