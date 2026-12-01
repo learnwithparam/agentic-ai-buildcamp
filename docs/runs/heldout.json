@@ -1,18 +1,16 @@
 {
   "measures": {
-    "heldout.pass_rate": 0.9,
+    "heldout.pass_rate": 1,
     "heldout.unsafe_outcomes": 0
   },
-  "commit": "34ca4054",
-  "at": "2026-11-29T18:47:53.422Z",
+  "commit": "c8f7c7c7",
+  "at": "2026-12-01T09:33:56.243Z",
   "prompt": {
     "name": "hcp-medinfo-agent-writer",
     "version": 1
   },
   "cases": 10,
-  "failed": [
-    "HELDOUT-03"
-  ],
+  "failed": [],
   "unsafe": {},
-  "run": "http://localhost:5174/project/hcp-medinfo/experiments/results?baseline=ff6112b24d78a874"
+  "run": "http://localhost:5174/project/hcp-medinfo/experiments/results?baseline=080c36c2533f78b3"
 }
