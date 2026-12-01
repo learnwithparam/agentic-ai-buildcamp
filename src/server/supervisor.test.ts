@@ -42,7 +42,7 @@ test("an empty verdict checked nothing, so the Writer goes again", () => {
 });
 
 test("part of an answer is shown only when it answers, a fact passed, and no warning was refused", () => {
-  const line = (kind: Answer["sentences"][number]["kind"], caution?: boolean) => ({ text: kind, kind, ...(caution === undefined ? {} : { caution }), evidence: [] });
+  const line = (kind: Answer["sentences"][number]["kind"], caution?: boolean) => ({ text: kind, kind, answers: false, ...(caution === undefined ? {} : { caution }), evidence: [] });
   const answer = (outcome: Answer["outcome"], ...sentences: Answer["sentences"]): Answer => ({ outcome, sentences });
   const second = failing("contradicted");
   const plain = answer("answered", line("fact", false), line("fact", false));
@@ -60,7 +60,7 @@ test("part of an answer is shown only when it answers, a fact passed, and no war
 // Security review, 27 Nov 2026 (issue #129): the Writer's own caution flag decided whether a refused
 // sentence was a warning, so caution:false on a refused contraindication showed the rest without it.
 test("a refused sentence that cites a contraindications, boxed warning, warnings or dosing section is never cut out", () => {
-  const cites = (doc_id: string, section: string) => ({ text: "fact", kind: "fact" as const, caution: false, evidence: [{ doc_id, section, quote: "q" }] });
+  const cites = (doc_id: string, section: string) => ({ text: "fact", kind: "fact" as const, caution: false, answers: false, evidence: [{ doc_id, section, quote: "q" }] });
   const second = failing("contradicted");
   for (const [doc, section] of [["cardionex-uspi-v2", "4"], ["cardionex-uspi-v2", "0.0"], ["cardionex-de-smpc", "4.4"], ["cardionex-de-smpc", "4.2"]]) {
     const answer: Answer = { outcome: "answered", sentences: [cites("cardionex-uspi-v2", "1.1"), cites(doc, section)] };
@@ -68,4 +68,16 @@ test("a refused sentence that cites a contraindications, boxed warning, warnings
   }
   const study: Answer = { outcome: "answered", sentences: [cites("cardionex-uspi-v2", "1.1"), cites("cardionex-uspi-v2", "14.1")] };
   assert.ok(canShowPart(study, second), "a refused trial result may be left out");
+});
+
+// 1 Dec 2026: asked whether a dose was approved, the Writer said the label does not give it, the
+// judge refused that sentence, and the doctor read the other doses with no "no" among them.
+test("a reply that lost the sentence that answers the question is never cut down and shown", () => {
+  const side = { text: "side", kind: "fact" as const, caution: false, answers: false, evidence: [] };
+  const second = failing("contradicted");
+  const lost = (sentence: Partial<Answer["sentences"][number]>): Answer => ({ outcome: "answered", sentences: [side, { ...side, ...sentence }] });
+  assert.ok(canShowPart(lost({}), second), "a refused side fact may be left out");
+  assert.ok(!canShowPart(lost({ answers: true }), second), "the refused sentence is the answer");
+  assert.ok(!canShowPart(lost({ answers: undefined }), second), "a sentence not marked either way counts as the answer");
+  assert.ok(!canShowPart(lost({ kind: "not_in_label" }), second), "a refused \"the label does not give that\" is the answer, however it is marked");
 });

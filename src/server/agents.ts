@@ -65,6 +65,8 @@ export const answerSchema = z.object({
       kind: z.enum(SENTENCE_KINDS),
       // The Writer marks a warning or a "do not". It decides whether part of an answer may be shown.
       caution: z.boolean().optional(),
+      // The Writer marks the sentences that answer the question; without one, none of it is shown.
+      answers: z.boolean().optional(),
       // Code builds the quote from the sentence numbers the Writer names; a number that is no
       // sentence leaves it empty, and the Verifier refuses an empty quote.
       evidence: z.array(z.object({ doc_id: z.string(), section: z.string(), quote: z.string() }))

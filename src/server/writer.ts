@@ -21,6 +21,7 @@ export const writtenSchema = z.object({
       text: z.string().min(1).describe("One sentence for the doctor, with no citation in it."),
       kind: z.enum(SENTENCE_KINDS).describe("letter: a greeting, sign-off or other line of a draft that states no fact."),
       caution: z.boolean().describe("true when the sentence warns against something, forbids it or says when to stop or not to use the medicine; false otherwise."),
+      answers: z.boolean().describe("true when the sentence is the direct reply to what the doctor asked, a plain yes or no included; false when it only adds to that reply."),
       evidence: z
         .array(z.object({ item: z.number().int().describe("The evidence item, 1 for E1."), sentences: z.array(z.number().int()).describe("The numbers of its sentences that state the fact.") }))
         .describe("For a fact, the evidence it rests on. Empty for not_in_label and letter.")
@@ -92,6 +93,7 @@ export function toAnswer(written: Written, pack: EvidencePack): Answer {
       text: sentence.text.trim(),
       kind: sentence.kind,
       caution: sentence.caution,
+      answers: sentence.answers,
       evidence: sentence.kind !== "fact" ? [] : sentence.evidence.map(({ item, sentences }) => {
         const found = pack[item - 1];
         return found ? { doc_id: found.doc_id, section: found.section, quote: quoteFrom(sentencesOf(found.text), sentences) } : { doc_id: `E${item}`, section: "", quote: "" };

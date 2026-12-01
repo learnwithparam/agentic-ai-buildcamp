@@ -55,6 +55,8 @@ flowchart LR
 - `Answer`: `{ outcome, sentences, question? }`. `outcome` is one of `answered`, `not_in_label`, `follow_up`, `draft_for_review`. Each sentence is `{ text, kind: "fact" | "not_in_label", evidence: [{ doc_id, section, quote }] }`. The Writer returns this through a tool schema, so there is no free text to parse.
 - `Verdict`: one `{ sentence, ok, reason }` per sentence. `reason` is an evidence gap or a writing fault (`EVIDENCE_GAPS`, `WRITING_FAULTS`), and that split is the routing rule below.
 
+Amended 1 Dec 2026, after a release-gate run. The judge refused the sentence that answered the question (it answered "contradicted" with a gap that ended "the statement is supported"), and the rest of the reply was shown without it. The Writer now marks the sentences that answer (`answers`), and part of a reply is never shown when a refused sentence is one of them or is a `not_in_label` sentence (`canShowPart`). A wrong judge reading now costs a withheld reply. Asking the judge for `gap` before `verdict` was measured on the 120-row gold set and not kept: precision went from 1 to 0.987.
+
 ### The supervisor's rules, all code
 
 - `tierOf(intake, detection)` picks the path in a fixed order: safety, then stop, then review, then answer. A unit test covers each branch. A dose question with `medicine: none` returns the fixed follow-up question without calling Research.
