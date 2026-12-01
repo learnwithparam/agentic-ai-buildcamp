@@ -344,3 +344,4 @@
 {"script":"Intake measure","at":"2026-12-01T13:58:00.643Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.005727,"calls":66,"calls_without_cost":0,"seconds":17.7,"stopped_on_budget":false}
 {"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-11-30T22:36:04.286Z","provider":"openrouter","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":28,"stopped_on_budget":false}
 {"script":"index.ts (outside a budgeted run)","at":"2026-12-01T14:15:04.411Z","provider":"anthropic+openrouter","budget_usd":0,"cost_usd":0.274996,"calls":211,"calls_without_cost":0,"seconds":2844.6,"stopped_on_budget":false}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T14:54:24.943Z","provider":"openrouter","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":24.2,"stopped_on_budget":false}
