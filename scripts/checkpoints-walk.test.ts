@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
 import { SHARED_STATE } from "./setup";
 
 const page = [
@@ -190,6 +190,30 @@ test("a tag tree links the settings files a learner's clone keeps, and a missing
   assert.deepEqual(settingsLinks("/src", () => false, all), [".env"]);
   assert.throws(() => settingsLinks("/src", hasLangfuse, (file) => file === "/src/.env"), /no langfuse\/\.env in \/src.*WALK_SETTINGS_DIR/);
   assert.throws(() => settingsLinks("/src", () => false, () => false), /no \.env in \/src/);
+});
+
+// 1 Dec 2026: walked from a worktree with no settings file, the flow capture failed from tag 12 on,
+// and the last restore made a new file with random passwords that Keycloak refused.
+test("the walk's own checkout borrows the settings it lacks and gives them back", () => {
+  const source = mkdtempSync(path.join(os.tmpdir(), "walk-source-"));
+  const own = mkdtempSync(path.join(os.tmpdir(), "walk-own-"));
+  const read = (name: string) => readFileSync(path.join(own, name), "utf8");
+  try {
+    writeFileSync(path.join(source, "first"), "theirs");
+    writeFileSync(path.join(source, "second"), "borrowed");
+    writeFileSync(path.join(own, "first"), "mine");
+    const giveBack = linkSettings(source, own, ["first", "second"]);
+    assert.equal(read("first"), "mine");
+    assert.equal(read("second"), "borrowed");
+    giveBack();
+    assert.equal(existsSync(path.join(own, "second")), false);
+    assert.equal(existsSync(path.join(own, "first")), true);
+    assert.equal(existsSync(path.join(source, "second")), true);
+    assert.throws(() => linkSettings(source, own, ["third"]), /no third in .*WALK_SETTINGS_DIR/);
+  } finally {
+    rmSync(source, { recursive: true, force: true });
+    rmSync(own, { recursive: true, force: true });
+  }
 });
 
 // Measured 28 Nov 2026: rows walked on tags a local sync built could never match the tags the

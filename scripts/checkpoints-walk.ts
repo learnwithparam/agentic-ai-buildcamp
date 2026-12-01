@@ -287,6 +287,20 @@ export function settingsLinks(source: string, tagHas: (file: string) => boolean,
   return files;
 }
 
+// The flow capture and the last restore run in this checkout, not in a tag's tree, so it needs the
+// same files. A checkout without them borrows the links and gives them back. On 1 Dec 2026 a
+// worktree had none, and identity:setup made a new one that the running stack refused.
+export function linkSettings(source: string, own: string, files: string[]): () => void {
+  const missing = files.find((file) => !existsSync(path.join(own, file)) && !existsSync(path.join(source, file)));
+  if (missing) throw new Error(`no ${missing} in ${source}: set WALK_SETTINGS_DIR to the checkout whose Langfuse runs`);
+  const links = files.filter((file) => !existsSync(path.join(own, file))).map((file) => {
+    const link = path.join(own, file);
+    symlinkSync(path.join(source, file), link);
+    return link;
+  });
+  return () => links.forEach((link) => rmSync(link, { force: true }));
+}
+
 // The capture asks each canvas question as a signed-in doctor, so it runs from the tag whose app
 // has sign-in (lesson 11 adds src/server/auth.ts). An earlier tag is walked without flows.
 export function capturesFlows(exists: (file: string) => boolean): boolean {
@@ -435,6 +449,9 @@ async function main() {
     console.error("usage: npm run walk -- checkpoint/NN-name | --all");
     process.exit(2);
   }
+  const own = settingsLinks(process.env.WALK_SETTINGS_DIR ?? ROOT, () => true, existsSync);
+  const giveBack = linkSettings(process.env.WALK_SETTINGS_DIR ?? ROOT, ROOT, own);
+  process.on("exit", giveBack);
   for (const signal of ["SIGINT", "SIGTERM"] as const)
     process.on(signal, () => {
       cleanUp();
