@@ -13,8 +13,8 @@
 //   3. captures docs/flows/<tag>/*.json (scripts/flows-capture.ts);
 //   4. stops the app and any stack it started, and removes the worktree, also on Ctrl-C.
 // It then writes one row per tag to docs/checkpoint-walk.md. scripts/check-repo.ts fails when a tag
-// has no row, or its row names other files than the tag holds. A row names the tag's tree, not its
-// commit: the sync makes a new commit on every machine that runs it, while the same files keep one tree.
+// has no row, or its row names other files than the tag holds. A row names a hash of the tag's files, not its
+// commit: the sync makes a new commit on every machine that runs it, while the same files keep one hash. Pictures under docs/images/ are not part of it.
 //
 // A walk block is a fenced block tagged `walk`, one JSON object per line:
 //   { "user": "ana.rivera@pharma-a.example.com", "ask": "...", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
@@ -23,6 +23,7 @@
 import { runMain } from "./run-main";
 import { SHARED_STATE } from "./setup";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -292,9 +293,15 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
 }
 
 // The id a row names: the hash of the files the tag holds.
+// A hash of the files a walk can run. Pictures are left out: on 30 Nov 2026 one redrawn
+// docs/images/canvas/mcp.svg made the walked rows stale and failed main.
+const PICTURES = "docs/images/";
+
 export function tagTree(tag: string, cwd: string): string | undefined {
-  const found = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${tag}^{tree}`], { cwd, encoding: "utf8" });
-  return found.status === 0 ? found.stdout.trim() : undefined;
+  const found = spawnSync("git", ["ls-tree", "-r", "--full-tree", `${tag}^{tree}`], { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (found.status !== 0) return undefined;
+  const run = found.stdout.split("\n").filter((line) => line && !line.split("\t")[1].startsWith(PICTURES));
+  return createHash("sha1").update(run.join("\n")).digest("hex");
 }
 
 // Each tag's setup wrote its own prompts, dataset and index into the one running stack. This
