@@ -30,13 +30,9 @@ A doctor in Germany gets a dose for another country. A superseded label gets cit
 ## How it works
 
 <!-- canvas -->
-![Score every test case.](../images/canvas/experiment.svg)
+![Score every test case.](../images/canvas/score-every-test-case.svg)
 
-Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/10) one part at a time.
-
-![Use the cheapest grader that can answer.](../images/canvas/grader.svg)
-
-Step through [Use the cheapest grader that can answer](https://canvas.learnwithparam.com/case.html#hcp/11) one part at a time.
+Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/13) one part at a time.
 <!-- /canvas -->
 
 The script reads each item from the dataset. It runs the same agent code the web app uses. So every trace has the shape of a production trace. Then each evaluator scores the answer, and the score lands on that trace.
