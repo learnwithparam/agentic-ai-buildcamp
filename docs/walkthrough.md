@@ -21,10 +21,11 @@ You build the medical information desk for two drug companies, company A and com
 - **Agents that call agents, react to events and run at night,** each inside limits code enforces.
 - **A release gate,** so a prompt that fails the tests never reaches doctors.
 - **A search over the real label PDFs,** and a check of every citation before an answer is sent.
+- **Named agents,** one to read the question, find the evidence, write and check.
 
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
-| A question about a dose | The agent cites an expired draft | The citation check rewrites or holds the answer |
+| A question about a dose | The agent cites an expired draft | A check sends the answer back, or holds it |
 | A doctor at company B asks about a company A drug | Another company's label leaks | Search only scores labels the doctor may read |
 | A patient has a side effect | A safety report is lost in chat | It goes to the safety reviewer with a 24 hour clock |
 | A new prompt makes answers worse | Doctors get the worse answers | The release gate blocks the push |
@@ -44,11 +45,11 @@ sequenceDiagram
     participant W as Web app
     participant I as Identity
     participant G as Gateway
-    participant R as Router
-    participant A as Agent
-    participant S as Label search
+    participant N as Intake
+    participant R as Research
     participant P as Permissions
-    participant C as Citation check
+    participant Wr as Writer
+    participant V as Verifier
     participant B as Review inbox
     participant T as Trace
     D->>W: Sign in
@@ -60,19 +61,18 @@ sequenceDiagram
     alt blocked input or no budget left
         G-->>D: Refused, no model call
     end
-    G->>R: Sort the question
-    R-->>A: Answer tier
-    A->>S: Search the labels
-    S->>P: Which labels may this doctor read?
-    P-->>S: Only her company's labels
-    S-->>A: Sections in force first
-    A->>C: Answer with citations
-    alt every citation holds
-        C-->>D: Answer sent
-    else a citation fails twice
-        C-->>D: Answer held, ask a person
+    G->>N: Read the question
+    N->>R: Facts, and code picks the path
+    R->>P: Which labels may this doctor read?
+    P-->>R: Only her company's labels
+    R->>Wr: Evidence pack from labels in force
+    Wr->>V: Sentences, each with its quote
+    alt every sentence holds
+        V-->>D: Answer sent
+    else still failing after two tries
+        V-->>D: The part that holds, or ask a person
     end
-    R-->>B: Review tier waits for a medical reviewer
+    N-->>B: A draft for review waits for a medical reviewer
     W->>T: Every step, score and user id
 ```
 
@@ -92,9 +92,10 @@ flowchart LR
     api["API server"]
     idp["Keycloak: sign-in"]
     fga["OpenFGA: who may read or decide"]
-    router["Router: answer, review, safety, stop"]
-    agent["Desk agent"]
-    cite["Citation check"]
+    intake["Intake: facts, code picks answer, review, safety or stop"]
+    research["Research: label tools"]
+    writer["Writer"]
+    verifier["Verifier"]
     inbox["Review inbox"]
     content["Fact-checker and outreach planner"]
     queue["Event queue"]
@@ -102,7 +103,7 @@ flowchart LR
     db["Postgres: threads, inbox, events, label chunks"]
     reader["PDF reader: tagged label PDFs to sections"]
     gw["AI gateway"]
-    models["Models on OpenRouter"]
+    models["Models: OpenRouter or Anthropic"]
     lf["Langfuse: traces, prompts, datasets, scores"]
     box["Sandbox for code evaluators"]
 
@@ -112,16 +113,18 @@ flowchart LR
     caller -- "task with Bearer token" --> api
     sender -- "signed webhook" --> queue
     api -- "token check" --> idp
-    api --> router --> agent --> cite
-    router -- "risky answers" --> inbox
-    agent -- "search with filter" --> db
+    api -- "rate limit, then" --> intake --> research --> writer --> verifier
+    verifier -- "send back" --> research
+    verifier -- "send back" --> writer
+    intake -- "risky answers" --> inbox
+    research -- "search with filter" --> db
     api -- "may this user?" --> fga
     content --> inbox
-    queue --> agent
+    queue --> intake
     queue --> content
-    sweep -- "budget and off switch" --> agent
+    sweep -- "budget and off switch" --> intake
     reader -- "sections at ingest" --> db
-    agent -- "model calls" --> gw --> models
+    verifier -- "every agent's model calls" --> gw --> models
     api -- "traces and scores" --> lf
     lf -- "code evaluators" --> box
 ```
@@ -133,7 +136,7 @@ A risky answer, a flagged email or a proposed step waits in the review inbox. A 
 ```mermaid
 stateDiagram-v2
     %% states: src/server/reviews.ts ReviewStatus
-    [*] --> waiting : router or agent raises an item
+    [*] --> waiting : intake or the desk raises an item
     waiting --> approved : reviewer approves a draft, email or step
     waiting --> rejected : reviewer rejects it
     waiting --> filed : safety reviewer files an adverse event
@@ -256,7 +259,7 @@ Each word below has one short meaning. The lessons link here.
 **Skill.** A short written procedure an assistant follows for one job. It tells the assistant which tools to call and in what order.
 
 <a id="c-router"></a>
-**Router.** A first model call that sorts each message into a tier. Code then does the job that tier needs.
+**Router.** A first model call that sorts each message into a tier, and code then does that job. Lesson 23 renames it Intake, which records facts.
 
 <a id="c-risk-tier"></a>
 **Risk tier.** How much harm a reply could do, from answer to review, safety and stop. Higher tiers need a person.
@@ -343,10 +346,10 @@ Each word below has one short meaning. The lessons link here.
 **In force.** A label that applies today. An expired draft or an old version is not in force.
 
 <a id="c-citation-check"></a>
-**Citation check.** Code that tests every citation and number in an answer before it is sent. It makes no model call.
+**Citation check.** Code that tests every citation and number in an answer before it is sent. Lesson 23 adds a model that reads each claim against its quote.
 
 <a id="c-held-answer"></a>
-**Held answer.** A fixed reply sent when an answer fails its check twice. It tells the doctor to ask a person.
+**Held answer.** A fixed reply, sent after two failed checks, that says to ask a person. Lesson 23 may show the part that passed instead.
 
 <a id="c-query-check"></a>
 **Query check.** Code that reads the model's SQL before it runs. It lets through one SELECT on one table, with a short list of functions.
@@ -382,7 +385,7 @@ Each word below has one short meaning. The lessons link here.
 **pgvector.** An add-on for the Postgres database. It finds the vectors closest to yours.
 
 <a id="c-docling"></a>
-**Docling.** A PDF reader. It keeps the reading order, tables and notes of a page.
+**Docling.** A PDF reader that keeps the reading order, tables and notes of a page. Lesson 23 replaces it with a reader inside the app.
 
 <a id="c-bm25"></a>
 **BM25.** A way to search by words. A text scores higher when it holds more of your words.
@@ -411,7 +414,7 @@ A pass rate on its own says little. Compare every run with the last one on the s
 ## Where to go next
 
 - [Follow one question through the desk](./one-question.md): one real trace, span by span.
-- The case study the course is built from: `case-studies/enterprise-agentic-hcp-system.md` in the dataset repo.
+- [The case study](../case-studies/hcp-agentic-ai-system.md): where this desk goes in a real company.
 - [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shape the traces follow.
 - [OAuth 2.0 for native apps (RFC 8252)](https://www.rfc-editor.org/rfc/rfc8252) and [protected resource metadata (RFC 9728)](https://www.rfc-editor.org/rfc/rfc9728), behind the sign-in.
 - [Model Context Protocol](https://modelcontextprotocol.io/) and [Agent2Agent](https://a2a-protocol.org/), the two open protocols.
