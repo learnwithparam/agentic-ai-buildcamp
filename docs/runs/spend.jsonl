@@ -318,3 +318,4 @@
 {"script":".det.mts (outside a budgeted run)","at":"2026-11-30T22:36:07.165Z","provider":"anthropic","budget_usd":0,"cost_usd":0.006631,"calls":15,"calls_without_cost":0,"seconds":4.7,"stopped_on_budget":false}
 {"script":"Intake measure","at":"2026-12-01T08:19:32.504Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.006576,"calls":66,"calls_without_cost":0,"seconds":17.8,"stopped_on_budget":false}
 {"script":"Dataset run","at":"2026-12-01T08:36:40.897Z","provider":"anthropic+openrouter","budget_usd":1,"cost_usd":1.029991,"calls":542,"calls_without_cost":0,"seconds":1020,"stopped_on_budget":true}
+{"script":"rag-ingest.ts (outside a budgeted run)","at":"2026-12-01T09:23:01.313Z","provider":"openrouter","budget_usd":0,"cost_usd":0.002735,"calls":14,"calls_without_cost":0,"seconds":30.4,"stopped_on_budget":false}
