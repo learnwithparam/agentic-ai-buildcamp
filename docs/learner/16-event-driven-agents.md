@@ -233,6 +233,8 @@ EVT-01 says the v3 heart drug label is in force from 1 March 2027. The handler d
 3. It asks the desk the same question again, **as of 1 March 2027**. The search now marks v2 as superseded and v3 as active. So the new answer gives 2.5mg and cites `[cardionex-uspi-v3, 2.2]`.
 4. The new answer is a draft to a doctor, so it goes to the review tier. The medical reviewer approves it in the inbox before it is sent.
 
+Sometimes the Verifier withholds the new answer. Then the report starts with `LABEL_NO_DRAFT` and says a person must answer the doctor.
+
 The label file used to say which version was active. Now `statusOn(section, today)` works it out. An approved label comes into force on its effective date. Older versions are superseded from then. A chat uses today, and an event uses the day it names.
 
 ![The medical reviewer's inbox with the redrafted answer and the flagged German draft waiting for review](../images/events/03-review-inbox.png)
