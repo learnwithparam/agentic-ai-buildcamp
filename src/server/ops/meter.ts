@@ -135,10 +135,16 @@ export async function measureTurn<T>(run: () => Promise<T>, report: (metrics: Tu
 export type TurnBudget = { calls: number; costUsd: number };
 
 // The most one turn may spend. The dollar cap is the spend cap per question in docs/measures.md
-// (ops.cost_per_question_usd), which a test holds equal. The call cap is twice the one-loop desk's
-// 9.7 calls per question (the S2 baseline), so a turn that loops is stopped well before the cap
-// on dollars would be reached.
-export const TURN_BUDGET: TurnBudget = { calls: 20, costUsd: 0.02 };
+// (ops.cost_per_question_usd), which a test holds equal. It fits the supervisor's MAX_TRIES rounds
+// on Claude, with room for one more Research step (CLAUDE_ROUND_USD below, and a test). The call
+// cap is twice the one-loop desk's 9.7 calls per question (the S2 baseline), so on a cheaper
+// provider a turn that loops is stopped by its calls.
+export const TURN_BUDGET: TurnBudget = { calls: 20, costUsd: 0.05 };
+
+// One round of a turn on Claude, measured on 30 Nov 2026: Research and its search grading on Haiku
+// 5.5, the Writer on Sonnet 5.5 (0.0154 USD of it), the Verifier on Haiku 5.5. Claude is the dearest
+// provider, so a cap that fits its rounds fits every provider's.
+export const CLAUDE_ROUND_USD = 0.0207;
 
 // Whether the turn that is running is still inside its budget. It waits for the calls already
 // made to be counted, so a reading is never short. Outside a turn there is nothing to count.
