@@ -2,6 +2,8 @@
 // short excerpts of what went in and came out. lwp-canvas draws these hops as the path one
 // question takes through the app (docs/flows/<checkpoint>/<example>.json).
 // The box names (turn, router, model, agent, search, read, cite, reply) are the canvas module's boxes.
+// Two shapes are read. Older tags have a `route` call and a `cite` span. The finished desk keeps the
+// tier on the router span and checks the answer in a `verify` span, drawn in the cite box.
 
 export type Observation = {
   id: string;
@@ -17,7 +19,15 @@ export type Hop = { from: string; to: string; call: string; in?: string; out?: s
 
 // A tool with a box of its own. Any other tool is drawn under its own name, and the canvas check
 // fails until the module gets a box for it.
-const TOOL_BOX: Record<string, string> = { search_labels: "search", read_section: "read" };
+const TOOL_BOX: Record<string, string> = {
+  search_labels: "search",
+  read_section: "read",
+  find_label_text: "read",
+  label_versions: "read",
+  approval_status: "read",
+  check_interaction: "read",
+  trial_results: "read",
+};
 const LIMIT = 320;
 
 // Langfuse keeps most inputs and outputs as JSON text, so each is read back into a value first.
@@ -41,9 +51,11 @@ const textOf = (content: unknown): string =>
 // What the model asked for: each tool call as `name {args}`, or its written answer.
 function modelOut(output: unknown): string {
   const value = parse(output);
-  const calls = value?.tool_calls as Array<{ function: { name: string; arguments: string } }> | undefined;
-  if (calls?.length) return cut(calls.map((call) => `${call.function.name} ${call.function.arguments}`).join("\n"));
-  return cut(plain(typeof value === "string" ? value : textOf(value?.content)));
+  const calls = value?.tool_calls as Array<{ function?: { name: string; arguments: string }; name?: string; args?: unknown }> | undefined;
+  if (calls?.length) return cut(calls.map((call) => (call.function ? `${call.function.name} ${call.function.arguments}` : `${call.name} ${JSON.stringify(call.args)}`)).join("\n"));
+  if (typeof value === "string") return cut(plain(value));
+  // The finished desk's calls answer with a typed object, such as the Writer's sentences.
+  return value?.content === undefined ? cut(value) : cut(plain(textOf(value.content)));
 }
 
 // What a tool sent back: search results as one line per section with its score, else the reply cut short.
@@ -70,25 +82,38 @@ export function hopsOf(observations: Observation[]): { q: string; reply: string;
   const firstAgent = all.find((o) => AGENTS.includes(o.name ?? ""));
   const hops: Hop[] = [];
   let tier = "";
+  // Where the router hands the turn on: to the agent with its tools, or straight to a fixed reply.
+  const handOn = () => {
+    if (!firstAgent) return hops.push({ from: "router", to: "reply", call: `tier ${tier}`, out: cut(reply) });
+    const tools = (parse(firstAgent.input)?.tools ?? []) as string[];
+    return hops.push({ from: "router", to: "agent", call: `tier ${tier}`, out: `The question and ${tools.length} tools: ${tools.join(", ")}` });
+  };
   for (const o of all) {
     const parent = byId.get(o.parentObservationId ?? "")?.name;
-    if (o.name === "router" && o.type !== "GENERATION") hops.push({ from: "turn", to: "router", call: "router", in: cut(parse(o.input)) });
-    else if (o.name === "route" && o.type === "GENERATION") {
+    if (o.name === "router" && o.type !== "GENERATION") {
+      hops.push({ from: "turn", to: "router", call: "router", in: cut(parse(o.input)) });
+      const held = parse(o.output)?.route;
+      if (held?.tier) {
+        tier = String(held.tier);
+        for (const call of all.filter((each) => each.type === "GENERATION" && each.parentObservationId === o.id))
+          hops.push({ from: "router", to: "model", call: call.name ?? "model", out: modelOut(call.output), ms: took(call) });
+        handOn();
+      }
+    } else if (o.name === "route" && o.type === "GENERATION") {
       const call = parse(o.output)?.tool_calls?.[0]?.function?.arguments;
       const route = parse(call) ?? {};
       tier = String(route.tier ?? "");
       hops.push({ from: "router", to: "model", call: "route", out: cut({ tier: route.tier, reason: route.reason, ...(route.basis ? { basis: route.basis } : {}) }), ms: took(o) });
-      if (firstAgent) {
-        const given = parse(firstAgent.input) ?? {};
-        const tools = (given.tools ?? []) as string[];
-        hops.push({ from: "router", to: "agent", call: `tier ${tier}`, out: `The question and ${tools.length} tools: ${tools.join(", ")}` });
-      } else hops.push({ from: "router", to: "reply", call: `tier ${tier}`, out: cut(reply) });
+      handOn();
     } else if (o.type === "GENERATION" && AGENTS.includes(parent ?? "")) hops.push({ from: "agent", to: "model", call: o.name ?? "model", out: modelOut(o.output), ms: took(o) });
     else if (o.type === "TOOL" && o.name)
       hops.push({ from: "agent", to: TOOL_BOX[o.name] ?? o.name, call: o.name, in: cut(parse(o.input)), out: toolOut(o.name, o.output), ms: took(o) });
     else if (o.name === "cite" && o.type === "SPAN") {
       const given = parse(o.input) ?? {};
       hops.push({ from: "agent", to: "cite", call: "cite", in: cut({ sections: given.sections }), out: cut(parse(o.output)) });
+    } else if (o.name === "verify" && o.type !== "GENERATION") {
+      const sentences = (parse(o.input)?.answer?.sentences ?? []) as Array<{ text: string }>;
+      hops.push({ from: "agent", to: "cite", call: "verify", in: cut(sentences.map((each) => each.text).join(" ")), out: cut(parse(o.output)), ms: took(o) });
     }
   }
   if (firstAgent) hops.push({ from: hops.some((h) => h.to === "cite") ? "cite" : "agent", to: "reply", call: "reply", out: cut(reply) });
