@@ -117,3 +117,8 @@ The desk sometimes withholds an answer it should give. Nothing wrong is shown, a
 
 - In the full dataset runs on Claude, the Verifier refused sentences the label supports, so whole answers or one part were dropped (#153: POSITIVE-01, STALENESS-03, RAG-02, AUTO-01, HELDOUT-08). The dose-kind read now compares each figure on its own, which took true answers on the citations set from 0.731 to 1.
 - Intake stopped an on-label kidney-dose follow-up as off-label on the release gate (#165, MULTITURN-01). Its off-label field now counts only a use or a patient the message states (src/server/agents.test.ts). Script reads did not repeat the miss, so the fix is not yet shown to remove it.
+
+## A medicine whose name the sender does not have
+
+A message that says the sender does not have the medicine's name is sometimes read as a medicine merely not named, so the product counts as present and no follow-up asks for its name. On 1 Dec 2026 on Claude one such message (ae-001) was read right in 9 of 15 tries. The case still opens and goes to a safety reviewer. The live proof now asks for one right read in five, not most of five. This is a known limit, not fixed (issue #142).
+
