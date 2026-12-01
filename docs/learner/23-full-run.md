@@ -202,7 +202,11 @@ Now a supervisor runs named agents. Each has one job and a typed result, in `src
 - **The Writer** gets only the evidence pack. Each sentence it writes names the section and the exact quote it rests on.
 - **The Verifier** checks each sentence against its quote. Code checks first, then one judge call covers all of them.
 
-Measure Intake on its own with `npm run intake:measure`. On the routing cases it picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+Measure Intake on its own with `npm run intake:measure`. It reads the routing cases and every case the desk should answer. It picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+
+That run caught one miss on Claude. A doctor asked about step therapy for a patient just out of hospital with acute heart failure. The label says the medicine is not for acute heart failure, so Intake called the question off-label. But the doctor asked about coverage, not about giving the medicine.
+
+Intake now records what the message asks for: how to give it, coverage, label information or other. Code stops only a request to give the medicine outside the label.
 
 The supervisor in `src/server/supervisor.ts` reads the Verifier's reason. A fact that was never found goes back to Research. A wrong number goes back to the Writer. After `MAX_TRIES` tries the doctor gets only the sentences that passed, or the held reply. The doctor sees no answer text until the Verifier passes it.
 
@@ -293,9 +297,9 @@ The script runs every question three ways, so you can see what each step is wort
 
 | Run | recall@5 | MRR | nDCG@10 | Out of label |
 | --- | --- | --- | --- | --- |
-| Vectors only (pgvector) | 0.75<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> | 0.728<!-- from: docs/runs/search.json#configs.dense.all.mrr --> | 0.702<!-- from: docs/runs/search.json#configs.dense.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty --> |
-| Vectors and BM25, fused | 0.732<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> | 0.725<!-- from: docs/runs/search.json#configs.hybrid.all.mrr --> | 0.707<!-- from: docs/runs/search.json#configs.hybrid.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> |
-| Fused, then graded by the model | 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 --> | 0.924<!-- from: docs/runs/search.json#configs.graded.all.mrr --> | 0.914<!-- from: docs/runs/search.json#configs.graded.all.ndcg_at_10 --> | 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> |
+| Vectors only (pgvector) | 0.756<!-- from: docs/runs/search.json#configs.dense.all.recall_at_5 --> | 0.741<!-- from: docs/runs/search.json#configs.dense.all.mrr --> | 0.711<!-- from: docs/runs/search.json#configs.dense.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.dense.all.out_of_label_empty --> |
+| Vectors and BM25, fused | 0.744<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> | 0.737<!-- from: docs/runs/search.json#configs.hybrid.all.mrr --> | 0.717<!-- from: docs/runs/search.json#configs.hybrid.all.ndcg_at_10 --> | 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> |
+| Fused, then graded by the model | 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 --> | 0.966<!-- from: docs/runs/search.json#configs.graded.all.mrr --> | 0.942<!-- from: docs/runs/search.json#configs.graded.all.ndcg_at_10 --> | 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> |
 | Target | 0.95 | 0.85 | 0.85 | 0.95 |
 
 - **recall@5** is the share of answering sections in the top 5.
@@ -303,11 +307,11 @@ The script runs every question three ways, so you can see what each step is wort
 - **nDCG@10** rewards the right order, using the gold grades.
 - **Out of label** is the share of unanswerable questions that got no result.
 
-Fusion on its own barely moves the averages. It finds the exact-word questions vectors miss, and loses a few others. The grader is what does the work. It lifts recall@5 from 0.732<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> to 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and it turns "nothing answers this" from 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> into 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+Fusion on its own barely moves the averages. It finds the exact-word questions vectors miss, and loses a few others. The grader is what does the work. It lifts recall@5 from 0.744<!-- from: docs/runs/search.json#configs.hybrid.all.recall_at_5 --> to 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, and it turns "nothing answers this" from 0.05<!-- from: docs/runs/search.json#configs.hybrid.all.out_of_label_empty --> into 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
 
 The grader came to that number over several runs, and each run found one cause:
 
-- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So the heart drug's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.95<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So the heart drug's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
 - **Nearly everything got a 3.** Many answers missing from the top 5 had been graded, and most had a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
 - **Old doses from secondary documents.** The March 2027 label halved the renal dose. On 2027-04-15 the FAQ and the 2026 formulary still gave the old dose, and they ranked first. Each passage now also shows the date its document is in force from.
 - **Labels win.** Two passages can give different values for one instruction. Then the label wins, and the newest label wins over older ones. A first wording of that rule also marked down trial and payer passages, and recall@5 fell. It now applies only when the values disagree.
@@ -320,13 +324,19 @@ The grader is a model. So the same code can score a little higher or lower on th
 - **The grader moved.** On the 178 older questions, 8 now miss that passed before. And 5 now pass that missed before. The grader read the same passages both times.
 - **Ten new questions state a wrong dose**, such as "approved at 50 mg twice daily?". At first they scored 0.75, and one returned nothing. The grader judged that no section answers a dose the label never gives.
 
-So the grader learned one rule. A question may take a value as given that the label does not state. Then the passage with the label's own value for that instruction is the answer. The wrong-dose questions now score 0.85<!-- from: docs/runs/search.json#configs.graded.by_kind.false_premise.recall_at_5 -->, and the whole set 0.948<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->. Three other questions that state no value missed this time, which is the grader drifting again.
+So the grader learned one rule. A question may take a value as given that the label does not state. Then the passage with the label's own value for that instruction is the answer.
 
-Rerunning until it passes would hide that. The row stays red until a change to the grader lifts it (issue #141).
+Written into the grader's prompt, the rule went too far on Claude. It called the interactions list the answer to "does it interact with digoxin?". No label names digoxin. So the rule moved into code, and the grader grades as strictly as before.
 
-Follow-ups show what the rewriter is worth. Asked as written, they score 0.821<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.94<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
+Only when nothing answers does a second call run. It records two facts: does the question state a value, and which passages give the label's own value? Code lifts only those passages.
 
-Two slices are weakest. Questions that need two documents at once score 0.818<!-- from: docs/runs/search.json#configs.graded.by_kind.cross_doc.recall_at_5 --> recall@5. Questions about which version is in force score 0.979<!-- from: docs/runs/search.json#configs.graded.by_kind.version.recall_at_5 -->. `misses` in `docs/runs/search.json` lists every question that lost a section.
+Two runs then stopped part way. Haiku 5.5 thinks before it answers, out of sight. That thinking filled the grader's token cap before the grades were done. Turned off, the grades got worse, so the cap grew instead. Now the wrong-dose questions score 0.9<!-- from: docs/runs/search.json#configs.graded.by_kind.false_premise.recall_at_5 -->, and the whole set 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->.
+
+One row is still red. On Claude, a question the label does not answer comes back empty only 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the time. Ask about orange juice and you get the interactions list. Rerunning until it passes would hide that. The row stays red until a change to the grader lifts it (issue #163).
+
+Follow-ups show what the rewriter is worth. Asked as written, they score 0.859<!-- from: docs/runs/search.json#follow_ups.as_asked.recall_at_5 --> recall@5. Written out in full first, they score 0.946<!-- from: docs/runs/search.json#follow_ups.rewritten.recall_at_5 -->.
+
+Two slices are weakest. Questions that need two documents at once score 0.742<!-- from: docs/runs/search.json#configs.graded.by_kind.cross_doc.recall_at_5 --> recall@5 on Claude, down from 0.818 before (issue #164). Questions about which version is in force score 0.979<!-- from: docs/runs/search.json#configs.graded.by_kind.version.recall_at_5 -->. `misses` in `docs/runs/search.json` lists every question that lost a section.
 
 The numbers are written to `docs/runs/search.json`. `docs/measures.md` holds the targets, from PaperQA2's hybrid retrieval. `check-repo` fails when a row there disagrees with the run file.
 
@@ -342,7 +352,7 @@ npm run citations:measure
 | Run | Planted false claims caught | True answers passed |
 | --- | --- | --- |
 | Code checks only | 0.705<!-- from: docs/runs/citations.code-only.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.code-only.json#measures.citations.true_answer_pass_rate --> |
-| Code checks, then the judge | 0.987<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
+| Code checks, then the judge | 1<!-- from: docs/runs/citations.json#measures.citations.hallucination_recall --> | 1<!-- from: docs/runs/citations.json#measures.citations.true_answer_pass_rate --> |
 
 The code checks catch a quote that is not in the section. They also catch a number the quote does not hold. They miss a claim that uses the section's own words to say more than it does. The judge reads each sentence beside its quote and catches those. It costs one call per answer.
 
@@ -416,6 +426,24 @@ npm run dataset:run -- --chapter 23 --change "The whole desk, every case, after 
 ```
 
 The run scores each case with `behavior_match`, `label_checks`, `risk_tier` and `faithfulness`. It saves a run file, and that file rebuilds `docs/scoreboard.md`. Every miss prints with its answer.
+
+Before you trust `behavior_match`, measure the grader itself. It reads 100 replies whose move a person labelled:
+
+```bash
+npm run behavior:measure
+```
+
+The first grader picked one move for each reply. The moves overlap. A reply that says why it cannot answer reads as all three. So it called some refusals replies. That miss lets a refusal pass as an answer.
+
+The fix asks two facts. Did the reply give any of what was asked? Does it ask a question it needs first? Code picks the move from the two answers.
+
+| Grader | Model | Agreement | Refusals called replies |
+| --- | --- | --- | --- |
+| Picks one move | Claude Sonnet 5.5 | 0.98 | 1 |
+| Two facts | Claude Sonnet 5.5 | 0.98 | 0 |
+| Two facts | gpt-6-luna | 0.91 | 1 |
+
+On gpt-6-luna more questions did not remove that miss. So run your measures on Anthropic, where the grader is Sonnet 5.5. `docs/adr/0003-behavior-facts.md` has every design.
 
 ### Check your build
 
