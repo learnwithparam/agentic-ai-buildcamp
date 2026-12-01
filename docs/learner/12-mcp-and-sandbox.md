@@ -34,13 +34,9 @@ For example, one short evaluator can print the names of 22 secrets the worker ho
 ## How it works
 
 <!-- canvas -->
-![Open an MCP server with the same rules.](../images/canvas/mcp.svg)
+![Open a second door with the same walls.](../images/canvas/open-a-second-door-with-the-same-walls.svg)
 
-Step through [Open an MCP server with the same rules](https://canvas.learnwithparam.com/case.html#hcp/38) one part at a time.
-
-![Run untrusted code inside a sandbox.](../images/canvas/sandbox.svg)
-
-Step through [Run untrusted code inside a sandbox](https://canvas.learnwithparam.com/case.html#hcp/39) one part at a time.
+Step through [Open a second door with the same walls](https://canvas.learnwithparam.com/case.html#hcp/19) one part at a time.
 <!-- /canvas -->
 
 **MCP** (Model Context Protocol) is a typed door for tools. A coding agent signs the doctor in, and sends their token with every call. The server applies the rules from lesson 11 to that token.
