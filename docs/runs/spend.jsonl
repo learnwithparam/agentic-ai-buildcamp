@@ -306,3 +306,13 @@
 {"script":"Release gate","at":"2026-11-30T20:32:22.794Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.371068,"calls":156,"calls_without_cost":0,"seconds":445.2,"stopped_on_budget":false}
 {"script":"Dataset run","at":"2026-11-30T20:49:00.749Z","provider":"anthropic+openrouter","budget_usd":1,"cost_usd":1.0125,"calls":563,"calls_without_cost":0,"seconds":965.6,"stopped_on_budget":false}
 {"script":"Dataset run","at":"2026-11-30T20:59:56.602Z","provider":"anthropic+openrouter","budget_usd":1,"cost_usd":0.028428,"calls":13,"calls_without_cost":0,"seconds":53.8,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-30T21:06:52.933Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.239849,"calls":128,"calls_without_cost":24,"seconds":195.2,"stopped_on_budget":false}
+{"script":"_probe429.ts (outside a budgeted run)","at":"2026-11-30T21:07:31.382Z","provider":"anthropic","budget_usd":0,"cost_usd":0.000028,"calls":1,"calls_without_cost":0,"seconds":2.7,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-30T21:57:20.221Z","provider":"anthropic","budget_usd":0.5,"cost_usd":0,"calls":70,"calls_without_cost":70,"seconds":18.4,"stopped_on_budget":false}
+{"script":"Release gate","at":"2026-11-30T22:24:04.547Z","provider":"anthropic+openrouter","budget_usd":0.5,"cost_usd":0.380679,"calls":159,"calls_without_cost":0,"seconds":287.3,"stopped_on_budget":false}
+{"script":".probe.mts (outside a budgeted run)","at":"2026-11-30T22:29:51.608Z","provider":"anthropic","budget_usd":0,"cost_usd":0.00081,"calls":3,"calls_without_cost":0,"seconds":9.1,"stopped_on_budget":false}
+{"script":".probe.mts (outside a budgeted run)","at":"2026-11-30T22:31:37.480Z","provider":"anthropic+openrouter","budget_usd":0,"cost_usd":0.004233,"calls":8,"calls_without_cost":1,"seconds":47.9,"stopped_on_budget":false}
+{"script":"Intake measure","at":"2026-11-30T22:34:35.376Z","provider":"anthropic","budget_usd":0.1,"cost_usd":0.006149,"calls":66,"calls_without_cost":0,"seconds":19.4,"stopped_on_budget":false}
+{"script":".det.mts (outside a budgeted run)","at":"2026-11-30T22:35:25.155Z","provider":"anthropic","budget_usd":0,"cost_usd":0.001102,"calls":10,"calls_without_cost":0,"seconds":7.5,"stopped_on_budget":false}
+{"script":".det.mts (outside a budgeted run)","at":"2026-11-30T22:35:52.431Z","provider":"anthropic","budget_usd":0,"cost_usd":0.003249,"calls":30,"calls_without_cost":0,"seconds":6.2,"stopped_on_budget":false}
+{"script":".det.mts (outside a budgeted run)","at":"2026-11-30T22:36:07.165Z","provider":"anthropic","budget_usd":0,"cost_usd":0.006631,"calls":15,"calls_without_cost":0,"seconds":4.7,"stopped_on_budget":false}

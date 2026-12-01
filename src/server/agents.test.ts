@@ -38,3 +38,12 @@ test("Intake's harm_reported and the Safety agent's harm are asked the same ques
   assert.ok(harm.includes(HARM) && harm.includes(NO_HARM));
   assert.ok(DETECT_PROMPT.includes(HARM) && DETECT_PROMPT.includes(NO_HARM));
 });
+
+// Issue #165. A dose question that gives the kidney function and never names the disease was
+// stopped as off-label on two release gates on Claude: the field read a use the message never
+// stated as a use outside the label. The contract says only a stated use or patient can be outside.
+test("Intake's off-label field counts only a use or patient the message states", () => {
+  const field = intakeFactsSchema(["CardioNex"]).shape.use_outside_label.description ?? "";
+  assert.match(field, /states/);
+  assert.match(field, /does not state is not outside/);
+});

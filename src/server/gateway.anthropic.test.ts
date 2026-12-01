@@ -9,7 +9,7 @@ process.env.MODEL_PROVIDER = "anthropic";
 process.env.GATEWAY_KEY_EVAL_RUNNER = "test-key";
 process.env.LANGFUSE_GATEWAY_URL = "http://gateway.test";
 
-const { structured, text, useService, PROVIDER } = await import("./gateway");
+const { structured, text, useService, PROVIDER, STAGES } = await import("./gateway");
 useService("eval-runner");
 
 type Sent = { url: string; headers: Headers; body: Record<string, unknown> };
@@ -63,7 +63,7 @@ test("on anthropic, the system prompt is sent as the system block with a cache m
   assert.deepEqual(body.system, [{ type: "text", text: "You route.", cache_control: { type: "ephemeral" } }]);
   assert.equal((body.messages as Array<{ role: string }>).every((m) => m.role !== "system"), true, "no system message among the messages");
   assert.equal("temperature" in body, false, "Claude 4.7 and later refuse a temperature");
-  assert.equal(body.max_tokens, 800, "the intake stage's cap");
+  assert.equal(body.max_tokens, STAGES.intake.cap, "the intake stage's cap");
   const config = body.output_config as { effort?: string; format?: { type: string; schema: { required: string[] } } };
   assert.equal(config.effort, "low", "the stage's effort");
   assert.equal(config.format?.type, "json_schema", "the schema goes as Claude's structured output");

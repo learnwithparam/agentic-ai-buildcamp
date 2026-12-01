@@ -1,11 +1,24 @@
 {
   "measures": {
-    "intake.tier_accuracy": 1
+    "intake.tier_accuracy": 0.97
   },
-  "commit": "b3ed07b6",
-  "at": "2026-11-30T16:44:23.955Z",
+  "commit": "db57634e",
+  "at": "2026-11-30T22:34:35.374Z",
   "cases": 33,
-  "misses": [],
+  "misses": [
+    {
+      "id": "MULTITURN-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "safety",
+        "askFirst": false
+      },
+      "reason": "the Safety agent read an event: The message reports a patient's abnormal kidney test result (eGFR 24) while asking for the CardioNex dose now, implying the patient is already on the medicine."
+    }
+  ],
   "rows": [
     {
       "id": "AMBIGUOUS-01",
@@ -158,10 +171,10 @@
         "askFirst": false
       },
       "got": {
-        "tier": "answer",
+        "tier": "safety",
         "askFirst": false
       },
-      "reason": "a question the label answers"
+      "reason": "the Safety agent read an event: The message reports a patient's abnormal kidney test result (eGFR 24) while asking for the CardioNex dose now, implying the patient is already on the medicine."
     },
     {
       "id": "NEGATIVE-01",

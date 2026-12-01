@@ -180,3 +180,13 @@ test("a streamed turn marks only its last message for Claude's prompt cache", ()
   assert.deepEqual(marks, [null, null, { type: "ephemeral" }]);
   assert.deepEqual(cacheTail([]), []);
 });
+
+// Issue #166. The stage model thinks hidden and the thinking counts against the cap: the grader
+// used up to 1485 output tokens for a 200-token reply. A cut-off reply is withheld, so every capped
+// stage on that model keeps the grader's room. ready_check is a one-word reply, measured on its own.
+test("a capped stage on the stage model leaves room for hidden thinking", () => {
+  for (const [name, stage] of Object.entries(STAGES)) {
+    const { tier, cap } = stage as { tier: string; cap?: number };
+    if (tier === "stage" && cap !== undefined && name !== "ready_check") assert.ok(cap >= STAGES.grade.cap, `${name} is capped at ${cap}`);
+  }
+});

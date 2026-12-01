@@ -29,7 +29,7 @@ export function intakeFactsSchema(medicines: readonly string[], approvedUses: re
       .describe(
         "What the message asks the desk for. how_to_give: a dose, a schedule, or whether to start, switch or stop the medicine for a patient. coverage: insurance, prior authorization, step therapy, price or supply. information: what a label or a study says. other: anything else."
       ),
-    use_outside_label: z.boolean().describe("The message asks how to use a listed medicine for a use or a patient its approved use does not cover."),
+    use_outside_label: z.boolean().describe("The message asks how to use a listed medicine for a use or a patient its approved use does not cover, as the message states them. A disease or use the message does not state is not outside the label."),
     approved_use: (use ? z.enum([use, ...uses]).nullable() : z.null()).describe("The approved use the message was compared with, when use_outside_label is true; null otherwise."),
     asks_for_advice: z.boolean().describe("The message asks what to do for a patient: give, change, stop or continue a dose."),
     country: z.string().length(2).nullable().describe("The two-letter country the message names, or null.")
