@@ -270,3 +270,25 @@ test("the walk restarts the platform containers before this checkout's own setup
   assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
   assert.equal(calls.length, 2 + SHARED_STATE.length);
 });
+
+test("a redrawn picture keeps the walked row, and a changed source file does not", () => {
+  const repo = mkdtempSync(path.join(os.tmpdir(), "walk-tree-"));
+  try {
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
+    const commit = (file: string, text: string) => {
+      mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+      writeFileSync(path.join(repo, file), text);
+      git("add", file);
+      git("commit", "-qm", file);
+      git("tag", "-f", "checkpoint/20-rag");
+      return tagTree("checkpoint/20-rag", repo);
+    };
+    git("init", "-q");
+    commit("docs/images/canvas/a.svg", "first drawing");
+    const walked = commit("src/a.ts", "export const a = 1;");
+    assert.equal(commit("docs/images/canvas/a.svg", "second drawing"), walked);
+    assert.notEqual(commit("src/a.ts", "export const a = 2;"), walked);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});

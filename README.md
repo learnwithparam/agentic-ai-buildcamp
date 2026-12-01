@@ -48,7 +48,7 @@ password you set as `SEED_USER_PASSWORD` in your own `.env`. The last column is 
 sees.
 
 | Role | Sign in as | Company | Country | Top bar |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | Doctor | `ana.rivera@pharma-a.example.com` | company A | US | Ask, My requests |
 | Doctor | `lukas.weber@pharma-a.example.com` | company A | DE | Ask, My requests |
 | Doctor | `chidi.okafor@pharma-b.example.com` | company B | US | Ask, My requests |

@@ -34,9 +34,9 @@ A lesson case tests one thing. A demo tests the whole desk at once, in the order
 ## How it works
 
 <!-- canvas -->
-![Replay the chats that broke before each release.](../images/canvas/replay.svg)
+![Replay the chats that broke before each release.](../images/canvas/replay-the-chats-that-broke-before-each-release.svg)
 
-Step through [Replay the chats that broke before each release](https://canvas.learnwithparam.com/case.html#hcp/43) one part at a time.
+Step through [Replay the chats that broke before each release](https://canvas.learnwithparam.com/case.html#hcp/30) one part at a time.
 <!-- /canvas -->
 
 A failure seen live becomes a script first. The script turns red on the old code. Each fix turns one part of it green. The full run then checks that no fix broke a case from an earlier lesson.

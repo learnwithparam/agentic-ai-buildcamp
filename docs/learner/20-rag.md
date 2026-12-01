@@ -33,17 +33,9 @@ There is a second gap. The labels so far were Markdown files typed for this work
 ## How it works
 
 <!-- canvas -->
-![Read the approved labels from the PDF files.](../images/canvas/label-parsing.svg)
+![Find the right label section by meaning.](../images/canvas/find-the-right-label-section-by-meaning.svg)
 
-Step through [Read the approved labels from the PDF files](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
-
-![Find text with two kinds of search.](../images/canvas/hybrid-search.svg)
-
-Step through [Find text with two kinds of search](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
-
-![Drop passages that do not answer the question.](../images/canvas/rerank.svg)
-
-Step through [Drop passages that do not answer the question](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
+Step through [Find the right label section by meaning](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 
 Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor may not read.

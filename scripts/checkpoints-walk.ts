@@ -13,8 +13,9 @@
 //   3. captures docs/flows/<tag>/*.json (scripts/flows-capture.ts);
 //   4. stops the app and any stack it started, and removes the worktree, also on Ctrl-C.
 // It then writes one row per tag to docs/checkpoint-walk.md. scripts/check-repo.ts fails when a tag
-// has no row, or its row names other files than the tag holds. A row names the tag's tree, not its
-// commit: the sync makes a new commit on every machine that runs it, while the same files keep one tree.
+// has no row, or its row names other files than the tag holds. A row names a hash of the tag's files, not its
+// commit: the sync makes a new commit on every machine that runs it, while the same files keep one hash.
+// Lesson pages and pictures under docs/images/ are not part of it, except what the walk reads of its page.
 //
 // A walk block is a fenced block tagged `walk`, one JSON object per line:
 //   { "user": "ana.rivera@pharma-a.example.com", "ask": "...", "route": "answer", "sections": ["cardionex-uspi-v2 2.2"], "cites": true }
@@ -293,9 +294,10 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
 }
 
 // The id a row names: a hash of what the walk reads on the tag. That is every file except the lesson
-// pages and the manifest, plus the walk and run blocks of the tag's own page. Hashing the whole tree
-// made one fixed number in a page stale all 24 rows (issue #157).
-const UNREAD = (file: string) => file.startsWith("docs/learner/") || file === "scripts/lesson-files.json";
+// pages, the manifest and the pictures, plus the walk and run blocks of the tag's own page. Hashing the whole tree
+// made one fixed number in a page stale all 24 rows (issue #157). On 30 Nov 2026 one redrawn picture
+// under docs/images/ made the walked rows stale and failed main.
+const UNREAD = (file: string) => file.startsWith("docs/learner/") || file.startsWith("docs/images/") || file === "scripts/lesson-files.json";
 export function tagTree(tag: string, cwd: string): string | undefined {
   const listed = spawnSync("git", ["ls-tree", "-r", "--full-tree", tag], { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (listed.status !== 0) return undefined;
