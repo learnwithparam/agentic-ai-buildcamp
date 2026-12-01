@@ -35,13 +35,9 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 ## How it works
 
 <!-- canvas -->
-![Check who is asking before the model reads anything.](../images/canvas/sign-in.svg)
+![Check who is asking before the model reads anything.](../images/canvas/check-who-is-asking-before-the-model-reads-anything.svg)
 
-Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
-
-![Show each doctor only the labels approved for them.](../images/canvas/label-access.svg)
-
-Step through [Show each doctor only the labels approved for them](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
+Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
 <!-- /canvas -->
 
 A **token** is a signed note from the sign-in service. It says who the doctor is, which company they belong to and where they practise. The server checks its signature, issuer, audience and expiry. The browser never sees it.
@@ -128,6 +124,9 @@ This tag is where lesson 11 starts. It holds what the earlier lessons built and 
 You add:
 
 - `infra/docker-compose.yml`: a database, the sign-in service and the permission service for the app, apart from the Langfuse stack.
+- `src/server/app.ts`: every route in one place, so a test can walk them all.
+- `src/server/db.ts` and `src/server/migrations/001_sessions.sql`: the database and its first table.
+- `src/server/sessions.ts`: keeps each sign-in on the server.
 - `src/server/auth.ts`: the sign-in routes and `identityOf`, the one function that says who is asking.
 - `infra/openfga/model.fga`: who may read which document.
 - `src/server/permissions.ts`: asks the permission service which documents the doctor may read.

@@ -19,9 +19,9 @@ fails `npm run check` until the lock is synced again.
 | `events` | Events the desk reacts to, and the email one of them carries | `src/server/events/events.ts` (lesson 16) | `EVT-01`: label v3 comes into force and replaces v2 |
 | `sql` | Weekly sales rows, one table per company, each in its own shape | `src/server/bi/load.ts`, into Postgres for insights (lesson 22) | `2026-09-07,NE-01,brand_cardionex,142,38,...` |
 | `evals` | The test cases, one YAML file per agent | `scripts/hcp-cases.ts`, for every dataset run. See [Eval cases](evals.md) | `medinfo.yaml`, case `[POSITIVE-01]` |
-| `gold` | Questions with the sections that answer them, graded by hand. Claims, each with a quote that does or does not support it | `scripts/search-eval.ts`, which measures the search (lesson 20) | `r-059`: "How long do I have to wait when switching?", after a turn about ACE inhibitors |
-| `spl` | The US labels as SPL XML, the format the FDA publishes. Each has a set id, a version and coded sections | `npm run ae:measure` scores the safety extraction on the messages | `cardionex-uspi-2026-v2.xml` |
-| `history` | Every version of each label, its dates and what changed, in DailyMed's set-id history shape | `npm run ae:measure` scores the safety extraction on the messages | `cardionex-uspi.json`: v2 added a warning |
+| `gold` | Questions with the sections that answer them, graded by hand. Claims, each with a quote that does or does not support it | `scripts/search-eval.ts`, which measures the search (lesson 23) | `r-059`: "How long do I have to wait when switching?", after a turn about ACE inhibitors |
+| `spl` | The US labels as SPL XML, the format the FDA publishes. Each has a set id, a version and coded sections | Nothing yet. It shows the shape a real label feed has | `cardionex-uspi-2026-v2.xml` |
+| `history` | Every version of each label, its dates and what changed, in DailyMed's set-id history shape | `src/server/labels.ts`, to know which documents are versions of one label | `cardionex-uspi.json`: v2 added a warning |
 | `safety` | Adverse event messages marked with the four reporting criteria. A made-up MedDRA-style dictionary. Notes with planted patient details, and where they are | `npm run ae:measure` scores the safety extraction on the messages | `ae-001`: swollen lips, no product named |
 
 ## How a label file works
