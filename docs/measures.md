@@ -116,7 +116,7 @@ A fourth run on 1 Dec 2026 also scored 0.864 and again showed no wrong answer. I
 The desk sometimes withholds an answer it should give. Nothing wrong is shown, and the doctor gets no answer from the desk.
 
 - In the full dataset runs on Claude, the Verifier refused sentences the label supports, so whole answers or one part were dropped (#153: POSITIVE-01, STALENESS-03, RAG-02, AUTO-01, HELDOUT-08). The dose-kind read now compares each figure on its own, which took true answers on the citations set from 0.731 to 1.
-- Intake stopped an on-label kidney-dose follow-up as off-label on the release gate (#165, MULTITURN-01). Its off-label field now counts only a use or a patient the message states (src/server/agents.test.ts). Script reads did not repeat the miss, so the fix is not yet shown to remove it.
+- Intake stopped an on-label kidney-dose follow-up as off-label (#165, MULTITURN-01). The cause was in the data: CardioNex section 1.2, which says what the trial patients also took and how they were studied, was coded as an indications section, so Intake read it as an approved use. Asked 20 times with 1.2 in the list, Intake called the question off-label 20 times. Without it, 0 times. The dataset repo now codes 1.2 as unclassified, as its SPL XML does, and src/server/tiers.test.ts holds the approved uses to 1.1 and 1.3.
 
 ## A medicine whose name the sender does not have
 

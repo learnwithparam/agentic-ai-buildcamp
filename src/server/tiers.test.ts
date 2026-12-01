@@ -43,6 +43,13 @@ test("the approved uses are every section the label codes as its indications, li
   for (const docId of new Set(indications.map((section) => section.docId))) assert.ok(uses.some((section) => section.docId === docId), docId);
 });
 
+// Section 1.2 of the CardioNex label says what the trial patients also took and how they were
+// studied. Coded as an indication, it made Intake call an on-label kidney dose off-label every time.
+test("a subsection that only describes co-therapy and who was studied is not read as an approved use", () => {
+  const uses = approvedUses(pharmaAUs, LABEL_SECTIONS).filter((section) => section.docId === "cardionex-uspi-v2");
+  assert.deepEqual(uses.map((section) => section.section), ["1.1", "1.3"]);
+});
+
 test("the safety reply cites the company's procedure, quotes the deadline and gives no advice", () => {
   const reply = safetyReply({ asksForAdvice: true, removedIdentifiers: 1, procedure: reportingProcedure(pharmaAUs, LABEL_SECTIONS) });
   assert.match(reply, /^PV_ESCALATION/);
