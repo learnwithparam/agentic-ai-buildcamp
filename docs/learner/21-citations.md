@@ -37,9 +37,9 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 ## How it works
 
 <!-- canvas -->
-![Check every citation before the answer goes out.](../images/canvas/citation-check.svg)
+![Check every citation before the answer goes out.](../images/canvas/check-every-citation-before-the-answer-goes-out.svg)
 
-Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/21) one part at a time.
+Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/28) one part at a time.
 <!-- /canvas -->
 
 The model writes the answer, and code decides if it goes out. The check reads only what the doctor asked and what the search returned. So it needs no second model, and a right answer costs nothing.
@@ -137,6 +137,7 @@ You add these files. No new package and no new container.
 - `src/server/medinfo-agent.ts`: the `cite` span and the `citations` score.
 - `scripts/citations-audit.ts`: the check over stored answers.
 - `scripts/citations-replay.ts`: the `cite` node on those answers, with the real model.
+- `src/server/a2a/a2a-harness.ts` and `src/server/auto/counting-desk.ts`: helpers for the agent tests.
 
 Once the files are in place, start the parts this lesson needs:
 
@@ -332,3 +333,4 @@ The full row is in `docs/scoreboard.md`. How to read it:
 - Try the homework. Write an answer that says "half the usual dose" where the label says 10 mg. Run `checkCitations` on it, and decide if the check should catch it.
 - Read about [scores on a trace](https://langfuse.com/docs/evaluation/evaluation-methods/scores-via-sdk) and [conditional edges](https://langchain-ai.github.io/langgraphjs/concepts/low_level/#conditional-edges).
 - Lesson 22 starts from this checkpoint.
+- Lesson 23 replaces this check with a Verifier agent. It also removes `scripts/citations-replay.ts`, its test and `data/evidence/citations-replay.json`.
