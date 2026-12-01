@@ -28,7 +28,7 @@ export function afterVerdict(verdict: Verdict, tries: number, path: "answer" | "
 // passed both tries, but one maximum-dose sentence failed both, so the whole reply was withheld.
 // That reply is still withheld, since a maximum dose is a dosing limit; a refused sentence on a
 // trial result or how the medicine works may be left out. Part of an answer may be shown only when: it answers (no draft, follow-up or not_in_label reply,
-// and never on the review path), at least one fact passed, and no refused sentence is one the
+// and never on the review path), at least one fact passed, no refused sentence is the answer itself, and no refused sentence is one the
 // Writer marked as a warning or a "do not", or that cites a section the label itself holds as a
 // limit, since leaving out a warning changes what the rest means. The label's own section codes
 // decide the second, so a Writer that marks a refused contraindication caution:false (issue #129)
@@ -37,11 +37,17 @@ const CAUTION_CODES: readonly string[] = [SPL.boxedWarning, SPL.contraindication
 const isCaution = (sentence: Answer["sentences"][number] | undefined) =>
   sentence?.caution !== false || sentence.evidence.some((item) => CAUTION_CODES.includes(sectionCode(item.doc_id, item.section) ?? ""));
 
+// 1 Dec 2026: asked whether a dose was approved, the Writer's "the label does not give it" was
+// refused, and the rest was shown with no "no" in it. A reply that lost its answer is withheld:
+// the Writer marks the sentences that answer, an unmarked one counts, and a refused not_in_label
+// sentence always counts.
+const isAnswer = (sentence: Answer["sentences"][number] | undefined) => sentence?.answers !== false || sentence.kind === "not_in_label";
+
 export function canShowPart(answer: Answer, verdict: Verdict): boolean {
   if (answer.outcome !== "answered" || verdict.length !== answer.sentences.length) return false;
   const passedFact = verdict.some((item) => item.ok && answer.sentences[item.sentence]?.kind === "fact");
-  const droppedCaution = verdict.some((item) => !item.ok && isCaution(answer.sentences[item.sentence]));
-  return passedFact && !droppedCaution;
+  const needed = verdict.some((item) => !item.ok && (isCaution(answer.sentences[item.sentence]) || isAnswer(answer.sentences[item.sentence])));
+  return passedFact && !needed;
 }
 
 // The answer with only its passed sentences.

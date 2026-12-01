@@ -18,6 +18,7 @@
 #   ./scripts/sync-checkpoints.sh                    # update tags locally
 #   ./scripts/sync-checkpoints.sh --verify           # also run npm run check on every tag
 #   ./scripts/sync-checkpoints.sh --verify --push    # then force-push moved tags
+#   ./scripts/sync-checkpoints.sh --typecheck        # typecheck each tag this run moves (PR CI)
 #
 # --push first runs scripts/measures.ts --release: no tag is published while a row in
 # docs/measures.md is pending, or is below its target without a section that explains it.
@@ -32,11 +33,13 @@ cd "$ROOT"
 
 PUSH=0
 VERIFY=0
+TYPECHECK=0
 UNPUSHED=0
 for arg in "$@"; do
   case "$arg" in
     --push) PUSH=1 ;;
     --verify) VERIFY=1 ;;
+    --typecheck) TYPECHECK=1 ;;
     --unpushed) UNPUSHED=1 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
@@ -131,7 +134,7 @@ check_with_tag_packages() {
   mv node_modules "$STAGE/held-modules"
   ln -s "$dir/node_modules" node_modules
   local status=0
-  npm run -s check || status=$?
+  npm run -s "${1:-check}" || status=$?
   rm node_modules
   mv "$STAGE/held-modules" node_modules
   return "$status"
@@ -278,6 +281,13 @@ for tag in "${TAGS[@]}"; do
   if git diff --cached --quiet; then
     echo "    already in sync with $SOURCE_REF"
     continue
+  fi
+  # PR CI cuts the tags from the commit under test and typechecks each one that moved. tsx runs a
+  # tag without typechecking, so a lesson 0 file that read a field older tags lack passed the PR and
+  # the walk, and failed only in the sync after merge (#158).
+  if [[ "$TYPECHECK" -eq 1 && "$VERIFY" -eq 0 ]]; then
+    echo "    npm run typecheck"
+    check_with_tag_packages typecheck
   fi
 
   git commit -q -m "$(cat <<MSG

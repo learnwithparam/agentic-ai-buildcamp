@@ -14,6 +14,7 @@ const facts = (over: Partial<IntakeFacts> = {}): IntakeFacts => ({
   special_situation: null,
   wants_written_draft: false,
   medicine: "CardioNex",
+  asks_for: "how_to_give",
   use_outside_label: false,
   approved_use: null,
   asks_for_advice: false,

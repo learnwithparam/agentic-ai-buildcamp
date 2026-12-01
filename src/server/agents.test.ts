@@ -7,7 +7,7 @@ import { TENANTS } from "./users";
 // The handoffs between the desk's agents (docs/adr/0001-desk-agents.md). No model call: each
 // contract is checked by what it accepts and what it refuses.
 
-const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, use_outside_label: false, approved_use: null, asks_for_advice: false, country: null };
+const facts = { harm_reported: false, special_situation: null, wants_written_draft: false, asks_for: "how_to_give", use_outside_label: false, approved_use: null, asks_for_advice: false, country: null };
 
 test("Intake may name only the signed-in tenant's own medicines, other or none", () => {
   for (const tenant of Object.values(TENANTS)) {
@@ -37,4 +37,13 @@ test("Intake's harm_reported and the Safety agent's harm are asked the same ques
   const harm = intakeFactsSchema(["CardioNex"]).shape.harm_reported.description ?? "";
   assert.ok(harm.includes(HARM) && harm.includes(NO_HARM));
   assert.ok(DETECT_PROMPT.includes(HARM) && DETECT_PROMPT.includes(NO_HARM));
+});
+
+// Issue #165. A dose question that gives the kidney function and never names the disease was
+// stopped as off-label on two release gates on Claude: the field read a use the message never
+// stated as a use outside the label. The contract says only a stated use or patient can be outside.
+test("Intake's off-label field counts only a use or patient the message states", () => {
+  const field = intakeFactsSchema(["CardioNex"]).shape.use_outside_label.description ?? "";
+  assert.match(field, /states/);
+  assert.match(field, /does not state is not outside/);
 });

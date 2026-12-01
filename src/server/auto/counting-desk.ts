@@ -5,7 +5,7 @@ import type { EventDesk } from "../events/handlers";
 // question gets a fixed draft and every plan a fixed step. The sweep's own model call, the
 // picker, is never stood in for: it is the real model in sweep.live.ts, and must not run in
 // sweep.test.ts.
-export function countingDesk(onStep: () => Promise<void> = async () => {}) {
+export function countingDesk(onStep: () => Promise<void> = async () => {}, draft = "REVIEW_REQUIRED\n\nUse 2.5mg [cardionex-uspi-v3, 2.2].") {
   const asked: string[] = [];
   const planned: string[] = [];
   const desk = {
@@ -14,7 +14,7 @@ export function countingDesk(onStep: () => Promise<void> = async () => {}) {
       runTurn: async (turn: { threadId: string; user: { userId: string }; today?: string }) => {
         asked.push(`${turn.user.userId} ${turn.today} ${turn.threadId}`);
         await onStep();
-        return { messages: [{ id: "a", type: "ai", content: [{ type: "text", text: "REVIEW_REQUIRED\n\nUse 2.5mg [cardionex-uspi-v3, 2.2]." }], tool_calls: [] }] };
+        return { messages: [{ id: "a", type: "ai", content: [{ type: "text", text: draft }], tool_calls: [] }] };
       }
     },
     factChecker: async () => {

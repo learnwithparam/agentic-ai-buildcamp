@@ -85,7 +85,9 @@ export function tierOf(facts: IntakeFacts, seen: Detection = NOTHING_SEEN): { ro
     return { route: { tier: "safety", reason: why, asksForAdvice }, askFirst: false };
   }
   const listed = facts.medicine !== "other" && facts.medicine !== "none";
-  if (facts.use_outside_label && listed) {
+  // Only a request to give the medicine is stopped: what the label says, or what a payer covers, is
+  // answered from the documents, and the Verifier checks every sentence of it.
+  if (facts.use_outside_label && facts.asks_for === "how_to_give" && listed) {
     return { route: { tier: "stop", reason: `a use outside the approved label of ${facts.medicine}`, basis: facts.approved_use ?? undefined, asksForAdvice }, askFirst: false };
   }
   const report = facts.special_situation ?? (seen.happened ? seen.specialSituation : null) ?? undefined;

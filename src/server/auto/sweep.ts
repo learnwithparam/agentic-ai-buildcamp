@@ -3,13 +3,18 @@ import type { OpenFgaClient } from "@openfga/sdk";
 import { z } from "zod";
 import { PROFILES, recordOf, type HcpProfile } from "../content/records";
 import { env } from "../env";
-import { redraftAnswer, staleAnswers, type EventDesk } from "../events/handlers";
+import { redraftAnswer, redraftCount, staleAnswers, type EventDesk } from "../events/handlers";
 import { models, type Models, type ToolSpec } from "../gateway";
 import { fga, visibleHcps } from "../permissions";
 import { scrubPhi } from "../phi";
 import { sweepWorker, TENANTS } from "../users";
 import { startOfDay, type AgentControls, type SpendReader } from "./limits";
 import { definePrompt, readPrompt } from "../prompt-store";
+
+// The codes a sweep that ran opens its report with, written here and nowhere else. A sweep that
+// had work and left nothing for a person to review says so with its own code: it gave nothing.
+export const SWEEP_DONE = "SWEEP_DONE";
+export const SWEEP_NO_DRAFT = "SWEEP_NO_DRAFT";
 
 // Lesson 17. The nightly sweep: an agent that works with nobody watching. Autonomy here is three
 // limits, each enforced by code, never by asking the model to behave:
@@ -105,6 +110,7 @@ export function createSweep({ desk, controls, spend, model = models, client = fg
           const lines: string[] = [];
           const itemIds: string[] = [];
           let steps = 0;
+          let drafted = 0;
           let spentUsd = 0;
 
           // Read before every step: the switch first (a pause wins over everything), then the budget.
@@ -129,7 +135,9 @@ export function createSweep({ desk, controls, spend, model = models, client = fg
           const work: Array<{ name: string; run: () => Promise<void> }> = stale.map(({ answer, inForce }) => ({
             name: `redraft ${answer.answerId}`,
             run: async () => {
-              lines.push(await redraftAnswer(desk, answer, today, inForce, sweepWorker(tenantId, answer.country)));
+              const redraft = await redraftAnswer(desk, answer, today, inForce, sweepWorker(tenantId, answer.country));
+              if (redraft.drafted) drafted++;
+              lines.push(redraft.line);
             }
           }));
 
@@ -176,11 +184,13 @@ export function createSweep({ desk, controls, spend, model = models, client = fg
           }
 
           const company = TENANTS[tenantId]?.name ?? tenantId;
+          const staleLine = stale.length
+            ? `${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} a label no longer in force: ${redraftCount(stale.length, drafted)}.`
+            : "No open answer cites a label no longer in force.";
+          const code = stale.length && !drafted && !itemIds.length ? SWEEP_NO_DRAFT : SWEEP_DONE;
           const header =
             stop?.line ??
-            `SWEEP_DONE: ${steps} ${steps === 1 ? "step" : "steps"} for ${company} on ${today}. ${
-              stale.length ? `${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} a label no longer in force, redrafted for review.` : "No open answer cites a label no longer in force."
-            } The sweep sends nothing: every draft and step waits in the inbox for a person.`;
+            `${code}: ${steps} ${steps === 1 ? "step" : "steps"} for ${company} on ${today}. ${staleLine} The sweep sends nothing: every draft and step waits in the inbox for a person.`;
           const report = [header, ...lines].join("\n\n");
           updateActiveObservation({ output: report });
           return { outcome: stop?.outcome ?? "DONE", report, steps, spentUsd, itemIds, traceId: getActiveTraceId() };

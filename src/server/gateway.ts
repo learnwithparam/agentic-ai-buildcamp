@@ -63,18 +63,22 @@ export const STAGE_MODEL = env.stageModel || PROVIDERS[PROVIDER].stage;
 // Thinking counts against the cap: measured on 2026-11-27, the grader spent all 1500 tokens on
 // reasoning for "Is CardioNex approved in Japan for HFrEF?" and returned no JSON, three runs in a
 // row. With low effort asked for, the same question graded on the next run. So every stage asks for
-// low effort, and on Claude no structured stage thinks at all: Claude cannot think while it is
-// made to call a tool, and Research is (requireTool).
+// low effort. Claude Haiku 5.5 still thinks, hidden, unless told not to: measured on 30 Nov 2026,
+// the grader's replies held about 200 tokens of JSON yet used 884 output tokens at the median and
+// up to 1485 of its 1500, so two search runs stopped on a cut-off reply. With thinking turned off
+// the same run finished, but the grades were worse (recall@5 0.907, out_of_label_empty 0.70), so
+// the grader keeps its thinking and its cap leaves room for it. Every other capped stage on that
+// model gets the same room (#166); a cap is a ceiling, so a short reply costs no more.
 type Effort = "low" | "medium" | "high";
 type StageSettings = { tier: "chat" | "stage"; cap?: number; effort: Record<Provider, Effort> };
 const low: Record<Provider, Effort> = { openrouter: "low", anthropic: "low" };
 
 export const STAGES = {
-  intake: { tier: "stage", cap: 800, effort: low },
-  rewrite: { tier: "stage", cap: 400, effort: low },
-  grade: { tier: "stage", cap: 1500, effort: low },
+  intake: { tier: "stage", cap: 4000, effort: low },
+  rewrite: { tier: "stage", cap: 4000, effort: low },
+  grade: { tier: "stage", cap: 4000, effort: low },
   // The judge reads every sentence of one answer in one call, so its cap covers a verdict for each.
-  judge: { tier: "stage", cap: 1200, effort: low },
+  judge: { tier: "stage", cap: 4000, effort: low },
   detect: { tier: "stage", effort: low },
   // The Writer is the one agent that writes for the doctor, so it runs on the chat model, never the
   // faster stage model (docs/adr/0001-desk-agents.md).
@@ -92,6 +96,9 @@ export const STAGES = {
   handoff: { tier: "chat", effort: low },
   eval_judge: { tier: "chat", effort: low },
   behavior: { tier: "chat", effort: low },
+  // The Verifier's dose-kind read beside its support judge (src/server/facts.ts). A short read on
+  // the desk's own path, so the stage model.
+  facts: { tier: "stage", effort: low },
   // Claude answers an empty string below about 64 tokens (30 Nov 2026: empty at 32, "ready" at 64),
   // so at 5 setup and the doctor failed on Claude. 128 leaves room; the reply is one word.
   ready_check: { tier: "stage", cap: 128, effort: low }
@@ -111,14 +118,27 @@ export function withConnectionName(body: string, connection: string): string {
   return JSON.stringify({ ...parsed, model: `${connection}:${parsed.model}` });
 }
 
-// A 504 means the gateway gave up before any answer came back, most often while it looked up the
-// key in Langfuse on a busy laptop. No answer was sent, so asking again cannot bill twice. Every
-// other status, a 429 above all, goes straight back to the caller.
-export function retryingOn504(send: typeof fetch, waits = [1000, 3000]): typeof fetch {
+// The wait a refused request names (retry-after, in seconds), or the planned wait when it names
+// none. A wait past the bound is not sat out in a run: null, and the refusal goes back.
+const LONGEST_WAIT_MS = 60_000;
+export function waitFor(headers: Headers, planned: number): number | null {
+  const seconds = Number(headers.get("retry-after"));
+  if (!headers.has("retry-after") || !Number.isFinite(seconds) || seconds < 0) return planned;
+  return seconds * 1000 <= LONGEST_WAIT_MS ? seconds * 1000 : null;
+}
+
+// Two answers mean no model answered, so asking again cannot bill twice. A 504: the gateway gave
+// up first, most often while it looked up the key in Langfuse on a busy laptop. A 429 rate limit:
+// the provider refused a burst, so the request waits the time the provider names. A spent budget is
+// a 429 too, and it goes straight back: waiting never refills it (on 30 Nov 2026 the release gate
+// lost six cases to the key's daily budget, and its rerun met the same refusal).
+export function retryingUnanswered(send: typeof fetch, waits = [1000, 3000]): typeof fetch {
   return async (url, init) => {
-    for (const wait of waits) {
+    for (const planned of waits) {
       const response = await send(url, init);
-      if (response.status !== 504) return response;
+      if (response.status !== 504 && response.status !== 429) return response;
+      const wait = waitFor(response.headers, planned);
+      if (wait === null || (response.status === 429 && isSpentBody(await response.clone().text()))) return response;
       await response.body?.cancel();
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
@@ -130,7 +150,7 @@ export function retryingOn504(send: typeof fetch, waits = [1000, 3000]): typeof 
 // and the trace context (the W3C traceparent), so the gateway's record nests under the call's
 // generation.
 function gatewayFetch(connection: string): typeof fetch {
-  return retryingOn504((url, init) => {
+  return retryingUnanswered((url, init) => {
     const headers = new Headers(init?.headers);
     const carrier: Record<string, string> = {};
     propagation.inject(context.active(), carrier);
@@ -477,7 +497,7 @@ export const EMBEDDING_CONNECTION = process.env.EMBEDDING_CONNECTION ?? "openrou
 const EMBEDDING_PROVIDER = (Object.keys(PROVIDERS) as Provider[]).find((name) => PROVIDERS[name].connection === EMBEDDING_CONNECTION);
 export const EMBEDDING_DIMENSIONS = 1536;
 
-const embeddingFetch = retryingOn504((url, init) => fetch(url, init));
+const embeddingFetch = retryingUnanswered((url, init) => fetch(url, init));
 
 export async function embed(texts: string[]): Promise<number[][]> {
   if (!texts.length) return [];
@@ -511,11 +531,17 @@ export async function embed(texts: string[]): Promise<number[][]> {
   );
 }
 
-// The gateway answers 429 spend_limit_exceeded once a key's budget is spent. The doctor sees a
-// plain sentence; the amount and the key stay in the gateway's log.
+// The gateway answers 429 once a key's budget is spent: spend_limit_exceeded on the OpenRouter
+// route, and on the Anthropic route Anthropic's own error shape with a sentence that names the
+// daily budget (30 Nov 2026). The doctor sees a plain sentence; the amount and the key stay in the
+// gateway's log.
+export function isSpentBody(body: string): boolean {
+  return body.includes("spend_limit_exceeded") || /has spent \$[\d.]+ of its \$[\d.]+ daily budget/.test(body);
+}
+
 export function isBudgetSpent(error: unknown): boolean {
   if (RetryError.isInstance(error)) return isBudgetSpent(error.lastError);
-  return APICallError.isInstance(error) && error.statusCode === 429 && (error.responseBody ?? "").includes("spend_limit_exceeded");
+  return APICallError.isInstance(error) && error.statusCode === 429 && isSpentBody(error.responseBody ?? "");
 }
 
 // The HTTP status a failed model call came back with, or null when it never reached an answer.

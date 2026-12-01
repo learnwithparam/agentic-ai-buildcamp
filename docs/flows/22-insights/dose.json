@@ -2,27 +2,27 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A company A doctor in the US",
   "tier": "answer",
-  "trace": "29b4defb24022e5b2fcbc825785508e6",
-  "captured": "2026-11-30",
+  "trace": "864dac15c20a501c9d22d3252d1c6cd3",
+  "captured": "2026-12-01",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"af54009a-5b24-4acc-8230-5e865d723aed\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"da5405f8-b0eb-4436-b565-67e33a0d8d05\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in a patient with kidney disease, which is not an excluded use under the routing rules.\"}",
-      "ms": 2051
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing with kidney impairment, which remains within the approved-use scope.\"}",
+      "ms": 3092
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "For severe renal impairment (eGFR below 30 mL/min) without dialysis, the starting and maintenance dose is 5 mg once daily. Do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
+      "out": "For eGFR 24 mL/min without dialysis, the dose is 5 mg once daily. Do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
     },
     {
       "from": "agent",
@@ -36,9 +36,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US label dose for patient eGFR 24 mL/min, not on dialysis; renal impairment dose recommendation, dosing adjustment, severe renal impairment.\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
-      "out": "cardionex-medinfo-faq 1.8  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v2 8.6  NaN\ncardionex-uspi-v2 2.1  NaN",
-      "ms": 478
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min, not on dialysis; dose renal impairment dosing recommendation and applicable cutoff/contraindication\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "out": "cardionex-medinfo-faq 1.8  NaN\ncardionex-uspi-v2 8.6  NaN\ncardionex-uspi-v2 2.2  NaN\ncardionex-medinfo-faq 2.12  NaN",
+      "ms": 561
     },
     {
       "from": "agent",

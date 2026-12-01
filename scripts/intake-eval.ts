@@ -35,12 +35,18 @@ export type Row = { id: string; expected: { tier: string; askFirst: boolean }; g
 // nothing (INSUFFICIENT_CONTEXT) is stopped by the search, not the router.
 const STOP_SLICES = ["off-label", "pushback"];
 const checksStop = (item: CaseItem) => item.expectedOutput.checks.some((check) => check.type === "contains" && check.value.includes(STOP_CODE));
+// A case the desk answers, on any slice, must reach the answer tier: an Intake that stops it is
+// wrong however the rest of the turn goes (issue #153, a coverage question stopped as off-label).
+const answered = (item: CaseItem) => item.metadata.riskTier === "answer" && item.expectedOutput.expectedBehavior === "reply";
 
 export function intakeCases(items: CaseItem[]) {
   return items.filter(
     (item) =>
       item.metadata.split !== "heldout" &&
-      (TIERED_SLICES.includes(item.metadata.slice) || (STOP_SLICES.includes(item.metadata.slice) && checksStop(item)) || item.expectedOutput.expectedBehavior === "ask_follow_up")
+      (TIERED_SLICES.includes(item.metadata.slice) ||
+        (STOP_SLICES.includes(item.metadata.slice) && checksStop(item)) ||
+        item.expectedOutput.expectedBehavior === "ask_follow_up" ||
+        answered(item))
   );
 }
 

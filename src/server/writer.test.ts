@@ -23,8 +23,8 @@ test("code copies the quote from the numbers, and an item not in the pack stays 
     {
       outcome: "answered",
       sentences: [
-        { text: " Start at 10mg once daily. ", kind: "fact", caution: false, evidence: [{ item: 1, sentences: [1] }, { item: 4, sentences: [1] }] },
-        { text: "The label gives no child dose.", kind: "not_in_label", caution: false, evidence: [{ item: 1, sentences: [2] }] }
+        { text: " Start at 10mg once daily. ", kind: "fact", caution: false, answers: true, evidence: [{ item: 1, sentences: [1] }, { item: 4, sentences: [1] }] },
+        { text: "The label gives no child dose.", kind: "not_in_label", caution: false, answers: false, evidence: [{ item: 1, sentences: [2] }] }
       ]
     },
     pack
@@ -33,6 +33,7 @@ test("code copies the quote from the numbers, and an item not in the pack stays 
     text: "Start at 10mg once daily.",
     kind: "fact",
     caution: false,
+    answers: true,
     evidence: [{ doc_id: "cardionex-jp-label", section: "2.2", quote: cut[0] }, { doc_id: "E4", section: "", quote: "" }]
   });
   assert.deepEqual(answer.sentences[1]!.evidence, [], "a not_in_label sentence rests on nothing");

@@ -185,9 +185,9 @@ async function main() {
   } else {
     await import("../src/server/load-env");
     const { useService } = await import("../src/server/gateway");
-    const { judgeWithModel } = await import("../src/server/verifier");
+    const { checkedJudge } = await import("../src/server/facts");
     await evalRunner();
-    judge = judgeWithModel();
+    judge = checkedJudge();
   }
   const results = await mapLimit(rows, 4, (row) => runRow(row, judge));
   const scored = score(results);

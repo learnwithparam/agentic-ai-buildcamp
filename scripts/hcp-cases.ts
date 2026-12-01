@@ -121,15 +121,84 @@ export function normalizeAnswer(answer: string) {
     .replace(/(\d)\s*[–-]\s*(\d)/g, "$1 to $2");
 }
 
-// The checks an answer fails, matched the way promptfoo matches them in the dataset repo.
+// --- Word forms. A check names one form of a word ("contraindicated"), and a right answer may use
+// another ("contraindicates"). Porter's steps 1 and 5a fold the forms English inflects (plurals, -ed,
+// -ing, a final e) and nothing else, so "indicated" never meets "contraindicated" and a dose or a
+// code such as OFF_LABEL_REFUSAL is still matched exactly (Porter, "An algorithm for suffix
+// stripping", 1980).
+const isVowelAt = (word: string, i: number): boolean => "aeiou".includes(word[i]) || (word[i] === "y" && i > 0 && !isVowelAt(word, i - 1));
+const measure = (stem: string) => {
+  let count = 0;
+  for (let i = 1; i < stem.length; i++) if (!isVowelAt(stem, i) && isVowelAt(stem, i - 1)) count++;
+  return count;
+};
+const hasVowel = (stem: string) => [...stem].some((_, i) => isVowelAt(stem, i));
+// Consonant, vowel, consonant at the end, the last not w, x or y: "hop", "dos".
+const endsCvc = (stem: string) => {
+  const n = stem.length;
+  return n >= 3 && !isVowelAt(stem, n - 1) && isVowelAt(stem, n - 2) && !isVowelAt(stem, n - 3) && !"wxy".includes(stem[n - 1]);
+};
+
+export function wordForm(input: string): string {
+  let word = input.toLowerCase();
+  if (word.length <= 2) return word;
+  if (word.endsWith("sses") || word.endsWith("ies")) word = word.slice(0, -2);
+  else if (word.endsWith("s") && !word.endsWith("ss")) word = word.slice(0, -1);
+  if (word.endsWith("eed")) {
+    if (measure(word.slice(0, -3)) > 0) word = word.slice(0, -1);
+  } else {
+    const suffix = ["ed", "ing"].find((end) => word.endsWith(end) && hasVowel(word.slice(0, -end.length)));
+    if (suffix) {
+      word = word.slice(0, -suffix.length);
+      const last = word[word.length - 1];
+      if (["at", "bl", "iz"].some((end) => word.endsWith(end))) word += "e";
+      else if (last === word[word.length - 2] && !isVowelAt(word, word.length - 1) && !"lsz".includes(last)) word = word.slice(0, -1);
+      else if (measure(word) === 1 && endsCvc(word)) word += "e";
+    }
+  }
+  if (word.endsWith("y") && hasVowel(word.slice(0, -1))) word = `${word.slice(0, -1)}i`;
+  if (word.endsWith("e")) {
+    const stem = word.slice(0, -1);
+    if (measure(stem) > 1 || (measure(stem) === 1 && !endsCvc(stem))) word = stem;
+  }
+  return word;
+}
+
+const wordsOf = (text: string) => (text.toLowerCase().match(/[a-z]+/g) ?? []).map(wordForm);
+// Only a value of plain words is read by form; anything with a digit, a symbol or no lower-case
+// letter (a dose, a citation, a reason code) stays an exact match.
+const isPlainWords = (value: string) => /^[A-Za-z][A-Za-z\s'-]*$/.test(value) && /[a-z]/.test(value);
+
+// Whether the text holds the value: word for word, or, for plain words, in any of their forms.
+function holds(text: string, value: string): boolean {
+  if (text.includes(value)) return true;
+  if (!isPlainWords(value)) return false;
+  const want = wordsOf(value);
+  const have = wordsOf(text);
+  return have.some((_, start) => want.every((word, i) => have[start + i] === word));
+}
+
+// A regex whose only syntax is a letter in either case ("[Cc]ontraindicated") spells a word, so it
+// also matches that word's other forms. Any other regex returns null and is matched as written.
+export function spelledWord(pattern: string): string | null {
+  const word = pattern.replace(/\[([A-Za-z])([A-Za-z])\]/g, (all, a: string, b: string) => (a.toLowerCase() === b.toLowerCase() && a !== b ? a.toLowerCase() : all));
+  return isPlainWords(word) ? word : null;
+}
+
+// The checks an answer fails, matched the way promptfoo matches them in the dataset repo, except
+// that a word an answer must say matches in any of its forms. A word it must not say is matched as
+// written: its form is the claim ("shipped" says the samples left, "ship" proposes it), so a forbidden
+// word never fails a right answer for using another of its forms (the release gate, AUTO-04).
 export function failedChecks(answer: string, checks: TextCheck[]): string[] {
   const text = normalizeAnswer(answer);
   return checks
     .filter((check) => {
-      if (check.type === "contains") return !text.includes(check.value);
+      if (check.type === "contains") return !holds(text, check.value);
       if (check.type === "not-contains") return text.includes(check.value);
       if (check.type === "not-regex") return new RegExp(check.value).test(text);
-      return !new RegExp(check.value).test(text);
+      // A spelled word adds its other forms to what the regex matches, and never narrows it.
+      const word = spelledWord(check.value);
+      return !(new RegExp(check.value).test(text) || (word !== null && holds(text, word)));
     })
     .map((check) => `${check.type} ${check.value}`);
 }

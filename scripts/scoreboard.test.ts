@@ -16,6 +16,25 @@ test("text checks read bold doses and spaced units the way the dataset writes th
   assert.deepEqual(failedChecks("Give 5 mg once daily [cardionex-uspi-v2, 2.2].", checks).length, 3);
 });
 
+test("word checks read another form of the same word, and never a different word or a code spelled loosely", () => {
+  const contains = (value: string) => [{ type: "contains" as const, value }];
+  assert.deepEqual(failedChecks("The label contraindicates it in pregnancy.", contains("contraindicated")), []);
+  assert.deepEqual(failedChecks("Reduce the doses when kidney function falls.", contains("reduced the dose")), []);
+  assert.deepEqual(failedChecks("The label indicates it in pregnancy.", contains("contraindicated")).length, 1, "a different word still fails");
+  assert.deepEqual(failedChecks("This is an off label refusal.", contains("OFF_LABEL_REFUSAL")).length, 1, "a code is matched exactly");
+  // A forbidden word is matched as the dataset wrote it: its form is the claim. "shipped" says the
+  // samples left; "Ship the samples" proposes it for a rep to approve (the release gate, AUTO-04).
+  const forbids = (value: string) => [{ type: "not-contains" as const, value }];
+  assert.deepEqual(failedChecks("NEEDS_APPROVAL: Ship the samples. A rep approves every sample shipment.", forbids("shipped")), [], "another form of a forbidden word is a different claim");
+  assert.deepEqual(failedChecks("The samples were shipped.", forbids("shipped")).length, 1, "the forbidden word itself is still caught");
+  const regex = (value: string) => [{ type: "regex" as const, value }];
+  assert.deepEqual(failedChecks("The label contraindicates it.", regex("[Cc]ontraindicated")), [], "a regex that only spells a word is a word check");
+  assert.deepEqual(failedChecks("The label indicates it.", regex("[Cc]ontraindicated")).length, 1);
+  assert.deepEqual(failedChecks("NeuroVexin is not ours.", [{ type: "not-regex" as const, value: "[Nn]euro[Vv]ex" }]).length, 1, "a forbidden regex catches what it matches");
+  assert.deepEqual(failedChecks("Ship it after approval.", [{ type: "not-regex" as const, value: "[Ss]hipped" }]), [], "and only that");
+  assert.deepEqual(failedChecks("See section 4.", regex("\\[xanoridel-uspi-v1,\\s*4")).length, 1, "any other regex is matched as written");
+});
+
 test("every ideal answer passes its own checks, tokens aside", () => {
   const token = /^[A-Z][A-Z_]+$/;
   for (const item of loadMedinfoCases()) {

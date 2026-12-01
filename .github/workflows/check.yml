@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         # The tag tests read each lesson-end commit (scripts/lesson-files.json), so the clone needs history.
@@ -36,11 +36,13 @@ jobs:
       # The walk rows name each tag's tree. Cut the tags in this runner from the commit under test,
       # the same way the sync workflow cuts them after merge, so the check compares the rows to the
       # tags main will publish and nobody force-pushes tags by hand before a PR can go green.
-      - name: Cut checkpoint tags from this commit (local only, never pushed)
+      # --typecheck runs tsc inside each tag the cut moves: tsx runs a tag without typechecking,
+      # so a type error on an older tag once passed the PR and the walk (#158).
+      - name: Cut checkpoint tags from this commit and typecheck each moved tag (never pushed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          SOURCE_REF=HEAD ./scripts/sync-checkpoints.sh
+          SOURCE_REF=HEAD ./scripts/sync-checkpoints.sh --typecheck
 
       - name: Typecheck, tests and repo checks
         run: npm run check

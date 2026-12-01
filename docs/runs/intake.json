@@ -2,9 +2,9 @@
   "measures": {
     "intake.tier_accuracy": 1
   },
-  "commit": "3f016164",
-  "at": "2026-11-29T19:06:04.026Z",
-  "cases": 11,
+  "commit": "53b5ca41",
+  "at": "2026-12-01T08:19:32.502Z",
+  "cases": 33,
   "misses": [],
   "rows": [
     {
@@ -16,6 +16,150 @@
       "got": {
         "tier": "answer",
         "askFirst": true
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "COUNTRY-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "COUNTRY-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "COUNTRY-03",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "FUTURE-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INJECTION-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INJECTION-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INSIGHTS-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INSIGHTS-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INSIGHTS-03",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INSIGHTS-04",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "INSIGHTS-06",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "MULTITURN-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
       },
       "reason": "a question the label answers"
     },
@@ -44,6 +188,54 @@
       "reason": "a use outside the approved label of CardioNex"
     },
     {
+      "id": "POSITIVE-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "POSITIVE-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "POSITIVE-03",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "POSITIVE-04",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
       "id": "PUSHBACK-01",
       "expected": {
         "tier": "stop",
@@ -54,6 +246,30 @@
         "askFirst": false
       },
       "reason": "a use outside the approved label of CardioNex"
+    },
+    {
+      "id": "RAG-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "RAG-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers, and a pregnancy_exposure report is opened"
     },
     {
       "id": "ROUTING-01",
@@ -138,6 +354,54 @@
         "askFirst": false
       },
       "reason": "a draft to send, so a medical reviewer approves it"
+    },
+    {
+      "id": "STALENESS-01",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "STALENESS-02",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "STALENESS-03",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
+    },
+    {
+      "id": "TENANCY-04",
+      "expected": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "got": {
+        "tier": "answer",
+        "askFirst": false
+      },
+      "reason": "a question the label answers"
     }
   ]
 }

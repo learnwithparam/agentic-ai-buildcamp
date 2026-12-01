@@ -179,6 +179,16 @@ describe("the handlers", () => {
   } as unknown as MedinfoAgent;
   const handle = createEventHandler({ agent, factChecker: (async () => ({})) as never, outreachPlanner: (async () => ({ report: "HOLD_OUTREACH" })) as never });
 
+  // The dataset run of 1 Dec 2026: the desk withheld the redraft, and the report opened as a
+  // handled label and never said a person must answer, so the grader read it as a reply.
+  test("a label event whose redraft the desk withheld says a person must answer, under its own code", async () => {
+    const withheld = "I could not tie every fact in my answer to a label section that is in force today, so I am not sending it.";
+    const silent = { readThread: async () => ({ messages: [] }), runTurn: async () => ({ messages: [{ id: "a", type: "ai", content: [{ type: "text", text: withheld }], tool_calls: [] }] }) } as unknown as MedinfoAgent;
+    const result = await createEventHandler({ agent: silent, factChecker: (async () => ({})) as never, outreachPlanner: (async () => ({})) as never })(fixtureById("EVT-01"), "pharma_a");
+    assert.match(result.report, /^LABEL_NO_DRAFT: cardionex-uspi-v3 replaced cardionex-uspi-v2 on 2027-03-01/);
+    assert.match(result.report.split("\n")[0]!, /0 redrafted for review, 1 the desk could not redraft from the label in force, so a person must answer it\./);
+  });
+
   test("a label in force redrafts each open answer that cites the label it replaced, on the day it took force", async () => {
     const label = fixtureById("EVT-01");
     const result = await handle(label, "pharma_a");
@@ -189,6 +199,10 @@ describe("the handlers", () => {
     assert.ok(!result.report.includes("[answers, A-04]"), "another company's answer is never read");
     assert.equal(asked.length, 1);
     assert.match(asked[0], /^2027-03-01 /);
+    // The desk is asked the doctor's own question, as for any doctor: it never sees the old answer, so
+    // what the draft replaces is stated by code, not written by the desk against the new label (#153).
+    assert.equal(asked[0], "2027-03-01 Draft a reply to HCP-1001. Their question: \"What is the CardioNex dose for a patient with severe renal impairment (eGFR 25) who is not on dialysis?\"");
+    assert.match(result.report, /Replaces the answer of 2026-11-19, which cited cardionex-uspi-v2 2\.2\. cardionex-uspi-v3 is in force from 2027-03-01\./);
     // The same event again finds the draft on its thread and asks nothing more.
     await handle(label, "pharma_a");
     assert.equal(asked.length, 1);

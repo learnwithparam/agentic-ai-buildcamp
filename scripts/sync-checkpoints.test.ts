@@ -51,6 +51,20 @@ test("the checkpoint sync defaults to the fetched origin/main and verifies every
   assert.ok(verify > 0 && skip > verify, "--verify must run npm run check before a tag in sync is skipped");
 });
 
+// Issue #158: a lesson 0 file read env.modelProvider, which older tags lack. tsx does not typecheck,
+// so the PR and a walk of all 24 tags passed, and the sync failed on tag 00 after merge. Measured on
+// 30 Nov 2026: with that read put back, --typecheck failed on tag 00 with the same TS2339 in 30 s.
+test("PR CI typechecks every tag its cut moves", { skip: !onMain }, () => {
+  const script = read("scripts/sync-checkpoints.sh");
+  const ci = read(".github/workflows/check.yml");
+  assert.match(ci, /SOURCE_REF=HEAD \.\/scripts\/sync-checkpoints\.sh --typecheck\n/);
+  assert.ok(ci.indexOf("--typecheck") < ci.indexOf("npm run check"), "tags are cut and typechecked before the repo check reads them");
+  const skip = script.indexOf('echo "    already in sync with $SOURCE_REF"');
+  const typecheck = script.indexOf("check_with_tag_packages typecheck");
+  assert.ok(skip > 0 && typecheck > skip, "only a moved tag is typechecked; a tag in sync was checked when it moved");
+  assert.match(script, /--typecheck\) TYPECHECK=1 ;;/);
+});
+
 test("every tracked file on main has an owner lesson, and the manifest names no file that is gone", { skip: !onMain }, () => {
   const tracked = new Set(trackedFiles());
   const unowned = [...tracked].filter((file) => !(file in manifest.files));

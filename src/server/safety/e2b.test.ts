@@ -18,7 +18,7 @@ const full: Extracted = {
   patient: { age: "70", sex: "male", initials_or_label: null },
   product: "CardioNex",
   product_mention: "named",
-  events: [{ reported_term: "lips swelled", term: "Angioedema" }],
+  events: [{ reported_term: "lips swelled", term: "Angioedema", explained_by: null }],
   special_situation: null,
   situation_term: null,
   seriousness: ["hospitalization"]
@@ -69,11 +69,58 @@ test("a missing product, patient or event is listed, not invented", () => {
 });
 
 test("a term the dictionary lacks keeps the reporter's words and gets no code", () => {
-  const safety = buildCase({ ...full, events: [{ reported_term: "odd tingling in the toes", term: "Not a MedDRA term" }] });
+  const safety = buildCase({ ...full, events: [{ reported_term: "odd tingling in the toes", term: "Not a MedDRA term", explained_by: null }] });
   assert.equal(safety.events[0]!.coded, null);
   const xml = buildE2bDraft(safety, input).xml;
   assert.ok(idsIn(xml).includes("E.i.1.1a"));
   assert.ok(!idsIn(xml).includes("E.i.2.1b"));
+});
+
+// Issue #123. Asked to code a diagnosis and not the signs it explains, the model still coded
+// "dizzy" beside "low blood pressure" on some reads, and left out a second problem on others. It
+// now lists every event and names the diagnosis that explains each sign; code keeps the diagnosis.
+test("a sign the model says a listed diagnosis explains is folded into it, and every other event is kept", () => {
+  const safety = buildCase({
+    ...full,
+    events: [
+      { reported_term: "blood pressure fell to 85/50", term: "Hypotension", explained_by: null },
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "Blood pressure fell to 85/50" },
+      { reported_term: "palpitations", term: "Palpitations", explained_by: null },
+      { reported_term: "tired", term: "Fatigue", explained_by: "a diagnosis nobody listed" }
+    ]
+  });
+  assert.deepEqual(safety.events.map((event) => event.coded?.pt.name), ["Hypotension", "Palpitations", "Fatigue"]);
+  // A sign may not fold into itself, or into a term the dictionary lacks.
+  const self = buildCase({ ...full, events: [{ reported_term: "dizzy", term: "Dizziness", explained_by: "dizzy" }] });
+  assert.equal(self.events.length, 1);
+  const uncoded = buildCase({
+    ...full,
+    events: [
+      { reported_term: "odd tingling", term: null, explained_by: null },
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "odd tingling" }
+    ]
+  });
+  assert.equal(uncoded.events.length, 2);
+});
+
+test("folding never loses an event: two signs that point at each other, or at a sign, are both kept", () => {
+  const loop = buildCase({
+    ...full,
+    events: [
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "low blood pressure" },
+      { reported_term: "low blood pressure", term: "Hypotension", explained_by: "dizzy" }
+    ]
+  });
+  assert.deepEqual(loop.events.map((event) => event.reportedTerm), ["dizzy", "low blood pressure"]);
+  const chain = buildCase({
+    ...full,
+    events: [
+      { reported_term: "fainted", term: "Syncope", explained_by: "dizzy" },
+      { reported_term: "dizzy", term: "Dizziness", explained_by: "blood pressure fell" },
+      { reported_term: "blood pressure fell", term: "Hypotension", explained_by: null }
+    ]
+  });
+  assert.deepEqual(chain.events.map((event) => event.reportedTerm), ["fainted", "blood pressure fell"], "a sign folds only into a diagnosis that is itself kept");
 });
 
 test("each criterion is decided from the fields: any one patient identifier is enough", () => {

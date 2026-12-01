@@ -36,7 +36,7 @@ const Extracted = z.object({
   patient: z.object({ age: z.string().nullable(), sex: z.string().nullable(), initials_or_label: z.string().nullable() }),
   product: z.string().nullable(),
   product_mention: z.enum(["named", "unnamed", "unknown", "none"]),
-  events: z.array(z.object({ reported_term: z.string(), term: z.string().nullable() })),
+  events: z.array(z.object({ reported_term: z.string(), term: z.string().nullable(), explained_by: z.string().nullable() })),
   special_situation: z.enum(SPECIAL_SITUATIONS).nullable(),
   situation_term: z.string().nullable(),
   seriousness: z.array(z.enum(SERIOUSNESS))
@@ -79,12 +79,20 @@ export function criteriaOf(extracted: Extracted): Criteria {
 
 // The model's proposed term becomes a code only through the dictionary. A term it does not hold
 // gets no code (coded: null), and the reviewer codes it by hand.
+// A sign the model says another listed event explains is folded into that diagnosis, as MedDRA's
+// term selection guide codes it: the model reads which explains which, code drops the sign. Only a
+// coded diagnosis other than the sign itself takes it in, so nothing is lost to a bad pointer (#123).
+// The diagnosis must itself be explained by nothing: two terms that point at each other, or a sign
+// pointing at another sign, are all kept, so folding can never empty a case. The model's full list
+// stays in extracted.events for the reviewer.
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 export function buildCase(extracted: Extracted): SafetyCase {
   const criteria = criteriaOf(extracted);
-  const events = extracted.events.map((event) => ({
-    reportedTerm: event.reported_term,
-    coded: event.term ? dictionary().code(event.term) : null
-  }));
+  const all = extracted.events.map((event) => ({ event, coded: event.term ? dictionary().code(event.term) : null }));
+  const folded = (event: Extracted["events"][number]) =>
+    event.explained_by !== null && all.some((other) => other.event !== event && other.coded && other.event.explained_by === null && same(other.event.reported_term, event.explained_by!));
+  const events = all.filter(({ event }) => !folded(event)).map(({ event, coded }) => ({ reportedTerm: event.reported_term, coded }));
   return {
     extracted,
     criteria,
@@ -125,13 +133,19 @@ export async function extractCase(message: string, limits = ""): Promise<SafetyC
           product_mention: { type: "string", enum: ["named", "unnamed", "unknown", "none"] },
           events: {
             type: "array",
+            description: "Every distinct thing that happened to the patient, each its own event: a second problem in the same message is a second event.",
             items: {
               type: "object",
               properties: {
                 reported_term: { type: "string" },
-                term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] }
+                term: { type: ["string", "null"], enum: [...dictionary().termNames(), null] },
+                explained_by: {
+                  type: ["string", "null"],
+                  description:
+                    "When a diagnosis also in this list accounts for this sign, symptom or test result, that diagnosis's reported_term, word for word. null for a diagnosis, and for anything no listed diagnosis explains."
+                }
               },
-              required: ["reported_term", "term"],
+              required: ["reported_term", "term", "explained_by"],
               additionalProperties: false
             }
           },

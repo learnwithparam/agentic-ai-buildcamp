@@ -88,8 +88,18 @@ describe("the work", () => {
     const result = await run(sweepWith(desk, new FixedControls(LIMITS), async () => 0));
     assert.equal(result.outcome, "DONE");
     assert.deepEqual(asked, ["sweep-pharma_a-us 2027-03-02 redraft-pharma_a-A-01-cardionex-uspi-v3"]);
-    assert.match(result.report, /^SWEEP_DONE: 1 step for Pharma A on 2027-03-02\. 1 open answer cites a label no longer in force/);
+    assert.match(result.report, /^SWEEP_DONE: 1 step for Pharma A on 2027-03-02\. 1 open answer cites a label no longer in force: 1 redrafted for review\./);
     assert.match(result.report, /\[answers, A-01\]/);
+  });
+
+  // The release run of 30 Nov 2026: the desk withheld the redraft, and the report still said
+  // "redrafted for review", so the grader read a reply that showed nothing.
+  test("a redraft the desk withheld is reported as one a person must answer, under its own code", async () => {
+    const withheld = "I could not tie every fact in my answer to a label section that is in force today, so I am not sending it.";
+    const { desk } = countingDesk(async () => {}, withheld);
+    const result = await run(sweepWith(desk, new FixedControls(LIMITS), async () => 0));
+    assert.match(result.report, /^SWEEP_NO_DRAFT: 1 step for Pharma A on 2027-03-02\. 1 open answer cites a label no longer in force: 0 redrafted for review, 1 the desk could not redraft/);
+    assert.doesNotMatch(result.report.split("\n")[0]!, /, redrafted for review/);
   });
 
   test("the picker reads facts from the CRM files for each doctor", () => {

@@ -41,7 +41,7 @@ async function main() {
       description: `The held-out medicine's cases on prompt version ${prompt.version}`,
       metadata: { promptName: prompt.name, promptVersion: prompt.version }
     });
-    const cases = reportCases(result.itemResults);
+    const cases = reportCases(result.itemResults, ids);
     // A case that did not come back counts as failed: a run that answered nothing is never a pass.
     const passed = cases.filter((row) => row.passed).length;
     const run = {

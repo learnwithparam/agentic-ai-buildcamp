@@ -49,6 +49,7 @@
     "search:measure": "tsx scripts/search-eval.ts",
     "faults:measure": "tsx scripts/faults-eval.ts",
     "phi:measure": "tsx scripts/phi-eval.ts",
+    "behavior:measure": "tsx scripts/behavior-eval.ts",
     "ae:measure": "tsx scripts/ae-eval.ts",
     "intake:measure": "MEDINFO_TODAY=${MEDINFO_TODAY:-2026-11-23} tsx scripts/intake-eval.ts",
     "research:measure": "tsx scripts/research-eval.ts",

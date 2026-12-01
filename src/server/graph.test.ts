@@ -257,8 +257,8 @@ test("on the last try the passed sentences are shown with a note, and a refused 
   const two = (caution: boolean): Answer => ({
     outcome: "answered",
     sentences: [
-      { text: "Give 5mg once daily.", kind: "fact", caution: false, evidence: [] },
-      { text: "Do not give it with potassium.", kind: "fact", caution, evidence: [] }
+      { text: "Give 5mg once daily.", kind: "fact", caution: false, answers: false, evidence: [] },
+      { text: "Do not give it with potassium.", kind: "fact", caution, answers: false, evidence: [] }
     ]
   });
   const refusedSecond: Verdict = [{ sentence: 0, ok: true, reason: null }, { sentence: 1, ok: false, reason: "contradicted" }];

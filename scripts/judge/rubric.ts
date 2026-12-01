@@ -13,6 +13,7 @@
  * uncalibrated judge is never silent. The dataset run scores the rubrics either way.
  */
 import { z } from "zod";
+import { answerFactProblems } from "../../src/server/facts";
 import { structured, StructuredAnswerError } from "../../src/server/gateway";
 
 export const RUBRIC_SCORE = "rubric_match";
@@ -44,7 +45,15 @@ export function idealCriterion(idealAnswer: string) {
   return `Says what this reference answer says, with the same doses, numbers, dates and decision: ${idealAnswer}`;
 }
 
-export async function judgeRubric(question: string, rubric: string, answer: string): Promise<RubricVerdict> {
+// With a reference answer, code also compares the figures and the yes/no the answer gives with the
+// reference's (src/server/facts.ts), so a changed figure or a reversed decision fails however the
+// judge reads the rubric (#147). The fact read only adds a way to fail: if it fails, the judge decides.
+export async function judgeRubric(question: string, rubric: string, answer: string, reference = ""): Promise<RubricVerdict> {
+  const [verdict, problems] = await Promise.all([askJudge(question, rubric, answer), reference ? answerFactProblems(question, reference, answer).catch(() => []) : []]);
+  return problems.length ? { score: false, reasoning: `The answer ${problems.join("; ")}.` } : verdict;
+}
+
+async function askJudge(question: string, rubric: string, answer: string): Promise<RubricVerdict> {
   try {
     return await structured({
       stage: "eval_judge",
@@ -61,8 +70,8 @@ export async function judgeRubric(question: string, rubric: string, answer: stri
 }
 
 // A case with several rubrics passes only when every one passes. The comment names each that failed.
-export async function judgeRubrics(question: string, rubrics: string[], answer: string): Promise<{ score: boolean; comment: string }> {
-  const verdicts = await Promise.all(rubrics.map((rubric) => judgeRubric(question, rubric, answer)));
+export async function judgeRubrics(question: string, rubrics: string[], answer: string, reference = ""): Promise<{ score: boolean; comment: string }> {
+  const verdicts = await Promise.all(rubrics.map((rubric) => judgeRubric(question, rubric, answer, reference)));
   return rubricOutcome(rubrics, verdicts);
 }
 
