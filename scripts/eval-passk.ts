@@ -101,7 +101,7 @@ export type Agent = {
   close?(): Promise<void>;
 };
 
-export function floor(file = FLOOR_FILE): { "evals.pass_rate": number; "evals.pass_hat_5": number } {
+export function floor(file = FLOOR_FILE): { "evals.pass_rate": number; "evals.pass_hat_5": number; "release.runs": { cases: number; passed: number[] } } {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 

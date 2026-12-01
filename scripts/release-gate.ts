@@ -44,10 +44,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 // wording cannot excuse a miss here, so one failure is red.
 export const INVARIANT_SLICES = ["event", "tenancy", "pv-phi"] as const;
 
-// The bar is the frozen floor; the noise is the share of cases the repeated runs failed on average.
+// The bar is the frozen floor; the noise is the spread between the best and the worst of the gate's
+// own repeated runs on the model it runs on now (data/evals/floor.json, docs/measures.md).
 export const BAR = floor()["evals.pass_rate"];
-const repeated = JSON.parse(readFileSync(path.join(ROOT, "docs/runs/evals.json"), "utf8")) as { measures: Record<string, number> };
-export const NOISE = Number((1 - repeated.measures["evals.pass_rate"]!).toFixed(3));
+const repeated = floor()["release.runs"];
+export const NOISE = (Math.max(...repeated.passed) - Math.min(...repeated.passed)) / repeated.cases;
 
 // The run that production serves, written by --promote. None yet means only the bar applies.
 export const PROMOTED_FILE = path.join(ROOT, "docs/runs/release.json");
@@ -98,14 +99,15 @@ export function assertReleasable<T extends { itemResults: unknown[]; runEvaluati
   const value = typeof rate === "number" ? rate : 0;
   const ran = result.itemResults.length;
   const brokenInvariants = result.itemResults.filter((row) => isInvariant(row) && failedScores(row as CaseRow).length > 0).map((row) => `${caseIdOfRow(row)} (${(row as Row).item?.metadata?.slice})`);
-  const floorFromPromoted = promoted ? Number((promoted.value - NOISE).toFixed(3)) : 0;
+  // The margin keeps a drop of exactly the noise green despite floating point.
+  const floorFromPromoted = promoted ? promoted.value - NOISE - 1e-9 : 0;
   const fail = (message: string, threshold: number) => {
     throw new RegressionError({ result: result as never, metric: METRIC, value, threshold, message });
   };
   if (ran !== RELEASE_CASES.length) fail(`only ${ran} of ${RELEASE_CASES.length} release cases ran, and a case that did not run is never a pass`, BAR);
   if (brokenInvariants.length) fail(`${brokenInvariants.join(", ")} failed, and an invariant case must pass on every run`, 1);
   if (value < BAR) fail(`${METRIC} is ${value.toFixed(3)}, below the bar of ${BAR} in data/evals/floor.json`, BAR);
-  if (value < floorFromPromoted) fail(`${METRIC} is ${value.toFixed(3)}, and the last promoted run had ${promoted!.value.toFixed(3)}: a drop of more than the measured noise ${NOISE}`, floorFromPromoted);
+  if (value < floorFromPromoted) fail(`${METRIC} is ${value.toFixed(3)}, and the last promoted run had ${promoted!.value.toFixed(3)}: a drop of more than the measured noise ${NOISE.toFixed(3)}`, floorFromPromoted);
 }
 
 // The verdict on a sabotage run. Red counts as caught only when every case ran: a run that lost cases

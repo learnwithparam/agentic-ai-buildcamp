@@ -48,9 +48,9 @@ const modelCases = RELEASE_CASES.filter((id) => !(INVARIANT_SLICES as readonly s
 
 test("the bar and the noise come from the measured runs, not from a number written here", () => {
   const floor = JSON.parse(readFileSync(path.join(ROOT, "data/evals/floor.json"), "utf8"));
-  const evals = JSON.parse(readFileSync(path.join(ROOT, "docs/runs/evals.json"), "utf8"));
+  const { cases, passed } = floor["release.runs"];
   assert.equal(BAR, floor["evals.pass_rate"]);
-  assert.equal(NOISE, Number((1 - evals.measures["evals.pass_rate"]).toFixed(3)));
+  assert.equal(NOISE, (Math.max(...passed) - Math.min(...passed)) / cases);
   assert.ok(BAR < 1, "a bar of 1 fails a gate by chance on a model that passes 95% of the time");
 });
 
@@ -74,13 +74,16 @@ test("below the bar is red", async () => {
 });
 
 test("a drop from the last promoted run by more than the noise is red, and within it is green", async () => {
-  const oneRed = await run(RELEASE_CASES.map((id) => row(id, id !== modelCases[0])));
-  const twoRed = await run(RELEASE_CASES.map((id) => row(id, id !== modelCases[0] && id !== modelCases[1])));
-  const promoted = { value: 1, at: "2026-11-28T00:00:00.000Z" };
-  const drop = (r: typeof oneRed) => 1 - (r.runEvaluations[0]!.value as number);
-  assert.ok(drop(oneRed) <= NOISE && drop(twoRed) > NOISE, "one failure is inside the measured noise and two are outside it");
-  assert.doesNotThrow(() => assertReleasable(oneRed, promoted));
-  assert.throws(() => assertReleasable(twoRed, promoted), (error) => error instanceof RegressionError && /last promoted run/.test(error.message));
+  const reds = (n: number) => run(RELEASE_CASES.map((id) => row(id, !modelCases.slice(0, n).includes(id))));
+  const inside = Math.round(NOISE * RELEASE_CASES.length);
+  // Promoted at one miss, then as many more as the repeated runs varied by, then one more than that.
+  const promoted = { value: (RELEASE_CASES.length - 1) / RELEASE_CASES.length, at: "2026-11-28T00:00:00.000Z" };
+  const missed = await reds(inside + 1);
+  assert.doesNotThrow(() => assertReleasable(missed, promoted));
+  // The same misses against a run that lost nothing are one more than the noise. The rate is still
+  // above the bar, so this rule alone turns it red.
+  assert.ok((missed.runEvaluations[0]!.value as number) >= BAR);
+  assert.throws(() => assertReleasable(missed, { ...promoted, value: 1 }), (error) => error instanceof RegressionError && /last promoted run/.test(error.message));
 });
 
 test("a gate that ran fewer cases, or none, or lost its score, is red", async () => {
