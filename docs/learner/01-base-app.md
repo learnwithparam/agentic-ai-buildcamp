@@ -157,7 +157,7 @@ The graph keeps each thread in memory (`MemorySaver`), so a restart forgets ever
 | `src/server/medinfo-agent.ts` | The system prompt, the model client and the graph built from the three nodes. You trace this file in lesson 02 |
 | `src/server/tools.ts` | The desk, the two tool definitions the model sees, and `executeTool`, which runs them |
 | `src/server/labels.ts` | Reads the label files, splits each into sections, and finds the sections that match a query |
-| `src/server/stream-model.ts` | Calls the model as a stream, so the reply and the thinking appear as they arrive |
+| `src/server/stream-model.ts` | Calls the model as a stream, so the reply and the thinking appear as they arrive. Lesson 23 removes it: every call then goes through `gateway.ts` |
 | `src/server/routes.ts` | The thread routes the chat calls |
 | `src/client/chat/` | The thread, the tool cards, the thinking block and the approval card |
 | `data/hcp/docs/` | The label library: approved label files for each country |

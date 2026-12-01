@@ -128,6 +128,9 @@ This tag is where lesson 11 starts. It holds what the earlier lessons built and 
 You add:
 
 - `infra/docker-compose.yml`: a database, the sign-in service and the permission service for the app, apart from the Langfuse stack.
+- `src/server/app.ts`: every route in one place, so a test can walk them all.
+- `src/server/db.ts` and `src/server/migrations/001_sessions.sql`: the database and its first table.
+- `src/server/sessions.ts`: keeps each sign-in on the server.
 - `src/server/auth.ts`: the sign-in routes and `identityOf`, the one function that says who is asking.
 - `infra/openfga/model.fga`: who may read which document.
 - `src/server/permissions.ts`: asks the permission service which documents the doctor may read.

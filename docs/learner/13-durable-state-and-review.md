@@ -159,6 +159,7 @@ You add:
 - `src/server/reviews.ts` and `src/server/migrations/002_reviews.sql`: the inbox table and its deadlines.
 - `src/client/inbox/`: the `/inbox` page, for doctors and for reviewers.
 - `infra/openfga/model.fga`: `draft` and `adverse_event` types, and who may decide each.
+- `src/server/test-desk.ts`: a desk for tests, with its threads in memory.
 - `scripts/identity-setup.ts`: two sign-in roles, `medical-reviewer` and `safety-reviewer`, and four reviewers.
 - Tests that need no model: `src/server/graph.test.ts`, `tiers.test.ts`, `inbox.test.ts` and `durable.test.ts`.
 

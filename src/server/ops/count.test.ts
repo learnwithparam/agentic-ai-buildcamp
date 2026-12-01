@@ -4,6 +4,10 @@ import { test } from "node:test";
 // The count of a turn's model calls, and what each stage of a turn took. No model runs here: the
 // global fetch is the wire, and it sends back the bytes a gateway would send. Every module under
 // test reaches the wire through the gateway's own fetch in src/server/gateway.ts.
+// The wire below speaks OpenRouter's shape, so the provider is pinned whatever the student picked.
+// The settings are read first: they override, and would otherwise undo the pin.
+await import("../load-env");
+process.env.MODEL_PROVIDER = "openrouter";
 process.env.GATEWAY_KEY_EVAL_RUNNER = "test-key";
 process.env.LANGFUSE_GATEWAY_URL = "http://gateway.test";
 

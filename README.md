@@ -16,6 +16,8 @@ You need three things:
 - Node `>=22.18.0`.
 - An OpenRouter key with a few dollars of credit.
 
+The agents can run on Claude instead. Set `MODEL_PROVIDER=anthropic` in your settings and add an Anthropic key. Keep the OpenRouter key, because label search needs it.
+
 ```bash
 npm ci
 npm run setup    # the first run makes .env; put your OpenRouter key in OPENAI_API_KEY and run it again
@@ -120,6 +122,8 @@ The server and the scripts read the repository's `.env` file first. So a key set
 - [`langfuse/`](./langfuse/) holds the local trace store.
 - [`src/`](./src/) holds the app.
 - [`scripts/`](./scripts/) holds the prompt, seed, dataset and page check scripts.
+- [`docs/adr/`](./docs/adr/) records why the desk is built from named agents.
+- [`infra/`](./infra/) holds Postgres, Keycloak and OpenFGA.
 - [`data/hcp/`](./data/hcp/) is a pinned copy of the dataset repo. It has the labels, the desk rules and the eval cases. [`docs/coverage.md`](./docs/coverage.md) maps each case to the promise it tests.
 - [`docs/measures.md`](./docs/measures.md) lists every number the desk must reach. Each has a bar from a real pharma tool and the run that measured it.
 

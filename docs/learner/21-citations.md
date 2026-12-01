@@ -137,6 +137,7 @@ You add these files. No new package and no new container.
 - `src/server/medinfo-agent.ts`: the `cite` span and the `citations` score.
 - `scripts/citations-audit.ts`: the check over stored answers.
 - `scripts/citations-replay.ts`: the `cite` node on those answers, with the real model.
+- `src/server/a2a/a2a-harness.ts` and `src/server/auto/counting-desk.ts`: helpers for the agent tests.
 
 Once the files are in place, start the parts this lesson needs:
 
@@ -332,3 +333,4 @@ The full row is in `docs/scoreboard.md`. How to read it:
 - Try the homework. Write an answer that says "half the usual dose" where the label says 10 mg. Run `checkCitations` on it, and decide if the check should catch it.
 - Read about [scores on a trace](https://langfuse.com/docs/evaluation/evaluation-methods/scores-via-sdk) and [conditional edges](https://langchain-ai.github.io/langgraphjs/concepts/low_level/#conditional-edges).
 - Lesson 22 starts from this checkpoint.
+- Lesson 23 replaces this check with a Verifier agent. It also removes `scripts/citations-replay.ts`, its test and `data/evidence/citations-replay.json`.

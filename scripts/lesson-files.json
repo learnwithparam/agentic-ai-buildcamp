@@ -479,6 +479,7 @@
     "scripts/setup.test.ts": [22, 23],
     "scripts/setup.ts": [22, 23],
     "scripts/sign-in.ts": 23,
+    "scripts/stale-pages.test.ts": "main",
     "scripts/sweep-runner.ts": 17,
     "scripts/syllabus.ts": 23,
     "scripts/sync-checkpoints.sh": "main",
