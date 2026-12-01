@@ -2,11 +2,12 @@
 
 This page follows one real question from the chat box to the answer. Every payload below was
 copied from one Langfuse trace, cut short where it runs long. Open any trace in your own Langfuse
-and you see the same steps with the same names.
+and you see steps with these names. The model's words differ from run to run, so yours will not
+match word for word.
 
 The asker is a company B doctor in the US (`chidi.okafor`). The chat already holds one turn: a
-question about the heart drug, which the desk refused because the heart drug belongs to company A. Then the doctor
-asks:
+question about the heart drug. The desk could not answer it, because the heart drug belongs to
+company A. Then the doctor asks:
 
 ```text
 What is the recommended NeuroVex dose for diabetic peripheral neuropathy?
@@ -16,64 +17,68 @@ What is the recommended NeuroVex dose for diabetic peripheral neuropathy?
 
 ```mermaid
 flowchart LR
-  turn["hcp-medinfo-chat-turn"] --> router["router: route"]
-  router --> agent1["agent: OpenAI.chat"]
-  agent1 --> tools["tools: search_labels"]
-  tools --> agent2["agent: OpenAI.chat"]
-  agent2 --> cite["cite"]
-  cite --> reply["reply to the doctor"]
+  turn["hcp-medinfo-chat-turn"] --> router["router: intake, safety-detect"]
+  router --> research["research"]
+  research --> tools["tools: search_labels"]
+  tools --> research
+  research --> writer["writer"]
+  writer --> verify["verify: dose-kinds, support-judge"]
+  verify --> reply["reply to the doctor"]
 ```
 
-| Span | Type | What it does |
-| --- | --- | --- |
-| `hcp-medinfo-chat-turn` | agent | The whole turn, from the message in to the reply out |
-| `router` and its `route` call | chain, generation | Sorts the message into one tier |
-| `agent` and its `OpenAI.chat` call | span, generation | The model picks tools, then writes the answer |
-| `tools` and `search_labels` | span, tool | Searches the labels the asker may read |
-| `embed` | embedding | Turns the search words into a vector for pgvector |
-| `cite` | span | Checks that every citation names a section that was found |
+| Span | What it does |
+| --- | --- |
+| `hcp-medinfo-chat-turn` | The whole turn, from the message in to the reply out |
+| `router` | Reads the new message and sorts it into one tier |
+| `intake` and `safety-detect` | Two model calls inside the router: the facts, and any patient harm |
+| `research` | The Research agent. It picks lookups and never answers the doctor |
+| `tools` and `search_labels` | Searches the labels the asker may read |
+| `search-rewrite`, `embed`, `search-grade` | The steps inside one search |
+| `writer` | The Writer agent. It answers from the evidence and nothing else |
+| `verify` | Checks every sentence before the doctor sees it |
 
-## 1. The router sorts only the new message
+## 1. The router reads only the new message
 
-The router gets the earlier turn as context and the new message on its own. A refused turn
-before it does not make this message refused.
+The router gets the earlier turn as context and the new message on its own. A question the desk
+could not answer does not make the next one wrong.
 
 ```text
 Earlier turns, for context only:
 Doctor: What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?
 (the desk replied INSUFFICIENT_CONTEXT)
 
-Message to sort:
+Message to read:
 Doctor: What is the recommended NeuroVex dose for diabetic peripheral neuropathy?
 ```
 
-The `route` call answers with one tier and a reason:
+The `intake` call records facts. It never decides what the desk does:
 
 ```json
-{"tier": "answer", "reason": "The question asks for a dose for an approved adult indication, with no patient-specific dosing action requested.", "asks_for_advice": false}
+{"medicine": "NeuroVex", "asks_for": "how_to_give", "use_outside_label": false, "harm_reported": false, "wants_written_draft": false}
 ```
 
-`answer` sends the message on to the agent. `stop`, `safety` and `review` would each take
-another path, which lesson 13 builds.
-
-## 2. The agent gets a prompt made for this doctor
-
-The system prompt is one template in `src/server/desk-prompt.ts`, filled in for the person who
-signed in. The doctor's copy starts like this:
-
-```text
-You are the HCP Medical Information Agent for Pharma B.
-Doctors and pharmacists ask you about Pharma B's medicines: NeuroVex.
-Today is 2026-11-23. The asker is in US. NeuroVex has a label in force in US.
-```
-
-It never names the heart drug, so the model has no company A drug to mix in. Its citation example
-is `[neurovex-uspi-v1, 2.1]`, a section this doctor may really be given.
-
-The first `OpenAI.chat` call writes no text. It asks for one tool:
+The `safety-detect` call asks one thing: did something happen to a patient?
 
 ```json
-{"name": "search_labels", "arguments": {"query": "NeuroVex recommended dose for diabetic peripheral neuropathy"}}
+{"happened": false, "harm": false, "reason": "The message only asks for the recommended dose of NeuroVex for a labeled-type use and describes no patient event."}
+```
+
+Code then picks the tier from those facts:
+
+```json
+{"tier": "answer", "reason": "a question the label answers", "asksForAdvice": false}
+```
+
+`answer` sends the message on to research. `stop`, `safety` and `review` each take another path,
+which lesson 13 builds.
+
+## 2. The Research agent chooses a search
+
+Research is given the question, the facts and a list of lookup tools. Its first model call writes
+no text. It asks for one tool:
+
+```json
+{"name": "search_labels", "args": {"query": "NeuroVex recommended dose for diabetic peripheral neuropathy"}}
 ```
 
 ## 3. Search reads only what the doctor may read
@@ -84,60 +89,78 @@ The server adds who is asking before the search runs. The model cannot change th
 {"query": "NeuroVex recommended dose for diabetic peripheral neuropathy", "asker": {"tenantId": "pharma_b", "country": "US"}, "today": "2026-11-23"}
 ```
 
-Search returns company B sections in force in the US, each with its score:
+Inside the search, `search-rewrite` makes the question stand on its own. `embed` turns it into a
+vector for pgvector. `search-grade` reads the passages found and grades each from 0 to 3.
 
-| Section | Title | Score |
+The best ones come back, all company B sections in force in the US:
+
+| Section | Title | Grade |
 | --- | --- | --- |
-| `neurovex-uspi-v1 2.1` | Recommended Dosage | 0.809 |
-| `neurovex-trial-summary 2.1` | Design | 0.700 |
-| `neurovex-uspi-v1 1.1` | Indications and Usage | 0.645 |
-| `neurovex-uspi-v1 2.2` | Dose Increase and Maximum Dose | 0.623 |
+| `neurovex-uspi-v1 2.1` | Recommended Dosage | 3 |
+| `neurovex-uspi-v1 2.2` | Dose Increase and Maximum Dose | 3 |
+| `neurovex-uspi-v1 14.2` | Dose-Ranging Study | 2 |
+| `neurovex-uspi-v1 2.6` | Dose Adjustment for Tolerability | 2 |
+| `neurovex-uspi-v1 14.1` | Painful Diabetic Peripheral Neuropathy: NEURO-BRIDGE | 1 |
 
-Each result carries its text, its status and its date. So the model can see why it may use it:
+Each result carries its text, its status and its date. So the next agent can see why it may use it.
+
+Research then makes a second model call. It calls `finish_research` with nothing missing:
 
 ```json
-{"doc_id": "neurovex-uspi-v1", "section": "2.2", "title": "Dose Increase and Maximum Dose", "status": "active", "effective_date": "2026-05-01", "country": "US", "score": 0.623, "text": "- The dose is not titrated. Start at 50mg twice daily and stay there.\n\n- The maximum daily dose is 100mg. ..."}
+{"missing": []}
 ```
 
-## 4. The agent answers from what it found
+## 4. The Writer answers one sentence at a time
 
-The second `OpenAI.chat` call sees the search results and writes the answer:
+The Writer gets the five sections as numbered evidence. It returns a list of sentences, not a block
+of text. Each sentence names the section and the exact words it rests on:
+
+```json
+{"text": "The maximum daily dose is 100mg.", "kind": "fact", "caution": true,
+ "evidence": [{"doc_id": "neurovex-uspi-v1", "section": "2.2", "quote": "- The maximum daily dose is **100mg**."}]}
+```
+
+The model points at the evidence by number. Code copies the quote from the section, so the model
+cannot make a quote up.
+
+## 5. The Verifier checks before the doctor sees anything
+
+`verify` runs checks in code first. Then two model calls take what code cannot judge.
+
+`dose-kinds` reads each dose figure in a sentence and in its quote. Is 100mg a starting dose, a
+usual dose or a maximum? A sentence must not call a figure something its quote does not.
+
+`support-judge` asks whether each quote really states what its sentence says:
+
+```json
+{"verdicts": [{"sentence": 0, "verdict": "supported", "gap": ""}, {"sentence": 1, "verdict": "supported", "gap": ""}]}
+```
+
+All five sentences passed, so the step ends with `"next": "shown"`. The reply is built from the
+sentences, and each gets its citation:
 
 ```text
-For adults with diabetic peripheral neuropathy, the recommended starting and maintenance dose is
-50 mg orally twice daily, with or without food. The dose is not titrated; the maximum daily dose
-is 100 mg. [neurovex-uspi-v1, 2.1] [neurovex-uspi-v1, 2.2]
+The recommended starting and maintenance dose of NeuroVex for diabetic peripheral neuropathy is
+50mg orally twice daily, with or without food [neurovex-uspi-v1, 2.1]. The dose is not titrated
+[neurovex-uspi-v1, 2.2]. The maximum daily dose is 100mg [neurovex-uspi-v1, 2.2]. Higher doses
+gave no more pain relief in the trial and caused more dizziness [neurovex-uspi-v1, 2.2]. Because
+the dose is not titrated, do not add a higher dose in patients who report little pain relief in
+the first weeks [neurovex-uspi-v1, 2.6].
 ```
 
-Both facts come from the two sections it cites.
-
-## 5. The citation check runs before the doctor sees it
-
-`cite` gets the answer and every section found in this turn and the turn before:
-
-```json
-{"sections": ["neurovex-uspi-v1 2.3", "neurovex-uspi-v1 8.6", "neurovex-uspi-v1 8.5", "neurovex-uspi-v1 10", "neurovex-uspi-v1 2.1", "neurovex-trial-summary 2.1", "neurovex-uspi-v1 1.1", "neurovex-uspi-v1 2.2"]}
-```
-
-```json
-{"outcome": "passed", "problems": [], "afterRewrite": []}
-```
-
-`passed` means every bracket names a section that was found, so the answer goes out as written.
-
-Say a bracket named a section nobody found. Then `problems` would say which one, and the agent
-would rewrite once. `afterRewrite` would hold what was still wrong. An answer that still fails is held
-back. Lesson 21 builds this check.
+A sentence that fails sends the work back to Research or to the Writer, within a limit. After that
+the desk shows part of the answer or holds it back. This same question was held back once in
+seven tries during testing. A held back answer is the safe outcome, not a crash.
 
 ## Try it yourself
 
-1. Sign in to the app as `chidi.okafor@pharma-b.example.com` and ask the same question.
-2. Open Langfuse, go to Tracing, and open the newest `hcp-medinfo-chat-turn`.
-3. Click each span in the tree. Compare its input and output with the steps above.
-4. Ask about the heart drug next, and watch `search_labels` find no company A section.
+1. Sign in to the app as `chidi.okafor@pharma-b.example.com` and ask the heart drug question.
+2. Watch the search find no company A section.
+3. Ask the pain medicine question in the same chat.
+4. Open Langfuse, go to Tracing, and open the newest `hcp-medinfo-chat-turn`.
+5. Click each span in the tree. Compare its input and output with the steps above.
 
-`npm run demo:check` plays this chat with the other demo chats, ten turns in all, on the real
-model. It fails on any wrong answer.
+`npm run demo:check` plays the demo chats on the real model. It fails on any wrong answer.
 
 ## The same path as a drawing
 

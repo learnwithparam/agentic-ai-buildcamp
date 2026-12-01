@@ -18,7 +18,7 @@ There is a second gap. The labels so far were Markdown files typed for this work
 
 ## What you build
 
-- **A PDF reader.** Docling reads each PDF and puts every page in reading order.
+- **A PDF reader.** Docling reads each PDF and puts every page in reading order. Lesson 23 later replaces it with a reader inside the app.
 - **A word check.** Ingest checks every word against the source, and stores nothing that fails.
 - **A vector store.** Each section becomes one vector in Postgres with pgvector.
 - **A search by meaning.** `search_labels` asks pgvector for the nearest sections. OpenFGA filters them inside the query.
@@ -33,17 +33,9 @@ There is a second gap. The labels so far were Markdown files typed for this work
 ## How it works
 
 <!-- canvas -->
-![Read the approved labels from the PDF files.](../images/canvas/label-parsing.svg)
+![Find the right label section by meaning.](../images/canvas/find-the-right-label-section-by-meaning.svg)
 
-Step through [Read the approved labels from the PDF files](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
-
-![Find text with two kinds of search.](../images/canvas/hybrid-search.svg)
-
-Step through [Find text with two kinds of search](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
-
-![Drop passages that do not answer the question.](../images/canvas/rerank.svg)
-
-Step through [Drop passages that do not answer the question](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
+Step through [Find the right label section by meaning](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 
 Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor may not read.
@@ -276,7 +268,7 @@ Two causes sit under those numbers:
 - **A vector blurs exact words.** "36 hours" or "CYP3A4" lands near any section about timing or interactions.
 - **Near is not the same as answering.** The boxed warning is near the alcohol question. It says nothing about alcohol. A fixed floor cannot tell the two apart.
 
-Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, over the 0.95 target. And 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section, under its 0.95 target.
+Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, over the 0.95 target. And 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section, over its 0.85 target.
 
 ### Step 9: Let the agent read the whole library
 
@@ -385,4 +377,4 @@ The full row is in `docs/scoreboard.md`. How to read it:
 - Try the homework. Print one label page to an image and back to PDF. Run ingest with `do_ocr` still off and read what the check says.
 - Turn OCR on for that file only. Decide what the check should do with OCR's spelling mistakes. It can compare looser, or send the PDF to a person.
 - Read [Docling](https://docling-project.github.io/docling/), [docling-serve](https://github.com/docling-project/docling-serve), [pgvector](https://github.com/pgvector/pgvector) and [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings).
-- Lesson 21 starts from this checkpoint. Lesson 23 replaces this search with one that also matches words and grades each section.
+- Lesson 21 starts from this checkpoint. Lesson 23 replaces this search with one that also matches words and grades each section. It also replaces Docling with a reader inside the app.
