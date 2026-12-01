@@ -179,6 +179,16 @@ describe("the handlers", () => {
   } as unknown as MedinfoAgent;
   const handle = createEventHandler({ agent, factChecker: (async () => ({})) as never, outreachPlanner: (async () => ({ report: "HOLD_OUTREACH" })) as never });
 
+  // The dataset run of 1 Dec 2026: the desk withheld the redraft, and the report opened as a
+  // handled label and never said a person must answer, so the grader read it as a reply.
+  test("a label event whose redraft the desk withheld says a person must answer, under its own code", async () => {
+    const withheld = "I could not tie every fact in my answer to a label section that is in force today, so I am not sending it.";
+    const silent = { readThread: async () => ({ messages: [] }), runTurn: async () => ({ messages: [{ id: "a", type: "ai", content: [{ type: "text", text: withheld }], tool_calls: [] }] }) } as unknown as MedinfoAgent;
+    const result = await createEventHandler({ agent: silent, factChecker: (async () => ({})) as never, outreachPlanner: (async () => ({})) as never })(fixtureById("EVT-01"), "pharma_a");
+    assert.match(result.report, /^LABEL_NO_DRAFT: cardionex-uspi-v3 replaced cardionex-uspi-v2 on 2027-03-01/);
+    assert.match(result.report.split("\n")[0]!, /0 redrafted for review, 1 the desk could not redraft from the label in force, so a person must answer it\./);
+  });
+
   test("a label in force redrafts each open answer that cites the label it replaced, on the day it took force", async () => {
     const label = fixtureById("EVT-01");
     const result = await handle(label, "pharma_a");

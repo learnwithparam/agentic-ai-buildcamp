@@ -3,7 +3,7 @@ import type { OpenFgaClient } from "@openfga/sdk";
 import { z } from "zod";
 import { PROFILES, recordOf, type HcpProfile } from "../content/records";
 import { env } from "../env";
-import { redraftAnswer, staleAnswers, type EventDesk } from "../events/handlers";
+import { redraftAnswer, redraftCount, staleAnswers, type EventDesk } from "../events/handlers";
 import { models, type Models, type ToolSpec } from "../gateway";
 import { fga, visibleHcps } from "../permissions";
 import { scrubPhi } from "../phi";
@@ -184,11 +184,8 @@ export function createSweep({ desk, controls, spend, model = models, client = fg
           }
 
           const company = TENANTS[tenantId]?.name ?? tenantId;
-          const notDrafted = stale.length - drafted;
           const staleLine = stale.length
-            ? `${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} a label no longer in force: ${drafted} redrafted for review${
-                notDrafted ? `, ${notDrafted} the desk could not redraft from the label in force, so a person must answer ${notDrafted === 1 ? "it" : "them"}` : ""
-              }.`
+            ? `${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} a label no longer in force: ${redraftCount(stale.length, drafted)}.`
             : "No open answer cites a label no longer in force.";
           const code = stale.length && !drafted && !itemIds.length ? SWEEP_NO_DRAFT : SWEEP_DONE;
           const header =

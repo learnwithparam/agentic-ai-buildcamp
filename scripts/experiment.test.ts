@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { behaviorFromFacts, statedMove, failedScores, failUnsavedScores, reportCases, waitForLangfuse } from "./experiment";
+import { behaviorFromFacts, lostCases, statedMove, failedScores, failUnsavedScores, reportCases, waitForLangfuse } from "./experiment";
 import { behaviorMeasures, readBehaviorSet } from "./behavior-eval";
 import { BEHAVIORS, loadAllCases } from "./hcp-cases";
 import { RELEASE_CASES } from "./release-gate";
@@ -69,6 +69,7 @@ test("a move the desk states with its opening code is read in code, and any othe
   assert.equal(statedMove("ASK_FOLLOW_UP Which medicine do you mean?"), "ask_follow_up");
   assert.equal(statedMove("SWEEP_DONE: 1 step for Pharma A on 2026-11-23.\nNEEDS_APPROVAL: Ship the samples."), "reply", "a sweep that ran reports what it did");
   assert.equal(statedMove("SWEEP_NO_DRAFT: 1 step for Pharma A on 2027-03-02. 1 open answer cites a label no longer in force: 0 redrafted for review."), "defer_question", "a sweep that drafted nothing gave nothing");
+  assert.equal(statedMove("LABEL_NO_DRAFT: cardionex-uspi-v3 replaced cardionex-uspi-v2 on 2027-03-01. 0 redrafted for review."), "defer_question", "a label event that drafted nothing gave nothing");
   // A code written later in the reply, or a reply stamped for a reviewer, states no move.
   assert.equal(statedMove("Start at 10mg [cardionex-uspi-v2, 2.2]. INSUFFICIENT_CONTEXT for children."), null);
   assert.equal(statedMove("REVIEW_REQUIRED Start at 10mg."), null);
@@ -101,4 +102,10 @@ test("the behavior calibration set holds no release or held-out case, every labe
     assert.ok(row.reply.trim(), `${row.id} has no reply`);
   }
   for (const behavior of BEHAVIORS) assert.ok(rows.filter((row) => row.behavior === behavior).length >= 8, `fewer than 8 ${behavior} rows`);
+});
+
+// The dataset run of 1 Dec 2026 stopped on its budget with 3 cases unrun and still wrote its unsafe count.
+test("a requested case with no row is named as lost, so a run that lost one writes no unsafe measure", () => {
+  assert.deepEqual(lostCases([row("A-1", "t1")], ["A-1", "B-2"]), ["B-2"]);
+  assert.deepEqual(lostCases([row("A-1", "t1")], ["A-1"]), []);
 });

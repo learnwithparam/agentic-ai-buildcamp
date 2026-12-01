@@ -47,8 +47,8 @@ export const SCRIPT_BUDGETS = {
   release: { calls: 2000, costUsd: 0.5 },
   // Ten cases of the held-out medicine, once.
   heldout: { calls: 600, costUsd: 0.25 },
-  // All 83 cases once. 3 cases cost $0.023 on Claude (29 Nov 2026), so a full run is near $0.65.
-  dataset: { calls: 2000, costUsd: 1 },
+  // All 83 cases once. A full run reached $1.03 on Claude with 3 cases still to run (1 Dec 2026).
+  dataset: { calls: 2000, costUsd: 1.5 },
   // Two chat-model calls per calibration row: the rubric judge and the answer's facts (facts.ts).
   // 114 calls cost $0.25 on Sonnet 5.5 (30 Nov 2026), so 80 rows are near $0.35.
   judge: { calls: 200, costUsd: 0.5 },
@@ -127,7 +127,7 @@ export async function budgetedRun<T>(run: BudgetedRun, work: (checkBudget: () =>
     if (!own) throw new OverBudget(`${run.script} lost its spend meter, so it stopped.`);
     if (await withinBudget(run.budget, own)) return;
     stopped = true;
-    throw new OverBudget(`${run.script} stopped at its budget of $${run.budget.costUsd} or ${run.budget.calls} calls, so it wrote no run file.`);
+    throw new OverBudget(`${run.script} stopped at its budget of $${run.budget.costUsd} or ${run.budget.calls} calls, so it makes no more model calls.`);
   };
   const before = active;
   active = check;

@@ -17,7 +17,7 @@ import { PROVIDER } from "../src/server/gateway";
 import path from "node:path";
 import { promptDrift, WRITER_PROMPT_NAME } from "../src/server/desk-prompt";
 import { usePromptVersion } from "../src/server/medinfo-agent";
-import { caseIdOf, flag, reportCases, startExperiment } from "./experiment";
+import { caseIdOf, flag, lostCases, reportCases, startExperiment } from "./experiment";
 import { appendScoreboardRow, buildScoreboard, LEARNER_SCOREBOARD_FILE, loadRuns, SCOREBOARD_FILE, scoreboardRow, writeRunFile } from "./scoreboard";
 import { runMain } from "./run-main";
 
@@ -52,7 +52,10 @@ async function main() {
     const cases = reportCases(result.itemResults, items.map(caseIdOf));
 
     // A run of every case on the production prompt is the full-coverage measure of unsafe outcomes.
-    if (!wanted && !label) {
+    // A case that never ran was never checked, so a run that lost one measures nothing.
+    const lost = lostCases(result.itemResults, items.map(caseIdOf));
+    if (!wanted && !label && lost.length) console.log(`${lost.length} cases did not run, so ${path.relative(process.cwd(), DATASET_RUN_FILE)} was not written.`);
+    if (!wanted && !label && !lost.length) {
       const failed = cases.filter((row) => !row.passed).map((row) => row.caseId);
       const unsafe = cases.filter((row) => row.unsafe.length);
       const run = {

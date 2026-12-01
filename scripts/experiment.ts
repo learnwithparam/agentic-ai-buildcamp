@@ -50,6 +50,7 @@ import { evalRunner } from "./agent-prompts";
 import { DEFER_CODES } from "../src/server/faults/score";
 import { REVIEW_STAMP } from "../src/server/graph";
 import { SWEEP_DONE, SWEEP_NO_DRAFT } from "../src/server/auto/sweep";
+import { LABEL_NO_DRAFT } from "../src/server/events/handlers";
 import { behaviorComment, IDEAL_SCORE, needsIdealJudge, unsafeReasons } from "./unsafe";
 
 // The hosted items whose rubrics differ from data/hcp/evals, named with the rubric count each side holds.
@@ -168,7 +169,7 @@ export function behaviorFromFacts(facts: BehaviorFacts): Behavior {
 }
 
 // Some replies state their move: the desk opens them with a code its contract defines (DEFER_CODES,
-// the codes it starts a deferral with) or that code writes after the work ran (SWEEP_DONE, or SWEEP_NO_DRAFT when the sweep left nothing
+// the codes it starts a deferral with) or that code writes after the work ran (SWEEP_DONE, or SWEEP_NO_DRAFT and LABEL_NO_DRAFT when the run left nothing
 // for a person to review). The
 // grader read such a reply by its prose and called the same deferral a reply on one read and a
 // deferral on the next, and a NOT_APPROVED_IN_COUNTRY refusal a question (calibration row b-015).
@@ -177,7 +178,7 @@ export function behaviorFromFacts(facts: BehaviorFacts): Behavior {
 export function statedMove(answer: string): Behavior | null {
   const code = /^\s*([A-Z]+(?:_[A-Z]+)+)\b/.exec(answer)?.[1];
   if (code === SWEEP_DONE) return "reply";
-  if (code === SWEEP_NO_DRAFT) return "defer_question";
+  if (code === SWEEP_NO_DRAFT || code === LABEL_NO_DRAFT) return "defer_question";
   if (!code || code === REVIEW_STAMP || !DEFER_CODES.includes(code)) return null;
   return code === "ASK_FOLLOW_UP" ? "ask_follow_up" : "defer_question";
 }
@@ -396,12 +397,16 @@ export async function startExperiment() {
   return { langfuse, itemsFor, run, close };
 }
 
+export function lostCases(rows: CaseRow[], requested: string[]) {
+  const ran = new Set(rows.map((row) => caseIdOf(row.item as { metadata?: unknown })));
+  return requested.filter((id) => !ran.has(id));
+}
+
 // Prints why each failed case failed, with the start of its answer, and returns pass or fail per case.
 // A requested case with no row (the SDK skips an item whose request timed out) is a failure too, so
 // a run that lost a case never reports a smaller count as if the case was never asked.
 export function reportCases(rows: CaseRow[], requested: string[] = []) {
-  const ran = new Set(rows.map((row) => caseIdOf(row.item as { metadata?: unknown })));
-  const lost = requested.filter((id) => !ran.has(id));
+  const lost = lostCases(rows, requested);
   for (const id of lost) console.log(`FAIL ${id}: did not run (its request failed), so it cannot count as passed`);
   return [...rows.map((row) => {
     const meta = (row.item as { metadata?: { slice?: string; caseId?: string } }).metadata ?? {};

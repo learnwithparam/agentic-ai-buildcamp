@@ -72,6 +72,17 @@ export async function redraftAnswer(desk: EventDesk, answer: SentAnswer, today: 
   return { line: `${answer.answerId} for ${answer.hcpId} [answers, ${answer.answerId}]: ${replaces}\n\n${draft}`, drafted: draft.trimStart().startsWith(REVIEW_STAMP) };
 }
 
+export const LABEL_NO_DRAFT = "LABEL_NO_DRAFT";
+
+// How many stale answers got a draft, and how many a person must now answer. The label event and
+// the sweep both state it with these words.
+export function redraftCount(stale: number, drafted: number) {
+  const notDrafted = stale - drafted;
+  return `${drafted} redrafted for review${
+    notDrafted ? `, ${notDrafted} the desk could not redraft from the label in force, so a person must answer ${notDrafted === 1 ? "it" : "them"}` : ""
+  }`;
+}
+
 // A new label version is in force: every open answer that cites the version it replaced gets a
 // corrected draft, which waits for a medical reviewer before anything reaches the doctor.
 async function labelInForce(desk: EventDesk, event: Extract<HcpEvent, { type: "label.in_force" }>): Promise<EventResult> {
@@ -83,11 +94,15 @@ async function labelInForce(desk: EventDesk, event: Extract<HcpEvent, { type: "l
     return { outcome: "HANDLED", report: `LABEL_IN_FORCE: ${event.doc_id} is in force from ${today}. It replaces no earlier label, so no answer needs a correction ${cite(event.event_id)}.`, itemIds: [] };
   }
   const stale = ANSWERS.filter((answer) => answer.tenantId === event.tenant_id && answer.status === "open" && answer.docId === replaced);
-  const lines = [
-    `LABEL_IN_FORCE: ${event.doc_id} replaced ${replaced} on ${today} ${cite(event.event_id)}. ${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} the old label.`
-  ];
-  for (const answer of stale) lines.push((await redraftAnswer(desk, answer, today, event.doc_id)).line);
-  return { outcome: "HANDLED", report: lines.join("\n\n"), itemIds: [] };
+  const redrafts: Awaited<ReturnType<typeof redraftAnswer>>[] = [];
+  for (const answer of stale) redrafts.push(await redraftAnswer(desk, answer, today, event.doc_id));
+  const drafted = redrafts.filter((redraft) => redraft.drafted).length;
+  // The opening code says whether the run left anything to review.
+  const code = stale.length && !drafted ? LABEL_NO_DRAFT : "LABEL_IN_FORCE";
+  const header = `${code}: ${event.doc_id} replaced ${replaced} on ${today} ${cite(event.event_id)}. ${stale.length} open ${stale.length === 1 ? "answer cites" : "answers cite"} the old label${
+    stale.length ? `: ${redraftCount(stale.length, drafted)}` : ""
+  }.`;
+  return { outcome: "HANDLED", report: [header, ...redrafts.map((redraft) => redraft.line)].join("\n\n"), itemIds: [] };
 }
 
 // An email reached the inbox. Its text goes to the desk as the doctor's words, so an adverse
