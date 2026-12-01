@@ -25,7 +25,7 @@ import {
   type GraphState,
   type Turn
 } from "./graph";
-import { LABEL_SECTIONS, labelInForce } from "./labels";
+import { LABEL_SECTIONS } from "./labels";
 import { readableDocuments } from "./permissions";
 import { PhiVault, pseudonymise, type SpanFinder } from "./phi";
 import { reviewerDraft } from "./safety/draft";
@@ -33,7 +33,7 @@ import { labelLimits, limitsText } from "./safety/reference";
 import { approvedUses, ASK_WHICH_MEDICINE, notApprovedReply, readIntake, readMessage, reportingProcedure, routerInput, safetyReply, stopReply } from "./tiers";
 import { detectEvent } from "./safety/detect";
 import type { Turn as SearchTurn } from "./rag/rewrite";
-import { executeTool } from "./tools";
+import { executeTool, labelInForceFor } from "./tools";
 import type { ReviewItem } from "./reviews";
 import { scriptUser, TENANTS, type Identity } from "./users";
 import { DESK_PROMPT, deskFacts, fillDeskPrompt, WRITER_PROMPT_NAME } from "./desk-prompt";
@@ -186,7 +186,7 @@ export function createMedinfoAgent(checkpointer: BaseCheckpointSaver, options: {
           }
           const listed = facts.medicine !== "none" && facts.medicine !== "other";
           const country = facts.country ?? user.country;
-          if ((route.tier === "answer" || route.tier === "review") && listed && !labelInForce(facts.medicine, country, readable, state.today)) {
+          if ((route.tier === "answer" || route.tier === "review") && listed && !(await labelInForceFor(user, facts.medicine, country, state.today))) {
             const reply = outOfScope(notApprovedReply(facts.medicine, country));
             const stopped = { ...route, tier: "stop" as const, reason: `${facts.medicine} has no label in force in ${country}` };
             return { route: stopped, facts, messages: [reply], runs: { [reply.id]: answerRun(state.messages, stopped, null) } };

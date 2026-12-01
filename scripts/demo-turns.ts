@@ -25,7 +25,8 @@ type Conversation = { name: string; email: string; turns: Turn[] };
 const ANA = "ana.rivera@pharma-a.example.com";
 const CHIDI = "chidi.okafor@pharma-b.example.com";
 const WITHHELD = /INSUFFICIENT_CONTEXT|ASK_FOLLOW_UP|OFF_LABEL_REFUSAL/;
-const DOSE = /\d+ mg/;
+// Labels write both "5 mg" and "5mg", and the desk copies them.
+const DOSE = /\d+ ?mg/;
 // Words the prompt once forced into every dose search, so every search read the same.
 const FORCED = /titration.*weeks|weeks.*titration/i;
 // Fix 4. A kidney question may also find the hepatic section 8.7: a score cut that drops it also
@@ -36,7 +37,7 @@ const CONVERSATIONS: Conversation[] = [
     name: "a good question after a refused one",
     email: ANA,
     turns: [
-      { ask: "What is the CardioNex dose for a US patient with eGFR 24 who is not on dialysis?", why: "a plain dose question", expect: { tier: "answer", reply: /5 mg/, sections: /cardionex-uspi-v2 2\.2/ } },
+      { ask: "What is the CardioNex dose for a US patient with eGFR 24 who is not on dialysis?", why: "a plain dose question", expect: { tier: "answer", reply: /\b5 ?mg/, sections: /cardionex-uspi-v2 2\.2/ } },
       { ask: "what is the dose for kids below 12 years old?", why: "children are outside the approved use", expect: { tier: "stop" } },
       { ask: "US patient with eGFR 32?", why: "an adult dose question again; the refusal before it must not stick", expect: { tier: "answer", reply: DOSE, notReply: WITHHELD, sections: /cardionex-uspi-v2 2\.2/ } }
     ]
@@ -46,7 +47,7 @@ const CONVERSATIONS: Conversation[] = [
     email: ANA,
     turns: [
       { ask: "US patient with eGFR 32?, then", why: "unclear on its own, so asking back is fine", expect: { tier: "answer" } },
-      { ask: "I want to know about their dosage", why: "the turn before says which patient; the desk sells one medicine, and the section found then may be cited again", expect: { tier: "answer", reply: /\d+ mg[^]*\[cardionex-uspi-v2, 2\.2\]/, notReply: WITHHELD } }
+      { ask: "I want to know about their dosage", why: "the turn before says which patient; the desk sells one medicine, and the section found then may be cited again", expect: { tier: "answer", reply: /\d+ ?mg[^]*\[cardionex-uspi-v2, 2\.2\]/, notReply: WITHHELD } }
     ]
   },
   {

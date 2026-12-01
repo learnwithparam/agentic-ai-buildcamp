@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
 import { SHARED_STATE } from "./setup";
 
 const page = [
@@ -192,6 +192,30 @@ test("a tag tree links the settings files a learner's clone keeps, and a missing
   assert.throws(() => settingsLinks("/src", () => false, () => false), /no \.env in \/src/);
 });
 
+// 1 Dec 2026: walked from a worktree with no settings file, the flow capture failed from tag 12 on,
+// and the last restore made a new file with random passwords that Keycloak refused.
+test("the walk's own checkout borrows the settings it lacks and gives them back", () => {
+  const source = mkdtempSync(path.join(os.tmpdir(), "walk-source-"));
+  const own = mkdtempSync(path.join(os.tmpdir(), "walk-own-"));
+  const read = (name: string) => readFileSync(path.join(own, name), "utf8");
+  try {
+    writeFileSync(path.join(source, "first"), "theirs");
+    writeFileSync(path.join(source, "second"), "borrowed");
+    writeFileSync(path.join(own, "first"), "mine");
+    const giveBack = linkSettings(source, own, ["first", "second"]);
+    assert.equal(read("first"), "mine");
+    assert.equal(read("second"), "borrowed");
+    giveBack();
+    assert.equal(existsSync(path.join(own, "second")), false);
+    assert.equal(existsSync(path.join(own, "first")), true);
+    assert.equal(existsSync(path.join(source, "second")), true);
+    assert.throws(() => linkSettings(source, own, ["third"]), /no third in .*WALK_SETTINGS_DIR/);
+  } finally {
+    rmSync(source, { recursive: true, force: true });
+    rmSync(own, { recursive: true, force: true });
+  }
+});
+
 // Measured 28 Nov 2026: rows walked on tags a local sync built could never match the tags the
 // GitHub Action pushed, because each sync makes its own commit for the same files.
 test("a tag rebuilt with the same files by another sync keeps its walked row", () => {
@@ -269,4 +293,26 @@ test("the walk restarts the platform containers before this checkout's own setup
   assert.equal(calls[1], "docker restart a1 b2");
   assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
   assert.equal(calls.length, 2 + SHARED_STATE.length);
+});
+
+test("a redrawn picture keeps the walked row, and a changed source file does not", () => {
+  const repo = mkdtempSync(path.join(os.tmpdir(), "walk-tree-"));
+  try {
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" });
+    const commit = (file: string, text: string) => {
+      mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+      writeFileSync(path.join(repo, file), text);
+      git("add", file);
+      git("commit", "-qm", file);
+      git("tag", "-f", "checkpoint/20-rag");
+      return tagTree("checkpoint/20-rag", repo);
+    };
+    git("init", "-q");
+    commit("docs/images/canvas/a.svg", "first drawing");
+    const walked = commit("src/a.ts", "export const a = 1;");
+    assert.equal(commit("docs/images/canvas/a.svg", "second drawing"), walked);
+    assert.notEqual(commit("src/a.ts", "export const a = 2;"), walked);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
 });

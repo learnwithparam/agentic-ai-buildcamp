@@ -5,9 +5,10 @@ import { OpenFgaClient } from "@openfga/sdk";
 import { loadMedinfoCases } from "../../scripts/hcp-cases";
 import { createTestStore } from "../../scripts/fga-model";
 import { env } from "./env";
-import { LABEL_SECTIONS, searchLabels } from "./labels";
+import { LABEL_SECTIONS, labelInForce, searchLabels, TODAY } from "./labels";
+import { labelInForceFor } from "./tools";
 import { FGA_TIMEOUT_MS, fgaOptions, readableDocuments } from "./permissions";
-import { SEED_USERS, type Identity } from "./users";
+import { SEED_USERS, TENANTS, type Identity } from "./users";
 
 // Lesson 11. The real OpenFGA server with the real rules (infra/openfga/model.fga) and the real
 // document facts. The test makes its own store and deletes it after, so the app's store is untouched.
@@ -52,6 +53,25 @@ test("every dataset question, asked by every seeded doctor, finds only their com
       }
     }
   }
+});
+
+// The desk once told a US doctor that a medicine had no label in Germany, because the guard looked
+// only at the doctor's own country. Every doctor, medicine and country is walked.
+test("the country guard sees the company's label in any country, and never another company's", async () => {
+  const countries = [...new Set(LABEL_SECTIONS.map((section) => section.country))];
+  let abroad = 0;
+  for (const seeded of SEED_USERS) {
+    const user = doctor(seeded.tenantId, seeded.country);
+    const own = new Set(LABEL_SECTIONS.filter((section) => section.tenantId === seeded.tenantId).map((section) => section.docId));
+    for (const medicine of Object.values(TENANTS).flatMap((tenant) => tenant.medicines)) {
+      for (const country of countries) {
+        const expected = Boolean(labelInForce(medicine, country, own, TODAY));
+        assert.equal(await labelInForceFor(user, medicine, country, TODAY, client), expected, `${user.userId} ${medicine} ${country}`);
+        if (expected && country !== user.country) abroad++;
+      }
+    }
+  }
+  assert.ok(abroad > 0, "some doctor asks about a label abroad");
 });
 
 test("each company still finds its own medicine, and never the other's", async () => {

@@ -46,6 +46,32 @@ test("an answered question walks Research, each tool, the Writer, the citation c
   assert.ok(flow.hops.every((h) => typeof h.ms === "number" || h.ms === undefined));
 });
 
+// The finished desk (the shapes of trace 8405e570): no `route` call and no `cite` span. The router
+// holds its own result, two agents run, and `verify` checks the sentences.
+test("the finished desk walks the router's reads, Research, the search, the Writer and the Verifier", () => {
+  const flow = hopsOf([
+    turn("Pain dose?", "50mg twice daily [neurovex-uspi-v1, 2.1]."),
+    span("r", "router", "CHAIN", "t", "Message to read", { route: { tier: "answer", reason: "a question the label answers" } }),
+    span("i", "intake", "GENERATION", "r", [], { medicine: "NeuroVex" }),
+    span("d", "safety-detect", "GENERATION", "r", [], { happened: false }),
+    span("a1", "research", "AGENT", "t", { tools: ["search_labels", "approval_status"] }),
+    span("m1", "research", "GENERATION", "a1", [], { text: "", tool_calls: [{ name: "search_labels", args: { query: "pain dose" } }] }),
+    span("s", "search_labels", "TOOL", "x", { query: "pain dose" }, { ok: true, results: [{ doc_id: "neurovex-uspi-v1", section: "2.1", score: 3 }] }),
+    span("a2", "approval_status", "TOOL", "x", { medicine: "NeuroVex" }, { ok: true, found: true }),
+    span("w", "writer", "AGENT", "t", {}),
+    span("m2", "writer", "GENERATION", "w", [], { outcome: "answered", sentences: [{ text: "50mg twice daily." }] }),
+    span("v", "verify", "EVALUATOR", "t", { answer: { sentences: [{ text: "50mg twice daily." }] } }, { verdict: [{ sentence: 0, ok: true }], next: "shown" }),
+  ]);
+  assert.equal(flow.tier, "answer");
+  assert.deepEqual(flow.hops.map((h) => `${h.from}>${h.to}`), [
+    "turn>router", "router>model", "router>model", "router>agent", "agent>model", "agent>search", "agent>read", "agent>model", "agent>cite", "cite>reply",
+  ]);
+  assert.equal(flow.hops[4].out, 'search_labels {"query":"pain dose"}');
+  assert.match(flow.hops[7].out!, /"sentences"/);
+  assert.equal(flow.hops[8].call, "verify");
+  assert.match(flow.hops[8].out!, /"next":"shown"/);
+});
+
 test("a trace that is not a chat turn is refused, not drawn as an empty path", () => {
   assert.throws(() => hopsOf([span("x", "experiment-item-run", "SPAN", null)]), /not one chat turn/);
 });

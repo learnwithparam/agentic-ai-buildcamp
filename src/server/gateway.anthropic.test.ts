@@ -5,6 +5,8 @@ import { z } from "zod";
 // What the gateway sends on the wire when a student runs on Claude. No model runs here: the global
 // fetch is the wire, and it answers with the bytes the gateway's /anthropic route would send. The
 // provider is read once, at import, so this file sets it before it imports the gateway.
+// The settings are read first: they override, and would otherwise undo the pin.
+await import("./load-env");
 process.env.MODEL_PROVIDER = "anthropic";
 process.env.GATEWAY_KEY_EVAL_RUNNER = "test-key";
 process.env.LANGFUSE_GATEWAY_URL = "http://gateway.test";
