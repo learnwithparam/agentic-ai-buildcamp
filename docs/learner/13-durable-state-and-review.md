@@ -35,17 +35,9 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 ## How it works
 
 <!-- canvas -->
-![Route each question by its risk.](../images/canvas/risk-routing.svg)
+![Route each question by its risk.](../images/canvas/route-each-question-by-its-risk.svg)
 
-Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/32) one part at a time.
-
-![Keep the review waiting when the server restarts.](../images/canvas/durable-review.svg)
-
-Step through [Keep the review waiting when the server restarts](https://canvas.learnwithparam.com/case.html#hcp/33) one part at a time.
-
-![Get each side effect report to safety fast.](../images/canvas/safety-report.svg)
-
-Step through [Get each side effect report to safety fast](https://canvas.learnwithparam.com/case.html#hcp/35) one part at a time.
+Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
 <!-- /canvas -->
 
 A **router** is the first step of every turn. It reads the last few messages and picks one **risk tier**: answer, review, safety or stop. The model can only pick one of the four. After that, code acts.
@@ -159,6 +151,7 @@ You add:
 - `src/server/reviews.ts` and `src/server/migrations/002_reviews.sql`: the inbox table and its deadlines.
 - `src/client/inbox/`: the `/inbox` page, for doctors and for reviewers.
 - `infra/openfga/model.fga`: `draft` and `adverse_event` types, and who may decide each.
+- `src/server/test-desk.ts`: a desk for tests, with its threads in memory.
 - `scripts/identity-setup.ts`: two sign-in roles, `medical-reviewer` and `safety-reviewer`, and four reviewers.
 - Tests that need no model: `src/server/graph.test.ts`, `tiers.test.ts`, `inbox.test.ts` and `durable.test.ts`.
 
