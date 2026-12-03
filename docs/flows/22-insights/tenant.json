@@ -50,7 +50,7 @@
       "to": "search",
       "call": "search_labels",
       "in": "{\"query\":\"CardioNex dose for patient with eGFR 24 mL/min not on dialysis; dose titration weeks renal impairment, US\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
-      "out": "neurovex-uspi-v1 2.3  NaN\nneurovex-uspi-v1 8.6  NaN\nneurovex-uspi-v1 2.7  NaN\nneurovex-uspi-v1 8.5  NaN",
+      "out": "neurovex-uspi-v1 2.3\nneurovex-uspi-v1 8.6\nneurovex-uspi-v1 2.7\nneurovex-uspi-v1 8.5",
       "ms": 368
     },
     {

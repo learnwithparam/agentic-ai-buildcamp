@@ -1,6 +1,8 @@
 // The trace-to-hops mapping on the span shapes a real chat turn writes (the shapes of traces
 // c0be2ae5 and f630aa7d, cut down to the fields the mapping reads).
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { hopsOf, traceComplete, type Observation } from "./flows";
 
@@ -86,4 +88,22 @@ test("a trace is complete when the root has replied, every span has ended and no
   assert.equal(traceComplete([{ ...root, output: undefined }, tool], 2), false, "the root has no reply yet");
   assert.equal(traceComplete([root, { ...tool, endTime: null }], 2), false, "a span is still running");
   assert.equal(traceComplete([], 0), false, "no spans indexed yet");
+});
+
+// Only the finished desk returns a score. On 3 Dec 2026 the walk captured the checkpoint apps with
+// this mapping, and the canvas showed "NaN" beside every section they found.
+test("a search result with no score shows the section alone", () => {
+  const flow = hopsOf([
+    turn("Pain dose?", "50mg"), span("r", "router", "CHAIN", "t", "Message to sort"), route("answer"), span("a1", "research", "SPAN", "t", { tools: ["search_labels"] }),
+    span("s", "search_labels", "TOOL", "x", { query: "pain dose" }, { ok: true, results: [{ doc_id: "neurovex-uspi-v1", section: "2.1" }] }),
+  ]);
+  assert.equal(flow.hops.find((h) => h.to === "search")?.out, "neurovex-uspi-v1 2.1");
+});
+
+test("no captured example shows a value the app did not return", () => {
+  const folder = path.resolve(import.meta.dirname, "../docs/flows");
+  const files = (readdirSync(folder, { recursive: true }) as string[]).filter((file) => file.endsWith(".json"));
+  assert.ok(files.length > 0);
+  const broken = files.filter((file) => /\bNaN\b|\bundefined\b|\[object Object\]/.test(readFileSync(path.join(folder, file), "utf8")));
+  assert.deepEqual(broken, []);
 });
