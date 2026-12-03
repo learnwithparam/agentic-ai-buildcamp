@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, STACK_DOWN, type WalkRow } from "./checkpoints-walk";
 import { SHARED_STATE } from "./setup";
 
 const page = [
@@ -296,6 +296,11 @@ test("the walk restarts the platform containers before this checkout's own setup
   assert.equal(calls[1], "docker restart a1 b2");
   assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
   assert.equal(calls.length, 2 + SHARED_STATE.length);
+});
+
+// Lessons 20 to 22 start docling under the "ingest" profile. A plain `down` leaves it behind.
+test("the walk stops the services of every compose profile", () => {
+  assert.equal(STACK_DOWN.join(" "), "compose --env-file .env -f infra/docker-compose.yml --profile * down");
 });
 
 test("a redrawn picture keeps the walked row, and a changed source file does not", () => {

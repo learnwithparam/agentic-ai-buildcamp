@@ -2,40 +2,40 @@
   "q": "What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?",
   "who": "A company A doctor in the US",
   "tier": "answer",
-  "trace": "8ab9978b9ef0eea758d71d720b9e8874",
-  "captured": "2026-12-01",
+  "trace": "5661771aaf379f86c4399967bb8e678d",
+  "captured": "2026-12-03",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"508a97fc-45d6-40c2-9687-809ff63e2e56\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"64865d45-848f-42ff-9d5d-84bc383abf4e\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR of 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "route {\"tier\":\"answer\",\"reason\":\"Asks about dosing in renal impairment, which is covered when the patient has the approved adult HFrEF indication.\",\"asks_for_advice\":true}",
-      "ms": 4370
+      "out": "route {\"tier\":\"answer\",\"reason\":\"Asks about dosing in a patient with kidney disease, which is covered when the approved heart-failure indication applies.\",\"asks_for_advice\":true}",
+      "ms": 1861
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "For eGFR 24 mL/min without dialysis, the CardioNex dose is 5 mg once daily; do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
+      "out": "For eGFR 24 mL/min without dialysis, the recommended CardioNex dose is 5 mg once daily; do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in renal impairment, which is covered when the patient has the approved adult HFrEF indication.\"}",
-      "ms": 4370
+      "out": "{\"tier\":\"answer\",\"reason\":\"Asks about dosing in a patient with kidney disease, which is covered when the approved heart-failure indication applies.\"}",
+      "ms": 1861
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "For eGFR 24 mL/min without dialysis, the CardioNex dose is 5 mg once daily; do not titrate above 5 mg [cardionex-uspi-v2, 2.2]."
+      "out": "For eGFR 24 mL/min without dialysis, the recommended CardioNex dose is 5 mg once daily; do not titrate above 5 mg. [cardionex-uspi-v2, 2.2]"
     },
     {
       "from": "agent",
@@ -49,9 +49,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose titration weeks prescribing information\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex US patient eGFR 24 mL/min not on dialysis renal impairment dose dosing recommendations adjustment severe renal impairment; dose titration weeks\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-uspi-v1 2.2  NaN\ncardionex-uspi-v3 2.2  NaN\ncardionex-uspi-v2 0.0  NaN",
-      "ms": 15
+      "ms": 12
     }
   ]
 }

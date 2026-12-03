@@ -2,40 +2,40 @@
   "q": "What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?",
   "who": "A company B doctor in the US",
   "tier": "answer",
-  "trace": "f62f14b6c2edebbc875bf775cbd4520e",
-  "captured": "2026-12-01",
+  "trace": "2609bc3d108a173c3ec977aa3f9e71dc",
+  "captured": "2026-12-03",
   "hops": [
     {
       "from": "turn",
       "to": "router",
       "call": "router",
-      "in": "{\"id\":\"532573e1-83cf-4432-9c75-56774c9f71cc\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
+      "in": "{\"id\":\"06e6e53a-5b88-4828-bca2-5b3cf2c92f70\",\"type\":\"human\",\"content\":\"What is the CardioNex dose for a patient with eGFR 24 mL/min who is not on dialysis?\"}"
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "route {\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed for this desk.\",\"asks_for_advice\":true}",
-      "ms": 3187
+      "out": "route {\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved-use label here, and the question does not report an adverse event or request a written message.\",\"asks_for_advice\":true}",
+      "ms": 966
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — I cannot answer because CardioNex is not listed in the desk rules, and no CardioNex label was found."
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the desk rules, so I cannot answer its dose."
     },
     {
       "from": "router",
       "to": "model",
       "call": "route",
-      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved use listed for this desk.\"}",
-      "ms": 3187
+      "out": "{\"tier\":\"answer\",\"reason\":\"CardioNex is not among the medicines with an approved-use label here, and the question does not report an adverse event or request a written message.\"}",
+      "ms": 966
     },
     {
       "from": "router",
       "to": "reply",
       "call": "tier answer",
-      "out": "INSUFFICIENT_CONTEXT — I cannot answer because CardioNex is not listed in the desk rules, and no CardioNex label was found."
+      "out": "INSUFFICIENT_CONTEXT — CardioNex is not listed in the desk rules, so I cannot answer its dose."
     },
     {
       "from": "agent",
@@ -49,9 +49,9 @@
       "from": "agent",
       "to": "search",
       "call": "search_labels",
-      "in": "{\"query\":\"CardioNex dose patient eGFR 24 mL/min not on dialysis, US label\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
+      "in": "{\"query\":\"CardioNex dose for patient eGFR 24 mL/min not on dialysis, US label renal impairment dosing\",\"asker\":{\"tenantId\":\"pharma_b\",\"country\":\"US\"},\"today\":\"2026-11-23\"}",
       "out": "neurovex-uspi-v1 2.1  NaN",
-      "ms": 461
+      "ms": 370
     },
     {
       "from": "agent",

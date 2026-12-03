@@ -332,6 +332,9 @@ export function tagTree(tag: string, cwd: string): string | undefined {
 // an older copy of infra/postgres/init, and bi:setup exited 127 (issue #145). `compose up` keeps
 // a container whose settings did not change, so only a restart makes it read the mount again.
 export const PLATFORM_PROJECT = "medinfo-platform";
+// Every profile: a plain `down` skips the ingest profile, so docling stayed behind on a removed
+// network, and on 3 Dec 2026 the next walk of tag 23 could not start it.
+export const STACK_DOWN = ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "--profile", "*", "down"];
 type Exec = (command: string, args: string[]) => { status: number | null; stdout?: string | null };
 export function restoreSharedState(exec: Exec) {
   const listed = exec("docker", ["ps", "-q", "--filter", `label=com.docker.compose.project=${PLATFORM_PROJECT}`]);
@@ -381,7 +384,7 @@ export async function walkTag(tag: string): Promise<WalkRow> {
     // The stack (Postgres, Keycloak, OpenFGA) is started only when none runs, and stopped only then.
     if (scripts["infra:up"] && !run("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "ps", "-q"], tree)) {
       step("infra:up");
-      cleanups.push(() => void spawnSync("docker", ["compose", "--env-file", ".env", "-f", "infra/docker-compose.yml", "down"], { cwd: tree }));
+      cleanups.push(() => void spawnSync("docker", STACK_DOWN, { cwd: tree }));
     }
     // The app's own output goes to a log that outlives the worktree, so a failed question can be
     // read back: on 28 Nov 2026 tag 21 answered "" and the row could not say why.
