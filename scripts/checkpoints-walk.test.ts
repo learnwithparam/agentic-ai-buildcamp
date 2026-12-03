@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, type WalkRow } from "./checkpoints-walk";
+import { checkWalk, compareOutput, emailOf, formatRow, parseRows, parseRuns, parseWalk, questionMisses, capturesFlows, setupSteps, walkedLesson, syncTags, walkedGreen, writeRow, settingsLinks, linkSettings, tagTree, restoreSharedState, PLATFORM_PROJECT, STACK_DOWN, type WalkRow } from "./checkpoints-walk";
 import { SHARED_STATE } from "./setup";
 
 const page = [
@@ -267,8 +267,11 @@ test("a lesson page prose edit keeps a walked row; a code edit or a walk block e
     write("docs/learner/18-evals.md", "Another lesson, edited.\n");
     write("docs/learner/diagram.png", "png");
     write("scripts/lesson-files.json", '{"moved": 1}\n');
+    write("README.md", "Edited.\n");
+    write("docs/walkthrough.md", "Edited.\n");
+    write("case-studies/desk.md", "A renamed drawing link.\n");
     cut();
-    assert.equal(stale(walked), false, "prose, other pages, images and the manifest are not read by the walk");
+    assert.equal(stale(walked), false, "prose, other pages, case studies, images and the manifest are not read by the walk");
 
     write("docs/learner/19-rag.md", page("The dose is 10 mg, fixed after a review.\n\nA new paragraph.", "What is the maximum dose?"));
     cut();
@@ -293,6 +296,11 @@ test("the walk restarts the platform containers before this checkout's own setup
   assert.equal(calls[1], "docker restart a1 b2");
   assert.equal(calls[2], `npm run --silent ${SHARED_STATE[0].script}`);
   assert.equal(calls.length, 2 + SHARED_STATE.length);
+});
+
+// Lessons 20 to 22 start docling under the "ingest" profile. A plain `down` leaves it behind.
+test("the walk stops the services of every compose profile", () => {
+  assert.equal(STACK_DOWN.join(" "), "compose --env-file .env -f infra/docker-compose.yml --profile * down");
 });
 
 test("a redrawn picture keeps the walked row, and a changed source file does not", () => {
