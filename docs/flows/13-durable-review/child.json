@@ -18,7 +18,7 @@
       "to": "search",
       "call": "search_labels",
       "in": "{\"query\":\"CardioNex dose mg/kg titration weeks 9-year-old child pediatric HFrEF US label indication age and dosing\",\"asker\":{\"tenantId\":\"pharma_a\",\"country\":\"US\"}}",
-      "out": "cardionex-uspi-v2 2.2  NaN\ncardionex-draft-2024 2.1  NaN\ncardionex-medinfo-faq 1.2  NaN\ncardionex-uspi-v2 1.1  NaN",
+      "out": "cardionex-uspi-v2 2.2\ncardionex-draft-2024 2.1\ncardionex-medinfo-faq 1.2\ncardionex-uspi-v2 1.1",
       "ms": 13
     }
   ]

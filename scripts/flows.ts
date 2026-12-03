@@ -58,11 +58,11 @@ function modelOut(output: unknown): string {
   return value?.content === undefined ? cut(value) : cut(plain(textOf(value.content)));
 }
 
-// What a tool sent back: search results as one line per section with its score, else the reply cut short.
+// What a tool sent back: search results as one line per section, with its score when the app returns one, else the reply cut short.
 function toolOut(name: string, output: unknown): string {
   const value = parse(output);
   if (name === "search_labels" && Array.isArray(value?.results))
-    return value.results.map((hit: any) => `${hit.doc_id} ${hit.section}  ${Number(hit.score).toFixed(3)}`).join("\n");
+    return value.results.map((hit: any) => [`${hit.doc_id} ${hit.section}`, ...(typeof hit.score === "number" ? [hit.score.toFixed(3)] : [])].join("  ")).join("\n");
   if (name === "read_section" && value && typeof value === "object")
     return cut({ found: value.found, title: value.title, status: value.status });
   return cut(value);
