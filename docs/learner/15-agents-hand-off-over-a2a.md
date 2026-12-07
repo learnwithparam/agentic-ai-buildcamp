@@ -37,6 +37,8 @@ A wrong answer here is quiet. The checker would answer a company B rep with a co
 <!-- canvas -->
 ![Hand work between agents without losing who asked.](../images/canvas/hand-work-between-agents-without-losing-who-asked.svg)
 
+> **Shows:** one agent handing work to another agent on its own server.
+
 Step through [Hand work between agents without losing who asked](https://canvas.learnwithparam.com/case.html#hcp/22) one part at a time.
 <!-- /canvas -->
 
@@ -160,6 +162,8 @@ Sign in as the sales rep (`priya.nair`), and open **Hand off work**. The page li
 
 ![The Hand off work page with both Agent Cards](../images/a2a/01-handoffs-cards.png)
 
+> **Shows:** the Hand off work page with both Agent Cards.
+
 ### Step 2: Make work need the person's token
 
 The card is public. Work is not. `server.ts` checks every request to an agent in this order:
@@ -206,6 +210,8 @@ The handoff agent reads the cards and picks the fact-checker's skill. It drafts 
 
 ![A flagged claim: the task waits for input, with a link to the inbox](../images/a2a/02-handoff-waiting.png)
 
+> **Shows:** a flagged claim: the task waits for input, with a link to the inbox.
+
 `executors.ts` maps every result to one of three states:
 
 | State | When |
@@ -228,9 +234,13 @@ The draft cites `[approved-claims, C-02]`. Every sentence passes, and the fact-c
 
 ![A clean draft: the task is done, and the email still waits for a medical reviewer](../images/a2a/03-handoff-drafted.png)
 
+> **Shows:** a clean draft: the task is done, and the email still waits for a medical reviewer.
+
 Sign in as the medical reviewer (`maya.chen`). The inbox shows it as **Email for medical review**, with the same reason the rep read.
 
 ![The medical reviewer's inbox with the drafted email](../images/a2a/06-reviewer-inbox.png)
+
+> **Shows:** the medical reviewer's inbox with the drafted email.
 
 She approves or sends back an item a task waits on. Then `TaskReviews.settle` moves the task to `COMPLETED` or `REJECTED`, with her note in the status message. The agent that asked reads the decision on the task, like any other state.
 
@@ -240,6 +250,8 @@ Ask "What should we do next with HCP-1001?". The handoff agent picks the planner
 
 ![The outreach planner's step waits for a sales rep](../images/a2a/04-handoff-outreach.png)
 
+> **Shows:** the outreach planner's step waits for a sales rep.
+
 A step the planner holds, such as a campaign already sent, completes. Nothing should happen, so nobody needs to decide.
 
 ### Step 7: Give another company nothing
@@ -248,11 +260,15 @@ Sign in as a company B sales rep (`daniel.cho`). Ask the fact-checker to check a
 
 ![A company B rep's task is rejected](../images/a2a/05-handoff-rejected.png)
 
+> **Shows:** a company B rep's task is rejected.
+
 ### Step 8: Keep one handoff in one trace
 
 The handoff agent puts the W3C `traceparent` header on each A2A call (`propagation.inject`). The A2A server joins it (`propagation.extract`) before the fact-checker runs. The A2A `contextId` is also the Langfuse session id. So in Langfuse, the fact-checker's spans sit inside the `hcp-handoff` trace that started them.
 
 ![One Langfuse trace: the hand-off and the fact-checker it called](../images/a2a/07-langfuse-trace.png)
+
+> **Shows:** one Langfuse trace: the hand-off and the fact-checker it called.
 
 Say the fact-checker ran on another server with its own project. The same header would still join the two halves. Trace context is part of the request, not of the process.
 

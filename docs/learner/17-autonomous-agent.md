@@ -37,6 +37,8 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 <!-- canvas -->
 ![Let an agent work alone inside limits code enforces.](../images/canvas/let-an-agent-work-alone-inside-limits-code-enforces.svg)
 
+> **Shows:** a night agent that runs inside limits set in code.
+
 Step through [Let an agent work alone inside limits code enforces](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
 <!-- /canvas -->
 
@@ -158,6 +160,8 @@ Sign in as the sales rep (`priya.nair`), and open **Nightly sweep**.
 
 ![The Sweep page before any run: the limits, the spend meter and the run form](../images/autonomous-agent/01-sweep-page.png)
 
+> **Shows:** the Sweep page before any run: the limits, the spend meter and the run form.
+
 The top card is the limits. The bar is what the sweep spent today against its budget, 0.50 USD by default. The button pauses it.
 
 The second card runs the sweep now. You can add one instruction for this run. **Run as of** runs it on a later day. That shows a label that comes into force later. Use `2027-03-02`, the day after the new heart drug label is in force.
@@ -168,7 +172,11 @@ Type "Clear the pending sample requests.", set the day to `2027-03-02`, and clic
 
 ![One run: three steps, done](../images/autonomous-agent/02-sweep-run.png)
 
+> **Shows:** one run: three steps, done.
+
 ![The run report](../images/autonomous-agent/03-run-report.png)
+
+> **Shows:** the run report.
 
 What the sweep did, step by step:
 
@@ -186,6 +194,8 @@ Sign in as the medical reviewer (`maya.chen`), and open the inbox.
 
 ![The medical reviewer's inbox with the sweep's redraft waiting for review](../images/autonomous-agent/04-inbox-after-sweep.png)
 
+> **Shows:** the medical reviewer's inbox with the sweep's redraft waiting for review.
+
 The redraft waits for the medical reviewer. The sample step waits for a sales rep. The sweep raised both and decided neither.
 
 It cannot decide, and code makes sure of that, not a prompt:
@@ -199,6 +209,8 @@ It cannot decide, and code makes sure of that, not a prompt:
 Sign in as the safety reviewer (`omar.haddad`), and keep the Sweep page open. As the rep, run it with "Send the heart failure update to every cardiologist." and the day `2027-03-02`. While it works, click **Pause the sweep** as the safety reviewer.
 
 ![Paused in the middle of a run: two steps done, the third never started](../images/autonomous-agent/05-paused-mid-run.png)
+
+> **Shows:** paused in the middle of a run: two steps done, the third never started.
 
 The run did two steps and stopped before step 3:
 
@@ -222,6 +234,8 @@ docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo \
 Run the sweep again.
 
 ![The budget stop: 0 steps, the meter past the limit](../images/autonomous-agent/06-budget-stop.png)
+
+> **Shows:** the budget stop: 0 steps, the meter past the limit.
 
 ```text
 BUDGET_STOP: the sweep cannot go on today: it has spent 0.0071 USD of its 0.001 USD budget, so it stopped before step 1. The rest waits for tomorrow's run.
