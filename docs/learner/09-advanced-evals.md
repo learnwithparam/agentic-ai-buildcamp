@@ -33,6 +33,8 @@ There is a second trap. Say 80 percent of your answers are faithful. A judge tha
 <!-- canvas -->
 ![Check the judge against people before you trust it.](../images/canvas/check-the-judge-against-people-before-you-trust-it.svg)
 
+> **Shows:** how the judge is checked against people. Two graders label the same answers without peeking. The judge counts only after it agrees with them.
+
 Step through [Check the judge against people before you trust it](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
 <!-- /canvas -->
 
@@ -140,6 +142,8 @@ Open **Human annotation → faithfulness calibration → Process queue**. For ea
 
 ![One calibration answer: tool results on the left, the label on the right.](../images/advanced-evals/01-queue-item.png)
 
+> **Shows:** one calibration answer: tool results on the left, the label on the right.
+
 Label before you look at the judge.
 
 ### Step 3: Write the judge as an evaluator
@@ -154,6 +158,8 @@ Label before you look at the judge.
 
 ![The Evaluator saved dialog. Skip execution keeps the judge off live traffic until it is measured.](../images/advanced-evals/02-evaluator-saved.png)
 
+> **Shows:** the Evaluator saved dialog. Skip execution keeps the judge off live traffic until it is measured.
+
 Skip execution matters. Execute would create a rule that scores every new generation. You would pay for an unmeasured judge on every chat turn.
 
 ### Step 4: Run the judge on the same answers
@@ -165,6 +171,8 @@ Batch evaluation scores stored observations without running the agent again.
 3. Click **Run Evaluation**.
 
 ![Batch evaluation of the calibration answers with the faithfulness evaluator.](../images/advanced-evals/03-batch-evaluate.png)
+
+> **Shows:** batch evaluation of the calibration answers with the faithfulness evaluator.
 
 It costs about one US cent for the whole set.
 
@@ -182,6 +190,8 @@ Langfuse shows the same comparison in **Scores → Analytics**. Pick `faithfulne
 
 ![Score Analytics comparing the human labels with the judge: the confusion matrix, Cohen's kappa and F1.](../images/advanced-evals/04-score-analytics.png)
 
+> **Shows:** score Analytics comparing the human labels with the judge: the confusion matrix, Cohen's kappa and F1.
+
 Score Analytics pools every batch in its time range. After two or more batches, its kappa mixes old rubrics with the new one. So trust the script's number for the latest batch.
 
 ### Step 6: Read each disagreement and tighten the rubric
@@ -189,6 +199,8 @@ Score Analytics pools every batch in its time range. After two or more batches, 
 Open the link the script prints for each disagreement, then the **Scores** tab of the generation. Each judge score keeps its reasoning as the comment.
 
 ![One answer's scores: your label, then one judge score per batch with its reasoning. The judge changed its mind between batches on this answer.](../images/advanced-evals/05-judge-scores.png)
+
+> **Shows:** one answer's scores: your label, then one judge score per batch with its reasoning. The judge changed its mind between batches on this answer.
 
 Change one rule at a time. Then run the batch evaluation again (step 4), and measure only the new batch:
 
@@ -260,6 +272,8 @@ Open **Evaluators**, edit the rule, and set two things:
 - Sampling of 25%. A trend needs a sample, not every trace.
 
 ![The lesson 04 live rule with the environment filter and 25% sampling.](../images/advanced-evals/06-live-rule-filter.png)
+
+> **Shows:** the lesson 04 live rule with the environment filter and 25% sampling.
 
 The matches dropped from 691 to 128 in the preview, and three in four of those are skipped.
 
