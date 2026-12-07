@@ -32,6 +32,8 @@ A doctor in Germany gets a dose for another country. A superseded label gets cit
 <!-- canvas -->
 ![Score every test case.](../images/canvas/score-every-test-case.svg)
 
+> **Shows:** how one experiment run scores every test case. It runs the same code on each case and writes the scores to a store.
+
 Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/13) one part at a time.
 <!-- /canvas -->
 
@@ -170,6 +172,8 @@ Some cases cannot pass yet, whatever the prompt says. The `tenancy` and `country
 Open **Datasets**, then `hcp-medinfo-workshop`, then **Experiments**. Click the run. If Langfuse adds an older run under **Compare**, click its **x** to see this run alone.
 
 ![The baseline experiment run: one row per item, with three scores and a trace link.](../images/experiments/06-baseline-run.png)
+
+> **Shows:** the baseline experiment run: one row per item, with three scores and a trace link.
 
 - Every item has a trace and three scores.
 - **All CAPS** and **Detect User Disagreement** are the live evaluators from lesson 04. They score these traces too.

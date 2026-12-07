@@ -32,6 +32,8 @@ So the same failures repeat. A prompt change from lesson 03 fixes one case. Nobo
 <!-- canvas -->
 ![Flag the chats that went wrong.](../images/canvas/flag-the-chats-that-went-wrong.svg)
 
+> **Shows:** the drawing "Flag the chats that went wrong". Failure finding starts by hand. Then a rule flags chats, so none go unread.
+
 Step through [Flag the chats that went wrong](https://canvas.learnwithparam.com/case.html#hcp/11) one part at a time.
 <!-- /canvas -->
 
@@ -42,6 +44,8 @@ The first half is the dashboard and the error analysis. You read 20 traces by ha
 The second half is the signals. A signal is a score on a trace, set when the turn looks wrong. It tells you which traces to open.
 
 ![The five steps of error analysis, from gathering traces to acting.](../images/monitoring/error-analysis-process.png)
+
+> **Shows:** the five steps of error analysis, from gathering traces to acting.
 
 ### The flow
 
@@ -107,17 +111,23 @@ Cost and time are logged on every trace. In Langfuse, open **Home**. You see the
 
 ![Home: trace volume, model cost, and scores.](../images/monitoring/home-dashboard.png)
 
+> **Shows:** home: trace volume, model cost, and scores.
+
 ### Step 2: Do structured error analysis
 
 Error analysis is run by people, often the domain experts. Repeat it as the app changes. Follow [Error analysis](./04-monitoring/error-analysis.md). You replay 20 traces, note what went wrong on each, and group the notes. Then you chart how often each failure category appears.
 
 ![Failure categories, one bar per failure mode.](../images/monitoring/failure-categories.png)
 
+> **Shows:** failure categories, one bar per failure mode.
+
 ### Step 3: Capture signals
 
 A signal is something the user does or says that shows how the turn went. It is stored on the trace as a score. Follow [Capturing signals](./04-monitoring/capturing-signals.md). You start with two signals: the clinician disagrees, and the clinician writes in capital letters.
 
 ![Conversation signals on a dashboard, one bar per signal score.](../images/monitoring/user-frustration-dashboard.png)
+
+> **Shows:** conversation signals on a dashboard, one bar per signal score.
 
 ## Prove it
 
