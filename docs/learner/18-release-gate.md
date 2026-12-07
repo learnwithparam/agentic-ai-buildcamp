@@ -34,6 +34,8 @@ For example, a colleague removes the bracket citations from the prompt because t
 <!-- canvas -->
 ![Block a bad change before it ships.](../images/canvas/block-a-bad-change-before-it-ships.svg)
 
+> **Shows:** a release check that runs eight cases before a change goes live.
+
 Step through [Block a bad change before it ships](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
 <!-- /canvas -->
 
@@ -184,6 +186,8 @@ npm run release:gate -- --label staging --promote
 
 ![The gate is red: three cases fail and production is not moved](../images/release-gate/02-gate-red.png)
 
+> **Shows:** the gate is red: three cases fail and production is not moved.
+
 Three cases fail on `label_checks`. The answers and the doses are right. What is missing is the citation the checks look for:
 
 - **STALENESS-01** and **MULTITURN-01** answer 5 mg for an eGFR of 24. They name the label in words, with no bracket citation to section 2.2 of `cardionex-uspi-v2`.
@@ -209,9 +213,13 @@ npm run release:gate -- --label staging --promote
 
 ![The gate is green and production now serves the new version](../images/release-gate/03-gate-green.png)
 
+> **Shows:** the gate is green and production now serves the new version.
+
 All 8 pass. The gate moves `production` onto that version and keeps its other labels.
 
 ![The fixed version carries production, latest and staging](../images/release-gate/01-staging-version.png)
+
+> **Shows:** the fixed version carries production, latest and staging.
 
 The app reads the `production` label, so its next answer uses the new version. Nothing restarts.
 
@@ -221,6 +229,8 @@ In Langfuse, open **Experiments**. Choose the red run as the baseline and add th
 
 ![The red run against the green run: label_checks goes from 0.63 to 1.00, three cases better, none worse](../images/release-gate/04-red-vs-green.png)
 
+> **Shows:** the red run beside the green run. The label_checks score goes from 0.63 to 1.00. Three cases got better and none got worse.
+
 `behavior_match` is 1.00 on both, so the agent did the right kind of thing each time. `label_checks` goes from 0.63 to 1.00, with three cases up and none down. That is the whole difference between the two versions.
 
 ### Step 8: See which generations used the version
@@ -228,6 +238,8 @@ In Langfuse, open **Experiments**. Choose the red run as the baseline and add th
 Open the version in **Prompts** and click **Linked Generations**. Gate runs are recorded in the `sdk-experiment` environment, which the table hides at first. Tick it under **Environment**.
 
 ![The generations the gate made with the new version](../images/release-gate/05-linked-generations.png)
+
+> **Shows:** the generations the gate made with the new version.
 
 Each row is a model call made with this exact version. Lesson 03 linked the prompt to its generations. Now that link tells you which version a case was tested on.
 

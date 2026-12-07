@@ -34,6 +34,8 @@ A script that needs a password is a leak waiting to happen. So is a token copied
 <!-- canvas -->
 ![Ask from the terminal with the same permissions.](../images/canvas/ask-from-the-terminal-with-the-same-permissions.svg)
 
+> **Shows:** a reviewer asking from a terminal with the same sign-in as the web page.
+
 Step through [Ask from the terminal with the same permissions](https://canvas.learnwithparam.com/case.html#hcp/26) one part at a time.
 <!-- /canvas -->
 
@@ -185,6 +187,8 @@ medinfo login
 
 ![medinfo login, then whoami](../images/cli/01-login-whoami.png)
 
+> **Shows:** medinfo login, then whoami.
+
 The client never asks for a password. It does what RFC 8252 says a native app should:
 
 1. **It reads the document from step 1.** Then it reads Keycloak's own discovery document.
@@ -222,6 +226,8 @@ medinfo ask "What is the NeuroVex dose?"
 
 ![Two questions from the terminal](../images/cli/02-ask.png)
 
+> **Shows:** two questions from the terminal.
+
 Put the question in quotes. zsh and bash treat a bare question mark as a file pattern. So an unquoted question can fail before the client even starts.
 
 The answer streams in, with the citations in colour. A doctor sees where each fact comes from. This doctor works for company A, so the nerve drug question gets INSUFFICIENT_CONTEXT. The search never returns company B's label, as in lesson 11. The server does that, not the client.
@@ -245,6 +251,8 @@ medinfo ask "Draft a reply to Dr. Ito about the CardioNex starting dose for a pa
 
 ![The draft waits for a medical reviewer](../images/cli/03-waits-for-reviewer.png)
 
+> **Shows:** the draft waits for a medical reviewer.
+
 The router from lesson 13 sends a draft for a doctor to review. The terminal shows who it waits for, the inbox item and the deadline. It does not show the draft. Text on a terminal is easy to copy into an email. An unchecked draft should not leave before a reviewer has read it.
 
 Ask on that thread again. The server refuses, because the conversation waits for a reviewer. The client prints that message as it is.
@@ -265,6 +273,8 @@ medinfo inbox
 ```
 
 ![The medical reviewer approves the draft from the terminal inbox](../images/cli/04-inbox-approve.gif)
+
+> **Shows:** the medical reviewer approves the draft from the terminal inbox.
 
 Up and down choose an item. The box below shows the question and the draft. The keys at the bottom come from the item:
 

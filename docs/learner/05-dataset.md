@@ -32,6 +32,8 @@ A doctor in Germany gets the wrong country's text. A superseded label gets cited
 <!-- canvas -->
 ![Turn each failure into a test case.](../images/canvas/turn-each-failure-into-a-test-case.svg)
 
+> **Shows:** a failure note becoming a test case in the test set.
+
 Step through [Turn each failure into a test case](https://canvas.learnwithparam.com/case.html#hcp/12) one part at a time.
 <!-- /canvas -->
 
@@ -167,6 +169,8 @@ Open Langfuse and go to **Datasets**. The list shows the new `hcp-medinfo-worksh
 Click into the dataset and open the **Items** tab. Each item shows its input, expected output and metadata:
 
 ![The Items tab: each row has an input, an expected output and metadata.](../images/datasets/05-dataset-items.png)
+
+> **Shows:** the Items tab: each row has an input, an expected output and metadata.
 
 ## Prove it
 
