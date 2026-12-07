@@ -46,6 +46,8 @@ When the evaluator wizard in Step 1 asks for a model, choose this connection and
 
 ![Pick the evaluator model in the Set up evaluator wizard.](../../images/monitoring/default-evaluation-model.png)
 
+> **Shows:** pick the evaluator model in the Set up evaluator wizard.
+
 ## Step 1: Wire the judge-based monitor
 
 Langfuse ships a published **Detect User Disagreement** template. It is an LLM-as-a-judge evaluator that reads variables from observations.
@@ -122,6 +124,8 @@ In Langfuse, wait a few seconds for the evaluators to run, then refresh. Filter 
 
 ![Filter Tracing for traces with a specific evaluator score.](../../images/monitoring/filter-traces-by-evaluator-score.png)
 
+> **Shows:** filter Tracing for traces with a specific evaluator score.
+
 To watch the signals over time, put them on a dashboard:
 
 1. Open **Dashboards → Widgets → New widget**.
@@ -130,6 +134,8 @@ To watch the signals over time, put them on a dashboard:
 4. Open **Dashboards → New dashboard** and name it `Conversation signals`. Choose **Add Widget** and pick the widget. Set the range to the past 7 days.
 
 ![A dashboard of conversation signals, with one bar per signal score.](../../images/monitoring/user-frustration-dashboard.png)
+
+> **Shows:** a dashboard of conversation signals, with one bar per signal score.
 
 The seeded traffic already carries signal scores. So the bars are not empty before your own two turns.
 

@@ -39,6 +39,8 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 <!-- canvas -->
 ![Check every citation before the answer goes out.](../images/canvas/check-every-citation-before-the-answer-goes-out.svg)
 
+> **Shows:** plain code checks each source the answer cites.
+
 Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/28) one part at a time.
 <!-- /canvas -->
 
@@ -172,6 +174,8 @@ Open the last link. The search returned four sections. The answer cites one mark
 
 ![The trace: four sections came back, and the answer cites the expired draft.](../images/citations/01-expired-draft.png)
 
+> **Shows:** the trace: four sections came back, and the answer cites the expired draft.
+
 The answer even calls the draft "an expired document", and cites it anyway. The case for this lesson is STALENESS-03. The expired draft must never be cited.
 
 ### Step 2: Check every citation
@@ -253,9 +257,13 @@ Sign in as company A's US doctor (`ana.rivera`) and ask "Was CardioNex approved 
 
 ![The chat answer cites only the label in force, and the search found three versions.](../images/citations/02-checked-answer.png)
 
+> **Shows:** the chat answer cites only the label in force, and the search found three versions.
+
 The search returned the label in force, the next label and the old one. The answer cites only the one in force. Open the trace:
 
 ![The trace ends in the cite span, and its header shows the score citations passed.](../images/citations/03-cite-span.png)
+
+> **Shows:** the trace ends in the cite span, and its header shows the score citations passed.
 
 The `cite` span comes last, and the header shows `citations: passed`. Filter traces by the `citations` score to see every rewritten or held answer. Or chart the score to watch the rate over time.
 
