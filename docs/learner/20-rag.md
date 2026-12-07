@@ -35,6 +35,8 @@ There is a second gap. The labels so far were Markdown files typed for this work
 <!-- canvas -->
 ![Find the right label section by meaning.](../images/canvas/find-the-right-label-section-by-meaning.svg)
 
+> **Shows:** label files turned into a meaning index and then searched.
+
 Step through [Find the right label section by meaning](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 
@@ -145,6 +147,8 @@ On `checkpoint/19-cli`, `search_labels` scores sections by shared words. These a
 
 ![The CLARION-HF trial PDF in two columns: the efficacy table, then the adverse reactions.](../images/rag/01-clarion-pdf.png)
 
+> **Shows:** the CLARION-HF trial PDF in two columns: the efficacy table, then the adverse reactions.
+
 The PDF has two columns. Section 3.1, on the left, is a table of event rates. Section 3.2, on the right, starts on the same line. A reader that goes across the page line by line meets both headings first. The table comes after them.
 
 ### Step 3: Catch a wrong reading
@@ -211,6 +215,8 @@ The embedding model must be allowed on the `medinfo-app` gateway key. Add it in 
 
 ![The medinfo-app gateway key with two models allowed: the agent model and text-embedding-3-small.](../images/rag/04-key-models.png)
 
+> **Shows:** the medinfo-app gateway key with two models allowed: the agent model and text-embedding-3-small.
+
 Without it, ingest stops on the gateway's refusal and stores nothing.
 
 ### Step 6: Search by meaning, inside the permissions
@@ -253,9 +259,13 @@ Sign in as company A's US doctor (`ana.rivera`). Then ask "Can a mother who is n
 
 ![The chat answer: no breastfeeding during treatment or for 5 days after, citing section 8.2.](../images/rag/02-nursing-answer.png)
 
+> **Shows:** the chat answer: no breastfeeding during treatment or for 5 days after, citing section 8.2.
+
 `search_labels` returned 8.2 Lactation first. The trace shows the search and its `embed` call through the gateway:
 
 ![The Langfuse trace of that turn: search_labels with an embed child, then the agent's answer.](../images/rag/03-trace.png)
+
+> **Shows:** the Langfuse trace of that turn: search_labels with an embed child, then the agent's answer.
 
 ### Step 8: Measure what it still misses
 
