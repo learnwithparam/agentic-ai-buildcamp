@@ -37,6 +37,8 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 <!-- canvas -->
 ![Let the agent look things up with tools.](../images/canvas/let-the-agent-look-things-up-with-tools.svg)
 
+> **Shows:** the agent asks for a tool, reads the result and asks again.
+
 Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
 <!-- /canvas -->
 
@@ -122,6 +124,8 @@ You see the agent work as it goes:
 
 ![A streamed answer: the get_desk_rules and search_labels cards, then the answer with its citation.](../images/base-app/answer.png)
 
+> **Shows:** a streamed answer: the get_desk_rules and search_labels cards, then the answer with its citation.
+
 Look at the search results. The search found the active label (`v2`), a replaced one (`v1`) and one not yet in force (`v3`). The agent picked the active one this time. Nothing in the code makes it do that yet. Lesson 07 makes it a rule you can test.
 
 ### Step 2: Ask for a draft
@@ -131,6 +135,8 @@ Click **New chat**, then **Draft a reply to Dr. Lee in Germany: what CardioNex d
 The agent searches and writes the draft, then the turn stops. A yellow **Waiting for a medical reviewer** card shows the draft with two buttons. A **▸ Thinking** card may show above the answer. Click it to open a summary of the model's thinking. Cards with a ▸, like `get_desk_rules`, open the same way.
 
 ![The draft waits for a reviewer: the approval card with Approve and send, and Reject.](../images/base-app/approval.png)
+
+> **Shows:** the draft waits for a reviewer: the approval card with Approve and send, and Reject.
 
 Click **Approve and send**. The chat adds "A reviewer approved this draft. It is ready to send."
 

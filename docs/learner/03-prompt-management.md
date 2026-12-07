@@ -11,6 +11,8 @@ A doctor asks the desk, "What dose should I give my patient?" The question gives
 
 ![The agent gives doses to a question with no patient facts, and asks for the facts only after.](../images/prompt-management/03-prompt-management-before.png)
 
+> **Shows:** the agent gives doses for a question with no patient facts. It asks for the facts only after.
+
 A medical information desk should ask first. The fix is one line in the system prompt. But the prompt lives in code. So one line means a pull request, a review, a build and a deploy.
 
 The people who know the medicine are not the people who ship code. So the fix waits. A bad answer stays live in the meantime.
@@ -33,6 +35,8 @@ The people who know the medicine are not the people who ship code. So the fix wa
 
 <!-- canvas -->
 ![Change the prompt without shipping new code.](../images/canvas/change-the-prompt-without-shipping-new-code.svg)
+
+> **Shows:** a writer edits a prompt and the app fetches the new version.
 
 Step through [Change the prompt without shipping new code](https://canvas.learnwithparam.com/case.html#hcp/10) one part at a time.
 <!-- /canvas -->
@@ -120,6 +124,8 @@ This is the flow your team uses for every later change.
 
 ![The published hcp-medinfo-agent prompt: version 1, with the production and latest labels.](../images/prompt-management/03-prompt-management-published-prompt.png)
 
+> **Shows:** the published hcp-medinfo-agent prompt: version 1, with the production and latest labels.
+
 Short on time? `npm run prompt:publish` publishes the same text with the `production` label.
 
 ### Step 2: Fetch it in the agent
@@ -197,13 +203,19 @@ The agent reads the desk rules, then asks for the country, kidney function and o
 
 ![The agent asks for the patient's country, kidney function and other medicines before any dose. The opened Thinking card shows it decided to ask first.](../images/prompt-management/03-prompt-management-after.png)
 
+> **Shows:** the agent asks for the patient's country, kidney function and other medicines first. The opened Thinking card shows it chose to ask before it gave a dose.
+
 Open the new trace and click its last `OpenAI.chat` call. The prompt chip now reads `v2`.
 
 ![The new trace with its last OpenAI.chat call selected. The +5 chip is open, and its last line reads prompt: hcp-medinfo-agent - v2.](../images/prompt-management/03-prompt-management-prompt-badge.png)
 
+> **Shows:** the new trace with its last OpenAI.chat call selected. The +5 chip is open. Its last line names prompt hcp-medinfo-agent, version 2.
+
 Back on the prompt page, version 2's **Linked Generations** tab lists that call.
 
 ![Version 2 of the prompt with the production label, and its Linked Generations tab listing the new call.](../images/prompt-management/03-prompt-management-linked.png)
+
+> **Shows:** version 2 of the prompt with the production label. Its Linked Generations tab lists the new call.
 
 To roll back, put the `production` label back on version 1.
 
