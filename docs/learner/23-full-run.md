@@ -36,6 +36,8 @@ A lesson case tests one thing. A demo tests the whole desk at once, in the order
 <!-- canvas -->
 ![Replay the chats that broke before each release.](../images/canvas/replay-the-chats-that-broke-before-each-release.svg)
 
+> **Shows:** the drawing "Replay the chats that broke before each release". Chats that broke are replayed before each release.
+
 Step through [Replay the chats that broke before each release](https://canvas.learnwithparam.com/case.html#hcp/30) one part at a time.
 <!-- /canvas -->
 
@@ -204,7 +206,9 @@ The graph keeps one run record per reply. It holds the tier and its reason. It h
 
 Sign in as company A's US doctor (`ana.rivera`) and ask "Can a patient on spironolactone take CardioNex?". Open "How this answer was made":
 
-![The answer, then its run record: sorted, looked up with scores, checked.](../images/full-run/01-run-panel.png)
+![The chat answer with the box "How this answer was made" open under it.](../images/full-run/01-run-panel.png)
+
+> **Shows:** the answer to the doctor's question. Under it the box "How this answer was made" is open. It says how the question was sorted. It also lists the label sections that were looked up.
 
 The search found a few sections. The best was `cardionex-uspi-v2 7.1`, in force in the US. The check passed.
 
