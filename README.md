@@ -6,7 +6,11 @@ You build it one part at a time. You prove each part with real tests on a real m
 
 ![The AI engineering loop](./docs/images/diagrams/ai-engineering-loop.svg)
 
+> **Shows:** the loop of AI engineering. Logs from real traffic show failures. The failures become test cases and the scores decide what ships.
+
 ![The HCP Medical Information Agent: the desk badges, the heading and three suggested questions.](./docs/images/sample_app.png)
+
+> **Shows:** the HCP Medical Information Agent: the desk badges, the heading and three suggested questions.
 
 ## Run it
 

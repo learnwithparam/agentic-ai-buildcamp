@@ -32,6 +32,8 @@ Reading a few answers feels like a test, but it is not one. A change that fixes 
 <!-- canvas -->
 ![Compare two runs before you keep a fix.](../images/canvas/compare-two-runs-before-you-keep-a-fix.svg)
 
+> **Shows:** two runs of the same cases side by side.
+
 Step through [Compare two runs before you keep a fix](https://canvas.learnwithparam.com/case.html#hcp/14) one part at a time.
 <!-- /canvas -->
 
@@ -200,6 +202,8 @@ All six failures are chapter 11 cases, so every case due by lesson 07 passes.
 3. The older run is the baseline. Each score shows how far the new run moved, and how many items went up or down.
 
 ![The two runs side by side. Score averages sit at the top, then each item with both answers.](../images/evaluate-a-change/side-by-side-runs.png)
+
+> **Shows:** the two runs side by side. Score averages sit at the top, then each item with both answers.
 
 What to look for:
 
