@@ -310,9 +310,10 @@ export function capturesFlows(exists: (file: string) => boolean): boolean {
 // The id a row names: a hash of what the walk reads on the tag. That is every file except the docs the
 // walk never reads and the manifest, plus the walk and run blocks of the tag's own page. Hashing the whole
 // tree made one fixed number in a page stale all 24 rows (issue #157). On 30 Nov 2026 one redrawn picture
-// under docs/images/ failed main, and on 2 Dec 2026 one renamed link in a case study did.
+// under docs/images/ failed main, and on 2 Dec 2026 one renamed link in a case study did. On 8 Dec 2026 a new
+// caption rule in plain-english.ts, a page checker the walk never runs, did the same, so it is listed too.
 const UNREAD_FOLDERS = ["docs/learner/", "docs/images/", "case-studies/"];
-const UNREAD_FILES = ["README.md", "docs/walkthrough.md", "scripts/lesson-files.json"];
+const UNREAD_FILES = ["README.md", "docs/walkthrough.md", "scripts/lesson-files.json", "scripts/plain-english.ts"];
 const UNREAD = (file: string) => UNREAD_FOLDERS.some((folder) => file.startsWith(folder)) || UNREAD_FILES.includes(file);
 export function tagTree(tag: string, cwd: string): string | undefined {
   const listed = spawnSync("git", ["ls-tree", "-r", "--full-tree", tag], { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });

@@ -260,6 +260,7 @@ test("a lesson page prose edit keeps a walked row; a code edit or a walk block e
     write("docs/learner/19-rag.md", page("The dose is 5 mg.", "What is the dose?"));
     write("docs/learner/18-evals.md", "Another lesson.\n");
     write("scripts/lesson-files.json", "{}\n");
+    write("scripts/plain-english.ts", "export const rule = 1;\n");
     cut();
     const walked = writeRow(undefined, { ...row, tree: tagTree("checkpoint/20-rag", repo) ?? "" });
 
@@ -270,8 +271,9 @@ test("a lesson page prose edit keeps a walked row; a code edit or a walk block e
     write("README.md", "Edited.\n");
     write("docs/walkthrough.md", "Edited.\n");
     write("case-studies/desk.md", "A renamed drawing link.\n");
+    write("scripts/plain-english.ts", "export const rule = 2;\n");
     cut();
-    assert.equal(stale(walked), false, "prose, other pages, case studies, images and the manifest are not read by the walk");
+    assert.equal(stale(walked), false, "prose, other pages, case studies, images, the manifest and the page checker are not read by the walk");
 
     write("docs/learner/19-rag.md", page("The dose is 10 mg, fixed after a review.\n\nA new paragraph.", "What is the maximum dose?"));
     cut();
