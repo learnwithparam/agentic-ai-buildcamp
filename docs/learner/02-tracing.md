@@ -36,6 +36,8 @@ When an answer is wrong, you cannot point at the step that went wrong. And the c
 <!-- canvas -->
 ![Record every step the agent takes in a trace.](../images/canvas/record-every-step-the-agent-takes-in-a-trace.svg)
 
+> **Shows:** each step of one answer saved as a record in a trace.
+
 Step through [Record every step the agent takes in a trace](https://canvas.learnwithparam.com/case.html#hcp/9) one part at a time.
 <!-- /canvas -->
 
@@ -164,6 +166,8 @@ Nothing says they belong together.
 
 ![Langfuse Tracing after Step 1: one question made three separate OpenAI.chat traces.](../images/tracing/02-tracing-step-1.png)
 
+> **Shows:** langfuse Tracing after Step 1: one question made three separate OpenAI.chat traces.
+
 ### Step 2: Nest the calls in one turn
 
 Three loose calls do not show which question they answered. Wrap the turn, so everything inside it lands in one trace. Wrap each graph node, so you see the agent and tools steps.
@@ -207,6 +211,8 @@ export const runMedinfoTurn = observe(
 The `tools` steps are empty. You see that a tool ran. You do not see which one or what it found.
 
 ![The trace after Step 2: one turn holding agent and tools steps.](../images/tracing/02-tracing-step-2.png)
+
+> **Shows:** the trace after Step 2: one turn holding agent and tools steps.
 
 ### Step 3: Log the tools and the session
 
@@ -262,6 +268,8 @@ Everything inside the block, the model calls and tool calls included, gets the s
 The top shows a **session** link and two tags. Ask a second question in the same chat. **Sessions** in Langfuse shows both turns together.
 
 ![The trace after Step 3: both tools show their input and output.](../images/tracing/02-tracing-step-3.png)
+
+> **Shows:** the trace after Step 3: both tools show their input and output.
 
 ### Step 4: Use it on the dose question
 

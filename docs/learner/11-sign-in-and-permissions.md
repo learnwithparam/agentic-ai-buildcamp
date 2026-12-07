@@ -37,6 +37,8 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 <!-- canvas -->
 ![Check who is asking before the model reads anything.](../images/canvas/check-who-is-asking-before-the-model-reads-anything.svg)
 
+> **Shows:** the sign-in and the permission check, which both run before the model reads a label.
+
 Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
 <!-- /canvas -->
 
@@ -191,13 +193,19 @@ Open the app. It asks who you are before anything else.
 
 ![The signed-out page](../images/sign-in/01-signed-out.png)
 
+> **Shows:** the signed-out page.
+
 **Sign in** takes you to the sign-in service's own page. It asks for the email first, because the email's domain tells it which company the doctor belongs to.
 
 ![Keycloak asks for the email](../images/sign-in/02-keycloak-email.png)
 
+> **Shows:** keycloak asks for the email.
+
 Then it asks for the password. All four doctors share `SEED_USER_PASSWORD` from your `.env`.
 
 ![Keycloak asks for the password](../images/sign-in/03-keycloak-password.png)
+
+> **Shows:** keycloak asks for the password.
 
 Back in the app, the header shows the company, its medicines and your country. The page never sees a token. Three things keep it that way:
 
@@ -237,7 +245,11 @@ Ask the same question as the US doctor at each company (`ana.rivera` and `chidi.
 
 ![Company A asks about the nerve drug. The search finds only heart drug documents](../images/sign-in/04-neurovex-pharma-a.png)
 
+> **Shows:** company A asks about the nerve drug. The search finds only heart drug documents.
+
 ![Company B asks about the nerve drug. The answer cites its own trial](../images/sign-in/05-neurovex-pharma-b.png)
+
+> **Shows:** company B asks about the nerve drug. The answer cites its own trial.
 
 Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CONTEXT. Company B's search finds its own trial and cites it. Sign in as company B's Japan doctor (`yui.tanaka`) and nothing is readable. The desk rules say company B has no label approved in Japan. The prompt tells the desk to answer NOT_APPROVED_IN_COUNTRY with no dose.
 
@@ -286,6 +298,8 @@ Three parts changed from 07. One is the company line. One is the two country rul
 Each chat turn carries the doctor's id as the Langfuse user. The company and country are metadata. In **Tracing**, open **Metadata** in the filters, and set the key `tenantId` to `pharma_b`. You see company B's traffic only.
 
 ![Langfuse traces filtered to one company](../images/sign-in/06-langfuse-tenant-filter.png)
+
+> **Shows:** langfuse traces filtered to one company.
 
 Open a trace. The turn, the agent steps and both tools record the thread, the messages and the search query. They also record the asker's company and country. The doctor's name and email are not there. Each step turns off automatic capture, so it records only what it chooses.
 
