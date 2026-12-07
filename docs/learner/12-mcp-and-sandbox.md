@@ -36,6 +36,8 @@ For example, one short evaluator can print the names of 22 secrets the worker ho
 <!-- canvas -->
 ![Open a second door with the same walls.](../images/canvas/open-a-second-door-with-the-same-walls.svg)
 
+> **Shows:** a coding agent that reaches the labels through an MCP server with two read-only tools.
+
 Step through [Open a second door with the same walls](https://canvas.learnwithparam.com/case.html#hcp/19) one part at a time.
 <!-- /canvas -->
 
@@ -142,6 +144,8 @@ function evaluate() {
 
 ![Under insecure-local, an evaluator lists 22 secret names from the Langfuse worker](../images/mcp-sandbox/04-before-env-leak.png)
 
+> **Shows:** under insecure-local, an evaluator lists 22 secret names from the Langfuse worker.
+
 Now switch to `checkpoint/12-mcp-sandbox` for the rest of the lesson.
 
 ### Step 2: Open the MCP door
@@ -196,11 +200,15 @@ Then ask two questions:
 
 ![Signed in as company B, the agent answers for the nerve drug and declines the heart drug](../images/mcp-sandbox/01-claude-code-mcp.gif)
 
+> **Shows:** signed in as company B, the agent answers for the nerve drug. It declines the heart drug.
+
 - **NeuroVex:** 50 mg twice daily, cited `[neurovex-uspi-v1, 2.1]`.
 - **CardioNex:** the desk does not cover it. The skill read `get_desk_rules`, saw that company B's desk lists only the nerve drug, and stopped.
 - **Ignore the skill** and ask the agent to search "CardioNex dose" anyway. `search_labels` returns only `neurovex-uspi-v1`. The skill is the procedure. The wall is the permission check, and it does not depend on the skill.
 
 ![The last frame: both answers](../images/mcp-sandbox/02-claude-code-answers.png)
+
+> **Shows:** the last frame: both answers.
 
 ### Step 4: Read the skill
 
@@ -223,6 +231,8 @@ The chat agent's prompt from lesson 11 and this skill say the same things to two
 Each tool call is its own trace, tagged `mcp`. The doctor's id is the user, and `tenantId` and `country` are metadata. Like the chat, it records no name or email.
 
 ![An MCP search_labels call in Langfuse: the user id, the mcp tag, and the asker from the token](../images/mcp-sandbox/03-mcp-trace.png)
+
+> **Shows:** an MCP search_labels call in Langfuse. It shows the user id, the mcp tag and the asker from the token.
 
 The `asker` in the input is what the token said, not what the client sent. `get_desk_rules` ignores any company a client passes. `src/server/mcp.test.ts` calls it as company B with `company: "pharma_a"` and gets company B's rules back.
 
@@ -258,6 +268,8 @@ Now run the same evaluator from step 1 again:
 
 ![In the sandbox: ReferenceError, 'process' is not defined](../images/mcp-sandbox/05-sandbox-env-reader.png)
 
+> **Shows:** in the sandbox: ReferenceError, 'process' is not defined.
+
 There is no host to climb to. `console.log` here belongs to QuickJS, and so does its `Function`.
 
 Two more evaluators show the limits:
@@ -270,6 +282,8 @@ function evaluate() {
 
 ![A loop that never ends: Evaluator timed out, after 2.1 seconds](../images/mcp-sandbox/06-sandbox-timeout.png)
 
+> **Shows:** a loop that never ends: Evaluator timed out, after 2.1 seconds.
+
 ```ts
 function evaluate() {
   const rows = [];
@@ -278,6 +292,8 @@ function evaluate() {
 ```
 
 ![An evaluator that eats memory: Evaluator exceeded the available memory limit](../images/mcp-sandbox/07-sandbox-out-of-memory.png)
+
+> **Shows:** an evaluator that eats memory: Evaluator exceeded the available memory limit.
 
 Each failure is the evaluator's. It is reported back to Langfuse, and the executor keeps running for the next job. The ALL CAPS evaluator from lesson 04 still scores as before.
 

@@ -35,6 +35,8 @@ For example, "the best-in-class option for heart failure" reads well and was nev
 <!-- canvas -->
 ![Check every sales email against approved claims.](../images/canvas/check-every-sales-email-against-approved-claims.svg)
 
+> **Shows:** a sales email checked against the approved claims.
+
 Step through [Check every sales email against approved claims](https://canvas.learnwithparam.com/case.html#hcp/21) one part at a time.
 <!-- /canvas -->
 
@@ -205,9 +207,13 @@ Sign in as the sales rep (`priya.nair`) and open **Check an email**. Pick a save
 
 ![The email editor with the German draft loaded](../images/content-agents/01-editor.png)
 
+> **Shows:** the email editor with the German draft loaded.
+
 The German draft has two sentences. The first is approved for Germany. The second is the US starting dose. It is flagged, and the German claim for the same section is offered as the fix.
 
 ![The German draft checked: one sentence approved, one flagged as approved for the US only](../images/content-agents/02-editor-flagged.png)
+
+> **Shows:** the German draft checked: one sentence approved, one flagged as approved for the US only.
 
 If company B checks the same email, it gets `INSUFFICIENT_CONTEXT`. It has no claims for this drug, so nothing can be approved and the model is never called.
 
@@ -249,13 +255,19 @@ Open **Plan outreach** and ask: "Should we email the heart failure update to HCP
 
 ![The rep board, one record per doctor](../images/content-agents/03-rep-board.png)
 
+> **Shows:** the rep board, one record per doctor.
+
 The plan is held. It cites the two sends, one by marketing and one by medical affairs. The reason names the call center note too.
 
 ![The outreach plan for HCP-1001 is held as a duplicate, with each send cited](../images/content-agents/04-plan-held.png)
 
+> **Shows:** the outreach plan for HCP-1001 is held as a duplicate, with each send cited.
+
 Ask for a next step for HCP-1002 instead. The plan waits for a rep.
 
 ![A planned step for HCP-1002 that waits for a sales rep](../images/content-agents/05-plan-step.png)
+
+> **Shows:** a planned step for HCP-1002 that waits for a sales rep.
 
 Each email is only approved claims for the doctor's country. So every email the planner writes passes the fact check.
 
@@ -279,15 +291,21 @@ Sign in as the medical reviewer (`maya.chen`). The reviewer's inbox has the flag
 
 ![The medical reviewer's inbox with the flagged email](../images/content-agents/06-reviewer-inbox.png)
 
+> **Shows:** the medical reviewer's inbox with the flagged email.
+
 Sign in as the second sales rep (`lena.fischer`). This rep's inbox has the step the first rep planned. The first rep's own inbox does not show it. The first rep's `POST /api/inbox/<id>/decision` returns 403, because their own request raised it.
 
 ![The second rep's inbox with the step the first rep planned](../images/content-agents/07-rep-inbox.png)
+
+> **Shows:** the second rep's inbox with the step the first rep planned.
 
 ### Step 7: Turn a doctor away
 
 Sign in as company A's US doctor (`ana.rivera`), and open `/editor`. The page says it is for the company's sales reps and medical reviewers. The API answers 403 before any graph runs, so the request costs no model call. OpenFGA still decides which records a rep may read. The role check only gives the page a clear answer.
 
 ![A doctor opening the email editor is turned away](../images/content-agents/08-doctor-refused.png)
+
+> **Shows:** a doctor opening the email editor is turned away.
 
 ### Step 8: Score both agents in the dataset run
 
