@@ -38,6 +38,8 @@ Each of these arrives as an event from another system. Wire it straight into the
 <!-- canvas -->
 ![Start agents from events without handling any twice.](../images/canvas/start-agents-from-events-without-handling-any-twice.svg)
 
+> **Shows:** an outside event saved in a table before any agent starts.
+
 Step through [Start agents from events without handling any twice](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
 <!-- /canvas -->
 
@@ -218,6 +220,8 @@ Sign in as the medical reviewer (`maya.chen`), and open **Event log**.
 
 ![The Events page with four handled events, newest first](../images/events/01-event-inbox.png)
 
+> **Shows:** the Events page with four handled events, newest first.
+
 Each card shows when the event happened, how many times it was delivered, and what it started. EVT-02 says **Delivered 2 times, handled once**. The page never shows the event's payload, only the report. So the patient's email text stays in the safety item where it belongs.
 
 A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A company B rep sees only company B's events.
@@ -225,6 +229,8 @@ A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A c
 ### Step 5: Redraft an answer when a label comes into force
 
 ![EVT-01: the new label is in force and the open answer is redrafted for review](../images/events/02-label-in-force.png)
+
+> **Shows:** eVT-01: the new label is in force and the open answer is redrafted for review.
 
 EVT-01 says the v3 heart drug label is in force from 1 March 2027. The handler does four things:
 
@@ -239,15 +245,21 @@ The label file used to say which version was active. Now `statusOn(section, toda
 
 ![The medical reviewer's inbox with the redrafted answer and the flagged German draft waiting for review](../images/events/03-review-inbox.png)
 
+> **Shows:** the medical reviewer's inbox with the redrafted answer and the flagged German draft waiting for review.
+
 ### Step 6: Send an emailed adverse event to safety once
 
 Sign in as the safety reviewer (`omar.haddad`).
 
 ![EVT-02 delivered twice and handled once](../images/events/04-adverse-event-once.png)
 
+> **Shows:** eVT-02 delivered twice and handled once.
+
 EVT-02 points at `data/hcp/events/ae-report-evt-02.eml`. The handler reads it with postal-mime. It removes the record number with the PHI scrubber from lesson 13, and asks the desk. The desk routes it to the safety tier: `PV_ESCALATION`, 24 hours, and a human files it.
 
 ![The safety reviewer's inbox with the emailed adverse event due in 24 hours](../images/events/05-safety-inbox.png)
+
+> **Shows:** the safety reviewer's inbox with the emailed adverse event due in 24 hours.
 
 The item reads "record number removed". Once the event is handled, the stored copy of the email keeps only the scrubbed text. So the record number is not left in the events table either.
 

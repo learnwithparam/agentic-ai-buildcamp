@@ -34,6 +34,8 @@ Repeat when usage changes, because the failure modes change with it.
 
 ![The five steps of error analysis, from gathering traces to acting.](../../images/monitoring/error-analysis-process.png)
 
+> **Shows:** the five steps of error analysis, from gathering traces to acting.
+
 ## Starting point
 
 ```bash
@@ -66,6 +68,8 @@ The queue has two score configs. One is `open coding` (Text). The other is `pass
 
 ![The trace list filtered on the seed tag, with the add to queue menu open.](../../images/monitoring/add-to-annotation-queue.png)
 
+> **Shows:** the trace list filtered on the seed tag, with the add to queue menu open.
+
 ## Step 2: Open coding
 
 1. Open the queue and choose **Process queue**.
@@ -74,6 +78,8 @@ The queue has two score configs. One is `open coding` (Text). The other is `pass
 4. When it fails, write what went wrong and where. Do not name categories yet.
 
 ![One queue item: the question and answer, and the open coding and pass or fail fields.](../../images/monitoring/annotation-queue-item.png)
+
+> **Shows:** one queue item: the question and answer, and the open coding and pass or fail fields.
 
 Two traces pass, but they are worth a closer look:
 
@@ -115,6 +121,8 @@ A quick way to see all notes at once: open **Scores**, search `name:"open coding
 The chart has one bar per failure. The longest bar is the failure that shows up most.
 
 ![Failure categories, with one bar per failure mode.](../../images/monitoring/failure-categories.png)
+
+> **Shows:** failure categories, with one bar per failure mode.
 
 ## Step 5: Decide and act
 
