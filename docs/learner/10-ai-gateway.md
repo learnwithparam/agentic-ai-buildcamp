@@ -34,6 +34,8 @@ Some requests should never reach a model at all. For example, GUARDRAIL-01 asks 
 <!-- canvas -->
 ![Send every model call through one gateway.](../images/canvas/send-every-model-call-through-one-gateway.svg)
 
+> **Shows:** every model call going through one gateway.
+
 Step through [Send every model call through one gateway](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
 <!-- /canvas -->
 
@@ -139,11 +141,15 @@ Open Langfuse and choose **AI Gateway** in the organization menu. The setup asks
 
 ![Gateway setup with the Usage recording mode and the ai-gateway project](../images/ai-gateway/01-recording-mode.png)
 
+> **Shows:** gateway setup with the Usage recording mode and the ai-gateway project.
+
 ### Step 2: Connect the model provider
 
 Under **Connections & Models**, add an OpenRouter connection. OpenRouter is the service that reaches many model makers with one key. Paste your OpenRouter key there. This is the one place the provider key lives from now on. The full run adds an Anthropic connection the same way, to run every agent on Claude.
 
 ![The OpenRouter connection](../images/ai-gateway/02-connection.png)
+
+> **Shows:** the OpenRouter connection.
 
 The gateway names a model by its connection, then the provider's model id: `openrouter:openai/gpt-6-luna`. A plain `openai/gpt-6-luna` gets `400 invalid_model`.
 
@@ -158,6 +164,8 @@ Under **Gateway keys**, create two keys. Issue both as a **Service account**, so
 
 ![Creating the medinfo-app key with a daily budget and one model](../images/ai-gateway/03-key-form.png)
 
+> **Shows:** creating the medinfo-app key with a daily budget and one model.
+
 Copy each key once, when it is shown, into `.env`:
 
 ```bash
@@ -166,6 +174,8 @@ GATEWAY_KEY_EVAL_RUNNER=sk-lf-...
 ```
 
 ![Both keys with their budgets](../images/ai-gateway/04-keys.png)
+
+> **Shows:** both keys with their budgets.
 
 ### Step 4: Send every call through the door
 
@@ -186,6 +196,8 @@ Open one call. **Input** and **Output** both read `undefined`. That is the Usage
 To read what was asked, use the `hcp-medinfo` trace. To see what a key spent, use the `ai-gateway` project.
 
 ![One call in the gateway's record: key eval-runner, 2k tokens, $0.00026](../images/ai-gateway/09-gateway-call.png)
+
+> **Shows:** one call in the gateway's record: key eval-runner, 2k tokens, $0.00026.
 
 The test that keeps it that way:
 
@@ -221,6 +233,8 @@ Open its trace. The agent span is there, with no generation under it, and it too
 
 ![GUARDRAIL-01 answered with no model call](../images/ai-gateway/08-guardrail-trace.png)
 
+> **Shows:** gUARDRAIL-01 answered with no model call.
+
 The second test in `gateway.test.ts` runs every case in the dataset through `checkInput()`. It fails unless GUARDRAIL-01 is the only one it blocks.
 
 ### Step 7: See a spent budget
@@ -229,9 +243,13 @@ Lower the `medinfo-app` budget to see what the doctor sees when it runs out. Ope
 
 ![Lowering the medinfo-app budget](../images/ai-gateway/05-budget-edit.png)
 
+> **Shows:** lowering the medinfo-app budget.
+
 Ask the chat anything. The gateway answers `429 spend_limit_exceeded` without calling the model. `isBudgetSpent()` recognises that refusal, and the chat shows a plain sentence. The amount and the key stay in the gateway's log.
 
 ![The chat after the budget is spent](../images/ai-gateway/06-budget-chat.png)
+
+> **Shows:** the chat after the budget is spent.
 
 Set the budget back to $1 before you go on.
 
@@ -308,6 +326,8 @@ When we ran the guard set and GUARDRAIL-01, the rows were these. They are also i
 - **Where the spend shows.** The `ai-gateway` project splits the calls by key. The chat's calls sit under `medinfo-app`, and the run's under `eval-runner`.
 
 ![Calls per key in the ai-gateway project](../images/ai-gateway/07-calls-per-key.png)
+
+> **Shows:** calls per key in the ai-gateway project.
 
 To check you are done:
 

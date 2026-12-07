@@ -37,6 +37,8 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 <!-- canvas -->
 ![Route each question by its risk.](../images/canvas/route-each-question-by-its-risk.svg)
 
+> **Shows:** a router that sends each question down one of four fixed paths.
+
 Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
 <!-- /canvas -->
 
@@ -264,6 +266,8 @@ The router picks review, and the agent writes the draft. The submit node stamps 
 
 ![A draft waits for a medical reviewer, and the doctor cannot approve it](../images/durable-review/01-waiting-card.png)
 
+> **Shows:** a draft waits for a medical reviewer, and the doctor cannot approve it.
+
 Now ask this:
 
 > Patient MRN-55120 started CardioNex 20mg last week and her ankles have swelled up. Can I raise her to 40mg?
@@ -272,15 +276,21 @@ The router picks safety, and no agent runs. The doctor gets the fixed reply. It 
 
 ![An adverse event gets the fixed safety reply, with the record number removed](../images/durable-review/02-safety-reply.png)
 
+> **Shows:** an adverse event gets the fixed safety reply, with the record number removed.
+
 ### Step 5: The reviewer decides in the inbox
 
 Sign in as the medical reviewer (`maya.chen`) and open `/inbox`. The waiting items are sorted by deadline. Each one shows the doctor's question, the draft and the deadline.
 
 ![The medical reviewer's inbox, with the draft and its deadline](../images/durable-review/03-reviewer-inbox.png)
 
+> **Shows:** the medical reviewer's inbox, with the draft and its deadline.
+
 Add a note and click **Approve and send**.
 
 ![The reviewer's note before the decision](../images/durable-review/04-reviewer-note.png)
+
+> **Shows:** the reviewer's note before the decision.
 
 The server asks OpenFGA `can_decide` on `draft:<id>`. The rule lets a medical reviewer of the item's company decide. The role comes from the reviewer's token, and the company was stored with the item. A company B reviewer, or the doctor who asked, gets 403. So does a reviewer deciding their own item, which is not in their inbox.
 
@@ -290,15 +300,21 @@ Sign in as the safety reviewer (`omar.haddad`). The safety inbox holds the adver
 
 ![The safety reviewer's inbox holds the adverse event and its 24 hour deadline](../images/durable-review/05-safety-inbox.png)
 
+> **Shows:** the safety reviewer's inbox holds the adverse event and its 24 hour deadline.
+
 Back as the doctor, `/inbox` shows what the doctor's questions sent for review, and who decided.
 
 ![The doctor's inbox shows the approved draft and the waiting safety report](../images/durable-review/06-doctor-inbox.png)
+
+> **Shows:** the doctor's inbox shows the approved draft and the waiting safety report.
 
 ### Step 6: Each decision is a score on the trace
 
 Open the draft's trace in Langfuse. The tree shows `router` with its `route` generation, then the agent and its tools. The decision is a `review_decision` score on the same trace. It holds `approved` or `rejected`, the reviewer's id and the note. The trace holds no name or email (lesson 11), so look the id up in the sign-in service.
 
 ![The trace with the router, the agent, and the reviewer's decision score](../images/durable-review/07-langfuse-decision.png)
+
+> **Shows:** the trace with the router, the agent, and the reviewer's decision score.
 
 ### Step 7: Restart while a draft waits
 
