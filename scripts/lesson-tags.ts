@@ -188,10 +188,10 @@ export function caseIdsIn(yaml: string): string[] {
 
 // ---- a lesson page's "You add" list ------------------------------------------------------------
 
-// The paths a page names under "## Build it", in the list after its "You add" line. A path that
+// The paths a page names under "## 3. Hands-On Steps", in the list after its "You add" line. A path that
 // ends in a slash is a folder. Short names such as `Editor.tsx` have no slash and are skipped.
 export function youAdd(page: string): string[] {
-  const build = page.split(/^## Build it$/m)[1]?.split(/^## /m)[0] ?? "";
+  const build = page.split(/^## 3\. Hands-On Steps$/m)[1]?.split(/^## /m)[0] ?? "";
   const lines = build.split("\n");
   const start = lines.findIndex((line) => /^You (add|change)\b/.test(line));
   if (start < 0) return [];
