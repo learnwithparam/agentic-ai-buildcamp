@@ -6,6 +6,7 @@
     ".claude/skills/hcp-labels/SKILL.md": [12, 23],
     ".env.example": 0,
     ".githooks/pre-push": [18, 23],
+    ".easy-english.json": "main",
     ".github/start-test-services.sh": "main",
     ".github/workflows/check.yml": "main",
     ".github/workflows/sync-checkpoints.yml": "main",
