@@ -3,6 +3,7 @@
 //
 // Short sentences, everyday words, and an example on every teaching page.
 // Code blocks, tables and headings are skipped: they are not sentences.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 const ROOT = process.cwd();
@@ -568,6 +569,103 @@ export function checkSeededNames(file: string, markdown: string): Problem[] {
   return [...names].map((name) => ({ file, message: `seeded name "${name}" in the page's own words; say the role` }));
 }
 
+// ---- The easy-English ledger (ported from teach/scripts/learner-clarity.mjs) --------------------------
+// The judge (teach/scripts/easy-english-judge.mjs) is paid, so this check cannot call it. The judge writes
+// every sentence it called easy into .easy-english.json, and this check fails any learner-page sentence
+// with no entry. Sentence splitting and hashing match teach byte for byte, so the judge's ledger works here.
+export const LEDGER_FILE = ".easy-english.json";
+const LEDGER_LABELS = /^(Fix if stuck|The problem|Your goal|Question|Answer|Next|Results|Expect|Shows|Why)\s*:\s*/;
+const LEDGER_SKIP_LINE = /^(#|\||<|!\[|Course:|Pinned to:|Layout:|Step through |[\w./-]+\.\w+$)/;
+const LEDGER_LIST_ITEM = /^(\d+\.|-|\*)\s+/;
+const FILE_NOTE = /^([`]?[\w@.-]+(\/[\w@.[\]-]+)+[`]?|[`][\w./-]+\.\w+[`]|[\w-]+\.\w{1,4})\s+[-–:]\s+(.+)$/;
+
+export type ReadableItem = { sentence: string; kind: string; section: string };
+
+export const ledgerSentencesOf = (paragraph: string) => paragraph.split(/(?<=[.!?])\s+/).filter((sentence) => sentence.trim() !== "");
+
+export function sentenceHash(sentence: string): string {
+  return createHash("sha1").update(sentence.replace(/\s+/g, " ").trim()).digest("hex").slice(0, 12);
+}
+
+const cleanLine = (line: string) => line.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "");
+
+// What a reader sees, one item per sentence. Code blocks, headings, tables, images, Expect lines and bare labels are not read.
+export function readableItems(markdown: string): ReadableItem[] {
+  const items: ReadableItem[] = [];
+  let section = "";
+  let paragraph: string[] = [];
+  const flush = (kind = "prose") => {
+    if (paragraph.length === 0) return;
+    const text = paragraph.join(" ").replace(/\s+/g, " ").trim();
+    paragraph = [];
+    for (const sentence of ledgerSentencesOf(text.replace(LEDGER_LABELS, ""))) {
+      if (/[A-Za-z]{2}/.test(sentence)) items.push({ sentence: sentence.trim(), kind, section });
+    }
+  };
+  for (const raw of markdown.replace(/```[\s\S]*?```/g, "").split("\n")) {
+    const line = raw.trim();
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    if (heading) {
+      flush();
+      if (heading[1].length > 1) section = cleanLine(heading[2]);
+      continue;
+    }
+    if (!line || LEDGER_SKIP_LINE.test(line) || /^\**Expect:/.test(line)) {
+      flush();
+      continue;
+    }
+    const caption = /^>\s*\*\*Shows:\*\*\s*(.+)$/.exec(line);
+    if (caption) {
+      flush();
+      paragraph.push(cleanLine(caption[1]));
+      flush("caption");
+      continue;
+    }
+    const body = line.replace(/^>\s*/, "");
+    const isItem = LEDGER_LIST_ITEM.test(body);
+    const note = FILE_NOTE.exec(body.replace(LEDGER_LIST_ITEM, "").replace(/\*\*/g, ""));
+    if (isItem || note) flush();
+    if (note) {
+      paragraph.push(cleanLine(note[3]));
+      flush("note");
+      continue;
+    }
+    paragraph.push(cleanLine(body.replace(LEDGER_LIST_ITEM, "").replace(/^\*\*[^*]{2,40}?[.:]\*\*\s+/, "")));
+  }
+  flush();
+  return items;
+}
+
+export function readLedger(root = ROOT): { easy?: Record<string, number> } | null {
+  try {
+    return JSON.parse(readFileSync(join(root, LEDGER_FILE), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+// A page sentence with no easy entry in the ledger. A repo with no ledger yet is not held to this.
+export function ledgerProblems(file: string, markdown: string, ledger: { easy?: Record<string, number> } | null): Problem[] {
+  if (!ledger) return [];
+  const easy = ledger.easy ?? {};
+  const missing = readableItems(markdown).map((item) => item.sentence).filter((sentence) => !easy[sentenceHash(sentence)]);
+  if (missing.length === 0) return [];
+  const shown = missing.slice(0, 3).map((sentence) => `"${sentence.slice(0, 60)}"`).join(", ");
+  return [{ file, message: `${missing.length} sentence(s) not judged easy yet, such as ${shown}; run: node <teach>/scripts/easy-english-judge.mjs --write <this page>` }];
+}
+
+// A page joins the ledger when its first sentence (the title line) is judged easy, which the judge only
+// writes while it works through that page. From then on every sentence on it must be judged easy. Pages
+// the judge has not reached yet are counted and named, so the move is visible, but they do not fail.
+// When no page is left out, the gate holds every learner page.
+export function ledgerAdopted(markdown: string, ledger: { easy?: Record<string, number> } | null): boolean {
+  const first = readableItems(markdown)[0];
+  return Boolean(first && ledger?.easy?.[sentenceHash(first.sentence)]);
+}
+
+// Learner pages the ledger covers: the pages the judge is run on.
+export const ledgerScope = (rel: string) => rel === "README.md" || rel === "docs/walkthrough.md" || rel === "docs/one-question.md" || /^docs\/learner\/.+\.md$/.test(rel);
+
 // The check tests itself first: code quoted inside a longer fence is never read as prose.
 function fencesAreSkipped(): boolean {
   const sample = ["Intro.", "````text", "```yaml", "quoted: inside", "```", "````", "Outro."];
@@ -590,7 +688,8 @@ if (import.meta.main) {
   const problemsInFile = readProblems;
   const lessons = new Set(lessonPages());
   const fiveParts = fivePartRepo();
-  const problems = files.flatMap((file) => [...problemsInFile(file), ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit), ...checkSeededNames(file, readFileSync(file, "utf8")), ...(fiveParts && lessons.has(file) ? lessonShapeProblems(file, readFileSync(file, "utf8")) : [])]);
+  const ledger = readLedger();
+  const problems = files.flatMap((file) => [...problemsInFile(file), ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit), ...checkSeededNames(file, readFileSync(file, "utf8")), ...(fiveParts && lessons.has(file) ? lessonShapeProblems(file, readFileSync(file, "utf8")) : []), ...(ledgerScope(relative(ROOT, file)) && ledgerAdopted(readFileSync(file, "utf8"), ledger) ? ledgerProblems(file, readFileSync(file, "utf8"), ledger) : [])]);
   for (const problem of problems) {
     console.error(`${relative(ROOT, problem.file)}: ${problem.message}`);
   }
@@ -598,6 +697,8 @@ if (import.meta.main) {
     console.error(`${problems.length} plain-English problems. See STANDARD.md, "Plain English".`);
     process.exit(1);
   }
+  const waiting = files.map((file) => relative(ROOT, file)).filter((rel) => ledgerScope(rel) && ledger && !ledgerAdopted(readFileSync(resolve(ROOT, rel), "utf8"), ledger));
+  if (waiting.length > 0) console.log(`${waiting.length} learner page(s) not judged by the easy-English judge yet: ${waiting.join(", ")}`);
   const summary = "Every page reads plainly: short sentences, everyday words";
   console.log(`${summary}, grade ${gradeLimit} or below.`);
 }

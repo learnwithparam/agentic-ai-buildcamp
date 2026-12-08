@@ -1,29 +1,48 @@
 ---
-title: "Workshop: Follow One Chat Turn Through an Agent"
-description: "Tour the medical information agent before tracing it: an agent with two tools, a pause for drafted replies, and a streaming chat."
+
+title: "Follow a Question Through an Agent"
+
+description: "You tour the agent before you record its steps. The agent has two tools and a pause for drafts."
+
 ---
 
 # Follow one chat turn through an agent
 
 ## 1. Hook & Goal
 
-**The problem:** A doctor asks the desk for the heart drug dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
+**The problem:** A doctor asks the desk for the dose of a heart medicine for a US patient. The desk holds three US labels for that one medicine. One label is the one in use now. One is old, and a newer label took its place. One is not used until next year.
 
-If the agent answers from memory, or picks the wrong label, the dose can be wrong. It will still read as sure as a right one. For example, a dose from the replaced label looks the same as the dose in force.
+If the agent answers from memory, or picks the wrong label, the dose can be wrong. The wrong dose will look just as sure as a right dose. For example, a dose from the old label looks the same as the dose in use now.
 
-A second case is worse. A doctor asks the desk to draft a reply to Dr. Lee in Germany. If the draft goes out at once, a medical reviewer never reads it.
+A second case is worse. A doctor asks the desk to write a reply to a doctor in Germany. If the draft goes out right away, a reviewer never reads it.
 
-So two promises hold from the first day. Every answer comes from approved label text and names the label it used. A drafted reply waits for a person to approve it.
+So these two promises are true from the first day. Every answer comes from text that a person approved, and it names the label it used. A drafted reply waits for a person to approve it.
 
-**Your goal:** Build these parts.
+**Your goal:** There is nothing to build in this lesson. You already started the app in lesson 00. This lesson is a tour of the app. You follow one question before you record its steps in Langfuse. You meet these parts.
 
-Nothing in this lesson. You already started the app in lesson 00. This lesson is a tour of it, so you can follow one turn before you trace it.
+- **The chat page.** It is built with assistant-ui. It shows each answer as it comes in, and one card for each tool call.
+- **The API server.** It keeps one thread for each chat. It sends one answer in pieces for each question.
+- **The agent.** It asks the model. It calls tools until it has an answer.
+- **Two tools.** `get_desk_rules` reads the desk's rules. `search_labels` finds parts of the labels.
+- **A review pause.** It stops a drafted reply until a person approves or rejects it.
 
-- **A chat page,** built with assistant-ui, which shows a streamed answer and a card for each tool call.
-- **An API server,** which keeps one thread per chat and streams one run per turn.
-- **An agent,** which asks the model, and calls tools until it has an answer.
-- **Two tools.** `get_desk_rules` reads the desk's rules. `search_labels` finds label sections.
-- **A review pause,** which stops a drafted reply until a person approves or rejects it.
+### New words
+
+- **Desk.** The desk is the team that gives doctors facts about medicine. The agent works for the desk.
+- **Label.** A label is a sheet of facts about one medicine that the company has checked.
+- **Dose.** A dose is the amount of a medicine that a patient takes.
+- **Draft.** A draft is a reply that someone wrote but has not sent yet.
+- **Reviewer.** A reviewer is a person who reads a draft before it goes out.
+- **Graph.** A graph is the set of steps that one question goes through.
+- **Node.** A node is one step in the graph, such as the agent node or the review node.
+- **Thread.** A thread is the saved conversation of one chat.
+- **Stream.** A stream is a reply that arrives in small parts, so you see words as they come.
+- **Tool call.** A tool call is a request from the model to run one tool.
+- **Citation.** A citation is a note in the answer that names the label the answer came from.
+- **Interrupt.** An interrupt is a pause that stops the graph until a person says yes or no.
+- **eGFR.** eGFR is a kidney score. A low score means the kidneys work less well.
+- **Dialysis.** Dialysis is a treatment where a machine cleans a patient's blood.
+- **In force.** A label that is in force is the one doctors use now.
 
 ## 2. Picture & Mental Model
 
@@ -35,9 +54,11 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
 <!-- /canvas -->
 
-One chat turn is one trip around a small graph. The agent node asks the model. If the model asks for tools, the tools node runs them and the agent asks again. When the model answers, the review node checks if this was a draft request. If so, the run pauses.
+One question goes once through a small graph.
 
-**Cases:** what breaks and how the system holds.
+The agent node asks the model. If the model asks for tools, the tools node runs them. Then the agent asks the model again. When the model answers, the review node checks if the doctor asked for a draft. If so, the graph pauses.
+
+**Cases:** You will see what can break. You will also see how the app keeps working.
 
 | Case | What breaks | How the system holds |
 | --- | --- | --- |
@@ -48,7 +69,7 @@ One chat turn is one trip around a small graph. The agent node asks the model. I
 
 ### The flow
 
-This follows a draft request from the doctor to the reviewer. The last part shows both ways it can end.
+This follows a request for a draft, from the doctor to the reviewer. The last part shows both ways it can end.
 
 ```mermaid
 sequenceDiagram
@@ -74,11 +95,13 @@ sequenceDiagram
     end
 ```
 
-The step people doubt is the pause. The review node does not wait for the model to ask for review. It reads the doctor's own words. One line, `DRAFT_REQUEST` in `src/server/graph.ts`, matches words like "draft" and "reply". On a match, the node calls `interrupt()`, and the graph saves its place by thread id.
+The step people doubt is the pause. The review node does not wait for the model to ask for a review.
+
+It reads the doctor's own words. One line, `DRAFT_REQUEST` in `src/server/graph.ts`, matches words like "draft" and "reply". On a match, the node calls `interrupt()`. Then the graph saves its place under the thread's number.
 
 ### Where it sits
 
-This is the whole app at this checkpoint. Nothing is traced yet.
+This is the whole app at this step of the course. The app does not record anything in Langfuse yet.
 
 ```mermaid
 flowchart LR
@@ -95,19 +118,19 @@ flowchart LR
     class RV new
 ```
 
-The review node is marked because it is the one part that can stop a turn.
+The review node has a color. It is the only part that can stop the chat for a reviewer.
 
 ### Concepts
 
-- [Agent](../walkthrough.md#c-agent)
-- [Tool](../walkthrough.md#c-tool)
-- [Label](../walkthrough.md#c-label)
-- [LangGraph](../walkthrough.md#c-langgraph)
-- [Postgres](../walkthrough.md#c-postgres)
+- [Agent](../walkthrough.md#c-agent) is a helper that picks its own steps.
+- [Tool](../walkthrough.md#c-tool) is a small piece of code that the agent can use.
+- [Label](../walkthrough.md#c-label) is a sheet of facts about a medicine that the company has checked.
+- [LangGraph](../walkthrough.md#c-langgraph) runs the steps of the agent.
+- [Postgres](../walkthrough.md#c-postgres) stores data in a database.
 
 ## 3. Hands-On Steps
 
-You cloned the repo and started the app in lesson 00. `checkpoint/00-setup` holds the same code as this checkpoint. So there is nothing to type here, only things to try.
+You copied the repo and started the app in lesson 00. `checkpoint/00-setup` holds the same code as this step of the course. So there is nothing to type here, only things to try.
 
 ```bash
 git checkout checkpoint/01-base-app
@@ -116,52 +139,62 @@ npm run dev
 
 ### Step 1: Ask a question
 
-Open [http://127.0.0.1:3333](http://127.0.0.1:3333). Click **What is the CardioNex dose for a US patient with eGFR 24 who is not on dialysis?**
+Open [http://127.0.0.1:3333](http://127.0.0.1:3333). Click the first suggested question. It asks for the dose of a heart medicine. The patient is in the US. The patient has a low score in a blood test that checks the kidneys.
 
 You see the agent work as it goes:
 
-- a `get_desk_rules` card, because the agent read the desk's rules first
-- a `search_labels` card with the search and each label section found, with country, status and date
-- the answer, with a citation like `[cardionex-uspi-v2, 2.2]` and the label it used
+- You see a `get_desk_rules` card. The agent read the desk's rules first.
+- You see a `search_labels` card. It shows the search. It also shows each section of a label that it found, with its country, status and date.
+- You see the answer. It has a citation like `[cardionex-uspi-v2, 2.2]`. It also names the label the agent used.
 
-![A streamed answer: the get_desk_rules and search_labels cards, then the answer with its citation.](../images/base-app/answer.png)
+![The answer comes in parts. First the get_desk_rules and search_labels cards show, then the answer with its citation.](../images/base-app/answer.png)
 
-> **Shows:** a streamed answer: the get_desk_rules and search_labels cards, then the answer with its citation.
+> **Shows:** an answer that comes in parts. The `get_desk_rules` and `search_labels` cards show first. Then the answer shows, with its citation.
 
-Look at the search results. The search found the active label (`v2`), a replaced one (`v1`) and one not yet in force (`v3`). The agent picked the active one this time. Nothing in the code makes it do that yet. Lesson 07 makes it a rule you can test.
+Look at the search results.
+
+The search found three labels. `v2` is in force, `v1` was replaced, and `v3` is not in force yet. The agent picked the active one this time. Nothing in the code makes it do that yet.
+
+Lesson 07 turns this into a rule. You can test that rule.
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The dose answer cites `v1` or `v3`. This is the known gap. Lesson 02 shows why, and lesson 07 tests it.
+**Fix if stuck:** You may see a wrong answer. The answer about the dose names `v1` or `v3` as its source. This is a gap we already know about. Lesson 02 explains the reason. Lesson 07 tests the fix.
 
 ### Step 2: Ask for a draft
 
-Click **New chat**, then **Draft a reply to Dr. Lee in Germany: what CardioNex dose fits a patient with eGFR 24?**
+Click **New chat**. Then click this suggested question:
 
-The agent searches and writes the draft, then the turn stops. A yellow **Waiting for a medical reviewer** card shows the draft with two buttons. A **▸ Thinking** card may show above the answer. Click it to open a summary of the model's thinking. Cards with a ▸, like `get_desk_rules`, open the same way.
+```text
+Draft a reply to Dr. Lee in Germany: what CardioNex dose fits a patient with eGFR 24?
+```
 
-![The draft waits for a reviewer: the approval card with Approve and send, and Reject.](../images/base-app/approval.png)
+The agent searches and writes the draft. Then the graph stops.
 
-> **Shows:** the draft waits for a reviewer: the approval card with Approve and send, and Reject.
+A yellow card with the words **Waiting for a medical reviewer** shows the draft with two buttons. A **▸ Thinking** card may show above the answer. Click it to open a summary of the model's thinking. Cards with a ▸, like `get_desk_rules`, open the same way.
+
+![The draft waits for a reviewer. The card has the buttons Approve and send, and Reject.](../images/base-app/approval.png)
+
+> **Shows:** a draft that waits for a reviewer. The box has two buttons, **Approve and send** and **Reject**.
 
 Click **Approve and send**. The chat adds "A reviewer approved this draft. It is ready to send."
 
-Click **Reject** on another draft. The chat adds "A reviewer rejected this draft. Nothing was sent." instead.
+Click **Reject** on another draft. The chat adds a message that says a reviewer rejected the draft. The app sent nothing.
 
 **Expect:** A yellow Waiting for a medical reviewer card shows the draft with two buttons.
 
-**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
+**Fix if stuck:** You may see a problem. The page does not show the Approve button for a question that asks for a draft. Use "draft" or "write" and "reply", "email" or "letter".
 
 ### Step 3: Follow the turn in the code
 
-1. **The chat sends the question.** The client in `src/client/` posts it to the API server. It reads the reply as a stream.
-2. **The server runs the graph.** `src/server/routes.ts` follows the LangGraph thread API, so assistant-ui can talk to it. There is one thread per chat and one streamed run per turn.
-3. **The agent node** asks the model. It sends the prompt, the chat so far and the two tool definitions. The model replies with tool calls or text.
-4. **The tools node runs the tools.** `get_desk_rules` returns the desk and the citation rule. `search_labels` returns each matching section.
-5. **The loop ends with an answer.** Once `search_labels` has run, the next model call has tools switched off. So the model must answer from what the tools found.
-6. **The review node checks the question.** A draft request makes the graph pause with `interrupt()`.
+1. **The chat sends the question.** The chat page in `src/client/` sends the question to the API server. It reads the reply in small parts as they arrive.
+2. **The server runs the graph.** `src/server/routes.ts` sets up the web addresses that assistant-ui uses to talk to LangGraph. Each chat has one thread. Each question sends one reply in parts.
+3. **The agent node** asks the model. It sends the prompt, the chat so far and the description of each of the two tools. The model replies with tool calls or text.
+4. **The tools node runs the tools.** `get_desk_rules` returns the desk's rules and the rule for citations. `search_labels` returns each matching section.
+5. **The loop ends with an answer.** After `search_labels` runs, the agent turns the tools off. So the model must answer from what the tools found.
+6. **The review node checks the question.** A request for a draft makes the graph pause with `interrupt()`.
 
-The graph keeps each thread in memory (`MemorySaver`), so a restart forgets every chat. Lesson 13 stores it in Postgres.
+The graph keeps each thread in the server's memory (`MemorySaver`). So when the server restarts, it forgets every chat. Lesson 13 stores each chat in Postgres.
 
 | File | What it does |
 | --- | --- |
@@ -176,15 +209,21 @@ The graph keeps each thread in memory (`MemorySaver`), so a restart forgets ever
 
 **Expect:** So the model must answer from what the tools found.
 
-**Fix if stuck:** You may see this: No tool cards, only an error line. Check the key in `.env`, as in lesson 00.
+**Fix if stuck:** You may see a problem. The page shows one error line and no boxes that show each tool call. Check the key in `.env`, as in lesson 00.
 
 ### Step 4: Change the review rule
 
-The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Ask **Prepare a note for Dr. Sato about the approved use in Japan**. It is answered without review. Add `prepare` and `note` to the rule, ask again, and the approval card shows.
+The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Type this question:
+
+```text
+Prepare a note for Dr. Sato about the approved use in Japan
+```
+
+The agent answers without a review. Type the words `prepare` and `note` in the rule. Ask again. The box that asks you to approve appears.
 
 **Expect:** Add `prepare` and `note` to the rule, ask again, and the approval card shows.
 
-**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
+**Fix if stuck:** You may see a problem. The page does not show the Approve button for a question that asks for a draft. Use "draft" or "write" and "reply", "email" or "letter".
 
 ### Step 5: Prove it
 
@@ -194,7 +233,7 @@ The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Ask **Pre
 | The draft request | A person must read a draft first | A draft would go out | The run stops at **Waiting for a medical reviewer** |
 | **Approve and send** | The decision must resume the same run | A paused run | "A reviewer approved this draft" under the draft |
 
-One test holds the pause. It runs the graph with a fake agent and no model call:
+One test checks the pause. It runs the graph with a fake agent, without calling the model:
 
 <!-- run -->
 
@@ -202,7 +241,7 @@ One test holds the pause. It runs the graph with a fake agent and no model call:
 npx tsx --test src/server/graph.test.ts
 ```
 
-The test asks for a draft. It checks that the run waits for approval and still returns the drafted messages.
+The test asks for a draft. It checks that the run waits for approval. It also checks that the drafted messages come back.
 
 Break it on purpose. Change `DRAFT_REQUEST` in `src/server/graph.ts` to a pattern that never matches, such as `/never-matches/`. The review node then returns without pausing, and the test fails on `waitingForApproval`. Put the line back.
 
@@ -221,26 +260,28 @@ Break it on purpose. Change `DRAFT_REQUEST` in `src/server/graph.ts` to a patter
 
 The code for this lesson is in `src/server/routes.ts`, `src/server/graph.ts`, `src/server/medinfo-agent.ts`, `src/server/tools.ts`, `src/server/labels.ts`, `src/server/stream-model.ts`.
 
-**Watch for:**
+**You should watch for these three things.**
 
-- **A pick the code does not check.** Today the model chooses which label to cite. It chose well here, but nothing proves it will next time. Lesson 07 turns this into a test.
-- **A rule that reads words.** `DRAFT_REQUEST` is a pattern on the doctor's text. A draft request in other words slips past it. Lesson 13 adds a router that sorts each question by risk first.
+- **A pick the code does not check.** Today the model chooses which label to name as its source. It chose well here, but nothing proves it will next time. Lesson 07 turns this into a test.
+- **A rule that reads words.** `DRAFT_REQUEST` is a pattern on the doctor's text. A doctor can ask for a draft in different words, and the rule misses it. Lesson 13 adds a step that sorts each question by risk first.
 - **A pause that outlives the server.** A paused draft lives in memory. A restart loses it. Lesson 13 keeps pauses in a database.
 
 ## 5. Self-Check
 
 **Question:** Why does a drafted reply wait for approval?
 
-**Answer:** A drafted reply waits for a person to approve it. If it went out at once, a medical reviewer never reads it.
+**Answer:** A drafted reply waits for a person to say yes. If it went out right away, a reviewer would never read it.
 
 **Results:**
 
-This lesson has no scoreboard row, because no test case runs yet. The proof is the three checks above. The dose question shows tool cards and a citation. The draft question waits. **Approve and send** adds the approved message.
+This lesson has no line in the table of scores, because no test case runs yet. The proof is the three checks above.
 
-Lesson 06 writes the first row. It shows how often the agent gets the cases right.
+The question about the dose shows the boxes that show each tool call. It also shows a citation. For a question that asks for a draft, the draft waits. **Approve and send** adds the approved message.
+
+Lesson 06 writes the first line of the table of scores. It shows how often the agent gets the cases right.
 
 **Next:**
 
 - Read `src/server/graph.ts`, then `src/server/tools.ts`, in that order.
-- Read about [interrupts in LangGraph](https://langchain-ai.github.io/langgraphjs/concepts/human_in_the_loop/) and the [assistant-ui LangGraph runtime](https://www.assistant-ui.com/docs/runtimes/langgraph).
+- Read about [pauses in LangGraph](https://langchain-ai.github.io/langgraphjs/concepts/human_in_the_loop/) and how [assistant-ui talks to LangGraph](https://www.assistant-ui.com/docs/runtimes/langgraph).
 - Lesson 02 makes every step of this turn visible.

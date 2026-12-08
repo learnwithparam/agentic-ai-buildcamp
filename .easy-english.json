@@ -1,0 +1,7056 @@
+{
+ "easy": {
+  "ee3ce4f9c72e": 1,
+  "2e1e7ee0248a": 1,
+  "811e6d75e436": 1,
+  "176a1db4ec4a": 1,
+  "3353d26e3224": 1,
+  "f59a26b12e0c": 1,
+  "61c770558935": 1,
+  "fde1c167ac26": 1,
+  "16aed857f1c3": 1,
+  "2978b4bf6578": 1,
+  "efef6453ed08": 1,
+  "e8cde12cbbf4": 1,
+  "06301500fbb9": 1,
+  "6cc366ca2091": 1,
+  "a3cc0942ffb1": 1,
+  "b93905160d7f": 1,
+  "9d372ebae05f": 1,
+  "89db5fa30b11": 1,
+  "9225488c4ceb": 1,
+  "437ddbbec6ea": 1,
+  "dd6ebfd352b4": 1,
+  "76377151c85a": 1,
+  "8454b0e04b87": 1,
+  "2c428d0e30fa": 1,
+  "8a9f7478b030": 1,
+  "4b682ebf07f7": 1,
+  "afbee053ffc5": 1,
+  "2fb55b44d1c8": 1,
+  "f4062070cc30": 1,
+  "39e806914ae5": 1,
+  "514ae462aa00": 1,
+  "c7af83737854": 1,
+  "30c88bf9c0ca": 1,
+  "8806d8da5521": 1,
+  "64f21dba35e6": 1,
+  "0f8061b81e67": 1,
+  "fbb04658ad87": 1,
+  "91bfd4b3ba63": 1,
+  "cf5bb820e6ea": 1,
+  "17844f5d5063": 1,
+  "9d7a9f536b8d": 1,
+  "6c89526a8b79": 1,
+  "8d9ec476b119": 1,
+  "3c4c2b8714b4": 1,
+  "235aa22a5d40": 1,
+  "b76be61e21a1": 1,
+  "c93f341a0f3d": 1,
+  "f9eeee92d636": 1,
+  "8df73f573187": 1,
+  "293811a8ad88": 1,
+  "2c77c5380812": 1,
+  "6b06a5f9e484": 1,
+  "765d0d89ea99": 1,
+  "963833b9a936": 1,
+  "58a0692724d2": 1,
+  "5cb30d2e50d0": 1,
+  "4c77fd4d9cb0": 1,
+  "a58cc4eb134b": 1,
+  "b78a10a7ce23": 1,
+  "8c31adb33b81": 1,
+  "613e4eff24d5": 1,
+  "c0b5a9cf0be5": 1,
+  "956bc7cc33e2": 1,
+  "1c3d41b73014": 1,
+  "5208efb7153e": 1,
+  "b4b919c2e0ef": 1,
+  "6ab30ad2dc8f": 1,
+  "f9da3112c33d": 1,
+  "82fc18f5559e": 1,
+  "a6d0ba94a23c": 1,
+  "5584fafd7dec": 1,
+  "5f722e555ce0": 1,
+  "ea9ce4aa1cd7": 1,
+  "52b74198b18f": 1,
+  "e8b902dfbb9a": 1,
+  "a946b51b161d": 1,
+  "48e74a878aa6": 1,
+  "c45037786e02": 1,
+  "97dabe45a994": 1,
+  "c5da79327762": 1,
+  "a1b3c6784197": 1,
+  "853069f32251": 1,
+  "5d115b975f97": 1,
+  "8af8e41f4ffb": 1,
+  "e94b3a5eacee": 1,
+  "56b0436ba383": 1,
+  "2655a2e52374": 1,
+  "14d64caf26c0": 1,
+  "6d025e089007": 1,
+  "c48a46a1632b": 1,
+  "032a6e700711": 1,
+  "40e0575a1373": 1,
+  "07a67b8acb66": 1,
+  "749736d2d707": 1,
+  "1dc44157c976": 1,
+  "4dfd588c1d05": 1,
+  "75c15c525b03": 1,
+  "5d79120f10e2": 1,
+  "8508b1292be9": 1,
+  "67c81c877f74": 1,
+  "9f0cef35a27b": 1,
+  "b1a2b2abf1b7": 1,
+  "28e7f2ef0c95": 1,
+  "591ca29d37bc": 1,
+  "afd4ef0cb9c9": 1,
+  "2a2e6a3a784b": 1,
+  "d3b67f00635a": 1,
+  "03c837c30b76": 1,
+  "549f86679650": 1,
+  "aa68d2676fa4": 1,
+  "306ff5cc5d9f": 1,
+  "5406b176c176": 1,
+  "31de5a3fcb8d": 1,
+  "acbdf85ef178": 1,
+  "28accfaf693b": 1,
+  "e96ba84a8bca": 1,
+  "3c946cffe422": 1,
+  "1c393556b088": 1,
+  "795b7d975976": 1,
+  "a8e91f4af903": 1,
+  "8a09cb0bc4a1": 1,
+  "1e20c32f156c": 1,
+  "dbd4b00fffcc": 1,
+  "eb919695b3d4": 1,
+  "ca4be7c6d932": 1,
+  "f36edd6e15c5": 1,
+  "0409a489a264": 1,
+  "c95464a20009": 1,
+  "886535bf5e63": 1,
+  "3fbd6fe343c5": 1,
+  "831da65d9ac7": 1,
+  "0ceda52e6fcb": 1,
+  "7498a9b0e98d": 1,
+  "4dab76be2e0b": 1,
+  "a8a47880c6a5": 1,
+  "d97d3ea17e40": 1,
+  "48266862275e": 1,
+  "00d8e2e0d3a0": 1,
+  "e959b73f2d7c": 1,
+  "0e7aa593d696": 1,
+  "1e9db3b7c46d": 1,
+  "903d6a656b5a": 1,
+  "eb843c5a1fea": 1,
+  "ce63bfd00b7c": 1,
+  "7f7ee5729875": 1,
+  "91293cdbffc6": 1,
+  "93b84e8f5928": 1,
+  "f5bca8511239": 1,
+  "8eca7ced74f1": 1,
+  "1037d8911052": 1,
+  "27b90bb29c6a": 1,
+  "e594c93506c2": 1,
+  "48c4b8fe91bd": 1,
+  "af20a8dee587": 1,
+  "faf531b58ac2": 1,
+  "95040ad1b712": 1,
+  "8209a887f133": 1,
+  "eb7d2b2e2e6d": 1,
+  "f226f8ff0460": 1,
+  "292af40081e3": 1,
+  "b2399535bfdb": 1,
+  "49bc130223dc": 1,
+  "0662b49b2a2c": 1,
+  "486923bed1ee": 1,
+  "4fe0f864f43e": 1,
+  "3f6100cb0180": 1,
+  "515e23306714": 1,
+  "3364385c04fe": 1,
+  "0ca780270d22": 1,
+  "52724ea4ab6a": 1,
+  "849b9305af61": 1,
+  "30cd5cd643bb": 1,
+  "95bf6d97f578": 1,
+  "286e843723bf": 1,
+  "5a3c832f1cbd": 1,
+  "b4f60b595ab8": 1,
+  "256264d0946d": 1,
+  "7479e58758cb": 1,
+  "f8f34f8c7e15": 1,
+  "d21032f7b46f": 1,
+  "3d7b8abf17c3": 1,
+  "56e7dd368057": 1,
+  "de67aff28316": 1,
+  "0e0a9caa6f10": 1,
+  "6f2edb29ba0e": 1,
+  "7f919fe53c51": 1,
+  "bd82ec8d84af": 1,
+  "3bb06cc98225": 1,
+  "f8fb1239bb5e": 1,
+  "aa0bc29a1e32": 1,
+  "dcfc181d283a": 1,
+  "70951c8cd213": 1,
+  "9068b59950cf": 1,
+  "0ed149e6af38": 1,
+  "fc722ae59b04": 1,
+  "7be03e8eaa71": 1,
+  "88ace9cc26f8": 1,
+  "f5860c196d4b": 1,
+  "89b066f7dc06": 1,
+  "5c518d191ae8": 1,
+  "85df4d4fc062": 1,
+  "4016deb4d704": 1,
+  "a7ec6beafe87": 1,
+  "76bd06834a26": 1,
+  "da2765dd2fad": 1,
+  "540250810b06": 1,
+  "7c38ae749479": 1,
+  "4ef426ae407d": 1,
+  "260cf4fe9029": 1,
+  "adf7b9561f09": 1,
+  "ed209db0fa72": 1,
+  "4b74dc00f0c3": 1,
+  "b77be53cfab4": 1,
+  "52a8f151c396": 1,
+  "fe51cca97ea9": 1,
+  "09709b60737a": 1,
+  "690f7ff4b702": 1,
+  "da5261e28b85": 1,
+  "a67aaf61fd9c": 1,
+  "80eaa9f0f6e0": 1,
+  "6ebfc90a38c0": 1,
+  "138a96d9e590": 1,
+  "48f442b96e9b": 1,
+  "23691fd2c5ec": 1,
+  "867df95328e3": 1,
+  "f743c089f028": 1,
+  "31b52a9d49fa": 1,
+  "54a5d455ae7d": 1,
+  "2d0051298b71": 1,
+  "848f00b39a8f": 1,
+  "3cf346fe3e18": 1,
+  "812cf18a3d3c": 1,
+  "5eb5c111a798": 1,
+  "c1fc2aa696c0": 1,
+  "ca724bbaba1d": 1,
+  "2c24035a7f89": 1,
+  "77f37a31c67a": 1,
+  "7682a889a314": 1,
+  "8e00d66c23aa": 1,
+  "3e1e5e9e6db8": 1,
+  "29b387cf1e22": 1,
+  "b8ccb5c0f277": 1,
+  "74e301303883": 1,
+  "2899469efd0a": 1,
+  "02da4cee4ec2": 1,
+  "d3a3a64037a4": 1,
+  "c46ae0c920cd": 1,
+  "e0f027c3e12b": 1,
+  "594c5c08e794": 1,
+  "f73e60d24ff8": 1,
+  "67730f68d09f": 1,
+  "ec3e5ea939bb": 1,
+  "16343ba08d2e": 1,
+  "e35bc4786f68": 1,
+  "a88983af6b5a": 1,
+  "c09ffc829d93": 1,
+  "8ee5531d7087": 1,
+  "cba539eca835": 1,
+  "9d75b1810ded": 1,
+  "83941cb16240": 1,
+  "4e669a1edfa9": 1,
+  "4157ea3fc867": 1,
+  "f35b29fea710": 1,
+  "f3ec2e63f601": 1,
+  "e596b65bfe16": 1,
+  "11a5e4156c87": 1,
+  "d4d1828c7813": 1,
+  "66bed8d7a2c6": 1,
+  "32d006fe3598": 1,
+  "a732388293c6": 1,
+  "fcdbe653ee80": 1,
+  "c5a379dba31f": 1,
+  "20784f31bc97": 1,
+  "451dc8c1cf47": 1,
+  "bdf40e139fc6": 1,
+  "f2d9163297e6": 1,
+  "46a2f94fb468": 1,
+  "d95712a4c4dc": 1,
+  "c18da960316c": 1,
+  "e077e7fcbd23": 1,
+  "6875a7e65494": 1,
+  "46ce8297e9fd": 1,
+  "a62e9aec2705": 1,
+  "fe6eb02eb6c1": 1,
+  "ec932490d999": 1,
+  "1f325a4c589f": 1,
+  "b271b95d969e": 1,
+  "4ebfe8d92d4b": 1,
+  "2a7ee49cc0dd": 1,
+  "e2a08e35fced": 1,
+  "71531ee89a81": 1,
+  "5a87fa33c566": 1,
+  "22403c06973c": 1,
+  "b933dd50740d": 1,
+  "4b9328cf6a32": 1,
+  "34fa571f410b": 1,
+  "059462bbffae": 1,
+  "4f4268b60db0": 1,
+  "b4fcd4e8217d": 1,
+  "ccaff768e8e8": 1,
+  "dcee5ab9e8aa": 1,
+  "5d990c25cef3": 1,
+  "7c6ce9f65e7f": 1,
+  "2d3d8403e453": 1,
+  "c64b5ca9cb55": 1,
+  "7c3156c68c43": 1,
+  "618d11924983": 1,
+  "d55f1a28fa6e": 1,
+  "d939f131e065": 1,
+  "f4cf468ed643": 1,
+  "bc06f5e46539": 1,
+  "ac1c2496a949": 1,
+  "be7626862cf9": 1,
+  "675347c7487c": 1,
+  "2e99680c5a72": 1,
+  "90e496ee4b20": 1,
+  "8e1f68054a65": 1,
+  "775ea3e600ec": 1,
+  "136c00cd5566": 1,
+  "582607163c68": 1,
+  "ba6a9b4d9223": 1,
+  "616bc5258b3a": 1,
+  "1c30c22b4c2c": 1,
+  "f2d2e534f50a": 1,
+  "b846a7384100": 1,
+  "cb85ad15caa2": 1,
+  "017dc09b1429": 1,
+  "4d5c7078c527": 1,
+  "eb18900d9a54": 1,
+  "71997776ad34": 1,
+  "e9e7d8c16f48": 1,
+  "6bf424a02b12": 1,
+  "54555cfaef74": 1,
+  "70ea346d8cf2": 1,
+  "d8f4016a505d": 1,
+  "7ce46635eb72": 1,
+  "7259d8caf965": 1,
+  "419e169826ac": 1,
+  "ef4ec60509b0": 1,
+  "c9cdea95202d": 1,
+  "d56264c3e487": 1,
+  "cb2a11bdd6a1": 1,
+  "9300ce433dec": 1,
+  "68ef7d4d51ea": 1,
+  "9bacbcf1bbbd": 1,
+  "e3a34256fd7f": 1,
+  "b4e9867ca9df": 1,
+  "9ab5e8bea9d3": 1,
+  "1abc9a31f01b": 1,
+  "ad46496732f3": 1,
+  "d1cc587bdfd6": 1,
+  "39e5dd52ce90": 1,
+  "0eac5f44ccac": 1,
+  "6b75619e8b42": 1,
+  "be218fca80f2": 1,
+  "602e88c99c99": 1,
+  "8b70cd2cd406": 1,
+  "ce913d4d58c6": 1,
+  "26ec1dbbdc52": 1,
+  "a19b8798e32a": 1,
+  "145bdfe80b0e": 1,
+  "76401a0a46c6": 1,
+  "2ae743d4a78a": 1,
+  "e2743c75709b": 1,
+  "90504830c9b3": 1,
+  "0b735da8acc2": 1,
+  "c0c4af0f0206": 1,
+  "3cd6cc4fa846": 1,
+  "ecb987b70543": 1,
+  "e66e44cd435b": 1,
+  "e9ce8c8e65c9": 1,
+  "85c25a9f4ce4": 1,
+  "cfdcbd236315": 1,
+  "d295af44b0a1": 1,
+  "99328b13b4c9": 1,
+  "59983caac976": 1,
+  "ebd5ae78ef81": 1,
+  "f9ff8b3a6e4a": 1,
+  "b0c2d18c2cae": 1,
+  "dde7fd9016c7": 1,
+  "ab363fa62bb5": 1,
+  "d434c1da5dd5": 1,
+  "ea3fd8669e84": 1,
+  "792251a863ee": 1,
+  "0e75ca3b431b": 1,
+  "0b8040b237d4": 1,
+  "d966242aecda": 1,
+  "9125e812443e": 1,
+  "6d06f64fc0da": 1,
+  "f2628e62c901": 1,
+  "21fdff6037bd": 1,
+  "aabf1b3b5292": 1,
+  "ab2dccf66a2b": 1,
+  "5b168456bfc8": 1,
+  "bdacc8bbc95c": 1,
+  "12ddda48c3a5": 1,
+  "2af62a5af02f": 1,
+  "be3a6ccf1174": 1,
+  "04a1468194a5": 1,
+  "5bc5fc916943": 1,
+  "82235592481d": 1,
+  "eae539330acd": 1,
+  "5c99fd6190d2": 1,
+  "9931ad1aa900": 1,
+  "3077b380ffed": 1,
+  "b24301948299": 1,
+  "f37d1c63c51a": 1,
+  "52fbd690f70e": 1,
+  "90d9000e183c": 1,
+  "5b33b97390ad": 1,
+  "a76f0c35173b": 1,
+  "928b2e23b9db": 1,
+  "1da234a1ff0f": 1,
+  "f8e12058e60f": 1,
+  "025a8be6d753": 1,
+  "f325cfc23575": 1,
+  "43d41e6f0ca6": 1,
+  "302374640d34": 1,
+  "00c2119f8061": 1,
+  "99d6bab0ff1a": 1,
+  "221cd4ae1c35": 1,
+  "e6dc7408100d": 1,
+  "346750d0a157": 1,
+  "8c0b12b879ce": 1,
+  "39f4151f5956": 1,
+  "c4ec10185579": 1,
+  "28cf1cc443c4": 1,
+  "49c981562f00": 1,
+  "45a757535625": 1,
+  "e2bd4d247812": 1,
+  "6522a1a55095": 1,
+  "d3e90e3a13a9": 1,
+  "3ca23a028555": 1,
+  "735226296031": 1
+ },
+ "judged": {
+  "caf8cfa8281fccce": {
+   "verdict": "hard",
+   "gap": "\"trace store\" stacks two nouns, and \"medical information desk\" stacks three, so the reader cannot tell what they name. The sentence also joins three steps with commas. Plain words: \"Start Langfuse in Docker, put your keys in one file, and check that the medical desk answers a question.\""
+  },
+  "21455bdbf70fd0cf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d9b91f08fd0af3b": {
+   "verdict": "hard",
+   "gap": "\"clones\": say \"copies\""
+  },
+  "b5b5c37b87f007d4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8fb41ba6ea6ae457": {
+   "verdict": "hard",
+   "gap": "\"web page server\": say \"the server that shows the web page\""
+  },
+  "c17f3474a7935e31": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ced529baf41371e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "72b9828ef4985b03": {
+   "verdict": "hard",
+   "gap": "\"page server\": say \"the server that shows the page\""
+  },
+  "6816d07533853bc0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ebbc672bb7e59577": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c4d9c0c8f033fc9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e6e5df5886b4f4f4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3b58afa86639384a": {
+   "verdict": "hard",
+   "gap": "\"shell\": say \"terminal\""
+  },
+  "db4468ed7be5139e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ef538680c3db369b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e838f1b7aba4f01b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fee56f0a61559b3f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "00cb94e3b256cba7": {
+   "verdict": "hard",
+   "gap": "\"trace\": say \"a saved record of each step\""
+  },
+  "d157e87da4527902": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6eb613102d79ddb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5a64f6ac04765d64": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6ee83658c9f3b515": {
+   "verdict": "hard",
+   "gap": "\"routes\": say \"sends\"; \"model calls\": say \"requests to the model\""
+  },
+  "5f71a0bc8fb1dbd3": {
+   "verdict": "hard",
+   "gap": "\"command line tool\" stacks three nouns, and \"Langfuse skill\" is not defined on the page. The sentence also has no verb. Say \"a tool you type commands into\" and make it a full sentence, such as \"You use two helpers: ...\"."
+  },
+  "313bbf965f109ae6": {
+   "verdict": "hard",
+   "gap": "\"coding agent\" stacks two nouns the reader has not met. Say \"a helper that writes code\"."
+  },
+  "a65b506e131f2d2d": {
+   "verdict": "hard",
+   "gap": "\"medical information chat\" stacks three nouns, and \"medical\" is not a plain word. The sentence is a fragment with no verb. Say \"the chat app that answers medicine questions\" and add a verb such as \"is\"."
+  },
+  "ade6cfc91ff09ae5": {
+   "verdict": "hard",
+   "gap": "\"start check\" stacks two nouns into a name the reader has not met. Say \"the check that runs when you start\" instead."
+  },
+  "36cfa1028339cbfe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2858157de7f07b3f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d2f5ef6ce05fd42e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "826dd5fff7487d31": {
+   "verdict": "hard",
+   "gap": "API server: API is not explained on this page. Use 'a small server' instead."
+  },
+  "fce3e7e769e74c1b": {
+   "verdict": "hard",
+   "gap": "runs the agent, and the agent calls: this holds two ideas with two doers. Split it into two short sentences."
+  },
+  "7230f0277b04bf7d": {
+   "verdict": "hard",
+   "gap": "but the app does not send it anything yet: this is a second idea in the same sentence. Give it its own sentence."
+  },
+  "fe11f80de047325b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6673d1a314d5822b": {
+   "verdict": "hard",
+   "gap": "what breaks and how the system holds: this is a fragment with no verb, and holds is unclear. Write a full sentence, such as 'You will see what can break and how the system keeps working.'"
+  },
+  "326957a596158c69": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "725442e8d9960b35": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "02e8db87b585696d": {
+   "verdict": "hard",
+   "gap": "\"failed model call\" stacks \"model\" on \"call\" for a thing the reader has not met; say \"a request to the model that did not work\"."
+  },
+  "4b71bec300e27a62": {
+   "verdict": "hard",
+   "gap": "\"stack trace\" is not defined on this page and is not plain; say \"the long error report\"."
+  },
+  "7070377746ea467a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7f4983ee72e3aaa2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce1566fcccfab8b4": {
+   "verdict": "hard",
+   "gap": "\"checkpoint\" is not on the page's defined-word list and is not a plain tech word, so use \"At this step\" or \"At this stage\" instead."
+  },
+  "577ac3a8b9ca34cd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a24e8f2ef96f4c41": {
+   "verdict": "hard",
+   "gap": "Checkpoint is a single noun with no verb and no full sentence. Use a full sentence, such as: \"A checkpoint is a saved copy of the course at one step.\""
+  },
+  "2549c0dbd7991361": {
+   "verdict": "hard",
+   "gap": "Local stack stacks two nouns, and the sentence is only a label with no verb. Use a full sentence, such as: \"A local stack is the set of tools that runs on your own laptop.\""
+  },
+  "3c2c58636673499f": {
+   "verdict": "hard",
+   "gap": "'clone' and 'check out' are git terms, 'setup checkpoint' stacks two nouns, and 'checkpoint' is not explained on this page. Say 'copy the workshop code' and 'switch to the setup point'."
+  },
+  "59d9c8c538daaded": {
+   "verdict": "hard",
+   "gap": "'saved state' is not everyday talk. Say 'saved copy of the code at one moment'."
+  },
+  "8240bd0bf980def5": {
+   "verdict": "hard",
+   "gap": "'checking out' is git jargon. Say 'switching to its checkpoint'."
+  },
+  "721c7a0d0b96e785": {
+   "verdict": "hard",
+   "gap": "'untraced' depends on 'traced', which this page does not explain. Say 'the same app with no recording turned on'."
+  },
+  "9d2284568327d3b4": {
+   "verdict": "hard",
+   "gap": "'packages' is not a word a beginner meets yet. Say 'the code that the install step added'."
+  },
+  "a31082c79864ff83": {
+   "verdict": "hard",
+   "gap": "'traces' and 'tracing' are not explained on this page. Say 'records of each app call' and 'when you turn on recording in lesson 02'."
+  },
+  "7eb6210a6c8a4e09": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8c1fdf9d9e4dcd2b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db7651b9adf76f3f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "24f3abc06fc1862c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "34a7551ee8ec2d14": {
+   "verdict": "hard",
+   "gap": "'fetches' is harder than 'downloads', and 'skipped file' is vague. Say 'downloads the file it did not install'."
+  },
+  "297bb2820f7409a4": {
+   "verdict": "hard",
+   "gap": "'Docker engine' stacks two nouns and names a thing the reader has not met. Say 'another Docker program'."
+  },
+  "2569b3384634589d": {
+   "verdict": "hard",
+   "gap": "'SDK' is not explained, and 'pointed at' is vague. Say 'the OpenAI code library, set to send requests to OpenRouter'."
+  },
+  "169f704dff3039ea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3503acd001d1af70": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "360ba27916331b3b": {
+   "verdict": "hard",
+   "gap": "\"downloads the images\" is a bit technical; \"gets the picture files\" or simply \"takes a few minutes to finish the first time\" would be plainer."
+  },
+  "d724c68fd934db01": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80f3abc20a407b01": {
+   "verdict": "hard",
+   "gap": "\"override file\" and \"HCP MedInfo project\" stack up nouns the reader has not met; split into two sentences, such as \"A setup file makes that user and a project called HCP MedInfo. It also makes two keys.\""
+  },
+  "4d47e8595bddfaed": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f540f39c45cf230a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c82b7524c7e13159": {
+   "verdict": "hard",
+   "gap": "\"Copy the sk-or-...\" is a fragment that does not say what to copy; write \"Copy the key that starts with sk-or-.\""
+  },
+  "8a56d1ecbc7db81e": {
+   "verdict": "hard",
+   "gap": "\"value\" is a fragment with no subject or verb; join it to the sentence before it, such as \"Copy the key that starts with sk-or-.\""
+  },
+  "3439accde81d9067": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "35032bcb723f0845": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12f3023e42859ffc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "330a4d83c092d472": {
+   "verdict": "hard",
+   "gap": "\"up -d again\" is a fragment with no verb the reader can act on from this line alone; write \"Then run the same command again with up -d.\""
+  },
+  "8355212f5309c8c3": {
+   "verdict": "hard",
+   "gap": "\"drive\" and \"coding agent\": say \"use\" and \"AI helper that writes code\"."
+  },
+  "d70e9e1f48d36d8d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "95efc7dc04c57a1f": {
+   "verdict": "hard",
+   "gap": "\"coding agent\" stacks two nouns for a thing this page never named: say \"your AI helper that writes code\"."
+  },
+  "36965b297206ad4b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "66a9d617c3e804fa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9ae5359561a20f6e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6afb947fbc53f050": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "201993e8121db4a4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6ae3c02e6f70ac90": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8c6ab28dc61bbf2a": {
+   "verdict": "hard",
+   "gap": "\"repository's\" is not explained; use \"repo's\". \"load\" is a tech verb; use \"read\"."
+  },
+  "f7155f6616d5142c": {
+   "verdict": "hard",
+   "gap": "\"exported\" is not explained; use \"set\". \"shell\" is not explained; use \"terminal\"."
+  },
+  "c739b7da1e0ba20c": {
+   "verdict": "hard",
+   "gap": "\"override\" is not explained; use \"change\" or \"replace\"."
+  },
+  "96ba0e44f844915c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "05f33ccd2a01cf10": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9761797f21bc3925": {
+   "verdict": "hard",
+   "gap": "\"transcripts\" is not explained; use \"saved chat logs\" or \"copies of chats\". \"shared notes\" stacks two nouns; use \"notes that others can see\"."
+  },
+  "df59a851f91ab7ec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e278040a5f2a83f6": {
+   "verdict": "hard",
+   "gap": "\"shell\" is not explained; use \"terminal\"."
+  },
+  "3525941a0d0a2609": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a2619b6e91101716": {
+   "verdict": "hard",
+   "gap": "\"Client changes\" stacks two nouns to name a thing the reader has not met. Use \"When you change the front-end code, the page reloads.\""
+  },
+  "326214ff52caea3a": {
+   "verdict": "hard",
+   "gap": "\"Server code and .env changes\" stacks nouns, and \"API\" is not on the list of plain tech words. Use \"When you change the server code or the .env file, the app restarts by itself.\""
+  },
+  "31b09c4a30e6e25f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d76809f81b322d2b": {
+   "verdict": "hard",
+   "gap": "\"page server\" stacks two nouns to name a thing the reader has not met. Use \"You may see this message: npm run dev cannot start the server that shows the pages.\""
+  },
+  "f81a4ea55ec24b05": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b0ac6e61c2752fa2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0be547bc6204d15c": {
+   "verdict": "hard",
+   "gap": "'the agent title, with the desk it answers for' has no verb, so it is a fragment. Use 'You should also see the agent's title and the desk it answers for.'"
+  },
+  "adcec221cff66774": {
+   "verdict": "hard",
+   "gap": "'the heading Ask about CardioNex' has no verb, so it is a fragment. Use 'You should also see a heading that says Ask about CardioNex.'"
+  },
+  "f570ea3eac2e2241": {
+   "verdict": "hard",
+   "gap": "'three suggested questions below it' has no verb, and 'it' does not clearly point to a noun. Use 'You should also see three suggested questions below the heading.'"
+  },
+  "2d84f5f79e2de712": {
+   "verdict": "hard",
+   "gap": "'the message box at the bottom' has no verb, so it is a fragment. Use 'You should also see the message box at the bottom.'"
+  },
+  "101872139d89b618": {
+   "verdict": "hard",
+   "gap": "\"HCP\" is an unexplained short form, and \"badges\" is a UI word a beginner may not know. \"desk badges\" stacks two nouns. Write \"doctor\" for HCP, \"the desk's labels\" for \"the desk badges\", and say \"the title\" for \"the heading\"."
+  },
+  "efcae113480db41e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2db5d2ba349ba325": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f3fba66406cf53f4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0d708e2e7a5bf6c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "39625a143a482b1b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "df455ff4600d7e16": {
+   "verdict": "hard",
+   "gap": "\"everywhere on this page\" and \"another number\" are fine, but the sentence joins two steps with a comma and the first step is long. Use plain words: \"Change >=22.18.0 to another number on this page. Then run npm run check.\""
+  },
+  "a28d28c1f4425339": {
+   "verdict": "hard",
+   "gap": "\"names this page as the problem\" is unclear about who does what. Use plain words: \"The check says this page has the problem.\""
+  },
+  "efd24ff915ab0fcf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7f2578974065d14c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "da972bfc358be95c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2603507a46044170": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5c27f43c7eae2e40": {
+   "verdict": "hard",
+   "gap": "\"Our hold\" uses \"hold\", which this page never explains; use \"Our rule\" or \"We use\". \"named on this page\" and \"tested against\" hide who names and tests it; say \"This page names it, and a test checks it.\""
+  },
+  "1118deeb6be1acda": {
+   "verdict": "hard",
+   "gap": "\"transcript\" is not a daily word; use \"chat log\" or \"saved chat text\"."
+  },
+  "8f89c8af6a675141": {
+   "verdict": "hard",
+   "gap": "\"Our hold\" uses \"hold\", which this page never explains; use \"Our rule\"."
+  },
+  "33b828ca96fc3e5d": {
+   "verdict": "hard",
+   "gap": "\"hosted account\" uses \"hosted\", which this page never explains; use \"an online account run by someone else\"."
+  },
+  "08459924e6f27f06": {
+   "verdict": "hard",
+   "gap": "\"Our hold\" uses \"hold\", which this page never explains; use \"Our rule\"."
+  },
+  "eadc07cd4932112e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6318d10745ae4e98": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "990d7ef58bf0392b": {
+   "verdict": "hard",
+   "gap": "'page server' is a stacked noun the reader has not met; say 'the server the pages run on'."
+  },
+  "ec874c27782f44d5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "437ad6802d8c182a": {
+   "verdict": "hard",
+   "gap": "'scoreboard row' is an undefined stacked noun; say 'the results line'."
+  },
+  "a20818b64c59c805": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6472f217739705e9": {
+   "verdict": "hard",
+   "gap": "'tool cards' is an undefined stacked noun; say 'two helper boxes'. 'cites' is not daily talk; say 'points to'."
+  },
+  "6c006262b3c9fcea": {
+   "verdict": "hard",
+   "gap": "'scoreboard row' is an undefined stacked noun; say 'the first results line'."
+  },
+  "14f45da312224d7c": {
+   "verdict": "hard",
+   "gap": "'dataset' is an undefined word; say 'the list of test cases'."
+  },
+  "97e2ab48dc51fdf3": {
+   "verdict": "hard",
+   "gap": "'Skim' is not daily talk; say 'Read quickly'. 'chat turn' is an undefined stacked noun; say 'one question and answer in the chat'."
+  },
+  "36d969515b36bc93": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bc34544e4222e521": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9df05032c46f8c63": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "144a1838eff06e26": {
+   "verdict": "hard",
+   "gap": "Quoted `title: \"Workshop: Run the Whole Course on Your Own Laptop\" description:` is a metadata block joined to a second field, not one full sentence. Keep only the plain sentence \"Start Langfuse in Docker.\""
+  },
+  "4315617fdab07b91": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b204d1655d9b3a04": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3b2f71406596de5e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "485ebd26ac99945f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b53ed16e22fca9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4393a7247ab2382f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5b705b5ee152f825": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9deb2b7c5ae040a0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "218272ba63f7210f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0ae19c7f55744e69": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3dd3e478a85562f4": {
+   "verdict": "hard",
+   "gap": "Two ideas joined by 'and' ('shows up one step too late' and 'looks like a bug'). Split it into two short sentences."
+  },
+  "a0b04b657a1d3208": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fa126df7863529c6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "76217070f443f5e7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c4c1f63fc46f79ad": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d832da4b0b0fdc3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bfa992bece7ef9c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe9a611ab7359ae6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f4f14e1b6ec62e64": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f0a597fc2f278b02": {
+   "verdict": "hard",
+   "gap": "Two facts joined by 'and' ('saves a record of each step' and 'runs in Docker from files in langfuse/'). Split it into two short sentences."
+  },
+  "3139b4fe9acbc2f6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "badcdfa85b4c497f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d4371588c988627": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b49468c8fedb401": {
+   "verdict": "hard",
+   "gap": "The sentence has no verb, so it is a fragment. Use \"You get a model key from OpenRouter.\""
+  },
+  "bcd08b5e6184eb91": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7185bad93aebdf52": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bedbe38adc38d32c": {
+   "verdict": "hard",
+   "gap": "\"AI helper\" stacks two nouns into a new thing, and it clashes with \"two helpers\" above. Use \"a helper that uses AI\" instead."
+  },
+  "600fc5e943029f00": {
+   "verdict": "hard",
+   "gap": "The sentence has no main verb, so it is a fragment. Use \"You run a chat app on port 3333. It answers questions about medicine.\""
+  },
+  "141a9d4dad6368f0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8a2e9e1a441c9caa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ee0488b98fb839c2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d379f7c052767673": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ac773d2cb5f23022": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2e8580a1f954ca0e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7c27fc1ee3f4020": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d059a2eb5c50b2f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "14132a45198e4a6d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "99bef6d4f986ad30": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "996098f611da5d9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f0bd044844df9506": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba8fb65609f871f8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "013589e3f3af44f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "51c51d43a731d1d4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9fac16f1f16c04fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "514bbf1d4349e024": {
+   "verdict": "hard",
+   "gap": "\"you will see\" starts with a lowercase letter, and \"the system\" is a vague noun for a thing the reader has not met. The clause also has two ideas. Use: \"You will see what can break, and how the app keeps working.\""
+  },
+  "fd01df5b5b27ae5c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e8832f42fdf85ca6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3b21c41751218f54": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1899b4ef05e94bca": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1830b1e9cd101299": {
+   "verdict": "hard",
+   "gap": "\"error report\" stacks two nouns for a thing the reader has not met. Use plain words such as \"the long error text\" instead."
+  },
+  "27ba7a9bdc5142cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c634e444dedce0e3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "726178029c4149c2": {
+   "verdict": "hard",
+   "gap": "Words \"At this step\" and \"runs alone\": \"At this step\" is fine as plain words, but \"runs alone\" is a phrase that hides the doer. Use \"The app now runs by itself\" or \"You start the app, and it works with no other help.\""
+  },
+  "f12cd269b50d6a5c": {
+   "verdict": "hard",
+   "gap": "Words \"is up\" and \"sends it data\": \"is up\" is informal and \"sends it data\" is a stacked noun phrase with no clear doer. Use \"Langfuse is running, but no app sends it any data yet.\""
+  },
+  "12c07c10bd2d3be2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1177bd6fc58f75c8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eccfb73e97c3c1c6": {
+   "verdict": "hard",
+   "gap": "Words \"switch\" and \"checkpoint\" is defined on this page, but \"Copy the workshop code\" is fine. Hard part: the sentence packs three actions into one line. Use: \"Copy the workshop code. Go into its folder. Then switch to the setup checkpoint.\""
+  },
+  "ff65fa47ab1c716b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f393bdc1c67ec089": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "04ddc112167ae91f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7e7b59a10dbcbc5f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0425552739c8e1da": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2bab861e25668205": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b601e53a63d238c3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f489c0c28f4ac777": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "22fb33ee8216240e": {
+   "verdict": "hard",
+   "gap": "\"below it\" is unclear, since the reader must know what \"it\" is. Use: \"If your version is lower than 22.18.0, upgrade first.\""
+  },
+  "f1cfff3d2d2cef88": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8b2b5119be92827f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5113ba7e7dc2396e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "77acf2e3a1835192": {
+   "verdict": "hard",
+   "gap": "This is a fragment with no verb, so it does not read as a full sentence. Use: \"You need Docker Desktop, or another Docker program, with about 6 GB of memory free.\""
+  },
+  "4d54d4948cd93302": {
+   "verdict": "hard",
+   "gap": "\"code library\" is a stacked noun phrase, and \"set to send requests\" hides who does the setting. Use: \"The app uses the OpenAI library. You set it to send requests to OpenRouter.\""
+  },
+  "14b38aace4d0b5d5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ab19c41f5aa3d9b4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19bd9bf882b184ec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "709becc1794f4716": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "84da446573a78c3f": {
+   "verdict": "hard",
+   "gap": "\"setup file\" stacks two nouns for a file the reader has not met. Use: \"A file that sets things up makes that user and a project called HCP MedInfo.\""
+  },
+  "45d1af9f8aa53237": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19b797faef1fd640": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "daa1da97fb9001e2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "05baeedd6e301c3a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "08cd37937c2781ff": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b5f455d0cfee4c9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1b926b6bfbccbc8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d556e52c5af05e8a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "582dd93daed5f1cb": {
+   "verdict": "hard",
+   "gap": "Quote 'skill' and 'CLI' from 'the langfuse skill and the Langfuse CLI'. Use plain words: 'add-on' and 'command tool'."
+  },
+  "b9210c408bcfe077": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a8b9964eed7e6ec0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ff5729ef96e6f1a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7f73ae68c8dda1c2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b73320496813f6cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3bab8f5a9b245e7a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1cea88d61f44ecd0": {
+   "verdict": "hard",
+   "gap": "'defaults': say 'starting settings'."
+  },
+  "e3e548d73eb11239": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "659104e77539531d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8819bb53b08dc9e0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "04522809ccf47be1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b9d232688e3fadf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "293176d73aee47e4": {
+   "verdict": "hard",
+   "gap": "'notes that others can see, saved chats, screenshots or chat messages': split into short sentences, such as 'Do not paste real keys where others can see them.'"
+  },
+  "40c942b1fee2b748": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7b03ca10a31319c6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b4d55c09a4774fff": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e0cb219c4e930178": {
+   "verdict": "hard",
+   "gap": "\"front-end\" is a tech term not yet explained on this page. Use: \"When you change the code that the browser shows, the page reloads.\""
+  },
+  "5df7ff6b3a0f01d0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "304fe9b1f32237a8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "66df3d546420ed81": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "692ba5ea7679c8a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b404630ed6a430b8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cdf2fa37bfb08548": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "94a99f0aa8cec9d8": {
+   "verdict": "hard",
+   "gap": "\"desk\" is not a word a new learner knows. Say \"company\" or \"team\" instead."
+  },
+  "9d60a5a9169c2e83": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2e4f1e99c0aa5e9b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e62992d3e02fa565": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a028b695ada811c6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9c000548a46e2441": {
+   "verdict": "hard",
+   "gap": "Hard words: 'desk labels'. 'Desk' is not explained on this page. Use 'the list of labels' instead."
+  },
+  "353b66464f44b2d0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89c6756eef06690f": {
+   "verdict": "hard",
+   "gap": "\"hold this in code\": \"hold\" means enforce here, and \"this\" points to nothing in the sentence; use \"Two checks make sure this rule works in code.\""
+  },
+  "ed12e232eb5100dc": {
+   "verdict": "hard",
+   "gap": "\"Node version\": a stacked noun phrase; use \"a different version of Node\"."
+  },
+  "37d599a6aa44c287": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2e9b7162c62acdba": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1c88b40ae0fc2d67": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bf93e93a91b98f32": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f4eabcb32461e01b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4c39e5c1714e1ea8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e8f4bed57a83c287": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f26f181cf95ae1b8": {
+   "verdict": "hard",
+   "gap": "\"Watch for:\" is a label with no sentence after it. Write the thing to watch for as a full sentence."
+  },
+  "4ce5239cc51b1ec1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ea055c2aa963d3a8": {
+   "verdict": "hard",
+   "gap": "\"names the version and a test checks it\" joins two actions in one sentence. Split it into two short sentences."
+  },
+  "69b29e1021c8844b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dfb56acfba308fe6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a6d68d31480afff0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6b578440678e1f90": {
+   "verdict": "hard",
+   "gap": "\"a learner\" is not defined on this page and is not everyday talk. Use \"you\" instead."
+  },
+  "9375bb7958b84ff5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3f68885f6f0b37e9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d0ed3b55b6f54b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "96f4ec260cafea82": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "116e2eca250d9dc3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "15024100bc4c8458": {
+   "verdict": "hard",
+   "gap": "results line: say 'the line that shows the results'"
+  },
+  "0dd821650a929c73": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe5c34cf095e3aa1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a668d290845909c6": {
+   "verdict": "hard",
+   "gap": "tool boxes: say 'boxes that show a tool being used'"
+  },
+  "8fac8a11debc5995": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9abeab64e0355143": {
+   "verdict": "hard",
+   "gap": "results line: say 'the line that shows the results'"
+  },
+  "4eb61163f3c31a58": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "51f81233b261c123": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c40d224bcb76604c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "496ae462de5b6158": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f738c16f938eadb7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2d498295a416aedf": {
+   "verdict": "hard",
+   "gap": "`---`, `title:` and `description:` are YAML markup holding two fields in one line, so it is not one full sentence. Drop the fence and field labels and keep one plain sentence, such as \"You run the whole course on your laptop, and nothing leaves your machine.\""
+  },
+  "fb93f3eaca8de000": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "61c011186634a673": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "87f9a9f05a547b2a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8c6c320af660433b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4c9f3115b7d7f759": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c1045a645d7340d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "79542d5c25e6a845": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db97e95596fbb6e1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "577660df771762f6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2dfb378eaada26b5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "747c31eddcadbd20": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28dcfe3260169333": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9505e363e6741941": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5d7475ac13c8feb3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "70bcc96ca8e936e1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1f9f6bce3b1b2af": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc08bb2c18629d06": {
+   "verdict": "hard",
+   "gap": "\"A local stack, which is\" has no main verb, so it is a fragment; write \"A local stack is all the services on your own machine.\""
+  },
+  "aebc856716f7c232": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fcaaac094baa5280": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bd7d44de92aacf3c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db7e535a12cec673": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0830aa7aab8e981f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6cdecf49664291f4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "516ce11f4d5749ab": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e10074773b3f4560": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ae95fa16cbc6043": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5f7bcca87c0d6ee3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b3f0e0ebd5fb740a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d5896f5ee75dc076": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "527a6e7f06af6878": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8ceab01dca6bce78": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ab7c1f3568854824": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "87d4a2345a5f1d74": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "02db1ddd0a82364b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aa418435fa7c38ff": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ad10457bcc9fa0b3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2461e9ca8f49485": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8ec99d87943ccd6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "147a97b911616e80": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aeaae12667576de7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e34c784052196a00": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c113285efc15bb5b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "182109080a1939a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "65afa8052148a9d4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0239486dcdf16cfe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b5493e5a6b44a789": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3730538014111fec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a93479783dc784fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b24cd41db103ba13": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d080bd920cce423f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "67649407d6867943": {
+   "verdict": "hard",
+   "gap": "\"long error text\" stacks nouns: say \"the long text of the error\""
+  },
+  "e018a5fc32ddcdd6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7908b2dde6acd900": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b06c18c70e07a97": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "958c13b41d3e4ba8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6f6c33f9ad208995": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "71e7f5b40743870e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce285514473ac56c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9f6c0e237708b288": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1c5c25a514d2f21e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d031d2f74964c96d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e5cb731f663daa02": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "375d0ec5ff491441": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1bd86e7dde9dbb90": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8675a2387e60ac5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21ef5e8ccecf0d51": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5b5365588c43c1b0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f97a82b4a51160bf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8f93fbdec33fe42b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "05f0fc622687b8a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ea4fbb2f0af4dd39": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1e1770bf9bab873": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2c72928d9dfd352": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "59533ae7e96cb9c3": {
+   "verdict": "hard",
+   "gap": "library: use 'code kit' instead."
+  },
+  "68467205349d8424": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5dfe00e6b3c06a14": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "41762ad6d4d0851a": {
+   "verdict": "hard",
+   "gap": "'start it' has no subject and 'it' points to nothing in the sentence; use 'Start Langfuse on your laptop.'"
+  },
+  "d63a056f2e4bdf73": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "164ef858143e5118": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9314623a9205dabb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0a1a044a4a4c2750": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db734ef37bc2cdce": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "85345e5401a4717d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bf08d45310c99135": {
+   "verdict": "hard",
+   "gap": "'go to openrouter.ai, open Keys, and create one' is a comma-split run of verbs, and 'one' has no noun; use 'Go to openrouter.ai. Open Keys. Create a new key.'"
+  },
+  "8b285ab37de32165": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3bbba6eb91efcf39": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f8312705ea120154": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca80f4adcd85260e": {
+   "verdict": "hard",
+   "gap": "'docker compose command' stacks nouns and 'compose' is not defined; use 'that same command'."
+  },
+  "ad6f81eeb6cef15e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5953429011c5f51d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "04927ef82bb6d505": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b7d06830f6831f8a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a0e38a5a25a30722": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7a08a1317f59886": {
+   "verdict": "hard",
+   "gap": "\"Prefer\" is not daily talk, and \"them\" has no clear noun in this line. Use \"Want to install both yourself:\" instead."
+  },
+  "32a8263399204d7e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "56f84555b0961e89": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e22c76d43bf89d25": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "334f93ca90dadd30": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5938d0e30b984c30": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2df129779dd97315": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1ec550dba11c5c28": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "535ab98d6af28100": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "432f8e7fc9cc8804": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0b0f57a3d8cc75fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d2365ec936df7e59": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "946ed5b1e63d49ac": {
+   "verdict": "hard",
+   "gap": "\"terminal key\" stacks two nouns into a thing the reader has not met, and \"seems to win\" is vague about what happens. Use plain words such as: A setting in your terminal is used instead of the .env file."
+  },
+  "c4db6030ec17d460": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "935b6edbb45316da": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ed2804a923cd1ad2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "234023c645211d1b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "26d70dbc7cd9edc6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c8a3f8efa087268": {
+   "verdict": "hard",
+   "gap": "Hard words: \"message\" is common, but the sentence stacks a long clause after the colon and the phrase \"the server that shows the pages\" is a noun stacked with a relative clause the reader has not met. Use: \"You may see this message: npm run dev cannot start. It cannot start the server that shows the pages.\" Better: \"You may see this error: npm run dev did not start.\""
+  },
+  "154ec228bf802320": {
+   "verdict": "hard",
+   "gap": "Hard words: \"Upgrade\" is not defined on the page and a beginner may not know it means install a newer version. Use: \"Install a newer version of Node, then run npm ci.\" The word \"Node\" is defined on the page, so it is fine."
+  },
+  "53f7ffcbc5f9047a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db84663bc453bdb0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d416d10b04ee648f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca24077f65d00581": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c0516d69b75676db": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "67d5fa6e7915cf54": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b3fe216b556222c6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "754dbf8ada60b9e1": {
+   "verdict": "hard",
+   "gap": "\"team labels\" stacks two nouns, and \"labels\" is not explained on this page; say \"the label for each team\" or explain labels first. \"It\" is also unclear in a caption, so name the thing, such as \"The chat app has...\""
+  },
+  "50cebd776825f9aa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "38382c2d74336cc5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b9768d0c32bd25dd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "108decd33062da2a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "13efb48084cff668": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e9edb818fe65448e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ecb1ab51eab033ae": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c49ac6c3eb157c04": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e3cff5c147de0a86": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "716b33aab3ce1fc4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "00587d026eb55046": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "59b7589c76b051f3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "982d8952395e98db": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ee26d00ea31b039a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d3b298d8b0c2c564": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c0521f9f772d7bee": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9bb7cb925e5fe693": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "afe485118366fd83": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28bac8c4a87f93eb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a909ce296bd231cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "41cd6a8f8028cd8a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c31e7af4b0a0b667": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d172c6e7a63ee073": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75772412cb3cddd6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "51ba3b9ef612ad91": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3ef81389c4a2737e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c857c80bb4978ca8": {
+   "verdict": "hard",
+   "gap": "'being used': the sentence does not say who uses the tool; use 'the agent calls' instead, as in 'a tool the agent calls'."
+  },
+  "15d7efbc86d192d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e11364226a947280": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aef8e4beab7480e6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f590df56a81889f4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f702752bdda0f0cc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0e8e86adb649b582": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "076d195aa488a36c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "86858c2ff4ae9ea1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f06b8d61693d693f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba44e729da6da515": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9162c5f3c0f27118": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "903ba10c0c146343": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ec7c637a5ea83ab2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d53a0ecb50cacfd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ccf915eb20cb627": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1c0ed50f89769b85": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e228f59091f5f46c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0e16693cb4cb5d19": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7b5a5056f73576e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a34ffd56a413c279": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "010e10f09a583043": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "26624703adc86b3b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2de69985a122be80": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f63e3cb0cb154f7f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c63d586069f25a64": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe9237cd4f9fce7b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5d2bcc7753568ec1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0296def0356b0136": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8b580621c059e22f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d8592ccb33691203": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc18697484787bba": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2f118db9b14f233d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8bae34cba1df5045": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "160ff9110e8ba217": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8bd4d4dedbfe1b9b": {
+   "verdict": "hard",
+   "gap": "'skill' is never explained on this page, and 'which are the Langfuse tool you type commands into and the Langfuse skill' packs two items and a long clause into one sentence. Split it in two and explain 'skill', for example: 'Two helpers: a Langfuse tool where you type commands, and a Langfuse skill.'"
+  },
+  "86edaf4ebb65bee6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e48db7576815d65d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eb6a48f1299a5e5a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "df549a8431c63e08": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f0e44c313eb3cb77": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d03d0a28a0a5a5e9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "554debfef4eb75eb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4a9dfd92c880b3d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3327dd46e46b3d04": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d260c2cc719827c0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "83dc59f67ce4d512": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a3da7440c3b9af89": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "944c718e3b72749e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b32ffeb3e8e6097": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b301c0b36a4f7382": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "929df00c3148c9c0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "08d742e5b91f27d7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "59a139b95f5ba184": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1a59b1d3732045f9": {
+   "verdict": "hard",
+   "gap": "\"them\" does not say what you connect. Name the two parts, for example: \"You connect the app and Langfuse in lesson 02.\""
+  },
+  "cd92701b2574852b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "25467a95115d712d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a94e36ea9c885c5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eab3b32c45266924": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e4b15f2f54cc423a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e09ddeeee940bc87": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a523fad1458c9e5b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3b7f4577157c7e56": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0c72264715043d38": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bd339c4f667e4a57": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60d9c4bb5a978cf8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a4f8623e07fd85f0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "924ae30d3a29b280": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f8e8ed5d56f2918a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b1194ea119e582b0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7428bdb62474dffe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1159f6a4425938a0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3e20021adc1225bc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f8b66de23a30ab09": {
+   "verdict": "hard",
+   "gap": "\"recording turned on\" hides who turns it on; use \"with recording off.\""
+  },
+  "5df2cbd24913024d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f2a8eb5f96eabebd": {
+   "verdict": "hard",
+   "gap": "\"are set\" is a passive verb with no doer; use \"You have set the Langfuse keys now.\""
+  },
+  "f70c6de951078c0b": {
+   "verdict": "hard",
+   "gap": "\"Recording starts\" is a vague idea with no clear doer; use \"You turn on recording in lesson 02.\""
+  },
+  "f14a9948c8f11c34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4af7d6159deeae41": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "58e3d50dc5171048": {
+   "verdict": "hard",
+   "gap": "\"upgrade\" is not in the defined-word list or the plain-word list; use \"If your version is lower than 22.18.0, install a newer one first.\""
+  },
+  "be0dcc7a9f27d205": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80266113a5f58a78": {
+   "verdict": "hard",
+   "gap": "\"npm install\" and \"npm ci\" are commands the learner types, so they are fine; \"upgrade\" needs a plain word such as \"update\" only if the page has not used it, so use \"If you update Node after npm install, run npm ci again.\""
+  },
+  "6851a67f9ef1c128": {
+   "verdict": "hard",
+   "gap": "\"skipped\" is an idea the page never set up; use \"Then npm downloads the file it did not get before.\""
+  },
+  "3695266c9b5002d7": {
+   "verdict": "hard",
+   "gap": "\"memory\" is not a defined or everyday word here; \"with about 6 GB of memory free\" is a run of phrases. Use \"You need Docker Desktop, or another Docker program. Keep about 6 GB of memory free.\""
+  },
+  "2314c0b899c3a6df": {
+   "verdict": "hard",
+   "gap": "\"code kit\" is a stacked noun pair for a thing the reader has not met; use \"The app uses the OpenAI library.\""
+  },
+  "2ea1e6cab0c3cd80": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6dde2076bd5ebfbd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "98ed931d17a6891a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9653ba07e6ef5723": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12686feadcfdf5d6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21525fd39b847f3b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "29a436d12a08a0d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "32c7b24caae05291": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c8e8853c7fc3295b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cebc86d7f1449952": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0973006f746a9606": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9ecbda64c1cfb128": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fa1ac71b65d37245": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "50f081366574dc30": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0d0e36aa6d4e426e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f8262851446ea809": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12ddd835334c7e9d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fdb34fa6a310348e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b9d34639ec3fe81e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4f04581e1c3de794": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d85a038da931cdf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cec365bad543796d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d2fe902a7f2bc12": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9ec07676f9249e9e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1242895e447cae1f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60522814ac0e8bd8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eba3179313511115": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "10bec90a4c9c0c46": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0914569d362071e1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3a031c99a124a61a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d6d36752a67dfd2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c65b1ec39edc0b75": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f9ed308ea95c21ea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6dad4a6468ff1465": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a8863f5eed2c7be": {
+   "verdict": "hard",
+   "gap": "\"is used\" hides who does the using. Say \"the tool uses\" instead."
+  },
+  "5e194c37e623e816": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c5fecc28c1d4683d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ad42e7ac72765b6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ebcc3094910b9a22": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "676f5c413b810f8d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "67acf59a177bcb01": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "413f5ca6b871ea01": {
+   "verdict": "hard",
+   "gap": "\"version of Node\" stacks a noun on a noun for a tool the page has not named in a way a beginner would know; \"newer version\" and \"Node\" are both fine only because Node is defined on this page. Use plain words: \"Install a newer Node, then run npm ci.\" Note the sentence is otherwise a clear, one-idea instruction."
+  },
+  "e0151bb6dc0bc46c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "465f5fb642e96f6c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3265cee94fa8595d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "145cc77d4993094b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "787dfa97fde951d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e6e2a2d0ed4198bf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6af1ee4708e31c11": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d1885039e86c0fbc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5cb12df5fc606870": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d9510ae560b8e49": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d2f661ed01755bb0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a2aea052f069746": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "baed68b32af4fbf2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c7db426b7b4b0e53": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7addb41b70a785a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "789f5a3f37412d81": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7c7e0b49d5480a66": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9dad03a10c36087e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5f6b6a82dad030a0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3a17636cf094d900": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e54635bdf8f536b1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d8a78c5de0866a5f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6f3557ce90938115": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fb1896c2e30288dc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f54c99ea8e0d510e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "705da7a7847b4286": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0c37c9b28f48f2c2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80c9d5196fc15230": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "33854c6b1804cd1e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7717fc011bdad47b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ebfb53726ff4120": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eab3a234d65570b4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "63582b8ae49e5d7b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "412f74e29d9c95d5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d0d051b90c828def": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d3138dbb237e12bf": {
+   "verdict": "hard",
+   "gap": "\"label\" is not explained on this page and is not plain; use \"source document\" instead."
+  },
+  "36c7880eec62f07a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1f729510432a8775": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dfeb66089c8b0aa6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b4c8f25f071fd3e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2522c565bff65348": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f9edc013081c9738": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6511781f06a4d09": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bc8980511a3e5c45": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a55be7dce759042a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bd5c7519824fa34f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "95612104c5074699": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "63ef5d58943d431e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6054cc8a6989d852": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0a5dc29e4fe33603": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "69bdac800910e734": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4dbd7c08f7999868": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e044658de81d9299": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8e5b387cb43507d7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "acb3a3d453e35cb9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "af7342cb61e9dd92": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a0fd45e3b469f07d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "be05d71be5e92383": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c8ac7e9bf23a8751": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a22fe17eab816de2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0f84238ba05bd64d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "77dd195929ccb751": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "de3aea4d653a79e4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5bacc9666bf8ae66": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "741ffe1ad0f9a422": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e9c67a2eac5d5a5d": {
+   "verdict": "hard",
+   "gap": "\"One .env file, which holds your keys\" has no main verb, so it is a fragment. Say: \"You have one .env file. It holds your keys.\""
+  },
+  "c56fea8d9a7146db": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "208bee2e2e9f5042": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cab972345c7b3353": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba9b3d2b4b3aec89": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba50f17c049a58ae": {
+   "verdict": "hard",
+   "gap": "\"coding helper\" stacks two nouns, and \"which is a set of notes that teaches\" packs too many clauses into one sentence. Say: \"The other is a Langfuse skill. It is a set of notes. The notes show the helper how to use Langfuse.\""
+  },
+  "973a79cbcbceab5c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "51a8c99ed1ae5a84": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9938bec943bafe88": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7c90a67890a23dea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ca54c2d63f8b1d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce66c445959fe5e9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5f66e9239a03e69c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2925c7c10e6e3bc6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3168a8e146dc0897": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eb544ec1f75f1f94": {
+   "verdict": "hard",
+   "gap": "\"how the check starts on your laptop\" is a fragment with no verb, and \"check\" hides what runs. Use: \"This is how the check starts on your laptop.\""
+  },
+  "8e809b661d528491": {
+   "verdict": "hard",
+   "gap": "\"parts\" is vague and \"gives the app its keys\" is an idiom. Use: \"It starts the services and gives the app its login keys.\""
+  },
+  "2c64934734e89418": {
+   "verdict": "hard",
+   "gap": "\"sends one question through\" is a phrasal verb that a new learner may not parse. Use: \"Then it sends one question to the model and gets a reply.\""
+  },
+  "b9b15f8937b4a564": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2571548f1a958c17": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4f36650d84731d6f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82c6386072366954": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cf4d1c43973c20e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2ab415dc2e3da210": {
+   "verdict": "hard",
+   "gap": "The words \"it\" hides what the app does not send; say \"The app does not send Langfuse any data yet.\" Note: \"data\" is plain tech word a learner meets on day one."
+  },
+  "8d7c31eabb237e37": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9d01e69d548f9dbb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "af85bbb0082f4cad": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f6cced9e00128338": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f806857c4e8d2d39": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7916e5f3235cfdd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f0695a2f57508a06": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9eec2ff8a939ff7c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c64cabcba37057cd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e74bb730ea06699f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dbec43db6c2d2d16": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "23ffa533c0fd4144": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4a8669b05759106f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e80a612594cc71e7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "415ceb7e52a5ad9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4c120b7fa3e0b968": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cd423d0939bbf90c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ad671bb1b86e9b68": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "85e880aa5d5e0546": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c2f493352f2b757c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6880af38c616eeea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "066735d4fbaa4996": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f9c75d28448a9bbe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "59e985fd360d9330": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f2665ad60fa3bb9f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d5d9f3e7da3265a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0ae50a02ac4a647f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "85e018805fd359bc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "16db22f62c8e32e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2723494647eaf03": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7e8f53b410ca5dc8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cb27d843b010b0e9": {
+   "verdict": "hard",
+   "gap": "'library' and 'OpenAI library' are not defined on this page; use 'code package' or split into two sentences."
+  },
+  "3017a82e084404d8": {
+   "verdict": "hard",
+   "gap": "'it' does not clearly point to the library or the app; 'requests' is not plain. Say 'You set the OpenAI code to send its messages to OpenRouter.'"
+  },
+  "e4d7a14ea585bac8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9c860ac942e0418c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0e9357713c14c0f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e8f4b5d699853f0e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c65b9a988b1798a0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "044bb72ae4f02b9d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2e737759ea0c5e3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a52f29101c5c58c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d146168f5f543ede": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a5c0cf60938ee5c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "05bfaf6e7d3fb4d5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c2f3cf98de361ddb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "041cb0f51ea0f3b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aab481ef370c68f9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a58aa352b38aec1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "53f537c28e281347": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "097512a5329896b6": {
+   "verdict": "hard",
+   "gap": "\"skill\" is not a word a 12-year-old uses here and the page does not define it. Plain words: \"That helper needs the langfuse skill\" should say what a skill is, or use \"add-on\" or \"plugin\" with a short explanation."
+  },
+  "9861fc6058fc721a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "367e33da8e1f3a10": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c47999eadd031ac3": {
+   "verdict": "hard",
+   "gap": "\"skill\" is not defined on this page. Plain words: say what the skill does, such as \"Please install the langfuse helper add-on from...\" or add a short definition of \"skill\" earlier."
+  },
+  "9e7e19f89b1156e2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ee451da5eb2af2ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca3fab8491cfbe70": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "709e72b928ac3aac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "00e99e0b46f345df": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "270bada624a775e5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a4147ca268b0dacb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0ccd2d9aefdab927": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6bb5fa5e99f95beb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2de4e6849c11b193": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "52df3f9fb5a5c798": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0c5b94aeb0593423": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "18cd98bb0edff471": {
+   "verdict": "hard",
+   "gap": "\"That includes\" is fine, but the sentence is a list of fragments with no clear doer: say \"This means notes, saved chats, screenshots and chat messages count too.\" (Lists only work as a full sentence.)"
+  },
+  "1442c0528b692834": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2cc613971f529040": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "93e58dd0f239e534": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "747d85aa90bce170": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a9929ca94fd05c57": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d05f0320dae3ffd0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c35162495b37848b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "91712fb698ab826c": {
+   "verdict": "hard",
+   "gap": "\"Install a newer Node\" names Node as a tool the learner installs, which is allowed, but \"then run npm ci\" is a second action in one sentence; use \"Install a newer Node. Then run npm ci.\""
+  },
+  "71393a1f5cf2b18f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2e1e1d454192d7c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60b5dd806e4c8a2c": {
+   "verdict": "hard",
+   "gap": "\"the team it answers for\" hides the meaning; \"answers for\" is not plain. Also \"title and the team\" stacks nouns in a long, comma-split list. Use: \"You see the agent's name and the company it helps: pharma_a, CardioNex, and the countries US, DE and JP.\""
+  },
+  "6cb2b83a2f7dd583": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d5c0250af38564ce": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8ae0f8e624030c9e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "67ffa36c6fa4b72e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1be85bbef1447ede": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4bc4034c4e785456": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8420cb11323db53d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2fa7fb94ec125635": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "61379560b1668313": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b378622951c5196": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cec2798b312f8f1a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe9bc22fd1b7ed67": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8a828ae19aec47fd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "077ab8faad2b8e72": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12ae4a6cb6fec080": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "04055b805c86f0a8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19dcc14065e79dc8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "169c77976cacf0bd": {
+   "verdict": "hard",
+   "gap": "\"names\" is an odd verb here; use \"says which version\" instead"
+  },
+  "4cd227ee62cb4308": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ad25e4f36ba9ddaf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3f5239316334d15f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba44e600e3efc0b0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba58a8f6c5ee2c83": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "13ee66684c500f55": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b9c78ea972bbcadd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dcf33a9d4dc52406": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "940f0c54b7bc85a0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "05177b2d95d85f1b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "37c2b0afb66bab23": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28202aee11feec35": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5addca59d5eec366": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ee0e86ce0c98f3ca": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6668b4eb07b75f9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "34f43cc84003ae5d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "58ceb1ef30f403ac": {
+   "verdict": "hard",
+   "gap": "\"It\" names no doer in this sentence; use \"The test runner\" instead."
+  },
+  "c01f6017e38421d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "535ca073756dbaf7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b10ac6472c961a7b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0012e75e4549ab70": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2bab3ee2366ad483": {
+   "verdict": "hard",
+   "gap": "\"Workshop\" and \"Laptop\" are fine words for this reader, but the title uses \"Whole Course\" as a noun phrase; the words \"Workshop\" and \"Course\" together give two names for one thing. Use plain words such as: \"Run the Full Course on Your Laptop\"."
+  },
+  "eb497d7072127ad4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7e4d645efdfd76aa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3cb23e666f9e43c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e4c4bc52c4c86625": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9ac00ed090e8d773": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21f98bc8e4cab341": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ae210241295bfa7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7b9089cb39a8f171": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b315ff6acf97b8bf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a33b8160b36fbd9b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ea253b694e13ec2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "359751ed9aa52c87": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f57a00a83a67c0cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9dc0e5ced842eb9a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "55115411127d62e7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b86e61b4a92cc095": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "98a5ca331aaf3fb1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7d9bf16a9a67d3fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "41bf9219fce1fa2f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "398ae0d8c145e536": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "01bb1080a6ecd3a8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dbeb65131abb27fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8cb26fff8233eb09": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75e661db726ea1dd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d54479be30b3b5d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60055c94a01b6120": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0652579da9cb0914": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d2301c863632d080": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "53010850b4854f7d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1842d388087127b7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "08fddc41973945dd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "56fb1dfdf667d277": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5b399186b3cfd36e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c49c67b79b87d19f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "221ec8b1a1961103": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a8e74d3a42c17215": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1b41bb3c4f516cd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "601b2ecb17ec0e7b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5ac428e51b7f9820": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f6b69268d169f87a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "48d8931e6a484213": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eb85d67e4d5fd73d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9979de890506e990": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "73c1bb4ff3dcd6ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b6844b064f30fce": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a6feee3881b852e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5e110836978e3612": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4c38f3128c75cdfa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8e330434618ed9fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9be1ab864cb15835": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "026242ac47393907": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4e0013b855aaf617": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca8e0cdbff47f988": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c1564bd0925596f3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "03f6f836120a41c1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a138da4663acc2e5": {
+   "verdict": "hard",
+   "gap": "\"that did not work\" can point at the model, not the request; say \"a request to the model that failed\""
+  },
+  "e211ea4b2799d4fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b905fc006afdd41f": {
+   "verdict": "hard",
+   "gap": "\"the long text of the error\" stacks two nouns; say \"the long error message\""
+  },
+  "b1f0827258757784": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cd895bb76c862102": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dd6ddfb2b7043c69": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5bb72e8f58c49cc1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fa9715f5aeb98f85": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "78fae1b203d7f389": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "84a3ba4684ff109c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "be981b79539fb486": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f9325a857e64f81a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d0efd6de8d6bd840": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "70ae1b175af706a5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db0ac9001a7c3a81": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1013dc5ea26df0e2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "edc3d02e71901207": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ed5ecdacaa88b76": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7d8a521bf1fc6abb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d5dcce8385cefc1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60ce4932197716f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d0a58637154d86fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2e5dba729f2fcda7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "03833b30844f1ad9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "565e13ecf755072c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "068dbfa74530a529": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c4846bfc0c5df60e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "57ef069d746ffb27": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e4a853e5a3845d3e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b389e1ed379b0b94": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8b0cb99073f272a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6ee4240d527c2799": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "895f4693402b19cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19e7907328051ff2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9740fd956364665a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "426a43f9160e01b3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4141cb1bc765dd61": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "267e7de2f2391d2c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19bee0a3b41b0ab9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2f6f685594ae085": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e06fb362744f60a1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "37af5871967d48f7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4f54cd58544c9031": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6be238e1f08ebda3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "32026c57be4322ca": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4a36475a3925a1c9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "245bbb68f3c3fcdb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "30d78a9a05678a76": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "09e21ae59d2f56f9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "87b7b45f0eb9f6aa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "61768a288aaf78a1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9c4317034afc621e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e79d95204b711d98": {
+   "verdict": "hard",
+   "gap": "\"point at\" and \"local Langfuse\" hide the action; say \"The other values already connect to OpenRouter and to Langfuse on your laptop:\""
+  },
+  "71f5e8518984b051": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "661cca1b8e9d8a9a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7d474fe7881099c7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5de9ca7062f1d9d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e519841f2ef39f4c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1cf9f348b53d7616": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dde62700f0e26b06": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80bc7d14cd6ce62a": {
+   "verdict": "hard",
+   "gap": "\"count as places\" and \"saved chats\" are abstract; say \"Notes, saved chats, screenshots and chat messages can all be seen by other people.\""
+  },
+  "093a80bf3ac74f9f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "76b62be6ea029a33": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7b01ec4c14d36722": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d067f9675bd86df": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c10933c0b8173259": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6ec7d510e9209c48": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "afee400a4a950ad2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca7ebcbc9c13d927": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "14cba5a43294b50c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "01b689091f83aa6d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "17d1fed4eab969b0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "66603a88b02ca122": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "be72ddf4335fb35e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "16317892ad649c2f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21389160ff77b537": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "273c339174bdd429": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "76bbd8eba4ee0833": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "208366dc3a2e6f7e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0202283fc5900b39": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cd07a5fb85e94de3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b4f2687fc47053e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8b44b72c18dfd803": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "977de2f57d39f2ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1cecd096da2fad14": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "721b75b8fd875a1e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5edd12fff574d068": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f494aba527741907": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c34acc4073ad0bf4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2a64be18c9ac12f4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6b30bc571b6822ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d9663aff80d45d40": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5a06c5c82441d776": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9a08a0cfda80570a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ea1546ca00a8ea40": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "35165a1be9e8676d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b63583ca711a57b7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dd4c9ead0e9a2b9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "975f2e37f997a5db": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9e35256fccc7f0fc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4f60fd50ab3a29d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8ea58e9b5844e6c3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "344cbffd4d273392": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f00ac037a19bc338": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "74b147e9f4aa10d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d14eba3910ba96f3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5d636559fd769df7": {
+   "verdict": "hard",
+   "gap": "\"source document\" stacks two nouns into a new thing; use \"the document it read\" or \"the file it read\"."
+  },
+  "e1fbf7e73d4c88b5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a369b6207601c31c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2701ff21be8b16a4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1c552ff5aaf4b00c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7562990f3068c753": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c1d91de55b8082d7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ede337715c6594fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f3a5790d24c5ddf3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "40cf94c164659a54": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2585328abc9d101a": {
+   "verdict": "hard",
+   "gap": "\"values\" is not a word a new learner uses in daily talk. Say \"settings\" or \"entries\" instead."
+  },
+  "0fc99672728a6c78": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "031a04944f2d454a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "058d9c292bc39206": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6ce765fa2157675a": {
+   "verdict": "hard",
+   "gap": "\"Chat Turn\" stacks two nouns for a thing the reader has not met. Say \"one chat question and its answer.\" The text is also a title fragment, not a full sentence, so write \"In this workshop, follow one question through an agent.\""
+  },
+  "8997bd5018bf4d5f": {
+   "verdict": "hard",
+   "gap": "\"tracing it\" uses a word the page never defines. Say \"recording what it does.\" \"a streaming chat\" stacks nouns. Say \"a chat that shows words as they come.\" The list of comma-split fragments after the colon should become full sentences."
+  },
+  "e183e52a428a9f45": {
+   "verdict": "hard",
+   "gap": "'desk' names an agent the page never explains, and 'heart drug dose' stacks three nouns; say 'asks the agent for the dose of a heart medicine'."
+  },
+  "8a9706bc850f9445": {
+   "verdict": "hard",
+   "gap": "'label library' stacks two nouns for a thing the reader has not met; say 'a set of drug labels'."
+  },
+  "7ea4a1c73a526ccd": {
+   "verdict": "hard",
+   "gap": "'in force' is an idiom the reader has not met; say 'is the one in use now'."
+  },
+  "ee16858db8570838": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6a874adf2cec1e6c": {
+   "verdict": "hard",
+   "gap": "'in force' is an idiom the reader has not met; say 'is not used until next year'."
+  },
+  "69ae4e27a62fc250": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "479c36820259175b": {
+   "verdict": "hard",
+   "gap": "'It' has no clear referent and 'read as sure as' is unclear; say 'It will look just as sure as a right dose'."
+  },
+  "9c12b7ff42300e5b": {
+   "verdict": "hard",
+   "gap": "'in force' is an idiom the reader has not met; say 'the dose in use now'."
+  },
+  "266dee7a0e2ef56d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75762ca881a2df48": {
+   "verdict": "hard",
+   "gap": "The sentence stops at 'Dr.' before its idea ends, and 'desk' is not explained; finish it in one sentence: 'asks the agent to write a reply to Dr. Lee in Germany'."
+  },
+  "d814b9146b2c4b7b": {
+   "verdict": "hard",
+   "gap": "'Lee in Germany' has no verb, so it is a fragment; say 'The reply goes to Dr. Lee in Germany'."
+  },
+  "c68675c470455133": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6ec006e5fc54938": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bb235aeae00b3745": {
+   "verdict": "hard",
+   "gap": "'approved label text' stacks three nouns for a thing the reader has not met; say 'text from a label that a person approved'."
+  },
+  "b03a75f74eb489fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "78bd2b5cb4e052ab": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9a617155d2da0dda": {
+   "verdict": "hard",
+   "gap": "'Nothing in this lesson' has no verb, so it is a fragment; say 'There is nothing to build in this lesson'."
+  },
+  "de12f983fe26c4ba": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9c99fd4f1c5664e5": {
+   "verdict": "hard",
+   "gap": "'trace it' uses a word the page never explains; say 'before you record its steps in Langfuse'."
+  },
+  "f8ef939f9e49f9c2": {
+   "verdict": "hard",
+   "gap": "'streamed' is a tech word the page never explains, and 'A chat page, built with assistant-ui, which shows' has no main verb; say 'The chat page shows each answer as it comes in, and one card for each tool call'."
+  },
+  "426aa5ecffe51ec8": {
+   "verdict": "hard",
+   "gap": "The words \"thread\", \"streams\" and \"turn\" are not explained, and the sentence has no main verb. Write it as a full sentence: \"The API server keeps one thread for each chat.\""
+  },
+  "5155c06f78f7e944": {
+   "verdict": "hard",
+   "gap": "\"An agent, which asks the model, and calls tools\" is a fragment with no main verb. Write two sentences: \"An agent asks the model. It calls tools until it has an answer.\""
+  },
+  "bc7e1b5515a89753": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a8fa7f6f4f90c125": {
+   "verdict": "hard",
+   "gap": "\"label sections\" uses \"label\" in a sense the page never explains. Use \"search_labels finds parts of the medicine labels.\""
+  },
+  "dd3a9f84f181ea16": {
+   "verdict": "hard",
+   "gap": "\"A review pause, which stops a drafted reply\" is a fragment with no main verb. Write it as a full sentence: \"A review pause stops a drafted reply until a person approves or rejects it.\""
+  },
+  "fc1b24b9b33fbe27": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3093f3790667c2c9": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"chat turn\" and \"small graph\". The page defines \"a chat page,\" but not \"chat turn\", and \"graph\" is not a plain word. Use: \"One chat message goes around a small set of steps.\""
+  },
+  "830e5f52553a20ae": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"agent node\". \"Node\" is not defined on the page and is not a plain word. Use: \"The agent step asks the model.\""
+  },
+  "0a51ea747f6d9fc6": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"tools node\". \"Node\" is not defined. Use: \"If the model asks for tools, the tool step runs them, and the agent asks the model again.\""
+  },
+  "9dfb8128a486c14c": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"review node\" and \"draft request\". \"Node\" and \"draft request\" are not defined, and the sentence mixes a step name with a request type. Use: \"When the model answers, the review step checks whether the message asked for a draft.\""
+  },
+  "33e2486ceaa59adc": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"the run pauses\". \"Run\" is not defined here and the sentence does not say what the pause means for the reader. Use: \"If so, the chat stops and waits for a reviewer.\""
+  },
+  "a3f5a36251297be3": {
+   "verdict": "hard",
+   "gap": "Quoted hard words: \"what breaks\" and \"how the system holds\". It is a fragment with no subject or verb, and \"holds\" is used in an unclear way. Use: \"Next, see what can go wrong and how the system keeps working.\""
+  },
+  "80415aa54d716789": {
+   "verdict": "hard",
+   "gap": "\"draft request\": a stacked noun for a thing the reader has not met. Say \"a request to check a draft answer\"."
+  },
+  "b0e4295ab5d4f9c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e22aa17da2423f18": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d1d0569cc2d666c": {
+   "verdict": "hard",
+   "gap": "\"node\": not defined on the page and not a day-one word. Say \"the review step\"."
+  },
+  "36a08f595295f58e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "40147857036f64c0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "15cb04a2229c5fbe": {
+   "verdict": "hard",
+   "gap": "\"the node\" and \"the graph\" are undefined tech words; \"thread id\" is a stacked noun. The sentence also holds two ideas. Say \"the step\", \"the flow\" and \"a conversation id\", and split it in two."
+  },
+  "93b25d47a001481e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ff40ded4bae76bcf": {
+   "verdict": "hard",
+   "gap": "\"traced\" is a passive verb with no doer. Use plain words such as \"No one has added tracing yet\" or \"The app does not record anything yet.\""
+  },
+  "e4f50901186a1001": {
+   "verdict": "hard",
+   "gap": "\"node\" is not defined on this page, and \"is marked\" is a passive verb with no doer. Also, \"the one part that can stop a turn\" is a noun phrase stacked with a clause. Use plain words such as \"We mark the review step because it is the only step that can pause a chat turn.\""
+  },
+  "164718f66a1c71ce": {
+   "verdict": "hard",
+   "gap": "\"Agent\" is a fragment with no verb, so it is not a full sentence. Write a full sentence, such as \"An agent is a helper that picks its own steps.\""
+  },
+  "3812efee9e402739": {
+   "verdict": "hard",
+   "gap": "\"Tool\" is a fragment with no verb, so it is not a full sentence. Write a full sentence, such as \"A tool is a function the agent can call.\""
+  },
+  "148cd716e5c644ea": {
+   "verdict": "hard",
+   "gap": "\"Label\" is a fragment and is not defined on this page. Use a full sentence that says what it is, such as \"A label is the approved information sheet for a medicine.\""
+  },
+  "d49072d601b627e1": {
+   "verdict": "hard",
+   "gap": "\"LangGraph\" is an allowed tool name, but it stands alone with no verb, so it is not a full sentence. Write \"LangGraph runs the steps of the agent.\""
+  },
+  "75030d8c83eea589": {
+   "verdict": "hard",
+   "gap": "\"Postgres\" is an allowed tool name, but it stands alone with no verb, so it is not a full sentence. Write \"Postgres stores the chat data.\""
+  },
+  "6b2e1b66bc0b67be": {
+   "verdict": "hard",
+   "gap": "\"cloned\" is a git word this page never explains. Use \"downloaded\" instead."
+  },
+  "7a0030a8e53dd35c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0b1e086a8d15af3a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c3010e5988e82a1b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0adf7295061d092f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0bf98bf8ee8706aa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "36b1b3032466099f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "af405d1dcc7d396c": {
+   "verdict": "hard",
+   "gap": "\"each label section found\" stacks nouns. Use \"each part of a label the search found\"."
+  },
+  "1c0fcb2fda9cc8a0": {
+   "verdict": "hard",
+   "gap": "\"citation\" is not explained. Use \"a source note like\"."
+  },
+  "7f665d7cbca2d4e9": {
+   "verdict": "hard",
+   "gap": "Hard words: \"streamed\" and \"citation\". Plain words: \"an answer that shows up bit by bit\" and \"its source note\"."
+  },
+  "0bc6211e9bbccadd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7dd0490f4375bfd8": {
+   "verdict": "hard",
+   "gap": "\"active label\" and \"in force\" are not plain. Use \"the current label\" and \"a label that is not yet in effect\"."
+  },
+  "b09e0612525d41c2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "afc72b8fefec7303": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e87b7fb7e49e64ff": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28e5bf50ad3a9b20": {
+   "verdict": "hard",
+   "gap": "\"cites\" and \"dose answer\" are not plain. Use \"names v1 or v3 as its source, in the answer about the dose\"."
+  },
+  "605ab8143cb1eb00": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ebb82d786418dac7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9681932fa5cb5d2d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2dffbf091f24140": {
+   "verdict": "hard",
+   "gap": "Quote \"eGFR 24\": a kidney test term the page never defines. Say \"a kidney score of 24\" instead. The opening \"Lee in Germany:\" is a fragment, so make it a full sentence."
+  },
+  "f7f331ed83cc0475": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f33931f81a1a9f28": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "42d4026f54fd7f65": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "561659ae1a0b2730": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89c27a2aa1febd5c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "98c1a156fe34eaac": {
+   "verdict": "hard",
+   "gap": "\"approval card\" stacks two nouns for a thing the reader has not met; say \"the card with the buttons Approve and send, or Reject.\" \"reviewer\" is not defined on this page; say \"the person who checks it.\""
+  },
+  "380dbf1e0809c83b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1a7926f6a06d098e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28d97e5b58e2fff8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bc4dfbe0cbc06703": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "346e0bd2b30f23f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1897b427fea703d8": {
+   "verdict": "hard",
+   "gap": "Quote \"was sent\": a passive with no doer, so the reader cannot tell who sends. Say \"Nothing went out\" or \"The chat sent nothing\" instead. Also the word \"instead\" hangs off the end with no clause to attach to."
+  },
+  "42769d25ce2ad1bb": {
+   "verdict": "hard",
+   "gap": "Quote \"draft question\" and \"approval card\": two stacked nouns the reader has not met. Say \"a question that asks for a draft\" and \"a card that says it was approved\" instead."
+  },
+  "68c1ec75f221f61a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3d054fcf6f47f4e5": {
+   "verdict": "hard",
+   "gap": "\"client\", \"posts it\": \"client\" is not explained on this page, and \"posts\" is web jargon. Say \"the chat page in src/client/ sends the message to the API server.\""
+  },
+  "0f016ec825345207": {
+   "verdict": "hard",
+   "gap": "\"stream\": not explained on this page. Say \"It reads the reply in small parts as they arrive.\""
+  },
+  "11a488fd530f8369": {
+   "verdict": "hard",
+   "gap": "\"thread API\", \"follows\": \"thread\" is not explained, and \"follows\" is vague. Say \"src/server/routes.ts sets up the web addresses that assistant-ui uses to talk to LangGraph.\""
+  },
+  "ac4630140f07a26b": {
+   "verdict": "hard",
+   "gap": "\"thread\", \"streamed run\": neither is explained on this page. Say \"Each chat has one saved conversation, and each turn sends one reply in parts.\""
+  },
+  "246a816cb45c6c9d": {
+   "verdict": "hard",
+   "gap": "\"node\": a LangGraph term the page does not explain. Say \"The agent step asks the model.\""
+  },
+  "d62e86f3059ea1ac": {
+   "verdict": "hard",
+   "gap": "\"tool definitions\": a noun stacked on a noun the page does not explain. Say \"the description of each of the two tools.\""
+  },
+  "d4e3bd9acc0e9884": {
+   "verdict": "hard",
+   "gap": "\"tool calls\": not explained on this page. Say \"requests to use a tool\"."
+  },
+  "16aa480282a093d5": {
+   "verdict": "hard",
+   "gap": "\"desk\", \"citation rule\": neither is explained on this page. Say \"the desk rules and the rule for sources.\""
+  },
+  "96ac5aa79824acd9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8948e01437af8053": {
+   "verdict": "hard",
+   "gap": "\"model call\": a noun stacked on a noun the page does not explain. Say \"the next time the model is asked, its tools are switched off.\""
+  },
+  "a3d4fbd053004c09": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6595e377184a3803": {
+   "verdict": "hard",
+   "gap": "\"draft request\", \"graph\": \"draft request\" is a noun stack, and \"graph\" is not explained. Say \"A request for a draft makes the chat flow pause with interrupt().\""
+  },
+  "dc7ae8a54f560b00": {
+   "verdict": "hard",
+   "gap": "\"graph\", \"thread\", \"in memory\": none is explained on this page. Say \"The chat flow keeps each conversation in RAM (MemorySaver), so a restart forgets every chat.\""
+  },
+  "76108a02c80c048d": {
+   "verdict": "hard",
+   "gap": "\"it\": no clear thing is named, since \"thread\" is not explained. Say \"Lesson 13 stores each chat in Postgres.\""
+  },
+  "8bfa9b7133c5ea75": {
+   "verdict": "hard",
+   "gap": "\"tool cards\": not explained, and \"No tool cards, only an error line\" is a fragment, not a full sentence. Say \"The page shows no tool cards, only an error line.\""
+  },
+  "e6612280fc878708": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fcc5ba0ba74b9adb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2c93f3c9933bc33e": {
+   "verdict": "hard",
+   "gap": "\"Ask Prepare\" joins two verbs with no clear doer, and \"Dr.\" ends the line early. Use a full line: \"Type this message: Prepare a note for Dr. Sato.\""
+  },
+  "33d28d47f4ebe1d2": {
+   "verdict": "hard",
+   "gap": "\"Sato about the approved use in Japan\" has no verb and starts mid-sentence, and \"approved use\" is an undefined phrase. Use: \"Ask Dr. Sato what is allowed in Japan.\""
+  },
+  "3189c058ee23c87c": {
+   "verdict": "hard",
+   "gap": "\"It\" has no clear referent, and \"is answered\" hides who answers. Use: \"The agent answers without a review.\""
+  },
+  "c7126028626df65c": {
+   "verdict": "hard",
+   "gap": "\"approval card\" is undefined, and \"ask again, and the approval card shows\" chains three steps in one sentence. Use three short sentences: \"Add prepare and note to the rule. Ask again. The approval card appears.\""
+  },
+  "aabea9bca8e80df7": {
+   "verdict": "hard",
+   "gap": "\"draft question\" stacks two nouns for a message the reader has not met, and \"approval card\" is undefined. Use: \"A question that asks for a draft gets no approval card.\""
+  },
+  "323bd897cc5c6e34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7c971e83e52e4e96": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "81f8039cf7ce5dd2": {
+   "verdict": "hard",
+   "gap": "\"the graph\" and \"no model call\": say \"the flow of steps\" and \"without calling the model\""
+  },
+  "9851102c0f5a2cd3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d2100a433b7c16fd": {
+   "verdict": "hard",
+   "gap": "\"and still returns the drafted messages\" joins a second check to the first: split it into \"It checks that the run waits for approval. It also checks that the drafts come back.\""
+  },
+  "4e4c3b888ab4ca0e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "60704fa44eccde83": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a8d838463f7f1308": {
+   "verdict": "hard",
+   "gap": "\"review node\": say \"review step\", since \"node\" is not a word the page defines"
+  },
+  "d93247234d5fc54a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e9f0b69559602028": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cc0ce0bd3773c7d3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2b346c8707e3ea04": {
+   "verdict": "hard",
+   "gap": "'Watch for:' ends with a colon and names nothing to watch. Add the thing to look for, such as 'Watch for this line in the output:'."
+  },
+  "9c44181efe7f77e1": {
+   "verdict": "hard",
+   "gap": "'cite' is a formal word a beginner may not know. Use 'point to' or 'name the source' instead."
+  },
+  "581f3f47a063dd95": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1a23815f2d174e29": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc00e275f7770202": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d7265502009c7983": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2fe14ff54e6a6860": {
+   "verdict": "hard",
+   "gap": "'router' is a networking term the page does not define. Use 'a sorting step' instead, since the sentence says it sorts questions."
+  },
+  "ee86c35776340d35": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "907a74423f8595cc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75c99b64c5c091e2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d5f9829f9798009": {
+   "verdict": "hard",
+   "gap": "\"drafted\" and \"approval\": say \"written but not sent yet\" for \"drafted\", and \"a yes from a person\" for \"approval\"."
+  },
+  "090307959ce4106a": {
+   "verdict": "hard",
+   "gap": "\"drafted\": say \"written but not sent yet\"."
+  },
+  "f46c7748d36b96ac": {
+   "verdict": "hard",
+   "gap": "\"medical reviewer\" is a stack of nouns: say \"a doctor who checks it\". \"at once\": say \"right away\"."
+  },
+  "5327c7033d73e3ec": {
+   "verdict": "hard",
+   "gap": "\"scoreboard row\": say \"a line in the results table\", since the scoreboard is not explained on this page."
+  },
+  "72d48f79d37233d0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "273fc80d3c440205": {
+   "verdict": "hard",
+   "gap": "\"dose\": say \"amount of medicine\". \"tool cards\": say \"boxes that show what a tool did\". \"citation\": say \"source note\"."
+  },
+  "9ecfb6589098c0a4": {
+   "verdict": "hard",
+   "gap": "\"draft question\" stacks nouns: say \"a question about an unsent reply\"."
+  },
+  "b134002fc166cc05": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "17ff6cfda27a56e1": {
+   "verdict": "hard",
+   "gap": "\"first row\": say \"the first result line\", because a table row is not explained on this page."
+  },
+  "76f8849ba961e700": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9037d8482a8f4361": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "63cc965257cc58e4": {
+   "verdict": "hard",
+   "gap": "\"interrupts\": say \"pauses\". \"runtime\": say \"the part that runs the chat\"."
+  },
+  "458758c248bb5948": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f4b9d646208dc3d0": {
+   "verdict": "hard",
+   "gap": "\"Chat Question\" stacks two nouns to name one thing. Use \"a question asked in the chat\" instead."
+  },
+  "90aa2cfd8cea5f16": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2a54deb96a8b2abd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "adf4469d07de7d11": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "15259094cc7d1a39": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cb1eff9b76ec4024": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b4b09e0264d15352": {
+   "verdict": "hard",
+   "gap": "\"is old and replaced\" hides who did the replacing; use \"is old, and a newer label took its place\""
+  },
+  "cfe4617addec06e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b5f67ba36a2e45ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ec38ced59a72880b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "58fc5adee017eb8d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6419dc7ed95e61d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8e26845d2121f67": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f6612e6c007d0e63": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "41b16e56c847694a": {
+   "verdict": "hard",
+   "gap": "\"promises hold\" uses \"hold\" as an idiom that a new learner may not parse; use \"So these two promises are true from the first day\""
+  },
+  "1e911c04c0c26dc5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "594bd0c7e135a73c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89357ab927a3ef82": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "de520a9d4bcd36a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc503e6d0095725b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "765dab2551b40b36": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2a9c56c8e1b6dac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82f15a591650bb1e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8f6a5d5d51420856": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc273b305eb78504": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d58135e420fcad57": {
+   "verdict": "hard",
+   "gap": "\"reply in parts\": plain words such as \"It sends one answer in pieces for each question.\""
+  },
+  "4e867babcdbce3f9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5b97280fa6b49f12": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12b01d44a12194cd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a2dc6d04b86323bd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "90586308d1615315": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0013295597d52cd7": {
+   "verdict": "hard",
+   "gap": "\"medical information team\" stacks three nouns; say \"the team that gives doctors facts about medicine\""
+  },
+  "bbbee18bd1f687ee": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "730cb9609b72b0d1": {
+   "verdict": "hard",
+   "gap": "\"approved information sheet\" stacks nouns; say \"a sheet of facts about one medicine that the company has checked\""
+  },
+  "3d22d7dbc9c21988": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4a05086ed10f341d": {
+   "verdict": "hard",
+   "gap": "\"is written\" and \"not sent\" hide who acts; say \"a reply that someone wrote but has not sent yet\""
+  },
+  "f64744ecda54f4fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c83aba9dbb261d83": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d049e19d139322a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fcf1a39d648fb346": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "312b15ea7b68d5ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4bc7ca69aa240a0e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c3df80a9a9675470": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "36eccfb4982ac0ea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a4ec4030127f4d0e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ebf6abfa66d3ca4d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ae3a30b548cac767": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "94c63edb30a0568c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "22c5530e28aa220d": {
+   "verdict": "hard",
+   "gap": "\"trip around a small graph\" uses \"graph\" in a sense the learner has not met yet. Say: \"One question goes once through the small set of steps the app runs in order.\" Or simply define the term first, since \"graph\" is defined on this page."
+  },
+  "a76e7571cf9f1b18": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "202a52d0cb0d773d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4485c468d146ef25": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "791c8a7a6f217902": {
+   "verdict": "hard",
+   "gap": "\"review node\" stacks two terms, and \"checks whether\" is a longer clause. Say: \"When the model answers, the review step checks if the doctor asked for a draft.\""
+  },
+  "191821803a965058": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "73c838dbd1c6b2d4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e75e00c4d7c14dd1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4beda9d5edf749a9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5319cfd398ae36e7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89348d4a5737b7db": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f0dc10869b3e869d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cc6e5b3f6de89920": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3488c6d8a4f6f8c5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8fb12e942d6bbce7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1dd883469554b7b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "38fab1588176b577": {
+   "verdict": "hard",
+   "gap": "\"checkpoint\" is not defined on this page and is not a word a beginner knows. Use \"this stage of the course\" or \"this step\" instead."
+  },
+  "741f35f643889319": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "da0b0cef32476e0b": {
+   "verdict": "hard",
+   "gap": "\"pause a question\" makes no sense, since a question is not paused; the flow is. Use \"stop the chat turn for a reviewer\" instead. \"mark\" is also vague here; use \"name\" or \"call\"."
+  },
+  "297e16bb1ef37610": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eb431c296f88127e": {
+   "verdict": "hard",
+   "gap": "\"function\" and \"call\": say \"a small piece of code\" and \"use\"."
+  },
+  "f61faab111a70346": {
+   "verdict": "hard",
+   "gap": "\"approved information sheet\": say \"an official paper that tells what a medicine is for\", which names who approved it."
+  },
+  "a0e9d9105535a44b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21ac6670455bab30": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cf9359c9986644a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12f765b23f82b67b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ff3c24c69a2e7325": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "522154403e2c74a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "69934079348d863d": {
+   "verdict": "hard",
+   "gap": "\"eGFR\" and \"dialysis\" are not explained on this page, and \"CardioNex dose\" is a business term the page does not define. Use: \"Click the sample question that asks for the CardioNex dose for a US patient with kidney test 24 who is not on kidney dialysis.\" (The question itself is quoted text on screen, so it stays; the hard part is the sentence frame.)"
+  },
+  "28867c27885c2233": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ca0e972fcdcb2842": {
+   "verdict": "hard",
+   "gap": "\"desk's rules\" is fine (\"desk\" is defined), but the sentence joins two ideas with \"because\" and asks the reader to hold a tool name. Use: \"You see a get_desk_rules card. The agent read the desk's rules first.\""
+  },
+  "2c8a43cdad89ac8c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1bd6b064e0a63287": {
+   "verdict": "hard",
+   "gap": "\"each part of a label\" and \"with country, status and date\" stack several noun phrases in one long sentence. Use: \"It shows the search. It also shows each label part it found, with its country, status and date.\""
+  },
+  "da06e0f779a75fa5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "850dc9b1a13e6d43": {
+   "verdict": "hard",
+   "gap": "\"citation\" is defined, but \"names the label it used\" hides the reader; the sentence joins two ideas. Use: \"It has a citation like [cardionex-uspi-v2, 2.2]. It also names the label the agent used.\""
+  },
+  "7835c08283158ff6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f318adb923f5c28c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a1e3c2efcc41008c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8d704e1aa933da33": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2cf6b1954e85c3f3": {
+   "verdict": "hard",
+   "gap": "\"in force\" is defined, but \"a replaced one\" and \"one not yet in force\" are unclear phrases with stacked ideas. Use: \"The search found three labels: v2 is current, v1 was replaced, and v3 is not yet current.\""
+  },
+  "17fab0bdf2e80dc0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b58b8e2b80f34041": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "54c078427e84e461": {
+   "verdict": "hard",
+   "gap": "\"rule you can test\" packs two ideas (a rule, and testing it) into one noun phrase, and \"it\" is unclear. Use: \"Lesson 07 turns this into a rule. You can test that rule.\""
+  },
+  "b30a5d3b26aac8f0": {
+   "verdict": "hard",
+   "gap": "\"names v1 or v3 as its source\" hides who names it, and the colon joins two ideas. Use: \"You may see a wrong answer. The answer about the dose names v1 or v3 as its source.\""
+  },
+  "59edda4e28e85fad": {
+   "verdict": "hard",
+   "gap": "\"the known gap\" is a noun phrase with no clear meaning for a beginner. Use: \"This is a gap we already know about.\""
+  },
+  "688121dd12a3fa0d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cdb43f671ad05b18": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a43b983f73bc89b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8f2fcd176493644b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8f9dab7164e6f487": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "de5135562e8652ea": {
+   "verdict": "hard",
+   "gap": "\"Waiting for a medical reviewer card\" stacks a long screen label in front of \"card\"; say \"a yellow card with the words Waiting for a medical reviewer\"."
+  },
+  "f9d474c5e438323b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bfef079fb6056eb2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "658de910af6e1172": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4aedd8d5dcdd5ec7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a51b31af82b352a4": {
+   "verdict": "hard",
+   "gap": "\"card\" is not explained on this page, so say \"the box\" instead. \"Approve and send and Reject\" repeats \"and\", so the button names blur into one list. Put the button names in quotes: the buttons 'Approve and send' and 'Reject'."
+  },
+  "2ef4d68f573c2499": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4da0a5cecb18b783": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "faac0cd8fff12367": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "19ed7042abdf96ee": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0766b10b034b8abf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "40d47d9db4320e98": {
+   "verdict": "hard",
+   "gap": "\"was sent\" has no doer, and \"in its place\" is a fragment with no verb of its own; say \"The chat shows the words Nothing was sent. instead.\""
+  },
+  "26c939f1c827cd4d": {
+   "verdict": "hard",
+   "gap": "\"approval card\" stacks two nouns for a card the reader has not met; say \"a card that asks you to approve\"."
+  },
+  "83ea4154a3d404e5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "467ae074da737b22": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c5c68792a93c102": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6d4d9d9909829c90": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "37660f7920f040d3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8b2a3b5f4a71b827": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "49fdfe08aee5ea6a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "107996edc435f1cf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9aa232a7d16e24f8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e7ca841975920207": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "70252f1647f25a00": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "166e693fd1057280": {
+   "verdict": "hard",
+   "gap": "\"Once search_labels has run\" is a long lead-in with a hidden time idea, and \"the tools are switched off\" has no doer. Use: After search_labels runs, the agent turns the tools off the next time it asks the model."
+  },
+  "2a79c0d0125332d0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "52e23a109a51998a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9691779e72b11182": {
+   "verdict": "hard",
+   "gap": "\"MemorySaver\" is a class name, which the learner may type, but \"keeps each thread in memory\" and \"a restart forgets every chat\" are dense. Use: The graph keeps each thread in the server's memory, so when the server restarts, it forgets every chat."
+  },
+  "53902b38d27fe55b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c414bda79d9fbe3c": {
+   "verdict": "hard",
+   "gap": "\"You may see this:\" is a fragment that needs a colon handoff, and \"tool cards\" is a noun stack the learner has not met. Use: You might see this: the page shows no tool boxes, only one error line."
+  },
+  "1b38ad70b9445b78": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ec9c0a4d92ce9448": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6d17ffcad805bdd9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d46d7b8740ea542e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8ff8513a6f8e6cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d7b2edd18e59c5aa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ee4c0efe7b1ee4f2": {
+   "verdict": "hard",
+   "gap": "\"approval card\" stacks two nouns for a screen piece this page never explains. Use \"the box that asks you to approve\"."
+  },
+  "6573a4231483bbd2": {
+   "verdict": "hard",
+   "gap": "\"draft question\" stacks two nouns, and \"approval card\" names a screen piece the page never explains. Use \"a question about a draft\" and \"the box that asks you to approve\"."
+  },
+  "efb124e2741e1aa4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "55c039f3493dbf43": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f156671ca44418bd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28311c3a040ccc60": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6415722a5d140a61": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "105e5c0050d3e920": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80cd1d0ca4ff8561": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "538c8c81b1fafb43": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "66186dcba4b1f731": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "295adee2e6607fc9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f1f27330fdc197cf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8f3e1c080a95fe93": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "93f07be8641fca0d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cd4e471e7c3cb9ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cdcdb4f0c6a3b634": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dc6d4ce4d75c057f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b9b13e8abd2b22a7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3308a8c710bc85c9": {
+   "verdict": "hard",
+   "gap": "'draft request' stacks two nouns, and 'slips past it' with 'in other words' hides the doer; say 'A doctor can ask for a draft in different words, and the rule misses it.'"
+  },
+  "dabf0a4bb3e0a35f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0ae5613715783e42": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "57fee394871d4295": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3151f017fbff1e38": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b4948dc5bd4d4b6f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "95ce7d1bcbc7a0df": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "11ee234bdff1d7a2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2f203ee11fbe9bb5": {
+   "verdict": "hard",
+   "gap": "\"results table\": say \"the table of scores\" instead"
+  },
+  "2a6d6834a3679543": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a37c2d1ada6134ee": {
+   "verdict": "hard",
+   "gap": "\"tool cards\": say \"the boxes that show each tool call\" instead"
+  },
+  "9092c8046e29b57a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f696b7ab8b9324e0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3364f2f4fa16b68c": {
+   "verdict": "hard",
+   "gap": "\"results table\": say \"the table of scores\" instead"
+  },
+  "b791e459be466e07": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "085ed92cff6bed6b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "785c06bf2df2acca": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5dcf7afd05601d15": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f26dd2e77705fe4a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c518f613a54112ab": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f55cc077f3df30e3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b82c2442ca700e18": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "896e36ebb224271e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ae3a851f94dce7a7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fcaa3e47108d0ec0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d7f4db545ee86d2d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "805138182373355c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e6a39319d74e9d77": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2a47cdb4d67d8a79": {
+   "verdict": "hard",
+   "gap": "\"the replaced label\" hides who did the replacing and uses a word a beginner may not know; say \"the old label\"."
+  },
+  "35e40594383dd832": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "42b41be2bc7ae14a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "10140c54d21c4a8c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9c169d1eba5963c9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bb9272ecd38413b6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4773c4271c50f78b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "687daf13c63d5aaa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1f7b63064e7b904b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "332b256f777dee9a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "734047a2a60b40b7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "16492e71e6455459": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0e45012f61bb5ac8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "90be3fe82bcf7e36": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "01f6df2574427dc1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5a085f3804a09e69": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7ba1b2884d3591b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fd560733e0c569e7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1b63b15b13d59ef4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c0f71061cd9f0ec9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "28068cf2f5a215ed": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bf05fcef9784f06f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2e8e5abdeac0e114": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ebce7c0acd1e2e0d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1b0518fc0a463d4b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3ef175bc7f0632b7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c335d6a9b17166b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1e57be3f77030955": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "53c71064d034c0d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "78d5babef9874318": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "859a88e5054c2b4a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "778bfaf58f0fb25a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d05b0fb69f8ccb76": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d9cbd25f9e5ed1dd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bd2bc64ab7490578": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b99122fa6b4dcc34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "af279bee279c3e45": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6e0eef6d9a4da088": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "56d0ced02a1a8b91": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6da701c9e204d965": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "195ae1cfcce6a0e9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "86b8b5dba7495752": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5d3b25933f0284ce": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b7fa7677c5b88e93": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d00d58b68d474565": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a6ec9bacc93105c9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc791621265ef281": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4062ca9ac3feba8e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "df5b39403511f664": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "014ac8c27fa43115": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "568ca5c79b2d8235": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a5208d9a72e59dc6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b8216c5ed272370a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7fa9d289f3feba7d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce2d4655a757f7d7": {
+   "verdict": "hard",
+   "gap": "\"thread id\" is a noun stacked on a noun, and \"id\" is not defined on the page. Use \"the thread's number\" instead."
+  },
+  "5c4d73772b2562e6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "13edfd9072f925d9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7db79ac11794cec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f19e073c629d53b7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "11404d957af97093": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1ef76fb6a070dbc9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ec85827afdfe657a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1415b261862d473b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f08b06582dd4abec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c53c2f0eb63ff26": {
+   "verdict": "hard",
+   "gap": "\"checkpoint\" in \"this checkpoint\" is not defined on the page; use \"this tag\" or \"this step\" instead"
+  },
+  "5469c85f437ec215": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "48fe12728e28eb68": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fc5d86465f5c9b6c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0cc75936b58ca240": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "160fdf1758dc7206": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "754558cd3c19eb7d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9fedad5f8611d973": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4a4cd83c0f5e7551": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75e60cc35192ab71": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d300096c3aaed5a": {
+   "verdict": "hard",
+   "gap": "'label part' stacks 'part' on 'label' to name a thing the reader has not met. Say 'piece of a label' or 'section of a label'."
+  },
+  "d312d7a2a663fe28": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "112948a8c1bd3992": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "993ab3fc7e62effc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9d61e0df315fca7a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3bd11be9adadc40b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ec9f8dbcc6bdcc91": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89447117f5a34996": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "754f64099be3e127": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce779f9d351dd605": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b3c5b28f3f300d46": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "caa4d2bbeed71e65": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fd89569df7cd5015": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d274090b2a88e360": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "61376d4e72c0c72b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "821d392f8bc2bf59": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5497888b4bdc6f79": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "339361aba83bb2d4": {
+   "verdict": "hard",
+   "gap": "\"shows why\" leaves out what is shown, and \"tests it\" has an \"it\" with no clear thing. Name the thing, and split into two sentences: \"Lesson 02 explains the reason. Lesson 07 tests that reason.\""
+  },
+  "2bfeb696fe6d1b7e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fafd6c787e5c003c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0679ba5b8efdad16": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cd0c2d8015edb3ab": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b1e4068b23633efa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe93e78267a77cb0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "96de98c8cd9c4a5f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2195c03c22da4ed4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "59ff578e308d330b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "14c0477ab6d702cb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82e66a2fc0757dcc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b0a0006be7312045": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "42cdf71739956968": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "114ac1458d4d503e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3025d31a12845ba8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "472738b0a8efed74": {
+   "verdict": "hard",
+   "gap": "\"was sent\" hides who sends; say \"The app sent nothing.\""
+  },
+  "0c5316d7a085dee1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b41d7564edf2c297": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "902dc9dc2b9f55de": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c5f35953306e20e1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a19552b3a71abe1a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7d2e5d37bd0102cc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ce8ba82b75748f5d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d8ee3f3ef8e287ef": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "44dd4cced97167ec": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ef89358017eb9579": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "872e4acbf746f8b6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c4cd3fac69b299ba": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "62a140983c7a0995": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "552e6bc37ac5ed70": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d8d8303d94a944b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b885728da6cd1b60": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4f35e0761bdd61c3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2dc116eee33607b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7b314c748892b432": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "404992293efa8fd4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "23e75b12ebdc7a71": {
+   "verdict": "hard",
+   "gap": "\"tool boxes\" is a stacked name the reader has not met; use \"the boxes that show each tool call\"."
+  },
+  "1ab996b370b42c09": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b3dd598872db72c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e92816b67da4fc97": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fccc4546466f239e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e00246c204b735e7": {
+   "verdict": "hard",
+   "gap": "\"prepare\" and \"note\" are never explained, and the sentence does not say they are words to type. Use: Type the words prepare and note in the rule."
+  },
+  "4f011ff7d1d6eb34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "579fb5beb05f86fa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "43f541ce1b66320e": {
+   "verdict": "hard",
+   "gap": "\"approval card\" stacks two nouns for a thing the reader has not met. Use: \"the box that asks you to approve\". \"draft question\" also stacks nouns; use \"a question about a draft\"."
+  },
+  "d03ee87da09e56f3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "623d7750203939d3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c09c7fcc4d3a371a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5a02b7827c9c95b2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "319b5da6c6ce60b5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e0b2ee4b098c1408": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9629ea99c457705f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "040fcb7b9ec4fe78": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0dfb4fa7273c8a9b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80fbb3d60c39e6ff": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ba6e9562d143ffd7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "764afc26b0d2a91d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d9f9bef4f7a00ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f79c9f35e31d9a60": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b3cb7352fabcb47": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7d0e4eb2a6c2c2c4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2c8abe99032c4507": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2913692127f6a75": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6beda4232240ac52": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6630c5075530970": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db643fde781248dd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6b944aa52eac475c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a7d4748975401125": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e62624f764e09339": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e559e6bc15222442": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "08f85b982270750a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e25cf22e153e1640": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e2612ac2466113d7": {
+   "verdict": "hard",
+   "gap": "', and a citation' dangles after a comma and makes the sentence hard to follow. Say 'The boxes show each tool call and each citation.' or split it into two sentences."
+  },
+  "e4bccca5d7ec42e0": {
+   "verdict": "hard",
+   "gap": "'The question that asks for a draft waits' says the question waits, but the draft waits. Say 'The draft waits.'"
+  },
+  "6cedf8e5f7ebcc34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "80077d7940ccc7cf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "878e0c3244f9f7f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1aa3a85529798358": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b101d4e1881f06a9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2ed379cbf501e18f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6f24b68d760ee5da": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d4e668712b9148e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b3e4b6aca681dcda": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "031e688e3d37ede6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1e79545b6814080d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3f424b6c117c807e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "54e75ea9f67b7c7d": {
+   "verdict": "hard",
+   "gap": "Quote \"was sent\": it is passive with no doer, so the reader cannot tell who sent nothing. Use \"The app sent nothing.\""
+  },
+  "4c71605384e8de4c": {
+   "verdict": "hard",
+   "gap": "\"only one error line\" is a fragment with no verb after the comma; use \"and it shows only one error line\""
+  },
+  "ef51fe4d05f211fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1d5c91be3088bc94": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fcd49054a127dc37": {
+   "verdict": "hard",
+   "gap": "Quote 'A question about a draft does not show the box that asks you to approve' is a long sentence with a stacked noun, 'the box that asks you to approve'; use 'A draft question does not show the approve box.' or 'The approve box is not shown for a draft question.'"
+  },
+  "7e05ae5bda626672": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ac408e746c4a6c94": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7a7cc4fd0740d89d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e765103e2be38d2c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4b032c636f9db9fa": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "253d06b35e192f21": {
+   "verdict": "hard",
+   "gap": "Hard words: \"draft question\" stacks two nouns to name a thing the reader has not met, and \"approve\" is a word a learner may not know here. Use \"When a draft is waiting, the page does not show the approve button.\" instead."
+  },
+  "4e6e4a6715f4abf5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0173b2e29721b21a": {
+   "verdict": "hard",
+   "gap": "'draft question' stacks two nouns to name a thing the reader has not met, and 'approve box' stacks a verb on a noun to name a control. Use plain words: 'A draft that is waiting for review does not show the Approve checkbox.'"
+  },
+  "487a0b4997724a7c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eada3d59674610a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3114857a6e5691b9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "210e407c687127b1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a368ff4e56717301": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a211f30bf77356b6": {
+   "verdict": "hard",
+   "gap": "\"learner\" → \"you\" or \"a student\""
+  },
+  "c4677d8a09bb81a4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ea29de80d2163a98": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c402728aa307bc3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f3ef5f994955001a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bf2e01dd2b0d2ea3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0c2f4c9b432ae815": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1c09c1acc7129aa4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ba06c68098bb40a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "99ba987a501c41de": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b928d1996eae1199": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c038e9e7dc95a8be": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "32f097c04eb0592b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6f6b5a0fc3a31eac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "95e5885e8d23cad7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "eaf09c1d5c441f21": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bd868a73fc995109": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2bec7cfa39937936": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dbfbf1bad4bbb287": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "43c90ffb587d1998": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b78efc8820853836": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cddae8cce2b6f0a6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "df5290c072920355": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "57b771f4099cca0b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c4a400c1272261e2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "129cbd5a1d945932": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2636d1cb9e0f4448": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5337f5469565a645": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "db6927f1c4979443": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "69e65dbad845b5d2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aaf4c2ae3dfd7117": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "83ab74110caa8df6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8a88783595af90bd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6d166a32b84de20": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "86beb2589713ed1c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8917d8bd29fb83d4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4611c4e433a20ce2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8264b0fbcb89c1f3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9b48cea966e77650": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5bf2038e3d6762c3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "723aa799afb68a84": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c6beca7b7e25a248": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5c112cd5b82011ad": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "16dc1fdd8ebf722b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "87eab3ba49b7d145": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ad9bac72f6a67b3e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "89394180b7791cbb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "56e2dda3ed99db66": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5cb837f4d8b034f6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "88527a89d1fb3f17": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "586fd2182c5d369f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d9681f99508db04": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7120453f84eca7fc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f14c723db806bf9e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5ba45d3d68313c60": {
+   "verdict": "hard",
+   "gap": "\"catches\" is a word a learner may take as \"grabs.\" Use \"The server notices when a request to the model fails.\" Also \"that failed\" is an unclear reference; say \"when the request fails.\""
+  },
+  "3815d3eadd860270": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c9885a93f10f5641": {
+   "verdict": "hard",
+   "gap": "\"that message\" points back to a sentence the reader may not have seen clearly, and \"the long error message\" is a stacked noun phrase. Use \"The chat shows the short message, not the long error text.\""
+  },
+  "7bec431a363a6692": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6fcdc276faeb5350": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7a45cff5fd2fe3be": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c12e6fd14df97441": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "157b7dd76193ac65": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7f31a439bdfb2674": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cef4f7778a64f03d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "20df56b4f705450a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "128a121b80fde588": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8651e7bd06c27e19": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c07592addaf9bfe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "16e38dbb792fcbfc": {
+   "verdict": "hard",
+   "gap": "\"recording off\": say \"does not save traces\" instead."
+  },
+  "339a0102906d7ef0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "8e9ceb33c48f6298": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3e7af505b1dd2bbf": {
+   "verdict": "hard",
+   "gap": "\"turn on recording\": say \"start saving traces\" instead."
+  },
+  "d63e0f592ed578e4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4d660329aff255ca": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "287392ee2b08e32a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f50c06e3dca9c3ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a7e0b19872f3ef9c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aeb7d77cbc0975b0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1684caa88652e154": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "654a8beacc9e0957": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c9eef512889b0bf1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c616dc54dfd61116": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "29d8b1d8093e0e59": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4437607b3dc42a55": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "258301bef02c4c57": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4cd2ba82653bbe92": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ab872ff5d6c07248": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4462d4c7c5388c23": {
+   "verdict": "hard",
+   "gap": "\"that user\" points back to a sentence that is no longer clear, and \"project called HCP MedInfo\" has a name the reader has not met. Use: \"It makes the learner user and a project named HCP MedInfo.\""
+  },
+  "0e3cf8b1265048a9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "32b753f3aabc5f99": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "277d92686f4cf2e6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3807ce82c11a41ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "217fbcf18ab2529f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "204f534beac9f9fe": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f01a3d09c2d11919": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3144099db2887ff2": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "26bfc128ed4e28f8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "90a90a7cdfad0684": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a41f61a5a23d0794": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f7f0a483fdc00112": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4ff609e6ffc4a132": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "53e658e28c9b23a4": {
+   "verdict": "hard",
+   "gap": "\"from https://github.com/langfuse/skills/tree/main/skills/langfuse, and install\" is a long comma-split run; the sentence joins two requests with a comma. Use two short sentences: \"Please install the langfuse skill from this link: [URL]. Then install the Langfuse CLI with npm install -g langfuse-cli.\""
+  },
+  "60ec9747537edd34": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "433f2d3eceb3a264": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "becb372b11c35bd4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5fd99a0db3cd0b3e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6243fbfbf1cb90f5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4db981a4cb8cfe4a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f12d3b1e6be607da": {
+   "verdict": "hard",
+   "gap": "\"helper scripts\" and \"in this repo\" stack nouns and use \"repo\" without a definition on this page; use \"The server and the helper programs always read the .env file in this project.\""
+  },
+  "f407f8d138092c89": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bf3342d1482cf465": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bca87df9466b6a4e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aadf39e08f680dbc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d44c0ad034dbf0a8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "989ea9cb78b982e8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cbcb5a753cecf897": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "0b22a4ad9d5f5b26": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "78116e77767c935f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6c30dcce8e0201da": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ac7a1ff33bcd8f31": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f1cabedfe87fbd7c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5e0d2fabd1d16065": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c807bd06d2ae1fa1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "046f7e03d77520ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4e73087dc2f7fef8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "99bcfd3bb164fb0f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "9aa003827cabb8a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1dc34ce7e31cb4fd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a72b4b010f410488": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "10b7417cfc46723d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "692b587f7b44eaa4": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82543f5a3c787595": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ea69b37c3b36e297": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "12d14d6820b7a2fd": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "40e1ece4cd52eb4e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6619231ee8dca9dc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d7574f6ef85f2939": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c5f2a6ca0f0691e9": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b039b45a0cb4c0ce": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "451a1004dc9dc636": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d93c424e57c6255a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ddccac2eacc9537f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "55e68d0cfdd60d41": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3b1c8a203a3ac371": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "75b715bda5781d3a": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "153fbf800b9d6632": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "5a75f2ec26dbb7b5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "64cd9a8d5108b835": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "48b22bdddb1b0728": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "dd91c49e2ff4e55e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1189498e68b25808": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a39c24ebd3ad7776": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "90b69bbd66f37a9d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "847fce9e1c9315d6": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "374aef9037b52bcb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6b1ac644ad47b601": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "369dd129d75683d7": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "edee66e1ce675cea": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "84b42e722c1747f1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "c2b9f669ea6ef6b5": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2f5e43e063a7956": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "4848853424ccb8ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "3e4ab8ed4d21870f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d5c0122c5b34b225": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "21622608550c0d2d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2c1b83ff3a891276": {
+   "verdict": "hard",
+   "gap": "'setup file' in 'what that setup file makes'; use 'file that sets things up' instead."
+  },
+  "28143db8f7edb92c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d8b0754d1517171d": {
+   "verdict": "hard",
+   "gap": "\"node\" and \"colored\" are not defined as plain words here; say \"The review step is shown in a color.\" Note \"node\" is defined on this page, so only \"colored\" needs a change: use \"The review node has a color.\""
+  },
+  "b663196b8e1f5887": {
+   "verdict": "hard",
+   "gap": "\"alone\" is a hard word for this reader; say \"It is the only part that can stop the chat for a reviewer.\""
+  },
+  "adb64297fbe106bf": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82971e491a020c57": {
+   "verdict": "hard",
+   "gap": "\"kidney score\" stacks two nouns into a term the page never defines. Use \"eGFR\", which the page defines, or say \"a low kidney test number\"."
+  },
+  "112283e8393e00fb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "94339446bba86f4c": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b4ca53dccc9efe9b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f2fff56058ec1d44": {
+   "verdict": "hard",
+   "gap": "\"long error text\" stacks nouns for a thing the reader may not have met. Use \"the long message that says what went wrong\" instead."
+  },
+  "04dd5bce91c67584": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "cfc914d658db53f8": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "11c7a08ed5372e98": {
+   "verdict": "hard",
+   "gap": "\"learner user\" stacks two nouns to name a thing the reader has not met. Use \"a user account for the learner.\" Also, \"It\" has no clear referent in this sentence, so name the thing that does the making."
+  },
+  "bc9a4cd5896eae7d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "1deeff6eb71f337f": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "82e3b8138a7ff2bb": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b5464446e6c3b3fc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "bb144c77ed17956e": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "a2314de133d1f479": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "af5190261fc306f9": {
+   "verdict": "hard",
+   "gap": "kidney test number: three nouns stacked to name a lab value the reader has not met; say 'a low number from a kidney blood test' instead"
+  },
+  "8a7edf315cf6f8d1": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7220053db3b8c97e": {
+   "verdict": "hard",
+   "gap": "\"user account\" stacks two nouns to name a thing the reader may not have met. Use \"a login for you\" instead."
+  },
+  "1acea3d6a6974246": {
+   "verdict": "hard",
+   "gap": "\"kidney blood test\" stacks three nouns to name one test, and the page does not explain it. Say \"a blood test that checks the kidneys\"."
+  },
+  "7efe7c5f56ad9874": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "d5318c1fbbdc2975": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b90c3f8cac902503": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "81491e7a88cfaedc": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "69e52f29022838df": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "ace3578de70c64a3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "aeca5e6d131019c3": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "35968fc2e89f9fa0": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "7392b9100e867975": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "2dac3fcfca92e19b": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "e41ce8c905d67915": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "33f74b5a1eaee391": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "6dfacb1a37cd7e70": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "f4fbc7b7606b462d": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "25da4f9bd0e440ac": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "10ce019e8fe36f85": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "fe76dfbd7cc1f947": {
+   "verdict": "easy",
+   "gap": ""
+  },
+  "b2e7134ca8b2ba09": {
+   "verdict": "easy",
+   "gap": ""
+  }
+ }
+}
