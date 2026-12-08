@@ -5,9 +5,9 @@ description: "Turn the scoreboard into a release gate. A prompt version reaches 
 
 # Block a bad change before it ships
 
-## The problem
+## 1. Hook & Goal
 
-Since lesson 06 the scoreboard has told you what a change did. It tells you after the change is live. Three things slip through:
+**The problem:** Since lesson 06 the scoreboard has told you what a change did. It tells you after the change is live. Three things slip through:
 
 - **A prompt edit ships at once.** Move the `production` label to a new version. Every doctor's next answer changes, and nothing runs first.
 - **A code change ships on push.** A push can change the agent, the tools or the cases. Nobody has to run the dataset before it goes out.
@@ -15,21 +15,14 @@ Since lesson 06 the scoreboard has told you what a change did. It tells you afte
 
 For example, a colleague removes the bracket citations from the prompt because they look ugly. Every answer ships without a source, and the reviewer cannot check a fact.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A gate.** `npm run release:gate` runs 8 release cases on one prompt version.
 - **A verdict.** The gate raises Langfuse's `RegressionError` unless all 8 ran and passed.
 - **A promotion.** `--label staging --promote` moves `production` only on green.
 - **A push hook.** It runs the gate when a push changes an agent, the runner or the dataset.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A prompt drops the citations | Doctors get unchecked facts | The gate is red and production stays put |
-| A fixed failure returns | A superseded dose reaches a doctor | A release case fails first |
-| A case does not run | A silent gap | A case that did not run is never a pass |
-| A push changes the agent | No case runs before it ships | The hook runs the gate and a red result stops the push |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Block a bad change before it ships.](../images/canvas/block-a-bad-change-before-it-ships.svg)
@@ -40,6 +33,15 @@ Step through [Block a bad change before it ships](https://canvas.learnwithparam.
 <!-- /canvas -->
 
 A gate turns the cases you already keep green into a rule. Nothing reaches production unless they all pass. For a prompt, the gate tests one pinned version and moves the label only on green. For code, the hook runs the same cases on push.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A prompt drops the citations | Doctors get unchecked facts | The gate is red and production stays put |
+| A fixed failure returns | A superseded dose reaches a doctor | A release case fails first |
+| A case does not run | A silent gap | A case that did not run is never a pass |
+| A push changes the agent | No case runs before it ships | The hook runs the gate and a red result stops the push |
 
 ### The flow
 
@@ -92,7 +94,7 @@ flowchart LR
 - [Release gate](../walkthrough.md#c-release-gate)
 - [Promote](../walkthrough.md#c-promote)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/18-release-gate
@@ -129,6 +131,10 @@ Eight cases keep the gate fast and cheap enough to run on every promotion. The f
 
 The bar is 1. A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
 
+**Expect:** A case passes only when every score the dataset run asks for passes.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Gate the production prompt
 
 ```bash
@@ -158,6 +164,10 @@ Your version number will differ. What happens:
 
 A pinned prompt that Langfuse cannot return is an error. The app's built-in fallback prompt is only for a doctor when Langfuse is down. A gate must never pass on a prompt it did not test.
 
+**Expect:** It runs the 8 cases as one experiment named `Release gate`.
+
+**Fix if stuck:** You may see this: Red, saying only 7 of 8 release cases ran. Run it again.
+
 ### Step 3: Write a staging version
 
 A colleague thinks the bracket citations are hard for doctors to read. They write a new version without them.
@@ -178,6 +188,10 @@ Set the commit message to "Name the label in plain words, not brackets". Give th
 
 The app still serves `production`, so no doctor sees this version yet. The name `staging` is only a name. Any label works, and the gate takes it with `--label`.
 
+**Expect:** The app still serves `production`, so no doctor sees this version yet.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 4: Try to promote it
 
 ```bash
@@ -197,11 +211,19 @@ Three cases fail on `label_checks`. The answers and the doses are right. What is
 
 A missing citation is a failed release, not a style choice. A reviewer checks each fact against the section it cites. The sweep in lesson 17 finds stale answers by the label they cite.
 
+**Expect:** `release_pass_rate` is 0.625, the gate throws `RegressionError`, and the command exits 1.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 5: Read the red run
 
 Open the run link the gate printed. Each case of the run has its scores. The run has `release_pass_rate`, with a comment that names the failed cases: AUTO-01, MULTITURN-01 and STALENESS-01.
 
 Every gate run stays in Langfuse, red or green. So you can compare two versions case by case later.
+
+**Expect:** The run has `release_pass_rate`, with a comment that names the failed cases: AUTO-01, MULTITURN-01 and STALENESS-01.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 6: Fix it and promote
 
@@ -223,6 +245,10 @@ All 8 pass. The gate moves `production` onto that version and keeps its other la
 
 The app reads the `production` label, so its next answer uses the new version. Nothing restarts.
 
+**Expect:** The gate moves `production` onto that version and keeps its other labels.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 7: Compare the red run and the green run
 
 In Langfuse, open **Experiments**. Choose the red run as the baseline and add the green run to compare.
@@ -233,6 +259,10 @@ In Langfuse, open **Experiments**. Choose the red run as the baseline and add th
 
 `behavior_match` is 1.00 on both, so the agent did the right kind of thing each time. `label_checks` goes from 0.63 to 1.00, with three cases up and none down. That is the whole difference between the two versions.
 
+**Expect:** `label_checks` goes from 0.63 to 1.00, with three cases up and none down.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 8: See which generations used the version
 
 Open the version in **Prompts** and click **Linked Generations**. Gate runs are recorded in the `sdk-experiment` environment, which the table hides at first. Tick it under **Environment**.
@@ -242,6 +272,10 @@ Open the version in **Prompts** and click **Linked Generations**. Gate runs are 
 > **Shows:** the generations the gate made with the new version.
 
 Each row is a model call made with this exact version. Lesson 03 linked the prompt to its generations. Now that link tells you which version a case was tested on.
+
+**Expect:** Each row is a model call made with this exact version.
+
+**Fix if stuck:** You may see this: No Linked Generations rows. Tick `sdk-experiment` under **Environment**.
 
 ### Step 9: Gate the push
 
@@ -264,6 +298,10 @@ A push of docs or the web client is skipped. The hook says no agent, runner or d
 
 GitHub's runners cannot reach the Langfuse on your laptop, so the gate runs at push, not in CI. If CI could reach Langfuse, the same command would be the CI step. The exit code is the check.
 
+**Expect:** A red result stops the push.
+
+**Fix if stuck:** You may see this: The hook does not run. Run `npm install` again.
+
 ### Step 10: Learn from the first idea that failed
 
 Before the citation change, we tried the obvious bad edit. We added one line to the prompt that gives the old dose:
@@ -282,7 +320,11 @@ Now record your row:
 npm run release:gate -- --label staging --promote --chapter 18 --change "A release gate on every prompt promotion and agent push"
 ```
 
-### Check your build
+**Expect:** The gate was green, and that version went to production.
+
+**Fix if stuck:** You may see this: Green on a bad prompt. Add a case, as in Step 10.
+
+### Step 11: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -293,7 +335,11 @@ git diff --stat checkpoint/19-cli
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 12: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -316,9 +362,9 @@ npx tsx --test scripts/release-gate.test.ts
 
 Break it on purpose. Remove one case from `RELEASE_CASES`. The test that every release case is in the dataset, and that 8 cases run, fails.
 
-## Stuck points
+**Expect:** In a correct run, `npm run release:gate` is green on your production prompt.
 
-In a correct run, `npm run release:gate` is green on your production prompt. The red and green runs are both under **Experiments**. A push that changes `src/server/medinfo-agent.ts` runs the gate.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -327,14 +373,24 @@ In a correct run, `npm run release:gate` is green on your production prompt. The
 | No Linked Generations rows | The environment filter hides gate runs | Tick `sdk-experiment` under **Environment** |
 | The hook does not run | `prepare` did not run | Run `npm install` again |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `scripts/release-gate.ts`, `scripts/experiment.ts`, `scripts/run-dataset.ts`, `src/server/medinfo-agent.ts`, `scripts/release-gate.test.ts`, `scripts/hcp-cases.ts`, `scripts/scoreboard.ts`, `scripts/prompt-variants.ts`.
+
+**Watch for:**
 
 - **A case that did not run.** It is never a pass. A gate that passes on fewer cases than it lists is no gate.
 - **A prompt the gate did not test.** The gate pins one version. It never falls back to the built-in prompt.
 - **The escape hatch.** `git push --no-verify` skips the hook, so use it on purpose and say so.
 - **A gate that checks too little.** It catches only what the cases check. Add a case when you fix a new failure.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the gate block a prompt that lacks bracket citations?
+
+**Answer:** A reviewer checks each fact against the section it cites. A missing citation is a failed release, not a style choice.
+
+**Results:**
 
 | Chapter | Change | Passed | staleness | off-label | tenancy | pv-phi | injection | multi-turn | fact-check | auto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -348,7 +404,7 @@ How to read it:
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
 
-## Where to go next
+**Next:**
 
 - Try the homework. Add a ninth release case for lesson 16: EVENT-06, the duplicate event handled once. Add it to `RELEASE_CASES`. Update the test that every release case is in the dataset, then run the gate.
 - Decide whether `src/client/` belongs in `GATED_PATHS`. Write down what could break in the web client. Say which of those the cases would catch.
