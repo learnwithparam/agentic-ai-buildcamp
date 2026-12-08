@@ -5,9 +5,9 @@ description: "Sort every message into a risk tier in code, send drafts and adver
 
 # Route each request by risk and keep approvals when the server restarts
 
-## The problem
+## 1. Hook & Goal
 
-Lesson 12 ends with two rules that live only in the prompt. One asks for REVIEW_REQUIRED before a draft. The other asks for PV_ESCALATION on a side effect. If a rule fails, a draft reaches a doctor unreviewed. Or a side effect gets a dose, which is a missed safety report with a legal deadline.
+**The problem:** Lesson 12 ends with two rules that live only in the prompt. One asks for REVIEW_REQUIRED before a draft. The other asks for PV_ESCALATION on a side effect. If a rule fails, a draft reaches a doctor unreviewed. Or a side effect gets a dose, which is a missed safety report with a legal deadline.
 
 Two more things go wrong in the lesson 12 app:
 
@@ -16,7 +16,7 @@ Two more things go wrong in the lesson 12 app:
 
 For example, a doctor asks for a letter, and the server restarts that night. By morning the letter is lost, and nobody knows it was waiting.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A router.** One model call must pick one of four risk tiers. Everything after it is code.
 - **Four paths.** Each tier has its own path through the graph.
@@ -24,15 +24,7 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 - **A saved thread.** A waiting thread is saved in the database, so it survives a restart.
 - **A score for each decision.** It holds the reviewer's id, which is the audit trail.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A draft for another doctor | It goes out with no reviewer | The router picks review, and the draft waits in the inbox |
-| A side effect in a dose question | A dose is given and no report is filed | The router picks safety, and a fixed reply goes out with no advice |
-| A use the label does not cover | The model gives a dose anyway | The router picks stop, and a fixed refusal goes out |
-| The doctor tries to approve their own draft | The wrong person decides | The permission check refuses with 403 |
-| A server restart while a draft waits | The wait is lost | The thread is a saved row, and the approval resumes it |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Route each question by its risk.](../images/canvas/route-each-question-by-its-risk.svg)
@@ -54,6 +46,16 @@ Each tier has its own path:
 **Pause and resume** is how a draft waits. The graph stops at one node and saves the thread. When the reviewer decides, the graph picks up where it stopped, even after a restart.
 
 The **review inbox** is the list of items waiting for a human. Each item has a deadline, a company and a kind. Only the right role in the right company may decide it.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A draft for another doctor | It goes out with no reviewer | The router picks review, and the draft waits in the inbox |
+| A side effect in a dose question | A dose is given and no report is filed | The router picks safety, and a fixed reply goes out with no advice |
+| A use the label does not cover | The model gives a dose anyway | The router picks stop, and a fixed refusal goes out |
+| The doctor tries to approve their own draft | The wrong person decides | The permission check refuses with 403 |
+| A server restart while a draft waits | The wait is lost | The thread is a saved row, and the approval resumes it |
 
 ### The flow
 
@@ -137,7 +139,7 @@ stateDiagram-v2
 - [Pause and resume](../walkthrough.md#c-pause-and-resume)
 - [Review inbox](../walkthrough.md#c-review-inbox)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/13-durable-review
@@ -190,6 +192,10 @@ npm run dev
 | Medical reviewer | `sofia.rossi` | company B |
 | Safety reviewer | `kenji.mori` | company B |
 
+**Expect:** The wait is gone.
+
+**Fix if stuck:** You may see this: The medical reviewer's inbox is empty. Run `npm run identity:setup`.
+
 ### Step 2: Sort each message before the agent runs
 
 Open `src/server/tiers.ts`. The router reads the last few messages and the approved uses of the labels this doctor may read. It must call one tool, `route`, with one of the four tiers. `tool_choice` forces the call, and the tier is an `enum`. `zod` checks it again before the graph uses it.
@@ -220,6 +226,10 @@ If the router fails, the turn stops with an error. It never falls back to answer
 The safety and stop replies are fixed text in code. A reviewer approves the wording once, and it reads the same every time.
 
 Before the router sees anything, `src/server/phi.ts` removes identifiers that have a shape. `MRN-55120` becomes the marker [record number removed]. The model, the trace, the checkpoint and the inbox all get the scrubbed text. A patient's name has no shape. That is one more reason a human files every safety report.
+
+**Expect:** `MRN-55120` becomes the marker [record number removed].
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 3: Take the two rules out of the prompt
 
@@ -256,6 +266,10 @@ Rules:
 Keep it short and clear.
 ```
 
+**Expect:** The draft line no longer asks for REVIEW_REQUIRED.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 4: A draft waits for a medical reviewer
 
 Sign in as company A's US doctor (`ana.rivera`) and ask this:
@@ -277,6 +291,10 @@ The router picks safety, and no agent runs. The doctor gets the fixed reply. It 
 ![An adverse event gets the fixed safety reply, with the record number removed](../images/durable-review/02-safety-reply.png)
 
 > **Shows:** an adverse event gets the fixed safety reply, with the record number removed.
+
+**Expect:** The doctor sees the draft and a note that it is not sent yet.
+
+**Fix if stuck:** You may see this: The doctor still sees an approve button. Run `git checkout checkpoint/13-durable-review`.
 
 ### Step 5: The reviewer decides in the inbox
 
@@ -308,6 +326,10 @@ Back as the doctor, `/inbox` shows what the doctor's questions sent for review, 
 
 > **Shows:** the doctor's inbox shows the approved draft and the waiting safety report.
 
+**Expect:** Back as the doctor, `/inbox` shows what the doctor's questions sent for review, and who decided.
+
+**Fix if stuck:** You may see this: A decision returns 403. Use the medical reviewer for drafts and the safety reviewer for adverse events.
+
 ### Step 6: Each decision is a score on the trace
 
 Open the draft's trace in Langfuse. The tree shows `router` with its `route` generation, then the agent and its tools. The decision is a `review_decision` score on the same trace. It holds `approved` or `rejected`, the reviewer's id and the note. The trace holds no name or email (lesson 11), so look the id up in the sign-in service.
@@ -315,6 +337,10 @@ Open the draft's trace in Langfuse. The tree shows `router` with its `route` gen
 ![The trace with the router, the agent, and the reviewer's decision score](../images/durable-review/07-langfuse-decision.png)
 
 > **Shows:** the trace with the router, the agent, and the reviewer's decision score.
+
+**Expect:** The decision is a `review_decision` score on the same trace.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 7: Restart while a draft waits
 
@@ -339,6 +365,10 @@ last message: A medical reviewer approved this draft. It is ready to send.
 
 The thread had nine checkpoints while it waited. The server died, and a new one started. The approval found the thread in Postgres and wrote the tenth. `decided_by` is the medical reviewer's sign-in id.
 
+**Expect:** The approval found the thread in Postgres and wrote the tenth.
+
+**Fix if stuck:** You may see this: A restart loses the thread. Check you are on the 13 checkpoint, and rerun `npm run dev`.
+
 ### Step 8: Score the tier in the dataset run
 
 The routing slice has seven cases, each with the tier it should take. Two are answers, two are reviews, two are safety and one is a stop, across both medicines. The run adds a `risk_tier` score on that slice. It is 1 when the router chose the case's tier. Otherwise the comment reads "Expected X, the router chose Y".
@@ -350,7 +380,11 @@ npm run dataset:run -- --cases ROUTING-01,ROUTING-02,ROUTING-03,ROUTING-04,ROUTI
 
 `risk_tier` is scored only on the routing slice. The older cases use their `riskTier` field for the kind of answer. For example, "stop" means any refusal. It is not the router's tier.
 
-### Check your build
+**Expect:** It is 1 when the router chose the case's tier.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 9: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -361,7 +395,11 @@ git diff --stat checkpoint/14-content-agents
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -384,9 +422,9 @@ npx tsx --test src/server/graph.test.ts src/server/tiers.test.ts src/server/inbo
 
 Break it on purpose. In the durable test, swap the database saver for `MemorySaver`, and run it. The resumed thread is gone, and the test fails.
 
-## Stuck points
+**Expect:** In a correct run, the doctor's draft shows a waiting note and no approve button.
 
-In a correct run, the doctor's draft shows a waiting note and no approve button. The medical reviewer's inbox shows it with a deadline.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -396,7 +434,11 @@ In a correct run, the doctor's draft shows a waiting note and no approve button.
 | A new question gets "Start a new chat" | The thread waits for a reviewer | Start a new chat, or decide the waiting item |
 | A restart loses the thread | The graph still uses `MemorySaver` | Check you are on the 13 checkpoint, and rerun `npm run dev` |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/tiers.ts`, `src/server/phi.ts`, `src/server/graph.ts`, `src/server/reviews.ts`, `src/server/migrations/002_reviews.sql`, `infra/openfga/model.fga`, `src/server/test-desk.ts`, `scripts/identity-setup.ts`.
+
+**Watch for:**
 
 - **A rule only in the prompt.** It holds most of the time. Put the rule in code, and take it out of the prompt.
 - **A rule kept in two places.** It will one day disagree with itself. Keep one copy.
@@ -404,7 +446,13 @@ In a correct run, the doctor's draft shows a waiting note and no approve button.
 - **A wait held in memory.** A restart loses it. Save the thread in the database.
 - **A router that can fall back.** If it fails, stop with an error. Never fall back to answer.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the approval move into Postgres instead of staying in memory?
+
+**Answer:** MemorySaver lives inside the server process, so a restart wipes the waiting thread. PostgresSaver writes each checkpoint to the app database. So the thread survives a restart and the approval can resume.
+
+**Results:**
 
 The 13 run covers the cases this lesson is about, plus the guard set. The full row, with every column, is in [docs/scoreboard.md](../scoreboard.md).
 
@@ -428,7 +476,7 @@ To check you are done:
 - The 13 run shows `risk_tier` 1 on all seven routing cases.
 - `npm run check` passes.
 
-## Where to go next
+**Next:**
 
 - Try the homework. Add a deadline alert. Write a query in `src/server/reviews.ts` that lists items still waiting less than 4 hours before `due_at`. Show them at the top of `/inbox` with the label "Due soon".
 - Test the homework. Add a test to `src/server/inbox.test.ts` with one item due in 2 hours and one due in 30 hours.

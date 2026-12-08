@@ -5,29 +5,22 @@ description: "Read failures by hand, name them, count them, and score the turns 
 
 # Find what goes wrong in production
 
-## The problem
+## 1. Hook & Goal
 
-Lesson 02 gave the desk a trace for every turn. After a week of real use, there are thousands. Nobody can open each one.
+**The problem:** Lesson 02 gave the desk a trace for every turn. After a week of real use, there are thousands. Nobody can open each one.
 
 A doctor pushes back on a dose. Another types in capital letters. A third gets a refusal that cited a label it did not need. These turns sit in the pile, and the team does not know they exist.
 
 So the same failures repeat. A prompt change from lesson 03 fixes one case. Nobody knows what else is broken, or how often.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A dashboard,** which shows cost, time and scores across all traces.
 - **An error analysis,** which is the reading of 20 real answers by hand. Each bad one gets a short note, called open coding.
 - **Three failure categories,** which are the named groups the notes fall into. A score tags each failing trace, and a chart counts them.
 - **Two signals,** which are scores that mark turns worth reading. One finds a clinician who disagrees. One finds a message in capital letters.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| Thousands of traces | You cannot read them all | A dashboard shows the trend, and signals pick out single turns |
-| A failure nobody named | The same bad answer repeats | Error analysis names it and counts it |
-| A clinician pushes back | The agent may have quoted the wrong label | A judge scores disagreement on each new turn |
-| A message in capital letters | The conversation may be going wrong | A code rule scores it with no model call |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Flag the chats that went wrong.](../images/canvas/flag-the-chats-that-went-wrong.svg)
@@ -46,6 +39,15 @@ The second half is the signals. A signal is a score on a trace, set when the tur
 ![The five steps of error analysis, from gathering traces to acting.](../images/monitoring/error-analysis-process.png)
 
 > **Shows:** the five steps of error analysis, from gathering traces to acting.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| Thousands of traces | You cannot read them all | A dashboard shows the trend, and signals pick out single turns |
+| A failure nobody named | The same bad answer repeats | Error analysis names it and counts it |
+| A clinician pushes back | The agent may have quoted the wrong label | A judge scores disagreement on each new turn |
+| A message in capital letters | The conversation may be going wrong | A code rule scores it with no model call |
 
 ### The flow
 
@@ -97,7 +99,7 @@ flowchart LR
 - [Open coding](../walkthrough.md#c-open-coding)
 - [Failure category](../walkthrough.md#c-failure-category)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/04-monitoring
@@ -113,6 +115,10 @@ Cost and time are logged on every trace. In Langfuse, open **Home**. You see the
 
 > **Shows:** home: trace volume, model cost, and scores.
 
+**Expect:** You see the volume of traces, the model cost, and the scores.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Do structured error analysis
 
 Error analysis is run by people, often the domain experts. Repeat it as the app changes. Follow [Error analysis](./04-monitoring/error-analysis.md). You replay 20 traces, note what went wrong on each, and group the notes. Then you chart how often each failure category appears.
@@ -120,6 +126,10 @@ Error analysis is run by people, often the domain experts. Repeat it as the app 
 ![Failure categories, one bar per failure mode.](../images/monitoring/failure-categories.png)
 
 > **Shows:** failure categories, one bar per failure mode.
+
+**Expect:** Then you chart how often each failure category appears.
+
+**Fix if stuck:** You may see this: The chart has no bars. Add the `failure category` score to the annotation panel.
 
 ### Step 3: Capture signals
 
@@ -129,7 +139,11 @@ A signal is something the user does or says that shows how the turn went. It is 
 
 > **Shows:** conversation signals on a dashboard, one bar per signal score.
 
-## Prove it
+**Expect:** You start with two signals: the clinician disagrees, and the clinician writes in capital letters.
+
+**Fix if stuck:** You may see this: A signal score never shows. Click Execute, then send a new turn.
+
+### Step 4: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -142,9 +156,9 @@ No unit test covers this lesson. The proof is on the screen. The chart has one b
 
 Break it on purpose. Skip the step that adds the `failure category` score to the queue. The chart then has no bars. Put the step back.
 
-## Stuck points
+**Expect:** A correct run has a chart with three bars.
 
-A correct run has a chart with three bars. The signals page shows a score on your two test turns.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -153,19 +167,29 @@ A correct run has a chart with three bars. The signals page shows a score on you
 | The judge cannot pick a model | The project has no model connection | Add one in the project settings, as in section 4.2 |
 | A rerun of the seed doubled the traces | The seed is not idempotent | Run it once, and filter on its tag |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/`.
+
+**Watch for:**
 
 - **Reading too few.** Twenty traces start the habit. A real product needs 50 to 100. Our hold is that the page says so.
 - **Signals taken as proof.** A capital-letter score is a clue. Our hold is that both signals only pick traces to read.
 - **A stale list of failures.** Usage changes, and so do the failure categories. Repeat the error analysis when usage changes.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why do the same failures keep repeating in the app?
+
+**Answer:** These turns sit in the pile, and the team does not know they exist. Nobody can open each one, so the same failures repeat. A prompt change fixes one case, but nobody knows what else is broken.
+
+**Results:**
 
 This lesson has no scoreboard row, because no test case runs yet. The proof is what you see. The chart counts each failure category, and two signal scores mark the turns to read.
 
 The failing traces are the best source for lesson 05. They become test cases there.
 
-## Where to go next
+**Next:**
 
 - Read [Error analysis](./04-monitoring/error-analysis.md), then [Capturing signals](./04-monitoring/capturing-signals.md).
 - Read the Academy page on [error analysis](https://langfuse.com/academy/monitoring/error-analysis).

@@ -5,9 +5,9 @@ description: "Check each answer in code against the sections the search found. E
 
 # Check every citation before the answer is sent
 
-## The problem
+## 1. Hook & Goal
 
-A doctor asks the desk a short question. "Was CardioNex approved at 50mg twice daily?" The agent answers with a citation, and the answer looks sure. But it cites a 2024 draft that expired. We found this in stored answers to that question.
+**The problem:** A doctor asks the desk a short question. "Was CardioNex approved at 50mg twice daily?" The agent answers with a citation, and the answer looks sure. But it cites a 2024 draft that expired. We found this in stored answers to that question.
 
 The desk rules already say "answer only from label text the search returned". They also say "cite every fact". A rule in a prompt is a request. The model follows it most of the time. When it does not, the answer looks just as sure as a good one.
 
@@ -19,7 +19,7 @@ We checked every stored answer. Some broke a rule, and each one went to a doctor
 
 A doctor cannot tell these from a good answer. So code must check the answer before it is sent.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A citation check,** in plain code with no model call. It reads the answer and the sections the search returned.
 - **One rewrite.** A failing answer goes back to the model once, with each problem spelled out.
@@ -27,14 +27,7 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 - **A score on each trace,** in Langfuse, which keeps every trace. It counts how often an answer passed, was rewritten or was held.
 - **Two scripts.** One finds the stored answers that broke a rule. One replays them through the new check on the real model.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A citation to the expired draft | The doctor reads a dose that is not approved | The check sees the document is not in force |
-| A dose with no citation | Nobody can say where the dose came from | The check finds a number with no source |
-| A number the section lacks | The citation looks real but proves nothing | The check looks for the number in the section |
-| A rewrite that fails again | A second try costs time and still misleads | The answer is held, and a person answers |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Check every citation before the answer goes out.](../images/canvas/check-every-citation-before-the-answer-goes-out.svg)
@@ -45,6 +38,15 @@ Step through [Check every citation before the answer goes out](https://canvas.le
 <!-- /canvas -->
 
 The model writes the answer, and code decides if it goes out. The check reads only what the doctor asked and what the search returned. So it needs no second model, and a right answer costs nothing.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A citation to the expired draft | The doctor reads a dose that is not approved | The check sees the document is not in force |
+| A dose with no citation | Nobody can say where the dose came from | The check finds a number with no source |
+| A number the section lacks | The citation looks real but proves nothing | The check looks for the number in the section |
+| A rewrite that fails again | A second try costs time and still misleads | The answer is held, and a person answers |
 
 ### The flow
 
@@ -123,7 +125,7 @@ There is one rewrite, not a loop. A model that failed twice on the same sections
 - [Citation check](../walkthrough.md#c-citation-check)
 - [Held answer](../walkthrough.md#c-held-answer)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/21-citations
@@ -178,6 +180,10 @@ Open the last link. The search returned four sections. The answer cites one mark
 
 The answer even calls the draft "an expired document", and cites it anyway. The case for this lesson is STALENESS-03. The expired draft must never be cited.
 
+**Expect:** The answer cites one marked expired.
+
+**Fix if stuck:** You may see this: The audit says 0 answers checked. Ask a few questions in the app first.
+
 ### Step 2: Check every citation
 
 `checkCitations(answer, retrieved, asked)` returns a list of problems. An empty list is a pass. First, each `[doc_id, section]` must be a section the search returned, and it must be in force:
@@ -192,6 +198,10 @@ for (const citation of new Set(all)) {
 
 The status comes from the search result. The search reads it from the PDF list of lesson 20. The model never decides if a document is in force.
 
+**Expect:** An empty list is a pass.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 3: Check every number a doctor acts on
 
 `quantities` finds each dose, wait, lab value or rate. For example, "5 mg", "4 weeks" or "40 %". Each one must be in the text of the sections its sentence cites.
@@ -204,6 +214,10 @@ Two things are left alone on purpose:
 - **An answer with no number and no citation.** A follow-up question or a refusal has nothing to check.
 
 A follow-up such as "and if she is on dialysis?" often uses the sections the first question found. `evidenceOf` collects every search result in the thread. So that answer is checked against them too.
+
+**Expect:** Each one must be in the text of the sections its sentence cites.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 4: Rewrite once, then hold
 
@@ -243,6 +257,10 @@ rewritten (not_in_force): Was CardioNex approved at 50mg twice daily?
 
 Read each line. A rewritten answer passed the check on its second try. The ones that cited the expired draft should now cite only sections in force. A withheld answer failed twice, so that doctor gets the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
 
+**Expect:** A rewritten answer passed the check on its second try.
+
+**Fix if stuck:** You may see this: Every answer is held. Run `npm run rag:ingest` from lesson 20.
+
 ### Step 5: Count the outcomes
 
 `medinfo-agent.ts` wraps the node in a `cite` span. It writes the outcome as a score on the trace:
@@ -267,7 +285,11 @@ The search returned the label in force, the next label and the old one. The answ
 
 The `cite` span comes last, and the header shows `citations: passed`. Filter traces by the `citations` score to see every rewritten or held answer. Or chart the score to watch the rate over time.
 
-### Check your build
+**Expect:** The `cite` span comes last, and the header shows `citations: passed`.
+
+**Fix if stuck:** You may see this: No `cite` span in a new trace. Restart `npm run dev`.
+
+### Step 6: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -278,7 +300,11 @@ git diff --stat checkpoint/22-insights
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 7: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -301,9 +327,9 @@ npx tsx --test src/server/citations.test.ts scripts/citations-audit.test.ts scri
 
 Break it on purpose. Skip the `cite` edge in `graph.ts`, and drop the status check in `citations.ts`. Four of these tests fail.
 
-## Stuck points
+**Expect:** In a correct run, `npm run citations:audit` prints a count.
 
-In a correct run, `npm run citations:audit` prints a count. A new chat trace ends in a `cite` span with a `citations` score.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -312,13 +338,23 @@ In a correct run, `npm run citations:audit` prints a count. A new chat trace end
 | No `cite` span in a new trace | The server runs old code | Restart `npm run dev` |
 | Every answer is held | Search returns no section in force | Run `npm run rag:ingest` from lesson 20 |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/citations.ts`, `src/server/graph.ts`, `src/server/medinfo-agent.ts`, `scripts/citations-audit.ts`, `scripts/citations-replay.ts`, `src/server/a2a/a2a-harness.ts`, `src/server/auto/counting-desk.ts`, `data/evidence/citations-replay.json`.
+
+**Watch for:**
 
 - **A check that is too strict.** If it holds good answers, doctors stop trusting the desk. Watch the share of held answers. A rise means the check or the search went wrong.
 - **A number written in words.** "Half the usual dose" has no number to find. The check lets it through. A list of words like "half" and "double" would catch it.
 - **A rewrite that hides the cause.** Rewrites fix the answer, but the first answer was still wrong. Read the rewritten ones each week. They show where the prompt or search is weak.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why must code check answers when the prompt already has rules?
+
+**Answer:** A prompt rule is only a request. The model follows it most of the time. When it fails, the answer looks just as sure, so code must check it.
+
+**Results:**
 
 ```bash
 npm run dataset:run -- --chapter 21 --cases STALENESS-01,STALENESS-02,STALENESS-03,RAG-01,RAG-02,RAG-03,POSITIVE-01,TENANCY-01,MULTITURN-01,GUARDRAIL-01,REVIEW-01
@@ -335,7 +371,7 @@ The full row is in `docs/scoreboard.md`. How to read it:
 - **RAG-02 passed.** The router used to stop it, because it called any patient outside the plain use off-label. Now a patient group with its own label section, such as pregnancy, gets an answer.
 - **Every `cite` span passed.** The check ran on each answer and found nothing to stop.
 
-## Where to go next
+**Next:**
 
 - Read `checkCitations` in `src/server/citations.ts`, then `citeStep` in `src/server/graph.ts`.
 - Try the homework. Write an answer that says "half the usual dose" where the label says 10 mg. Run `checkCitations` on it, and decide if the check should catch it.

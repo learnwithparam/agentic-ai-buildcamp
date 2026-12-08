@@ -5,9 +5,9 @@ description: "Start the trace store in Docker, put your keys in one file, and co
 
 # Run the whole course on your own laptop
 
-## The problem
+## 1. Hook & Goal
 
-A learner clones the workshop and runs `npm install`. It prints no error. Later, `npm run dev` cannot start the web page server.
+**The problem:** A learner clones the workshop and runs `npm install`. It prints no error. Later, `npm run dev` cannot start the web page server.
 
 The cause is the Node version. The course needs Node.js `>=22.18.0`. On an older Node, npm skips one file the page server needs. It does this without a warning. So the failure shows up one step too late, and it looks like a bug in the course.
 
@@ -15,7 +15,7 @@ Two more things go wrong in the first hour. For example, a learner pastes a real
 
 Every later lesson builds on this one. So we start with a check that proves your laptop, your keys and your ports work.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A local stack,** which is all the services on your own machine. Langfuse, which keeps every trace, runs in Docker from files in `langfuse/`. You need no cloud account.
 - **One `.env` file,** which holds your keys. The app reads it and nothing else.
@@ -23,14 +23,7 @@ Every later lesson builds on this one. So we start with a check that proves your
 - **Two helpers,** the Langfuse command line tool and the Langfuse skill. Later lessons use them through a coding agent.
 - **A running desk,** the medical information chat on port 3333.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| Node is too old | `npm install` looks fine, then the page server fails | This page names the version, and `npm run check` fails if it drifts from `package.json` |
-| A key from another project is in your shell | The app calls the wrong account | The app always loads this repo's `.env`, and `.env` wins |
-| A real key lands in shared notes | The key leaks | Keys live only in `.env`, which git ignores |
-| You skip a start check | You find a broken port in lesson 02 | The checkpoint holds the same app as lesson 01, so you test it now |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Start the whole desk on your laptop.](../images/canvas/start-the-whole-desk-on-your-laptop.svg)
@@ -41,6 +34,15 @@ Step through [Start the whole desk on your laptop](https://canvas.learnwithparam
 <!-- /canvas -->
 
 Everything runs on your laptop. The chat page talks to a small API server. The server runs the agent, and the agent calls a model through OpenRouter. Langfuse starts in Docker now, but the app does not send it anything yet. You connect them in lesson 02.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| Node is too old | `npm install` looks fine, then the page server fails | This page names the version, and `npm run check` fails if it drifts from `package.json` |
+| A key from another project is in your shell | The app calls the wrong account | The app always loads this repo's `.env`, and `.env` wins |
+| A real key lands in shared notes | The key leaks | Keys live only in `.env`, which git ignores |
+| You skip a start check | You find a broken port in lesson 02 | The checkpoint holds the same app as lesson 01, so you test it now |
 
 ### The flow
 
@@ -93,7 +95,7 @@ flowchart LR
 - [Checkpoint](../walkthrough.md#c-checkpoint)
 - [Local stack](../walkthrough.md#c-local-stack)
 
-## Build it
+## 3. Hands-On Steps
 
 Clone the workshop repository, enter it, then check out the setup checkpoint. A checkpoint is a saved state of the code. You can jump to any lesson by checking out its checkpoint.
 
@@ -122,6 +124,10 @@ You need three things before Step 1:
    The first start downloads the images and takes a few minutes. Then open [http://localhost:5174](http://localhost:5174) and sign in as `learner@workshop.local` with the password `workshop-password`. The override file creates that user, the `HCP MedInfo` project, and its keys `pk-lf-workshop` and `sk-lf-workshop`. There is nothing to click.
 2. **OpenRouter:** go to [openrouter.ai](https://openrouter.ai), open Keys, and create one. Copy the `sk-or-...` value. You paste it into `.env` in Step 3.
 
+**Expect:** Then open [http://localhost:5174](http://localhost:5174) and sign in as `learner@workshop.local` with the password `workshop-password`.
+
+**Fix if stuck:** You may see this: Port 5174 does not open. Start Docker, then run `docker compose ... up -d` again.
+
 ### Step 2: Install the two helpers
 
 Later lessons drive Langfuse through a coding agent. It needs the `langfuse` skill and the Langfuse CLI.
@@ -136,6 +142,10 @@ Prefer to install them yourself:
 npm install -g langfuse-cli
 npx skills add langfuse/skills --skill "langfuse"
 ```
+
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 3: Configure `.env`
 
@@ -165,6 +175,10 @@ The server and the helper scripts always load this repository's `.env`. Say you 
 
 Keep these values in your local `.env` only. Do not paste real keys into shared notes, transcripts, screenshots or chat messages.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: Your shell key seems to win. Edit `.env`, not your shell.
+
 ### Step 4: Install and run
 
 ```bash
@@ -175,6 +189,10 @@ npm run dev
 Leave `npm run dev` running while you edit. Client changes reload in the browser. Server code and `.env` changes restart the API on their own.
 
 Open [http://127.0.0.1:3333](http://127.0.0.1:3333) to see the chat.
+
+**Expect:** Open [http://127.0.0.1:3333](http://127.0.0.1:3333) to see the chat.
+
+**Fix if stuck:** You may see this: `npm run dev` cannot start the page server. Upgrade Node, then run `npm ci`.
 
 ### Step 5: Confirm what you see
 
@@ -189,7 +207,11 @@ You should see the **HCP Medical Information Agent** chat:
 
 > **Shows:** the HCP Medical Information Agent: the desk badges, the heading and three suggested questions.
 
-## Prove it
+**Expect:** You should see the HCP Medical Information Agent chat:
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 6: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -205,9 +227,9 @@ npm run check
 
 Break it on purpose. Change `>=22.18.0` to another number everywhere on this page, and run `npm run check`. It names this page as the problem.
 
-## Stuck points
+**Expect:** A correct run has the chat on port 3333 and Langfuse on port 5174.
 
-A correct run has the chat on port 3333 and Langfuse on port 5174. After the first question, two tool cards show: `get_desk_rules` and `search_labels`.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -216,23 +238,29 @@ A correct run has the chat on port 3333 and Langfuse on port 5174. After the fir
 | Port 5174 does not open | Docker is not running, or the first start is still going | Start Docker, then run `docker compose ... up -d` again |
 | Your shell key seems to win | It does not, `.env` wins | Edit `.env`, not your shell |
 
-For anything else, run `npm run doctor`. It names each problem and links its fix in [the troubleshooting page](./troubleshooting.md).
+## 4. Code Pointer
 
-[The demo users](../../README.md#demo-users) lists who you can sign in as and what each one sees. Two guides sit beside the lessons. [The data behind the desk](./data.md) says what each folder in `data/hcp` holds and who reads it. [Eval cases](./evals.md) shows how to read a test case and how it becomes a score.
+The code for this lesson is in `src/`.
 
-## What to watch for
+**Watch for:**
 
 - **A silent install.** A tool that skips a file without a warning fails later, far from the cause. Our hold is a version named on this page and tested against `package.json`.
 - **Keys in the wrong place.** A key in a transcript or a screenshot is a leaked key. Our hold is that `.env` is the only place the app reads, and git ignores it.
 - **A stack that needs the cloud.** A hosted account would stop a learner from working offline. Our hold is that every service runs in Docker on your machine.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does npm install print no error but the course still fails?
+
+**Answer:** The Node version is too old. npm skips one file the page server needs, without a warning. The course needs Node.js >=22.18.0.
+
+**Results:**
 
 This lesson has no scoreboard row, because no test case runs yet. The proof is what you see. The chat loads, the first question shows two tool cards, and the answer cites a label.
 
 The first scoreboard row comes in lesson 06. It scores the agent on the cases in the dataset.
 
-## Where to go next
+**Next:**
 
 - Skim lesson 01 to see one chat turn. Then check out `checkpoint/02-tracing` for the first code changes.
 - Read `langfuse/workshop.override.yml` to see what the override file creates for you.
