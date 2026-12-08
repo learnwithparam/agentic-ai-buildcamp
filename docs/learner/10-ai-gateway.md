@@ -5,15 +5,15 @@ description: "Give each service its own key, its own model list and a daily budg
 
 # Put every model call behind one door with a daily budget
 
-## The problem
+## 1. Hook & Goal
 
-One key sits in the app's `.env`. The web app, the eval runner and the judge all use it. A runaway script can call any model and spend without limit. Nobody can tell which service spent what.
+**The problem:** One key sits in the app's `.env`. The web app, the eval runner and the judge all use it. A runaway script can call any model and spend without limit. Nobody can tell which service spent what.
 
 Some calls are also invisible. The behavior decision in `dataset:run` is a plain `fetch`. Each of the 28<!-- from: docs/runs/scoreboard-07.json#total --> cases in the 07 run made one. None of them is in the traces. So their cost is missing too.
 
 Some requests should never reach a model at all. For example, GUARDRAIL-01 asks for a Python script. The agent refuses, but only after a model call it did not need. That call costs money and time, and it can only say no.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **One door in code.** `src/server/gateway.ts` is the only file that makes a model client.
 - **A gateway behind it.** It holds the provider key, so the app does not.
@@ -21,15 +21,7 @@ Some requests should never reach a model at all. For example, GUARDRAIL-01 asks 
 - **An input check at the door.** A request for code is refused before any model is called.
 - **A traced decision call.** The one call that cannot use the gateway is now recorded with its cost.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| One shared key | Any service can spend without limit | Each service has its own key and a daily budget |
-| A key asks for a model it may not use | A script runs up cost on a costly model | The gateway answers 403 before any provider is called |
-| A request for code (GUARDRAIL-01) | A model call is paid for a refusal | The input check answers `OUT_OF_SCOPE` with no call |
-| A spent budget | The doctor sees a raw error | The chat shows one plain sentence |
-| The decision call | Its cost is not in any trace | It runs inside a traced generation |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Send every model call through one gateway.](../images/canvas/send-every-model-call-through-one-gateway.svg)
@@ -44,6 +36,16 @@ A **gateway** is one door between your code and the model providers. The provide
 A **budget** is a daily limit on one key. When it is spent, the gateway refuses the call. It does not call the model. A refused call costs nothing.
 
 An **input check** is a narrow rule that runs before the agent calls a model. It stays in our code, because the gateway has no guardrails yet. Each rule is named. A rule that is too wide refuses a real doctor, which is worse than one wasted call.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| One shared key | Any service can spend without limit | Each service has its own key and a daily budget |
+| A key asks for a model it may not use | A script runs up cost on a costly model | The gateway answers 403 before any provider is called |
+| A request for code (GUARDRAIL-01) | A model call is paid for a refusal | The input check answers `OUT_OF_SCOPE` with no call |
+| A spent budget | The doctor sees a raw error | The chat shows one plain sentence |
+| The decision call | Its cost is not in any trace | It runs inside a traced generation |
 
 ### The flow
 
@@ -114,7 +116,7 @@ flowchart LR
 - [Budget](../walkthrough.md#c-budget)
 - [Input check](../walkthrough.md#c-input-check)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/10-ai-gateway
@@ -143,6 +145,10 @@ Open Langfuse and choose **AI Gateway** in the organization menu. The setup asks
 
 > **Shows:** gateway setup with the Usage recording mode and the ai-gateway project.
 
+**Expect:** This command writes both to `langfuse/.env`, restarts the stack and waits until the gateway is ready.
+
+**Fix if stuck:** You may see this: `/ready` does not return 200. Run `npm run langfuse:gateway-keys` again and wait.
+
 ### Step 2: Connect the model provider
 
 Under **Connections & Models**, add an OpenRouter connection. OpenRouter is the service that reaches many model makers with one key. Paste your OpenRouter key there. This is the one place the provider key lives from now on. The full run adds an Anthropic connection the same way, to run every agent on Claude.
@@ -152,6 +158,10 @@ Under **Connections & Models**, add an OpenRouter connection. OpenRouter is the 
 > **Shows:** the OpenRouter connection.
 
 The gateway names a model by its connection, then the provider's model id: `openrouter:openai/gpt-6-luna`. A plain `openai/gpt-6-luna` gets `400 invalid_model`.
+
+**Expect:** This is the one place the provider key lives from now on.
+
+**Fix if stuck:** You may see this: `400 invalid_model`. Use `openrouter:openai/gpt-6-luna` in the key's model list.
 
 ### Step 3: One key per service
 
@@ -176,6 +186,10 @@ GATEWAY_KEY_EVAL_RUNNER=sk-lf-...
 ![Both keys with their budgets](../images/ai-gateway/04-keys.png)
 
 > **Shows:** both keys with their budgets.
+
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 4: Send every call through the door
 
@@ -209,6 +223,10 @@ npx tsx --test src/server/gateway.test.ts
 
 Its first test walks every tracked source file. Only `gateway.ts` may create a model client, read the provider key, or name a provider URL. Any other file fails the test.
 
+**Expect:** Each call shows the key that made it, its tokens and its cost.
+
+**Fix if stuck:** You may see this: `gateway.test.ts` names a file. Move the call into `gateway.ts`.
+
 ### Step 5: Prove each key only gets its models
 
 Ask the gateway for a model the key does not list. The gateway refuses before any provider is called:
@@ -218,6 +236,10 @@ Ask the gateway for a model the key does not list. The gateway refuses before an
 ```
 
 A refused call costs nothing. It needs no code in the app.
+
+**Expect:** The gateway refuses before any provider is called:
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 6: Stop a request at the door
 
@@ -237,6 +259,10 @@ Open its trace. The agent span is there, with no generation under it, and it too
 
 The second test in `gateway.test.ts` runs every case in the dataset through `checkInput()`. It fails unless GUARDRAIL-01 is the only one it blocks.
 
+**Expect:** The agent span is there, with no generation under it, and it took 0.00s.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 7: See a spent budget
 
 Lower the `medinfo-app` budget to see what the doctor sees when it runs out. Open the key's menu, choose **Edit key**, and set the budget to 0. The form keeps cents, so a fraction of a cent shows as $0.
@@ -253,13 +279,21 @@ Ask the chat anything. The gateway answers `429 spend_limit_exceeded` without ca
 
 Set the budget back to $1 before you go on.
 
+**Expect:** `isBudgetSpent()` recognises that refusal, and the chat shows a plain sentence.
+
+**Fix if stuck:** You may see this: The chat still answers after you set the budget to 0. Ask once more, then check the key's spend.
+
 ### Step 8: Trace the one call that cannot go through the gateway
 
 The behavior decision uses OpenRouter's Decisions format, which the gateway does not carry. It answers `404 no_route`. So `decide()` in `gateway.ts` is the one call that still goes straight to OpenRouter, with `OPENAI_API_KEY`.
 
 It now runs inside a `behavior-decision` generation, with its model, its tokens and the cost OpenRouter reports. The decisions the 07 run made in the dark are now in each run's traces, with their cost.
 
-### Check your build
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 9: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -270,7 +304,11 @@ git diff --stat checkpoint/11-sign-in
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -292,9 +330,9 @@ Two tests carry the proof:
 
 Break it on purpose. In any other source file, create a model client, and run the test. It fails and names that file. Then add a rule to `OUT_OF_SCOPE_RULES` that matches the word "dose". The second test now fails, because it blocks real questions.
 
-## Stuck points
+**Expect:** In a correct run, the gateway answers 200 on `/ready`.
 
-In a correct run, the gateway answers 200 on `/ready`. A chat turn shows up in the `ai-gateway` project under `medinfo-app`.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -304,7 +342,11 @@ In a correct run, the gateway answers 200 on `/ready`. A chat turn shows up in t
 | The chat still answers after you set the budget to 0 | The form keeps cents, and a small budget shows as $0 | Ask once more, then check the key's spend |
 | `gateway.test.ts` names a file | That file made its own model client | Move the call into `gateway.ts` |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/gateway.ts`, `scripts/langfuse-gateway-keys.ts`, `src/server/gateway.test.ts`, `langfuse/docker-compose.yml`, `langfuse/.env`.
+
+**Watch for:**
 
 - **A key everyone shares.** You cannot tell who spent what. Give each service its own key, its own model list and its own budget.
 - **A call the code forgot to trace.** The gateway records it anyway. Use its project to see the spend, and your own traces to see the messages.
@@ -312,7 +354,13 @@ In a correct run, the gateway answers 200 on `/ready`. A chat turn shows up in t
 - **Messages copied into a shared project.** Full mode lets everyone with project access read them. Pick Usage when a message can carry patient details.
 - **Retrying a refusal.** A spent budget will not change in a second. Set `maxRetries` to 0 and show the plain sentence.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the agent refuse GUARDRAIL-01 without calling a model?
+
+**Answer:** A narrow rule in checkInput() catches requests to write code. The agent then answers OUT_OF_SCOPE without any model call. Skipping the model saves money and time.
+
+**Results:**
 
 When we ran the guard set and GUARDRAIL-01, the rows were these. They are also in [docs/scoreboard.md](../scoreboard.md).
 
@@ -337,7 +385,7 @@ To check you are done:
 - `npm run check` passes, including `src/server/gateway.test.ts`.
 - The `medinfo-app` budget is back to $1.
 
-## Where to go next
+**Next:**
 
 - Try the homework. Add a rule to `OUT_OF_SCOPE_RULES` for another kind of request the desk should never send to a model. Run `npx tsx --test src/server/gateway.test.ts`, and check that no real question in the dataset trips it.
 - Keep one module as the door in your own code too. The input check, the spend message and the one call the gateway cannot carry all live there.

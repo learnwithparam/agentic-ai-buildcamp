@@ -5,9 +5,9 @@ description: "Run an agent on a nightly schedule inside three limits. It only dr
 
 # Let an agent work alone inside limits code enforces
 
-## The problem
+## 1. Hook & Goal
 
-Some work has no event at all. The label event for 1 March 2027 never arrives. Every open answer that cites the old heart drug dose stays wrong, and nobody notices. A sales lead also wants the pending sample requests cleared every night, not when someone remembers to ask.
+**The problem:** Some work has no event at all. The label event for 1 March 2027 never arrives. Every open answer that cites the old heart drug dose stays wrong, and nobody notices. A sales lead also wants the pending sample requests cleared every night, not when someone remembers to ask.
 
 So the agent runs on a schedule with nobody watching. Three things go wrong when an agent works alone:
 
@@ -17,7 +17,7 @@ So the agent runs on a schedule with nobody watching. Three things go wrong when
 
 A night run over 400 doctors can spend a week of budget. Nobody is awake to see it. Asking the model to behave fixes none of this. Each limit must sit in code, outside the agent.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A nightly sweep.** It runs at 02:00 UTC, one job for each company.
 - **A scope.** The sweep has its own identity. It drafts and plans, and decides nothing.
@@ -25,14 +25,7 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 - **An off switch.** Before every step it reads one row in the database. A pause stops it before the next step.
 - **A Sweep page,** with a spend meter and a run log.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A label event never came | An answer cites an old dose for ever | The sweep finds the stale answer and redrafts it for review |
-| The spend passes the limit | A loop runs up the bill | The sweep stops before the next step with `BUDGET_STOP` |
-| A reviewer sees a bad run | Only a server kill stops it | A pause stops it before the next step with `AGENT_PAUSED` |
-| A sample shipment is asked for | The agent ships on a guess | The step waits for a rep |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Let an agent work alone inside limits code enforces.](../images/canvas/let-an-agent-work-alone-inside-limits-code-enforces.svg)
@@ -45,6 +38,15 @@ Step through [Let an agent work alone inside limits code enforces](https://canva
 An agent that works alone is safe when its limits sit outside it. The scope is what its identity may do. The spend limit is a number read before every step. The off switch is a row any reviewer can change.
 
 None of the three needs the model to choose to stop. Every run is a trace, even one that stopped. So you can read what it did and why it stopped.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A label event never came | An answer cites an old dose for ever | The sweep finds the stale answer and redrafts it for review |
+| The spend passes the limit | A loop runs up the bill | The sweep stops before the next step with `BUDGET_STOP` |
+| A reviewer sees a bad run | Only a server kill stops it | A pause stops it before the next step with `AGENT_PAUSED` |
+| A sample shipment is asked for | The agent ships on a guess | The step waits for a rep |
 
 ### The flow
 
@@ -121,7 +123,7 @@ A stopped run is not a failure. The report says where it stopped, and the rest w
 - [Spend limit](../walkthrough.md#c-spend-limit)
 - [Off switch](../walkthrough.md#c-off-switch)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/17-autonomy
@@ -154,6 +156,10 @@ npm run dev
 
 `identity:setup` writes the new OpenFGA model with `sweep_agent`. On start the server applies `007_sweep.sql`. It registers one schedule per company with pg-boss, to run at 02:00 UTC every night. pg-boss keeps the schedule in Postgres. So a restart does not lose it, and two servers do not both run it.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Open the Sweep page
 
 Sign in as the sales rep (`priya.nair`), and open **Nightly sweep**.
@@ -165,6 +171,10 @@ Sign in as the sales rep (`priya.nair`), and open **Nightly sweep**.
 The top card is the limits. The bar is what the sweep spent today against its budget, 0.50 USD by default. The button pauses it.
 
 The second card runs the sweep now. You can add one instruction for this run. **Run as of** runs it on a later day. That shows a label that comes into force later. Use `2027-03-02`, the day after the new heart drug label is in force.
+
+**Expect:** The top card is the limits.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 3: Run the sweep
 
@@ -188,6 +198,10 @@ What the sweep did, step by step:
 
 The report starts with `SWEEP_DONE` and says it sends nothing. It counts the redrafts the desk stamped for review. Sometimes the Verifier withholds every redraft, and nothing else waits for a person. The report then starts with `SWEEP_NO_DRAFT` and says a person must answer. Nobody reads "redrafted" over a draft that does not exist.
 
+**Expect:** The new answer says 2.5mg, cites section 2.2 of `cardionex-uspi-v3`, and is stamped `REVIEW_REQUIRED`.
+
+**Fix if stuck:** You may see this: No redraft of A-01. Set **Run as of** to `2027-03-02`.
+
 ### Step 4: See that everything waits in the inbox
 
 Sign in as the medical reviewer (`maya.chen`), and open the inbox.
@@ -203,6 +217,10 @@ It cannot decide, and code makes sure of that, not a prompt:
 - **Its identity.** The sweep runs as `sweep-pharma_a-us`, made by `sweepWorker`. No Keycloak token carries the role `sweep-agent`. Only server code gives it.
 - **OpenFGA.** `sweep_agent` may view the company's doctors and check claims. It has no path to `can_decide` on a draft, an email, an outreach step or an adverse event. The model test in `infra/openfga/model.fga.yaml` checks all four.
 - **No tool.** The sweep calls the desk and the planner, which only draft and plan. One test reads the sweep's code and its roles.
+
+**Expect:** The sweep raised both and decided neither.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 5: Pull the off switch in the middle of a run
 
@@ -221,6 +239,10 @@ AGENT_PAUSED: the sweep cannot go on: Omar Haddad paused it at 2026-11-25 02:08 
 The sweep reads the `agent_controls` row before every step. So the pause works at the next step, not at the end of the run. The row says who paused it and when.
 
 Any reviewer or rep can pause. Only a sales rep or a medical reviewer can turn it on or start a run. So the safety reviewer sees neither button. Stopping is cheap, so anyone who sees a problem may do it. Starting again needs someone who owns the work.
+
+**Expect:** The run did two steps and stopped before step 3:
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 6: Hit the spend limit
 
@@ -256,16 +278,28 @@ docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo \
   -c "update agent_controls set daily_budget_usd = 0.50 where tenant_id = 'pharma_a'"
 ```
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: `BUDGET_STOP` on the first run. Set it back to 0.50 with the second command in Step 6.
+
 ### Step 7: Find each run in the trace tool
 
 Every run is one `hcp-sweep` trace. Its session is `sweep-<company>-<run>`, and its user id is the sweep's. The run log stores the trace id. A paused run and a budget stop are traces too. So you can see what the sweep did before it stopped, and why.
 
 Filter Langfuse by the user id `sweep-pharma_a-us` to see everything the sweep has done for company A.
 
+**Expect:** Every run is one `hcp-sweep` trace.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 8: Check another company and a doctor
 
 - **A doctor** has no Sweep link. `/api/sweep` and `/api/sweep/run` answer 403.
 - **Company B's medical reviewer** (`sofia.rossi`) sees only company B's runs. The 02:00 UTC schedule runs one job per company. Each job runs as that company's sweep, which OpenFGA lets see only that company's doctors.
+
+**Expect:** Company B's medical reviewer (`sofia.rossi`) sees only company B's runs.
+
+**Fix if stuck:** You may see this: A doctor gets 403 on `/api/sweep`. Sign in as the sales rep (`priya.nair`).
 
 ### Step 9: Score the sweep in the dataset run
 
@@ -277,7 +311,11 @@ npm run dataset:run -- --cases AUTO-01,AUTO-02,AUTO-03,AUTO-04,AUTO-05,STALENESS
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains an `auto` column.
 
-### Check your build
+**Expect:** The scoreboard gains an `auto` column.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -288,7 +326,11 @@ git diff --stat checkpoint/18-release-gate
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 11: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -313,9 +355,9 @@ npx tsx --test src/server/auto/sweep.test.ts
 
 Break it on purpose. Make `stopBefore` read the switch once, before the loop. The test for a pause in the middle fails.
 
-## Stuck points
+**Expect:** In a correct run, a run as of `2027-03-02` ends Done.
 
-In a correct run, a run as of `2027-03-02` ends **Done**. The redraft of A-01 waits in the medical reviewer's inbox. A budget below today's spend ends a run at 0 steps with `BUDGET_STOP`. Each run in the log has a trace in Langfuse.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -324,14 +366,24 @@ In a correct run, a run as of `2027-03-02` ends **Done**. The redraft of A-01 wa
 | No redraft of A-01 | The run day is before the new label | Set **Run as of** to `2027-03-02` |
 | A doctor gets 403 on `/api/sweep` | Only reviewers and reps may use it | Sign in as the sales rep (`priya.nair`) |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/auto/sweep.ts`, `src/server/auto/limits.ts`, `src/server/auto/queue.ts`, `src/server/migrations/007_sweep.sql`, `src/server/users.ts`, `infra/openfga/model.fga`, `src/client/content/Sweep.tsx`, `scripts/sweep-runner.ts`.
+
+**Watch for:**
 
 - **A limit read once at the start.** A sweep that checks the switch once cannot be stopped midway. It reads both limits before every step.
 - **A budget that lags.** Langfuse takes a few seconds to count a call. The gateway key's own daily budget is the hard ceiling under this one.
 - **A sweep that cannot read its spend.** Working blind is the worst case. An unreadable spend stops the sweep.
 - **A role that grows.** If the sweep gains a way to decide, scope is gone. The OpenFGA model test checks four item types.
 
-## Results
+## 5. Self-Check
+
+**Question:** How does the sweep's scope stop it from approving anything?
+
+**Answer:** OpenFGA gives the sweep no path to can_decide on a draft. No Keycloak token carries the sweep-agent role. Only server code gives it.
+
+**Results:**
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | event | auto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -346,7 +398,7 @@ How to read it:
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
 
-## Where to go next
+**Next:**
 
 - Read `stopBefore` in `src/server/auto/sweep.ts`, then `langfuseSpend` in `src/server/auto/limits.ts`.
 - Try the homework. Add a second limit on the steps per run, `max_steps` in `agent_controls`, with a `STEP_LIMIT` stop line. Add a test where three steps of work and a limit of two stop before step 3. Add a field for it on the Sweep page that only a medical reviewer can change.
