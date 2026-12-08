@@ -5,9 +5,9 @@ description: "Move the agent's system prompt into a prompt store, fetch it on ev
 
 # Change an agent's behavior without a deploy
 
-## The problem
+## 1. Hook & Goal
 
-A doctor asks the desk, "What dose should I give my patient?" The question gives no country. It gives no kidney function and no other medicines. The agent answers anyway. It lists doses from the labels, then asks for the facts it needed first.
+**The problem:** A doctor asks, "What dose should I give my patient?" The question gives no country. It gives no kidney function and no other medicines. The agent answers anyway. It lists doses from the labels, then asks for the facts it needed first.
 
 ![The agent gives doses to a question with no patient facts, and asks for the facts only after.](../images/prompt-management/03-prompt-management-before.png)
 
@@ -17,21 +17,14 @@ A medical information desk should ask first. The fix is one line in the system p
 
 The people who know the medicine are not the people who ship code. So the fix waits. A bad answer stays live in the meantime.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A stored prompt,** which is the system prompt moved out of code into a prompt store. Each change is a prompt version. A prompt label names the version that is live.
 - **A fetch on every agent step,** so a new version reaches the running app with no restart.
 - **A fallback,** which is the prompt kept in code. The agent uses it when the store cannot be reached.
 - **A link from each model call to its version,** so every trace shows which prompt made it.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A dose question with no patient facts | The agent gives a dose before it asks | A new prompt version adds an ask-first rule, with no deploy |
-| The prompt store is down | The agent has no instructions | The fallback in code is used |
-| A new version is worse | Every doctor gets the worse answer | Move the `production` label back to the old version |
-| You cannot tell which prompt made an answer | You cannot trace a bad answer to a change | Each model call links to its prompt version |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Change the prompt without shipping new code.](../images/canvas/change-the-prompt-without-shipping-new-code.svg)
@@ -44,6 +37,15 @@ Step through [Change the prompt without shipping new code](https://canvas.learnw
 On each agent step, the app asks the store for the version that has the `production` label. The store returns the prompt text. The agent sends that text to the model. The model call is logged with a link to that version.
 
 To change the agent, you publish a new version and move the label. The next agent step fetches it. The SDK keeps a copy for 60 seconds, so a new version reaches the app within a minute.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A dose question with no patient facts | The agent gives a dose before it asks | A new prompt version adds an ask-first rule, with no deploy |
+| The prompt store is down | The agent has no instructions | The fallback in code is used |
+| A new version is worse | Every doctor gets the worse answer | Move the `production` label back to the old version |
+| You cannot tell which prompt made an answer | You cannot trace a bad answer to a change | Each model call links to its prompt version |
 
 ### The flow
 
@@ -93,7 +95,7 @@ flowchart LR
 - [Prompt label](../walkthrough.md#c-prompt-label)
 - [Fallback](../walkthrough.md#c-fallback)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/03-prompt-management
@@ -127,6 +129,10 @@ This is the flow your team uses for every later change.
 > **Shows:** the published hcp-medinfo-agent prompt: version 1, with the production and latest labels.
 
 Short on time? `npm run prompt:publish` publishes the same text with the `production` label.
+
+**Expect:** `npm run prompt:publish` publishes the same text with the `production` label.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 2: Fetch it in the agent
 
@@ -175,6 +181,10 @@ Three things happen on each agent step:
 
 On the prompt's page, the **Linked Generations** tab lists every model call that used that version.
 
+**Expect:** One chip names the prompt `hcp-medinfo-agent` and says v1.
+
+**Fix if stuck:** You may see this: No `prompt:` chip on a model call. Check that the prompt is passed to `observeOpenAI`.
+
 ### Step 3: Change it with no deploy
 
 Now fix the dose question. Leave the code and the server alone.
@@ -196,6 +206,10 @@ Now fix the dose question. Leave the code and the server alone.
 Click **New chat** in the app and ask **What dose should I give my patient?** again. The SDK copy can be up to 60 seconds old. If you still get a dose, wait a minute and ask once more.
 
 Short on time? `WORKSHOP_PROMPT_VARIANT=ask-first npm run prompt:publish` publishes the same version 2.
+
+**Expect:** Version 2 now has the `production` label, and version 1 loses it.
+
+**Fix if stuck:** You may see this: Version 1 still has `production`. Open version 2 and set the label.
 
 ### Step 4: Check the new answer
 
@@ -227,7 +241,11 @@ git diff checkpoint/04-monitoring -- src/server
 
 Only comments and the order of imports should differ.
 
-## Prove it
+**Expect:** The agent reads the desk rules, then asks for the country, kidney function and other medicines.
+
+**Fix if stuck:** You may see this: You still get a dose after version 2. Wait a minute, then ask in a new chat.
+
+### Step 5: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -245,9 +263,9 @@ npx tsx --test scripts/prompt-variants.test.ts
 
 Break it on purpose. Change one word of the ask-first line on this page, and run the test. It fails with "does not show ASK_FIRST_RULE". Put the word back.
 
-## Stuck points
+**Expect:** A correct run has the `production` label on version 2.
 
-A correct run has the `production` label on version 2. The newest model call has a `v2` chip.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -256,19 +274,29 @@ A correct run has the `production` label on version 2. The newest model call has
 | The trace shows no prompt version at all | The store was not reached, so the fallback ran | Check `.env` keys and the prompt name |
 | Version 1 still has `production` | The label was not ticked when you saved | Open version 2 and set the label |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/medinfo-agent.ts`.
+
+**Watch for:**
 
 - **One case is not proof.** Version 2 fixes this question. It may break another. Lessons 05 to 07 build a dataset that tests a change on every case first.
 - **A silent fallback.** If the store is down, the agent runs the old prompt in code. Nothing shows it. Our hold is that each trace links to a version, so a trace with none stands out.
 - **Edits with no review.** A label move changes every answer at once. Our hold is a commit message on every version. The label is the one switch to roll back.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the agent fetch the prompt on every call?
+
+**Answer:** Each call fetches the prompt, so a new version reaches the running app. The SDK keeps a copy for 60 seconds, not a network call each time.
+
+**Results:**
 
 This lesson has no scoreboard row. No test case runs yet. The proof is the before and after answers. The new trace has a `v2` chip. The test passes.
 
 Lesson 06 writes the first row. Lesson 07 tests a prompt change on the whole dataset.
 
-## Where to go next
+**Next:**
 
 - Ask **Prepare a note for Dr. Sato about the approved use in Japan**. Write one line that changes how the agent handles it. Publish it as version 3 without the `production` label. Try it in the Playground before you move the label.
 - The [Langfuse skill](https://github.com/langfuse/skills) (`/langfuse`) can move a prompt from code into the store for you.

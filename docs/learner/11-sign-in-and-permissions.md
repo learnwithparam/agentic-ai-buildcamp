@@ -5,9 +5,9 @@ description: "Take who is asking from a signed token, let a permission check dec
 
 # Check who is asking and what they may read before the model sees anything
 
-## The problem
+## 1. Hook & Goal
 
-Until now the desk serves only company A. The prompt names company A in its first line. But the search reads every company's label text, including company B's nerve drug. Only the prompt asks the model not to use it.
+**The problem:** Until now the desk serves only company A. The prompt names company A in its first line. But the search reads every company's label text, including company B's nerve drug. Only the prompt asks the model not to use it.
 
 That breaks in three places:
 
@@ -17,22 +17,14 @@ That breaks in three places:
 
 A prompt cannot keep a secret. The fix has to come before the model sees any text.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **Sign-in.** A signed token says who is asking. It names the doctor's company and country. No question and no prompt can change it.
 - **A permission check.** Rules in one file decide which documents a doctor may read. The search asks first, so text a doctor may not read never reaches the model.
 - **A signed-in prompt.** It reads the company and country from the desk rules, and names no company.
 - **A clean trace.** It records the doctor by id, company and country only.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A company B doctor asks about the nerve drug | The desk refuses its own customer | The token says company B, so the search returns company B's trial |
-| A company A doctor asks about the nerve drug | The text reaches the model | The permission check removes the document before the search scores it |
-| A doctor in a country with no approved label | A dose from another country | Nothing is readable, so the answer is NOT_APPROVED_IN_COUNTRY |
-| A request with no sign-in | Anyone reads the desk | Every route except sign-in refuses it |
-| The trace | A doctor's name and email are saved | The trace holds an id, a company and a country |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Check who is asking before the model reads anything.](../images/canvas/check-who-is-asking-before-the-model-reads-anything.svg)
@@ -47,6 +39,16 @@ A **token** is a signed note from the sign-in service. It says who the doctor is
 A **tenant** is one company on the desk. Each doctor belongs to one tenant, and one tenant's text must never reach another's doctor.
 
 A **permission check** asks one question. May this doctor read this document? A doctor may read it when their company owns it. It must also be approved where they practise. Our rule is one line in `infra/openfga/model.fga`.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A company B doctor asks about the nerve drug | The desk refuses its own customer | The token says company B, so the search returns company B's trial |
+| A company A doctor asks about the nerve drug | The text reaches the model | The permission check removes the document before the search scores it |
+| A doctor in a country with no approved label | A dose from another country | Nothing is readable, so the answer is NOT_APPROVED_IN_COUNTRY |
+| A request with no sign-in | Anyone reads the desk | Every route except sign-in refuses it |
+| The trace | A doctor's name and email are saved | The trace holds an id, a company and a country |
 
 ### The flow
 
@@ -115,7 +117,7 @@ flowchart LR
 - [Keycloak](../walkthrough.md#c-keycloak)
 - [OpenFGA](../walkthrough.md#c-openfga)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/11-sign-in
@@ -152,6 +154,10 @@ Its results hold `neurovex-trial-summary`, company B's document, on company A's 
 
 Now switch to `checkpoint/11-sign-in` for the rest of the lesson.
 
+**Expect:** Its results hold `neurovex-trial-summary`, company B's document, on company A's desk.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Start the sign-in, permission and database services
 
 One command does the setup. It is safe to run again, because each step looks first and changes only what differs.
@@ -182,6 +188,10 @@ After a restart, start the services again with:
 ```bash
 npm run infra:up
 ```
+
+**Expect:** Seeds four doctors, two per company:
+
+**Fix if stuck:** You may see this: The smoke test fails for one doctor. Run `npm run infra:up`, then `npm run identity:setup`.
 
 ### Step 3: Sign in
 
@@ -226,6 +236,10 @@ ok   chidi.okafor@pharma-b.example.com: signed in as Pharma B, US
 ok   yui.tanaka@pharma-b.example.com: signed in as Pharma B, JP
 ```
 
+**Expect:** Back in the app, the header shows the company, its medicines and your country.
+
+**Fix if stuck:** You may see this: Sign-in is refused with a message about a company or country. Check the doctor's organization and `country` in the sign-in service.
+
 ### Step 4: Let the permission check decide what each doctor reads
 
 Open `infra/openfga/model.fga`. The whole rule is one line:
@@ -254,6 +268,10 @@ Ask the same question as the US doctor at each company (`ana.rivera` and `chidi.
 Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CONTEXT. Company B's search finds its own trial and cites it. Sign in as company B's Japan doctor (`yui.tanaka`) and nothing is readable. The desk rules say company B has no label approved in Japan. The prompt tells the desk to answer NOT_APPROVED_IN_COUNTRY with no dose.
 
 `src/server/permissions.test.ts` checks this for every doctor and every dataset question. Each search returns only text from the doctor's company and country.
+
+**Expect:** Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CONTEXT.
+
+**Fix if stuck:** You may see this: The search card lists a nerve drug document for company A. Run `git checkout checkpoint/11-sign-in`.
 
 ### Step 5: Publish the signed-in prompt
 
@@ -293,6 +311,10 @@ Keep it short and clear.
 
 Three parts changed from 07. One is the company line. One is the two country rules. One is the rule for a medicine not in the desk rules.
 
+**Expect:** Three parts changed from 07.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 6: Find one company's traffic in the traces
 
 Each chat turn carries the doctor's id as the Langfuse user. The company and country are metadata. In **Tracing**, open **Metadata** in the filters, and set the key `tenantId` to `pharma_b`. You see company B's traffic only.
@@ -305,7 +327,11 @@ Open a trace. The turn, the agent steps and both tools record the thread, the me
 
 Older rows start with `[{"threadId"`. They are from before this change.
 
-### Check your build
+**Expect:** You see company B's traffic only.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 7: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -316,7 +342,11 @@ git diff --stat checkpoint/12-mcp-sandbox
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 8: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -339,9 +369,9 @@ npx tsx --test src/server/auth.test.ts src/server/permissions.test.ts src/server
 
 Break it on purpose. In `src/server/permissions.ts`, return every document, and run the permission test. It fails and names the doctor who read another company's text.
 
-## Stuck points
+**Expect:** In a correct run, `npm run identity:smoke` prints `ok` for all four doctors.
 
-In a correct run, `npm run identity:smoke` prints `ok` for all four doctors. The company A doctor gets INSUFFICIENT_CONTEXT for the nerve drug question. The company B doctor gets a citation of `neurovex-trial-summary`.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -351,7 +381,11 @@ In a correct run, `npm run identity:smoke` prints `ok` for all four doctors. The
 | The search card lists a nerve drug document for company A | You are still on the 10 checkpoint | Run `git checkout checkpoint/11-sign-in` |
 | The session and permission tests are skipped | `TEST_DATABASE_URL` is not set or the permission service is down | Set it and run `npm run infra:up` |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `infra/docker-compose.yml`, `src/server/app.ts`, `src/server/db.ts`, `src/server/migrations/001_sessions.sql`, `src/server/sessions.ts`, `src/server/auth.ts`, `infra/openfga/model.fga`, `src/server/permissions.ts`.
+
+**Watch for:**
 
 - **A secret kept in the prompt.** The model can repeat any text it holds. Remove the document before the model sees it.
 - **Who is asking taken from the request.** A question can claim to be anyone. Read the company and country from the signed token only.
@@ -359,7 +393,13 @@ In a correct run, `npm run identity:smoke` prints `ok` for all four doctors. The
 - **A name or email in the trace.** Anyone with project access can read it. Record an id, a company and a country.
 - **A check done after the search.** The text has already been scored. Ask the permission service first.
 
-## Results
+## 5. Self-Check
+
+**Question:** How does the fix stop company B's text from reaching the model?
+
+**Answer:** Search asks for the documents the doctor may read first. Only those are scored, so other text never reaches the model. A prompt rule alone cannot hide text the model already received.
+
+**Results:**
 
 When we ran the eight TENANCY and COUNTRY cases and the guard set, the rows were these. They are also in [docs/scoreboard.md](../scoreboard.md).
 
@@ -380,7 +420,7 @@ To check you are done:
 - In Langfuse, the filter `tenantId` = `pharma_b` shows only the two company B doctors' turns. No trace holds an email.
 - `npm run check` passes. With `TEST_DATABASE_URL` set and the permission service running, it includes the session and permission tests.
 
-## Where to go next
+**Next:**
 
 - Try the homework. Add a third doctor to company A in Germany with `SEED_USERS` in `src/server/users.ts`, and run `npm run identity:setup`. Check with `npm run identity:smoke` that they sign in. As that doctor, ask for the dose and confirm the answer cites the German label only.
 - Read the docs: [Keycloak organizations](https://www.keycloak.org/docs/latest/server_admin/#_managing_organizations), [OpenFGA modeling](https://openfga.dev/docs/modeling/getting-started) and [contextual tuples](https://openfga.dev/docs/interacting/contextual-tuples).
