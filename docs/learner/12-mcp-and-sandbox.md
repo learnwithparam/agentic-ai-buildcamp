@@ -5,9 +5,9 @@ description: "Let a coding agent search the label library over MCP with the doct
 
 # Open a second door with the same walls and run untrusted code in a sandbox
 
-## The problem
+## 1. Hook & Goal
 
-Lesson 11 put the walls in the chat. The token says who is asking, and a permission check decides what they may read. But doctors and teams also work in other tools. A medical writer in a coding agent wants to check a sentence against the label. Each new tool is a new way in, and each one brings code you did not write.
+**The problem:** Lesson 11 put the walls in the chat. The token says who is asking, and a permission check decides what they may read. But doctors and teams also work in other tools. A medical writer in a coding agent wants to check a sentence against the label. Each new tool is a new way in, and each one brings code you did not write.
 
 Two things go wrong when that is done the quick way:
 
@@ -16,22 +16,14 @@ Two things go wrong when that is done the quick way:
 
 For example, one short evaluator can print the names of 22 secrets the worker holds. One more line would print the values.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **An MCP server in the app.** It has two read-only tools, and it takes the doctor's own token.
 - **A sign-in client for tools.** It is public and uses PKCE.
 - **A skill.** It is a page of plain steps a coding agent follows for a label lookup.
 - **A sandbox.** A small JavaScript engine runs each evaluator. It has no host and no network. It has limits on time and memory.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A request to the MCP door with no token | Anyone reads the labels | The door answers 401 and says where to sign in |
-| A company B doctor searches for the heart drug | Another company's text leaves the desk | The permission check returns only company B text |
-| An evaluator reads the host's settings | It lists the worker's secrets | The sandbox has no `process`, so it stops with an error |
-| An evaluator that never ends | It holds the worker for good | The sandbox stops it after 2 seconds |
-| An evaluator that eats memory | It crashes the machine | The sandbox stops it at its memory limit |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Open a second door with the same walls.](../images/canvas/open-a-second-door-with-the-same-walls.svg)
@@ -46,6 +38,16 @@ Step through [Open a second door with the same walls](https://canvas.learnwithpa
 A **skill** is a written procedure an agent follows. It says which tool to call first, when to stop, and how to cite. It tells the agent how to work. It is not a wall.
 
 A **sandbox** runs code you did not write. It has no access to the host, no network, and limits on time and memory. A bad evaluator can only fail inside it.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A request to the MCP door with no token | Anyone reads the labels | The door answers 401 and says where to sign in |
+| A company B doctor searches for the heart drug | Another company's text leaves the desk | The permission check returns only company B text |
+| An evaluator reads the host's settings | It lists the worker's secrets | The sandbox has no `process`, so it stops with an error |
+| An evaluator that never ends | It holds the worker for good | The sandbox stops it after 2 seconds |
+| An evaluator that eats memory | It crashes the machine | The sandbox stops it at its memory limit |
 
 ### The flow
 
@@ -104,7 +106,7 @@ flowchart LR
 - [Sandbox](../walkthrough.md#c-sandbox)
 - [Skill](../walkthrough.md#c-skill)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/12-mcp-sandbox
@@ -148,6 +150,10 @@ function evaluate() {
 
 Now switch to `checkpoint/12-mcp-sandbox` for the rest of the lesson.
 
+**Expect:** The evaluator lists the names of the worker's settings.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Open the MCP door
 
 ```bash
@@ -183,6 +189,10 @@ Three more rules hold at the door. Each one is a test in `src/server/mcp.test.ts
 - A token made for another app (another audience) is refused.
 - A request from a page on another site gets 403, even with a token. Its `Origin` is not the app.
 
+**Expect:** That metadata names the `medinfo` realm (`"authorization_servers": ["http://localhost:8180/realms/medinfo"]`).
+
+**Fix if stuck:** You may see this: `curl` returns a connection error. Run `npm run dev` and try again.
+
 ### Step 3: Connect a coding agent
 
 Claude Code is the coding agent we use here. From the repo folder:
@@ -210,6 +220,10 @@ Then ask two questions:
 
 > **Shows:** the last frame: both answers.
 
+**Expect:** The skill stops and says the desk does not cover the drug.
+
+**Fix if stuck:** You may see this: `/mcp` does not show **medinfo**. Start `claude` from the repo folder.
+
 ### Step 4: Read the skill
 
 Open `.claude/skills/hcp-labels/SKILL.md`. It is a page of plain steps:
@@ -226,6 +240,10 @@ It also lists what never to do. Give no dose, interaction or contraindication wi
 
 The chat agent's prompt from lesson 11 and this skill say the same things to two different agents. The tools are shared. The rules about data live in the server, so neither agent can skip them.
 
+**Expect:** The rules about data live in the server, so neither agent can skip them.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 5: Find the MCP calls in the traces
 
 Each tool call is its own trace, tagged `mcp`. The doctor's id is the user, and `tenantId` and `country` are metadata. Like the chat, it records no name or email.
@@ -235,6 +253,10 @@ Each tool call is its own trace, tagged `mcp`. The doctor's id is the user, and 
 > **Shows:** an MCP search_labels call in Langfuse. It shows the user id, the mcp tag and the asker from the token.
 
 The `asker` in the input is what the token said, not what the client sent. `get_desk_rules` ignores any company a client passes. `src/server/mcp.test.ts` calls it as company B with `company: "pharma_a"` and gets company B's rules back.
+
+**Expect:** Each tool call is its own trace, tagged `mcp`.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 6: Move code evaluators into a sandbox
 
@@ -297,7 +319,11 @@ function evaluate() {
 
 Each failure is the evaluator's. It is reported back to Langfuse, and the executor keeps running for the next job. The ALL CAPS evaluator from lesson 04 still scores as before.
 
-### Check your build
+**Expect:** There is no host to climb to.
+
+**Fix if stuck:** You may see this: The step 1 evaluator still lists secrets. Run `npm run langfuse:code-eval`.
+
+### Step 7: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -308,7 +334,11 @@ git diff --stat checkpoint/13-durable-review
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 8: Prove it
 
 This lesson has no scoreboard row, so the tests are the proof. They call no model.
 
@@ -330,9 +360,9 @@ npx tsx --test src/server/mcp.test.ts src/executor/executor.test.ts
 
 Break it on purpose. In `src/server/mcp.ts`, skip the token check on one route, and run the door test. It names the route that opened.
 
-## Stuck points
+**Expect:** In a correct run, `curl` returns 401 with a `resource_metadata` link.
 
-In a correct run, `curl` returns 401 with a `resource_metadata` link. Signed in as the company B doctor, the nerve drug question cites `[neurovex-uspi-v1, 2.1]`.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -342,7 +372,11 @@ In a correct run, `curl` returns 401 with a `resource_metadata` link. Signed in 
 | The step 1 evaluator still lists secrets | Langfuse still runs evaluators itself | Run `npm run langfuse:code-eval` |
 | The executor check says it can reach the internet | The executor is on the wrong network | Rerun `npm run langfuse:code-eval` and read its output |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/mcp.ts`, `scripts/langfuse-code-eval.ts`, `src/server/mcp.test.ts`, `src/executor/executor.test.ts`, `langfuse/.env`.
+
+**Watch for:**
 
 - **A side door.** A script that reads the files, or a shared key, skips the token. Give every new tool the same door.
 - **A skill taken for a wall.** A skill is advice for an agent. Keep the rules about data in the server.
@@ -350,7 +384,13 @@ In a correct run, `curl` returns 401 with a `resource_metadata` link. Signed in 
 - **An evaluator with no limits.** One loop holds the worker. Cap the time and the memory, and test both.
 - **A client that sends its own company.** The server must ignore it. Read the company from the token.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the MCP server refuse a request that has only a browser cookie?
+
+**Answer:** A browser session cookie is not a way in. The door takes tokens only.
+
+**Results:**
 
 This lesson adds no dataset behavior. The chat agent, its prompt and its search are lesson 11's. So there is no new scoreboard row, and lesson 11's row stands:
 
@@ -366,7 +406,7 @@ What this lesson proves instead is in the tests above. To check you are done:
 - The step 1 evaluator fails with a `ReferenceError`. The loop times out. The memory hog ends at the memory limit.
 - `npm run check` passes.
 
-## Where to go next
+**Next:**
 
 - Try the homework. Add a third tool, `list_documents`, to `src/server/mcp.ts`. It returns the doc ids and titles the signed-in doctor may read. Use the same permission check as `search_labels`.
 - Test the homework. Add a test to `src/server/mcp.test.ts` that company B's list holds no `cardionex-` id. Update the skill so it can say which documents it looked in.

@@ -5,29 +5,22 @@ description: "Decide what your eval dataset should cover, design the item shape,
 
 # Write down what your agent must get right
 
-## The problem
+## 1. Hook & Goal
 
-Lesson 04 found failures in 20 traces. They live in notes on those traces. Nothing can rerun them.
+**The problem:** Lesson 04 found failures in 20 traces. They live in notes on those traces. Nothing can rerun them.
 
 So after a prompt change, nobody can say if it helped. Version 2 from lesson 03 may fix the dose question and break a refusal. The only test is to ask the agent a few questions by hand and hope.
 
 A doctor in Germany gets the wrong country's text. A superseded label gets cited. A refusal loses its reason. Each fails in a different way, and none is caught until a doctor sees it.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A dataset,** which is a set of eval cases kept in one place. Every change runs against the same set.
 - **A slice for every promise.** Each case says which promise it tests.
 - **A shape for each case,** with the input, the ideal answer and the expected behavior.
 - **A seed script,** which loads every case into Langfuse.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A superseded label gets cited | An old dose reaches a doctor | A `staleness` slice, with words the answer must never contain |
-| Germany gets the US text | Wrong country, wrong dose | A `country` slice, with the German label cited |
-| A refusal has no reason | A reviewer cannot count refusals | The case needs a reason code in the answer |
-| A prompt is tuned on every case | You cannot tell if it learned the cases | A `split` field keeps holdout cases out of tuning |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Turn each failure into a test case.](../images/canvas/turn-each-failure-into-a-test-case.svg)
@@ -40,6 +33,15 @@ Step through [Turn each failure into a test case](https://canvas.learnwithparam.
 You write each case once, in a file. A seed script reads the file and creates one dataset item per case. The items are the same every run, so a score today and a score next week compare.
 
 Each case answers two questions. Is the answer correct? Does the agent behave right? It might reply, defer a question, or ask a follow-up first. A right fact with the wrong move still fails.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A superseded label gets cited | An old dose reaches a doctor | A `staleness` slice, with words the answer must never contain |
+| Germany gets the US text | Wrong country, wrong dose | A `country` slice, with the German label cited |
+| A refusal has no reason | A reviewer cannot count refusals | The case needs a reason code in the answer |
+| A prompt is tuned on every case | You cannot tell if it learned the cases | A `split` field keeps holdout cases out of tuning |
 
 ### The flow
 
@@ -85,7 +87,7 @@ flowchart LR
 - [Dataset](../walkthrough.md#c-dataset)
 - [Expected behavior](../walkthrough.md#c-expected-behavior)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/05-dataset
@@ -116,6 +118,10 @@ The dataset has one case for each promise the agent must keep. Each case says wh
 - **`chapter`**: the chapter whose build makes the case pass. Early chapters leave many cases red on purpose.
 - **`riskTier`**: `answer`, `review`, `safety` or `stop`.
 - **`split`**: `train` or `holdout`. Tune prompts on train cases only.
+
+**Expect:** The dataset has one case for each promise the agent must keep.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 2: Read the item shape
 
@@ -149,6 +155,10 @@ A refusal must also write its reason code, such as `OFF_LABEL_REFUSAL`. That way
 
 Lesson 06 shows how each of these is scored. `metadata` lets you slice runs by slice, chapter or split. [docs/coverage.md](../coverage.md) lists which cases test each promise.
 
+**Expect:** The two fields inside `expectedOutput` match the two questions from Step 1:
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 3: Seed the dataset
 
 You have four ways to get items into a Langfuse dataset:
@@ -172,7 +182,11 @@ Click into the dataset and open the **Items** tab. Each item shows its input, ex
 
 > **Shows:** the Items tab: each row has an input, an expected output and metadata.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: "Langfuse credentials are required". Fill in the Langfuse keys, as in lesson 00.
+
+### Step 4: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -188,9 +202,9 @@ npx tsx scripts/check-repo.ts
 
 Break it on purpose. Delete `COUNTRY-01` from its row in `docs/coverage.md`, and run the command. It says the case is in no row. Put the id back.
 
-## Stuck points
+**Expect:** every case above passes.
 
-A correct run prints `Seeded dataset "hcp-medinfo-workshop" with 38 items.` The dataset page lists the same number.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -199,19 +213,29 @@ A correct run prints `Seeded dataset "hcp-medinfo-workshop" with 38 items.` The 
 | A case has no ID | The `[ID]` prefix is missing in the YAML | Start its description with the id in brackets |
 | Seeding twice shows the same count | Item ids come from case ids | This is expected, so no copies are made |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `data/hcp/evals/medinfo.yaml`, `scripts/seed-dataset.ts`, `scripts/hcp-cases.ts`.
+
+**Watch for:**
 
 - **A dataset that only holds wins.** Cases that already pass tell you little. Our hold is a mix of passing cases, past failures and must-handle cases.
 - **Tuning on every case.** A prompt tuned on all cases looks good on those cases only. Our hold is the `split` field, so holdout cases stay out of tuning.
 - **A case with no promise.** A case nobody can explain is noise. Our hold is `docs/coverage.md`, which `npm run check` enforces.
 
-## Results
+## 5. Self-Check
+
+**Question:** How does each case say which promise it tests?
+
+**Answer:** Each case names what it tests in its metadata. The slice field names the failure family, such as staleness. The chapter field names the build that makes it pass.
+
+**Results:**
 
 This lesson has no scoreboard row, because nothing runs the agent yet. The proof is the seeded dataset and the passing check.
 
 Lesson 06 runs the agent on every item and writes the first row.
 
-## Where to go next
+**Next:**
 
 - Read `docs/coverage.md`, then pick one case in `data/hcp/evals/medinfo.yaml` and find its promise.
 - Read [Datasets](https://langfuse.com/docs/evaluation/experiments/datasets) in the Langfuse docs and the Academy page on [datasets](https://langfuse.com/academy/datasets).
