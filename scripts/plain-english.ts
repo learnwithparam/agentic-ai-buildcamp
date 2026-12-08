@@ -492,12 +492,17 @@ export function lessonShapeProblems(file: string, text: string): Problem[] {
   return messages.map((message) => ({ file, message }));
 }
 
-// Once one lesson page has the first heading, every lesson page needs all five parts.
+// Once one lesson page has the first heading, every lesson page needs all five parts, nested ones too.
 // So a half moved repo fails and does not pass quietly.
-function lessonPages(): string[] {
-  const folder = join(ROOT, "docs", "learner");
+export function lessonPages(root = ROOT): string[] {
+  const folder = join(root, "docs", "learner");
   try {
-    return readdirSync(folder).filter((name) => /^\d\d-.*\.md$/.test(name)).map((name) => join(folder, name));
+    const top = readdirSync(folder).filter((name) => /^\d\d-.*\.md$/.test(name)).map((name) => join(folder, name));
+    // A lesson can keep its hands-on parts in a folder of the same number, such as 04-monitoring/.
+    const nested = readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && /^\d\d-/.test(entry.name))
+      .flatMap((entry) => readdirSync(join(folder, entry.name)).filter((name) => name.endsWith(".md")).map((name) => join(folder, entry.name, name)));
+    return [...top, ...nested];
   } catch {
     return [];
   }
