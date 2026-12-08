@@ -5,29 +5,22 @@ description: "Publish the prompt from error analysis, rerun the same cases, and 
 
 # Compare two runs to see if a change helped
 
-## The problem
+## 1. Hook & Goal
 
-After the first run, the desk passed 5<!-- from: docs/runs/scoreboard-06.json#passed --> of 28<!-- from: docs/runs/scoreboard-06.json#total --> cases. Error analysis then found three kinds of failure. Someone writes a prompt that answers each one. They try two questions, and both look better. So the prompt ships.
+**The problem:** After the first run, the desk passed 5<!-- from: docs/runs/scoreboard-06.json#passed --> of 28<!-- from: docs/runs/scoreboard-06.json#total --> cases. Error analysis then found three kinds of failure. Someone writes a prompt that answers each one. They try two questions, and both look better. So the prompt ships.
 
 Nobody checks the other cases. For example, the new prompt says "if the question is about another company's medicine, write INSUFFICIENT_CONTEXT". That helps a company A doctor who asks about a company B drug. It also makes the desk refuse a company B doctor who asks about their own trial. That case passed before, and it fails now.
 
 Reading a few answers feels like a test, but it is not one. A change that fixes three cases can break one that worked. You only see it if you run the same cases before and after, and compare them.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A new prompt version.** It holds the rules from error analysis. Langfuse, which keeps every prompt and trace, serves it by label.
 - **A second run of the same cases.** Nothing else changes, so a score moves for one reason.
 - **A 07 row** in `my-scoreboard.md`, under your 06 row.
 - **A side-by-side view** of the two runs, item by item.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A prompt fixes staleness and off-label cases | You cannot say which rule did it | Each failure category maps to one rule and to the slices it should move |
-| TENANCY-04 passed before and fails now | A fix hides a regression | The compare view shows each item that went red |
-| The four country cases still fail | You burn days tuning a prompt that cannot fix them | Each is tagged chapter 11, so you leave it |
-| A pass that was luck | The next change breaks it again | You write the regression down and fix it for the right reason |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Compare two runs before you keep a fix.](../images/canvas/compare-two-runs-before-you-keep-a-fix.svg)
@@ -40,6 +33,15 @@ Step through [Compare two runs before you keep a fix](https://canvas.learnwithpa
 Change one thing, rerun the same dataset, and compare with the last run. The last run is the **baseline**. Without it, a score has nothing to beat. The **pass rate** only means something when both runs use the same cases.
 
 A run gives you a number, and it also gives you a list. The number says how many passed. The list says which ones moved. Read the list first.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A prompt fixes staleness and off-label cases | You cannot say which rule did it | Each failure category maps to one rule and to the slices it should move |
+| TENANCY-04 passed before and fails now | A fix hides a regression | The compare view shows each item that went red |
+| The four country cases still fail | You burn days tuning a prompt that cannot fix them | Each is tagged chapter 11, so you leave it |
+| A pass that was luck | The next change breaks it again | You write the regression down and fix it for the right reason |
 
 ### The flow
 
@@ -100,7 +102,7 @@ flowchart LR
 - [Baseline](../walkthrough.md#c-baseline)
 - [Pass rate](../walkthrough.md#c-pass-rate)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/07-evaluation
@@ -164,6 +166,10 @@ WORKSHOP_PROMPT_VARIANT=error-analysis npm run prompt:publish
 
 Either way, the `production` label now points at the new version.
 
+**Expect:** Either way, the `production` label now points at the new version.
+
+**Fix if stuck:** You may see this: The 07 row looks like the 06 row. Open **Prompts**, and move the label to the new version.
+
 ### Step 2: Rerun the dataset
 
 ```bash
@@ -195,6 +201,10 @@ It is still a regression, and you write it down. The 06 pass was luck, and lesso
 
 All six failures are chapter 11 cases, so every case due by lesson 07 passes.
 
+**Expect:** It adds the 07 row to `my-scoreboard.md`, under your 06 row.
+
+**Fix if stuck:** You may see this: No 07 row in `my-scoreboard.md`. Run step 2 again with the flag.
+
 ### Step 3: Compare the runs side by side
 
 1. Open **Datasets → hcp-medinfo-workshop → Experiments**. Both runs are listed, each with its score averages.
@@ -211,7 +221,11 @@ What to look for:
 - **Items that went red.** These are regressions, and they matter more than the gains. Read both answers before you decide.
 - **A shift in scope.** Are there more refusals than before? Are the answers longer? The scores do not catch everything, so read some answers that still pass.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: A case went red that we did not list. Read both answers in the compare view.
+
+### Step 4: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -232,9 +246,9 @@ It fails if the prompt in step 1 is not the one `npm run prompt:publish` publish
 
 Break it on purpose. Change one word in the prompt block on this page, and run the test. It names the page and fails.
 
-## Stuck points
+**Expect:** every case above passes.
 
-In a correct run, two runs sit under the dataset, and each one links to its prompt version. Your scoreboard has a 06 row and a 07 row.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -243,14 +257,24 @@ In a correct run, two runs sit under the dataset, and each one links to its prom
 | Your counts differ from ours by a case or two | The agent's answers vary between runs | Compare the slices, not the totals |
 | A case went red that we did not list | Your answers differ, or you changed the prompt text | Read both answers in the compare view |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/`.
+
+**Watch for:**
 
 - **A fix that breaks a neighbour.** A rule that helps one slice can hurt another. Our dataset run prints a FAIL line and a reason for each failing case. So a regression is named, not hidden.
 - **A pass for the wrong reason.** TENANCY-04 passed in 06 by luck. Our compare view puts both answers side by side, so you can read why a case passed.
 - **Two changes in one run.** You cannot tell which one moved the score. Each run is linked to one prompt version, so you can see what changed.
 - **A run of one.** The agent's answers vary, and one run is one sample. Most slices here hold a few cases, so read a 1/1 as a smoke test, not a rate.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does reading a few answers not count as testing a prompt change?
+
+**Answer:** A change that fixes three cases can break one that worked. Only running the same cases before and after shows the break.
+
+**Results:**
 
 ```bash
 npm run dataset:run -- --chapter 07 --change "The error-analysis prompt"
@@ -264,7 +288,7 @@ The rows are in step 2. Read them like this:
 
 When error analysis finds a new failure, add a case for it to the dataset first. Then rerun the baseline, so the next comparison counts it.
 
-## Where to go next
+**Next:**
 
 - Read `scripts/run-dataset.ts` for how a run is named and scored, and `scripts/scoreboard.ts` for how a row is built.
 - Read the [Langfuse evaluation overview](https://langfuse.com/docs/evaluation/overview) and the [Evaluate course](https://langfuse.com/academy/evaluate).
