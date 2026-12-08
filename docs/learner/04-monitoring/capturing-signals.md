@@ -5,31 +5,50 @@ description: "Score user disagreement and all-caps frustration on production tra
 
 # Capturing signals
 
-## Why capture signals
+## 1. Hook & Goal
 
-Once traces come in, you want a verdict on each one without opening it. A production signal is something the user does or says. It shows whether a turn went well. Examples are a correction, a retry, a request for a human, or a thank-you.
+**The problem:** Traces keep coming in, and you cannot open each one to see how the turn went. A doctor may push back on a dose. Another may type in capital letters. Both turns sit in the pile like every other turn.
 
-Store it as a score on the trace. It then points you to the rows worth reading. Start with the negative ones. A user rarely corrects an answer they liked.
+A production signal is something the user does or says that shows whether a turn went well. Examples are a correction, a retry, a request for a human, or a thank-you. Store it as a score on the trace. It then points you to the rows worth reading. Start with the negative ones, because a user rarely corrects an answer they liked.
 
 Complementary materials:
 
 - Docs: [Evaluate production traffic](https://langfuse.com/docs/evaluation/get-started/online)
 - Academy: [Capturing signals](https://langfuse.com/academy/monitoring/capturing-signals)
 
-## Goal
-
-Capture two conversation signals for the agent. Then you can find these turns without opening every trace.
+**Your goal:** Capture two conversation signals for the agent. Then you can find these turns without opening every trace.
 
 - **User disagreement:** the clinician pushes back, like "That is wrong, our pharmacy still gives 10 mg". Either the agent quoted the wrong label, or the label library has a gap.
 - **All-caps frustration:** the clinician writes "I NEED THE ONCOX DOSE RIGHT NOW". A long run of capital letters is a cheap rule-based clue that the chat needs a look. It is a hint, not proof of anger.
 
-## Starting point
+## 2. Picture & Mental Model
+
+```mermaid
+flowchart LR
+    T["New turn in the trace store"] --> J["Judge: user disagreement"]
+    T --> C["Code rule: all caps"]
+    J -->|"score"| S["Scores on the trace"]
+    C -->|"score"| S
+    S --> F["Filter in Tracing"]
+    S --> W["Signals dashboard"]
+```
+
+> **Shows:** each new turn gets two scores. You filter or chart them to find turns to read.
+
+| Piece | What it does | Why you check it |
+| --- | --- | --- |
+| Judge model | Reads the chat and scores user disagreement | It needs meaning, so it needs a model |
+| Code rule | Scores a message that is mostly capital letters | It needs no model call and no prompt |
+| Score filter | Shows only traces with a chosen score | It finds the turns worth reading |
+| Dashboard widget | Counts each signal over time | It shows a trend, not one turn |
+
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/04-monitoring
 ```
 
-## Step 0: Set up the evaluator model
+### Step 1: Set up the evaluator model
 
 The disagreement judge needs a model connection on the project. The keys in `.env` do not fill that list.
 
@@ -42,13 +61,17 @@ If a connection is already there, keep it and continue.
 
 Keep the API key in the Langfuse secret field only. Do not paste it into workshop transcripts or shared notes.
 
-When the evaluator wizard in Step 1 asks for a model, choose this connection and `openai/gpt-6-luna`.
+When the evaluator wizard in Step 2 asks for a model, choose this connection and `openai/gpt-6-luna`.
 
 ![Pick the evaluator model in the Set up evaluator wizard.](../../images/monitoring/default-evaluation-model.png)
 
 > **Shows:** pick the evaluator model in the Set up evaluator wizard.
 
-## Step 1: Wire the judge-based monitor
+**Expect:** The connection named `openrouter` is saved, and the evaluator wizard offers it with `openai/gpt-6-luna`.
+
+**Fix if stuck:** If a connection is already there, keep it and continue.
+
+### Step 2: Wire the judge-based monitor
 
 Langfuse ships a published **Detect User Disagreement** template. It is an LLM-as-a-judge evaluator that reads variables from observations.
 
@@ -82,7 +105,11 @@ It maps `{{conversation_history}}` to every input message. It maps `{{last_user_
 
 The rule scores observations that arrive after you execute it. The seeded batch is already in the project. It is the sample for mapping and testing. New turns get the live score. You can run the same evaluator on old observations with [batch evaluation](https://langfuse.com/docs/evaluation/get-started/online).
 
-## Step 2: Add a code evaluator for all-caps frustration
+**Expect:** The next screen shows which observations it scores, a sampling rate and a weekly cost estimate.
+
+**Fix if stuck:** Locally the estimate can read **Unavailable**. Leave **Run evaluator on past observations** off, and click **Execute**.
+
+### Step 3: Add a code evaluator for all-caps frustration
 
 The monitor above is an LLM judge, because it needs meaning. This one does not. We want a cheap check for a message with a long run of capital letters. It hints that a user may be upset.
 
@@ -104,7 +131,11 @@ This evaluator runs as TypeScript. So it does not use the OpenRouter connection.
 
 That worker also holds Langfuse's own secrets, and an evaluator can read them. Lesson 12 moves code evaluators into a sandbox of their own.
 
-## Step 3: Verify the monitors
+**Expect:** The code evaluator is created and running on the same root agent observation.
+
+**Fix if stuck:** Saving may show "Code evaluations are not enabled for this deployment". The line `LANGFUSE_CODE_EVAL_DISPATCHER: insecure-local` in `langfuse/workshop.override.yml` turns it on.
+
+### Step 4: Verify the monitors
 
 ```bash
 npm run dev
@@ -145,7 +176,11 @@ The all-caps signal is a rougher clue that a chat may be going wrong. Paired wit
 
 Open a few traces already in the project. Compare them with the two turns you just scored. As more production turns arrive, the same evaluators score them.
 
-## Bonus: Conversation signals with decision models
+**Expect:** The table shows only the traces that match the score you picked.
+
+**Fix if stuck:** Send new turns after both evaluators are running. An evaluator scores only observations that arrive after you execute it.
+
+### Step 5: Try a decision model (bonus)
 
 A [decision model](https://langfuse.com/docs/evaluation/evaluation-methods/decision-models) gives a typed answer to each question, not free text. It is the cheaper evaluator when you do not need written reasons. With it you can capture many signals in one call.
 
@@ -155,12 +190,18 @@ A [decision model](https://langfuse.com/docs/evaluation/evaluation-methods/decis
 
 Decision models need a direct OpenAI, Google AI Studio or TypeSafe connection. The OpenRouter connection from this lab does not show there. Skip this bonus unless you have one of those keys.
 
-## Wrap-up
+**Expect:** A decision model gives a typed answer to each question you add.
 
-The scores tell you which traces to open. [Error analysis](./error-analysis.md) helps you pick which signals to add next. You read what goes wrong and name it. [Dashboards](https://langfuse.com/docs/metrics/features/custom-dashboards) turn a score into a trend over time.
+**Fix if stuck:** The OpenRouter connection from this lab does not show there. Skip this bonus unless you have a direct OpenAI, Google AI Studio or TypeSafe key.
 
-The traces these monitors catch are real examples of behavior to lock in or fix. They are the best source for [05 Build eval datasets](../05-dataset.md).
+## 4. Code Pointer
 
-## End state
+This lesson is clicks in Langfuse, so no code file holds it. The one file it touches is `langfuse/workshop.override.yml`, which sets `LANGFUSE_CODE_EVAL_DISPATCHER: insecure-local`. The seeded traffic that already carries signal scores comes from `scripts/seed-error-analysis-traces.ts`.
 
-This is the starting point for [05 Build eval datasets](../05-dataset.md).
+## 5. Self-Check
+
+**Question:** Why is the all-caps score a hint and not proof?
+
+**Answer:** A long run of capital letters is a cheap rule-based clue that the chat needs a look. It is a hint, not proof of anger. Paired with the disagreement judge, it makes a good review-first monitor.
+
+**Next:** The scores tell you which traces to open. [Error analysis](./error-analysis.md) helps you pick which signals to add next. The traces these monitors catch are the best source for [05 Build eval datasets](../05-dataset.md). That lesson starts from here. [Dashboards](https://langfuse.com/docs/metrics/features/custom-dashboards) turn a score into a trend over time.
