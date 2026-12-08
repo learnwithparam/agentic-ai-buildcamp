@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { glossaryProblems } from "./glossary";
 import { imageProblems, readmeProblems, shapeProblems } from "./lesson-shape";
 import { lessonEndSource, loadManifest } from "./lesson-tags";
 import { declaredStates, diagramProblems } from "./mermaid";
-import { problemsIn, teachProblems } from "./plain-english";
+import { lessonPages, lessonShapeProblems, problemsIn, teachProblems } from "./plain-english";
 
 // Each page check is fed one bad page and must fail on it, so a check that stops biting is red.
 // The pages here are small, made-up lessons; the real pages run in CI with `npm run check:pages`.
@@ -148,4 +150,17 @@ test("a lesson page reads a file as its own lesson left it", () => {
   assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 21), { kind: "commit", ref: manifest.lessonEnd["22"] });
   assert.deepEqual(lessonEndSource(manifest, "src/server/graph.ts", 23), { kind: "main" });
   assert.equal(lessonEndSource(manifest, "no/such/file.ts", 21), null);
+});
+
+test("lessonPages reads a nested page under a numbered lesson folder, and a page missing a part fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "lessons-"));
+  mkdirSync(join(root, "docs", "learner", "04-monitoring"), { recursive: true });
+  mkdirSync(join(root, "docs", "learner", "images"), { recursive: true });
+  writeFileSync(join(root, "docs", "learner", "04-monitoring.md"), "# Top\n");
+  writeFileSync(join(root, "docs", "learner", "04-monitoring", "nested.md"), "# Nested\n\n## 1. Hook & Goal\n");
+  writeFileSync(join(root, "docs", "learner", "images", "skip.md"), "# Not a lesson\n");
+  const pages = lessonPages(root).map((file) => file.slice(root.length + 1));
+  assert.deepEqual(pages.sort(), ["docs/learner/04-monitoring.md", "docs/learner/04-monitoring/nested.md"]);
+  const messages = lessonShapeProblems("nested.md", "# Nested\n\n## 1. Hook & Goal\n").map((problem) => problem.message).join("\n");
+  assert.match(messages, /a lesson page has exactly/);
 });
