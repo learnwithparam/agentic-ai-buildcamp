@@ -1,5 +1,5 @@
 // Every lesson page tells one story in the same order: the problem, what you build, how it works,
-// then the build. Many readers stop after "How it works", so that part must come first and must
+// then the build. Many readers stop after the picture, so that part must come first and must
 // not read like a tool tour. A product is named by its job inside the page, never in the title,
 // a heading or "The problem".
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -9,23 +9,22 @@ import { withoutFrontMatter } from "./plain-english";
 
 export const LESSONS = "docs/learner";
 
-// The headings, in order. "### The states" is the one a lesson may leave out: not every lesson
-// has a thing that moves between states.
+// The five parts, in order. plain-english.ts checks each part's own lines; this file checks what
+// only the course knows: the sub-headings in part 2, the steps in part 3 and the build.
 export const SHAPE: Array<{ heading: string; optional?: true }> = [
-  { heading: "## The problem" },
-  { heading: "## What you build" },
-  { heading: "## How it works" },
+  { heading: "## 1. Hook & Goal" },
+  { heading: "## 2. Picture & Mental Model" },
   { heading: "### The flow" },
   { heading: "### Where it sits" },
   { heading: "### The states", optional: true },
   { heading: "### Concepts" },
-  { heading: "## Build it" },
-  { heading: "## Prove it" },
-  { heading: "## Stuck points" },
-  { heading: "## What to watch for" },
-  { heading: "## Results" },
-  { heading: "## Where to go next" }
+  { heading: "## 3. Hands-On Steps" },
+  { heading: "## 4. Code Pointer" },
+  { heading: "## 5. Self-Check" }
 ];
+
+const HANDS_ON = "## 3. Hands-On Steps";
+const HOOK = "## 1. Hook & Goal";
 
 // The products the course runs. A page names them in the build, by their job. Matched with case,
 // so "react" the verb is fine. Open protocols (MCP, A2A, OAuth) are ideas a lesson teaches, not
@@ -82,13 +81,13 @@ export function shapeProblems(file: string, page: string): string[] {
   }
   if (new Set(shaped).size !== shaped.length) problems.push(`${file}: a shape heading appears twice`);
 
-  // Steps live under "Build it".
-  const build = sectionOf(markdown, "## Build it");
+  // Steps live under part 3.
+  const build = sectionOf(markdown, HANDS_ON);
   for (const heading of headings.filter((line) => /^##+ Step \d/.test(line))) {
-    if (!heading.startsWith("### ") || !build.includes(heading)) problems.push(`${file}: "${heading}" must be a ### heading under "## Build it"`);
+    if (!heading.startsWith("### ") || !build.includes(heading)) problems.push(`${file}: "${heading}" must be a ### heading under "## 3. Hands-On Steps"`);
   }
   // The build starts from the lesson's checkpoint.
-  if (number && !/git checkout checkpoint\/\d\d-/.test(build)) problems.push(`${file}: "## Build it" must start with git checkout of the lesson's checkpoint`);
+  if (number && !/git checkout checkpoint\/\d\d-/.test(build)) problems.push(`${file}: "## 3. Hands-On Steps" must start with git checkout of the lesson's checkpoint`);
 
   // From lesson 10 each page is a build: start from the lesson's own tag, add the named files,
   // run the check, compare with the next tag.
@@ -98,7 +97,7 @@ export function shapeProblems(file: string, page: string): string[] {
     for (const heading of headings.filter((line) => h2Or3.test(line) || line.startsWith("# "))) {
       if (named(heading, product)) problems.push(`${file}: heading "${heading}" names ${product}; name the job, not the product`);
     }
-    if (named(sectionOf(markdown, "## The problem"), product)) problems.push(`${file}: "The problem" names ${product}; tell the problem, the product comes in the build`);
+    if (named(sectionOf(markdown, HOOK).split("**Your goal:**")[0], product)) problems.push(`${file}: "The problem" names ${product}; tell the problem, the product comes in the build`);
   }
   return problems;
 }
@@ -108,7 +107,7 @@ export function shapeProblems(file: string, page: string): string[] {
 export function buildProblems(file: string, lesson: number, build: string, markdown: string, manifest = loadManifest()): string[] {
   const problems: string[] = [];
   const named = youAdd(markdown);
-  if (named.length === 0) problems.push(`${file}: "## Build it" needs a line "You add" (or "You change") and one bullet per file the lesson adds`);
+  if (named.length === 0) problems.push(`${file}: "## 3. Hands-On Steps" needs a line "You add" (or "You change") and one bullet per file the lesson adds`);
   for (const name of named) {
     const files = expand(manifest, name, lesson);
     if (files.length === 0) problems.push(`${file}: "You add" names ${name}, which this lesson adds or changes nothing under`);
@@ -123,8 +122,8 @@ export function buildProblems(file: string, lesson: number, build: string, markd
       }
     }
   }
-  if (!/^npm run check$/m.test(build)) problems.push(`${file}: "## Build it" must tell the reader to run npm run check`);
-  if (!/^git diff --stat (checkpoint\/\d\d-\S+|main)$/m.test(build)) problems.push(`${file}: "## Build it" must compare with the next tag: git diff --stat checkpoint/<next>`);
+  if (!/^npm run check$/m.test(build)) problems.push(`${file}: "## 3. Hands-On Steps" must tell the reader to run npm run check`);
+  if (!/^git diff --stat (checkpoint\/\d\d-\S+|main)$/m.test(build)) problems.push(`${file}: "## 3. Hands-On Steps" must compare with the next tag: git diff --stat checkpoint/<next>`);
   return problems;
 }
 

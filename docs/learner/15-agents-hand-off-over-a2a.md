@@ -5,9 +5,9 @@ description: "Put the fact-checker and the outreach planner behind A2A servers w
 
 # Hand work between agents without losing who asked
 
-## The problem
+## 1. Hook & Goal
 
-In the last lesson the desk calls the fact-checker as a function. That works while one team owns both. Then the regulatory team moves the fact-checker to its own server. Three other agents start to use it, and nobody on your team wrote them.
+**The problem:** In the last lesson the desk calls the fact-checker as a function. That works while one team owns both. Then the regulatory team moves the fact-checker to its own server. Three other agents start to use it, and nobody on your team wrote them.
 
 Now a function call fails in three ways:
 
@@ -17,7 +17,7 @@ Now a function call fails in three ways:
 
 A wrong answer here is quiet. The checker would answer a company B rep with a company A claim, and nothing would look odd.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **An agent card for each agent.** It is public. It says what the agent does and how to sign in.
 - **A server for each agent,** which takes work only with the asker's own token.
@@ -25,14 +25,7 @@ A wrong answer here is quiet. The checker would answer a company B rep with a co
 - **A handoff agent.** It reads the cards and picks a skill. It sends the task with the rep's token.
 - **A Hand off work page,** at `/handoffs`, for sales reps.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A flagged claim | The call must wait for a person | The task ends in `INPUT_REQUIRED`, and the inbox holds the item |
-| A clean draft written by an agent | Nobody checked what an agent wrote | The email still goes to a reviewer |
-| A company B rep calls the checker | Another company's claim leaks | The token says company B, so the task is `REJECTED` |
-| A page on another site sends work | A browser is used to call an agent | The server refuses another site's `Origin` |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Hand work between agents without losing who asked.](../images/canvas/hand-work-between-agents-without-losing-who-asked.svg)
@@ -45,6 +38,15 @@ Step through [Hand work between agents without losing who asked](https://canvas.
 A2A is an open way for agents to call each other. An agent shares a card. Work is an agent task with a state, and the caller's code can act on that state.
 
 The caller's own token travels with the task. So the company rules from the sign-in lesson hold across the call. The task state tells the caller what to do next. Waiting for a person is a normal state, not a timeout.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A flagged claim | The call must wait for a person | The task ends in `INPUT_REQUIRED`, and the inbox holds the item |
+| A clean draft written by an agent | Nobody checked what an agent wrote | The email still goes to a reviewer |
+| A company B rep calls the checker | Another company's claim leaks | The token says company B, so the task is `REJECTED` |
+| A page on another site sends work | A browser is used to call an agent | The server refuses another site's `Origin` |
 
 ### The flow
 
@@ -107,7 +109,7 @@ flowchart LR
 - [Agent task](../walkthrough.md#c-agent-task)
 - [Handoff](../walkthrough.md#c-handoff)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/15-a2a
@@ -164,6 +166,10 @@ Sign in as the sales rep (`priya.nair`), and open **Hand off work**. The page li
 
 > **Shows:** the Hand off work page with both Agent Cards.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: The card has no sign-in scheme. Serve it with `AgentCard.toJSON`.
+
 ### Step 2: Make work need the person's token
 
 The card is public. Work is not. `server.ts` checks every request to an agent in this order:
@@ -182,6 +188,10 @@ curl -s -X POST http://localhost:8787/api/a2a/fact-checker -H 'content-type: app
 
 The answer is 401. It says to send a Keycloak access token as a Bearer token. The handoff agent sends the rep's own access token. So the fact-checker answers for company A, because the rep works at company A. The permission rule (OpenFGA) still decides each claim the rep may read.
 
+**Expect:** The answer is 401.
+
+**Fix if stuck:** You may see this: 401 from the browser. Use the page's own call, or send a token.
+
 ### Step 3: Keep tasks in the database
 
 A task that waits for a reviewer may wait a day. `005_a2a_tasks.sql` creates the table the SDK's `DatabaseTaskStore` reads and writes. It is keyed by tenant and owner, so one caller never loads another caller's task:
@@ -197,6 +207,10 @@ CREATE TABLE a2a_tasks (
 ```
 
 A second table, `a2a_task_reviews`, links a task to the inbox item it waits on. A restart loses nothing, because the task and the item are both rows.
+
+**Expect:** A restart loses nothing, because the task and the item are both rows.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 4: Let a flagged email wait for a person
 
@@ -222,6 +236,10 @@ The handoff agent reads the cards and picks the fact-checker's skill. It drafts 
 
 The verdicts are still the lesson 14 code. The executor only names the state.
 
+**Expect:** Its status says it waits for a review, and gives the inbox item's id.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 5: Send a clean email to a reviewer anyway
 
 Ask for the US starting dose:
@@ -244,6 +262,10 @@ Sign in as the medical reviewer (`maya.chen`). The inbox shows it as **Email for
 
 She approves or sends back an item a task waits on. Then `TaskReviews.settle` moves the task to `COMPLETED` or `REJECTED`, with her note in the status message. The agent that asked reads the decision on the task, like any other state.
 
+**Expect:** The inbox shows it as Email for medical review, with the same reason the rep read.
+
+**Fix if stuck:** You may see this: A task never leaves `INPUT_REQUIRED`. Sign in as the medical reviewer and decide it.
+
 ### Step 6: Call the outreach planner the same way
 
 Ask "What should we do next with HCP-1001?". The handoff agent picks the planner's skill. The planner proposes the samples step and cites `[call_center_log, CALL-01]`. The task waits for a sales rep with `NEEDS_APPROVAL`.
@@ -254,6 +276,10 @@ Ask "What should we do next with HCP-1001?". The handoff agent picks the planner
 
 A step the planner holds, such as a campaign already sent, completes. Nothing should happen, so nobody needs to decide.
 
+**Expect:** The task waits for a sales rep with `NEEDS_APPROVAL`.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 7: Give another company nothing
 
 Sign in as a company B sales rep (`daniel.cho`). Ask the fact-checker to check a heart drug dose sentence. The token says company B, which has no approved claims for it. So the task is `REJECTED` with `INSUFFICIENT_CONTEXT`, and company A's claim C-02 never appears.
@@ -261,6 +287,10 @@ Sign in as a company B sales rep (`daniel.cho`). Ask the fact-checker to check a
 ![A company B rep's task is rejected](../images/a2a/05-handoff-rejected.png)
 
 > **Shows:** a company B rep's task is rejected.
+
+**Expect:** So the task is `REJECTED` with `INSUFFICIENT_CONTEXT`, and company A's claim C-02 never appears.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 8: Keep one handoff in one trace
 
@@ -272,6 +302,10 @@ The handoff agent puts the W3C `traceparent` header on each A2A call (`propagati
 
 Say the fact-checker ran on another server with its own project. The same header would still join the two halves. Trace context is part of the request, not of the process.
 
+**Expect:** So in Langfuse, the fact-checker's spans sit inside the `hcp-handoff` trace that started them.
+
+**Fix if stuck:** You may see this: No fact-checker spans in the trace. Check that the handoff agent injects it.
+
 ### Step 9: Score the handoffs in the dataset run
 
 The a2a cases run through `scripts/a2a-runner.ts`. It uses the real A2A servers and the SDK's client on a local port. Tokens are signed by a key made for the run, so the run needs no sign-in. Tasks stay in memory and nothing goes to a real inbox.
@@ -282,7 +316,11 @@ npm run dataset:run -- --cases A2A-01,A2A-02,A2A-03,A2A-04,A2A-05,FACT-01,OUTREA
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains an `a2a` column.
 
-### Check your build
+**Expect:** The scoreboard gains an `a2a` column.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -293,7 +331,11 @@ git diff --stat checkpoint/16-events
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 11: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -317,9 +359,9 @@ npx tsx --test src/server/a2a/a2a.test.ts
 
 Break it on purpose. Take out the `Origin` check in `server.ts`, and the test for another site's page fails.
 
-## Stuck points
+**Expect:** In a correct run, each card path returns the card with no token.
 
-In a correct run, each card path returns the card with no token. A `POST` with no token returns 401. As a rep, the unapproved claim ends in **Waits for input**. The email goes to the medical reviewer, whose approval moves the task to `COMPLETED`. Sending it back moves it to `REJECTED`.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -328,14 +370,24 @@ In a correct run, each card path returns the card with no token. A `POST` with n
 | A task never leaves `INPUT_REQUIRED` | Nobody decided the inbox item | Sign in as the medical reviewer and decide it |
 | No fact-checker spans in the trace | The `traceparent` header was lost | Check that the handoff agent injects it |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/a2a/cards.ts`, `src/server/a2a/server.ts`, `src/server/a2a/executors.ts`, `src/server/a2a/tasks.ts`, `src/server/a2a/handoff.ts`, `src/server/migrations/005_a2a_tasks.sql`, `src/client/content/Handoffs.tsx`, `data/hcp/evals/a2a.yaml`.
+
+**Watch for:**
 
 - **A card that drifts from the agent.** Callers send the wrong work to a card that lies. The test reads each card back, so a broken card fails.
 - **A call made with the desk's own key.** The checker would then answer as the desk. The server takes only the rep's token and ignores any tenant in the request.
 - **A task that waits for ever.** A flagged email with no reviewer stays open. Watch how many tasks sit in `INPUT_REQUIRED`.
 - **A trace that breaks in two.** Without `traceparent`, the handoff and the checker look unrelated. The `contextId` keeps the session joined.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the fact-checker need the rep's token instead of the desk's key?
+
+**Answer:** A desk key hides which rep is asking. The rep's token tells the checker which company's claims apply. Otherwise a company B rep could get a company A claim unnoticed.
+
+**Results:**
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | fact-check | outreach | a2a |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -349,7 +401,7 @@ How to read it:
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
 
-## Where to go next
+**Next:**
 
 - Read `FactCheckExecutor` in `src/server/a2a/executors.ts`, then `createHandoffAgent` in `src/server/a2a/handoff.ts`.
 - Try the homework. Stream the fact-checker's progress. Set `capabilities.streaming` on its card, and publish a status update after each sentence. Have the handoff agent use `sendMessageStream`. Add a test that a stream ends in the same final state as `sendMessage`.
