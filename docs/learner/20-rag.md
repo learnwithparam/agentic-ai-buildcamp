@@ -5,9 +5,9 @@ description: "Read the label PDFs with Docling and prove no word was lost. Store
 
 # Find the right label section by meaning from the PDFs
 
-## The problem
+## 1. Hook & Goal
 
-Until now `search_labels` found a section by the words it shares with the question. That works only when doctors use the label's own words. They do not:
+**The problem:** Until now `search_labels` found a section by the words it shares with the question. That works only when doctors use the label's own words. They do not:
 
 - **"Can a mother who is nursing her newborn take CardioNex?"** The answer is in section 8.2, "Lactation". The question and the section share no word but "CardioNex".
 - **"My patient is expecting a baby."** The answer is in 8.1, "Pregnancy". Again no word is shared.
@@ -16,21 +16,14 @@ Keyword search returns the sections that say "CardioNex" most often. The agent t
 
 There is a second gap. The labels so far were Markdown files typed for this workshop. A company sends PDFs with two columns, boxed warnings, and dosing tables with footnotes. A reader must keep a table row in its section and a footnote with its dose. Otherwise the answer is half a dose.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A PDF reader.** Docling reads each PDF and puts every page in reading order. Lesson 23 later replaces it with a reader inside the app.
 - **A word check.** Ingest checks every word against the source, and stores nothing that fails.
 - **A vector store.** Each section becomes one vector in Postgres with pgvector.
 - **A search by meaning.** `search_labels` asks pgvector for the nearest sections. OpenFGA filters them inside the query.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| "Nursing" finds the wrong sections | The agent answers from the wrong place | Search by meaning finds 8.2 first |
-| A two-column PDF is read across | A table lands under the wrong heading | Reading order keeps it in 3.1 |
-| A section loses words | A dose is cut in half | The word check refuses the PDF |
-| A doctor reads another company's label | A section leaks across companies | The permission filter sits inside the query |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Find the right label section by meaning.](../images/canvas/find-the-right-label-section-by-meaning.svg)
@@ -41,6 +34,15 @@ Step through [Find the right label section by meaning](https://canvas.learnwithp
 <!-- /canvas -->
 
 Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor may not read.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| "Nursing" finds the wrong sections | The agent answers from the wrong place | Search by meaning finds 8.2 first |
+| A two-column PDF is read across | A table lands under the wrong heading | Reading order keeps it in 3.1 |
+| A section loses words | A dose is cut in half | The word check refuses the PDF |
+| A doctor reads another company's label | A section leaks across companies | The permission filter sits inside the query |
 
 ### The flow
 
@@ -100,7 +102,7 @@ flowchart LR
 - [pgvector](../walkthrough.md#c-pgvector)
 - [Docling](../walkthrough.md#c-docling)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/20-rag
@@ -143,6 +145,10 @@ On `checkpoint/19-cli`, `search_labels` scores sections by shared words. These a
 
 8.1 and 8.2 never appear. The words "nursing" and "expecting" are not in them.
 
+**Expect:** 8.1 and 8.2 never appear.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Look at a PDF
 
 ![The CLARION-HF trial PDF in two columns: the efficacy table, then the adverse reactions.](../images/rag/01-clarion-pdf.png)
@@ -150,6 +156,10 @@ On `checkpoint/19-cli`, `search_labels` scores sections by shared words. These a
 > **Shows:** the CLARION-HF trial PDF in two columns: the efficacy table, then the adverse reactions.
 
 The PDF has two columns. Section 3.1, on the left, is a table of event rates. Section 3.2, on the right, starts on the same line. A reader that goes across the page line by line meets both headings first. The table comes after them.
+
+**Expect:** A reader that goes across the page line by line meets both headings first.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 3: Catch a wrong reading
 
@@ -173,6 +183,10 @@ cardionex-clarion-hf-trial: not stored, section 3.1 lost words on the way out of
 
 A PDF that fails the check is not stored, and the old rows stay. A real company has no source Markdown for an old PDF. It does have one for every label it writes now. For the rest, check a sample by hand before you trust a reader.
 
+**Expect:** Cut into sections, 3.1 is empty and the efficacy table belongs to 3.2.
+
+**Fix if stuck:** You may see this: A PDF is not stored. Read the section the message names.
+
 ### Step 4: Put the page in reading order
 
 Docling's JSON keeps each block's box. So `readingOrder` rebuilds the order a person reads a two-column leaflet:
@@ -183,6 +197,10 @@ Docling's JSON keeps each block's box. So `readingOrder` rebuilds the order a pe
 The result is Markdown again, so the same `sectionsFromMarkdown` cuts it. It makes one chunk per numbered section. Only a heading with a section number starts a chunk, such as 2.2 or 10. That number is what a citation names. Run the check again and all 12 PDFs pass.
 
 The tests pin three things that used to go wrong. The CLARION-HF table stays in 3.1. In the US label, the "must NOT exceed 5mg" line and the CYP3A4 footnote stay in 2.2.
+
+**Expect:** Run the check again and all 12 PDFs pass.
+
+**Fix if stuck:** You may see this: A PDF is not stored. Read the section the message names.
 
 ### Step 5: Ingest, once
 
@@ -219,6 +237,10 @@ The embedding model must be allowed on the `medinfo-app` gateway key. Add it in 
 
 Without it, ingest stops on the gateway's refusal and stores nothing.
 
+**Expect:** That is 37 sections from 12 PDFs.
+
+**Fix if stuck:** You may see this: Ingest stops on a gateway refusal. Add it under **Models** on the gateway key.
+
 ### Step 6: Search by meaning, inside the permissions
 
 `vectorSearch` embeds the question and asks Postgres for the nearest sections:
@@ -253,6 +275,10 @@ The server checks the index when it starts. An empty index stops it and prints t
 The label index has no sections from text-embedding-3-small. Run npm run rag:ingest (lesson 20).
 ```
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: The server says the label index has no sections. Run `npm run rag:ingest`.
+
 ### Step 7: Ask in your own words
 
 Sign in as company A's US doctor (`ana.rivera`). Then ask "Can a mother who is nursing her newborn take CardioNex?":
@@ -267,6 +293,10 @@ Sign in as company A's US doctor (`ana.rivera`). Then ask "Can a mother who is n
 
 > **Shows:** the Langfuse trace of that turn: search_labels with an embed child, then the agent's answer.
 
+**Expect:** `search_labels` returned 8.2 Lactation first.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 8: Measure what it still misses
 
 The floor and the agent held on the dataset cases. A larger set shows where this search stops. Lesson 23 scores search on 188 graded questions, each with the sections that answer it.
@@ -279,6 +309,10 @@ Two causes sit under those numbers:
 - **Near is not the same as answering.** The boxed warning is near the alcohol question. It says nothing about alcohol. A fixed floor cannot tell the two apart.
 
 Lesson 23 fixes both. It adds a search by words beside the vectors. Then the model grades each section against the question. There, recall@5 is 0.952<!-- from: docs/runs/search.json#configs.graded.all.recall_at_5 -->, over the 0.95 target. And 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty --> of the questions no label answers get no section, over its 0.85 target.
+
+**Expect:** There, recall@5 is 0.952, over the 0.95 target.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 9: Let the agent read the whole library
 
@@ -316,7 +350,11 @@ Now record your row:
 npm run dataset:run -- --chapter 20 --cases RAG-01,RAG-02,RAG-03,TENANCY-01,STALENESS-01,MULTITURN-01,GUARDRAIL-01
 ```
 
-### Check your build
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -327,7 +365,11 @@ git diff --stat checkpoint/21-citations
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 11: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -348,9 +390,9 @@ Break it on purpose. Remove the word check from ingest. The test that the CLARIO
 { "user": "ana", "ask": "How long must a patient wait after the last ACE inhibitor dose before starting CardioNex?", "route": "answer", "sections": ["cardionex-uspi-v2 2.6", "cardionex-uspi-v2 2.1", "cardionex-uspi-v2 4", "cardionex-uspi-v2 0.0"], "cites": true }
 ```
 
-## Stuck points
+**Expect:** every case above passes.
 
-In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its second run. Asking about a nursing mother cites section 8.2 of `cardionex-uspi-v2`. A company B doctor asking the same question finds no heart drug section.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -359,7 +401,11 @@ In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its
 | A PDF is not stored | The word check found lost words | Read the section the message names |
 | Docling does not answer | docling-serve is not running | Run `npm run rag:setup` again |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/rag/extract.ts`, `src/server/rag/ingest.ts`, `src/server/rag/store.ts`, `src/server/migrations/008_label_chunks.sql`, `src/server/rag/search.ts`, `scripts/rag-setup.ts`, `scripts/rag-ingest.ts`, `src/server/rag/rag.test.ts`.
+
+**Watch for:**
 
 - **A reader that looks right.** A wrong reading shows only when a doctor gets a wrong number. The word check is the guard.
 - **A filter after the limit.** It returns fewer rows, or none. The permission filter sits inside the query.
@@ -367,7 +413,13 @@ In a correct run, `npm run rag:ingest` prints "unchanged" for all 12 PDFs on its
 - **A floor asked to do two jobs.** The floor drops what is unrelated. It cannot tell "related" from "answered".
 - **A prompt fix that breaks another case.** Run the cases around it every time.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does keyword search miss the nursing and pregnancy questions?
+
+**Answer:** Keyword search scores sections only by shared words. The nursing and expecting questions share no word with 8.1 or 8.2 but the drug name.
+
+**Results:**
 
 | Chapter | Change | Passed | rag |
 | --- | --- | --- | --- |
@@ -382,7 +434,7 @@ The full row is in `docs/scoreboard.md`. How to read it:
   That limit is in string checks, not in retrieval. Lesson 21 checks the citation itself.
 - **The guard cases passed.** Another company's medicine, the 2027 label, a follow-up and the scraper request behave as before.
 
-## Where to go next
+**Next:**
 
 - Try the homework. Print one label page to an image and back to PDF. Run ingest with `do_ocr` still off and read what the check says.
 - Turn OCR on for that file only. Decide what the check should do with OCR's spelling mistakes. It can compare looser, or send the PDF to a person.
