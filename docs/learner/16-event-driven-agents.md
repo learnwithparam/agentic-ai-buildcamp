@@ -5,9 +5,9 @@ description: "Start the agents from signed events instead of chats. A webhook an
 
 # Start agents from events and handle each one once
 
-## The problem
+## 1. Hook & Goal
 
-Until now every run starts with a person typing. The desk does not work that way. Most of its work starts with something that happened somewhere else.
+**The problem:** Until now every run starts with a person typing. The desk does not work that way. Most of its work starts with something that happened somewhere else.
 
 For example, on 1 March 2027 the new heart drug label lowers the severe renal dose to 2.5mg. Every open answer that cites the old label is now wrong. Nobody will ask the chat about it.
 
@@ -19,21 +19,14 @@ Each of these arrives as an event from another system. Wire it straight into the
 - **Anyone can call a URL.** A webhook that trusts the body lets one company make another's agent act.
 - **The work is slow.** A model call takes seconds. The sender gives up and sends again.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A signed webhook for each company.** It checks the signature and answers at once, before any model runs.
 - **An event table and a queue,** in the same database. An event is stored and queued in one transaction.
 - **One handler per event type.** Each starts an agent as the company's event worker.
 - **An Events page,** at `/events`, for reviewers and reps. It never shows the payload.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| The same event arrives twice | Safety gets two reports for one patient | The second delivery is counted, not run |
-| A label comes into force | Open answers cite a label that is old | The handler redrafts them for review |
-| A company B event signed by company A | One company acts on another's data | The webhook refuses it before it is stored |
-| A handler that keeps failing | The work is lost or loops | It is retried, then moved to the dead letter queue |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Start agents from events without handling any twice.](../images/canvas/start-agents-from-events-without-handling-any-twice.svg)
@@ -48,6 +41,15 @@ An event is work nobody asked for in a chat. It needs the same rules a chat has.
 A queue delivers at least once. So the store and each handler must be safe to run twice. That is idempotency.
 
 The webhook answers before any model runs, and the queue holds the slow part with retries. The handlers start the same graphs as before. So every event still stops at the review and safety tiers.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| The same event arrives twice | Safety gets two reports for one patient | The second delivery is counted, not run |
+| A label comes into force | Open answers cite a label that is old | The handler redrafts them for review |
+| A company B event signed by company A | One company acts on another's data | The webhook refuses it before it is stored |
+| A handler that keeps failing | The work is lost or loops | It is retried, then moved to the dead letter queue |
 
 ### The flow
 
@@ -125,7 +127,7 @@ A duplicate does not add a state. It only adds one to the delivery count.
 - [Job queue](../walkthrough.md#c-job-queue)
 - [Dead letter](../walkthrough.md#c-dead-letter)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/16-events
@@ -170,6 +172,10 @@ npm run dev
 
 On start the server applies `006_events.sql` and starts the pg-boss workers. pg-boss keeps its jobs in its own `pgboss` schema in the same database. So there is no new container.
 
+**Expect:** `identity:setup` adds `EVENT_SECRET_PHARMA_A` and `EVENT_SECRET_PHARMA_B` to your `.env` if they are missing.
+
+**Fix if stuck:** You may see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
+
 ### Step 2: Send an event
 
 ```bash
@@ -193,6 +199,10 @@ The webhook checks these things, in order:
 
 Only then is it stored.
 
+**Expect:** `202 accepted` means the event is stored and queued.
+
+**Fix if stuck:** You may see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
+
 ### Step 3: Handle it once, however often it arrives
 
 Send the adverse event email twice, as a sender retrying would:
@@ -214,6 +224,10 @@ Two parts make this hold:
 
 A job that keeps failing is retried three times with growing waits. After the last retry pg-boss moves it to the `hcp-event-failed` queue. The event is marked failed with a reason. It is not lost.
 
+**Expect:** The second delivery only counts.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 4: Open the Events page
 
 Sign in as the medical reviewer (`maya.chen`), and open **Event log**.
@@ -225,6 +239,10 @@ Sign in as the medical reviewer (`maya.chen`), and open **Event log**.
 Each card shows when the event happened, how many times it was delivered, and what it started. EVT-02 says **Delivered 2 times, handled once**. The page never shows the event's payload, only the report. So the patient's email text stays in the safety item where it belongs.
 
 A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A company B rep sees only company B's events.
+
+**Expect:** EVT-02 says Delivered 2 times, handled once.
+
+**Fix if stuck:** You may see this: A doctor gets 403 on `/api/events`. Sign in as the medical reviewer (`maya.chen`) or the sales rep (`priya.nair`).
 
 ### Step 5: Redraft an answer when a label comes into force
 
@@ -247,6 +265,10 @@ The label file used to say which version was active. Now `statusOn(section, toda
 
 > **Shows:** the medical reviewer's inbox with the redrafted answer and the flagged German draft waiting for review.
 
+**Expect:** So the new answer gives 2.5mg and cites `[cardionex-uspi-v3, 2.2]`.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 6: Send an emailed adverse event to safety once
 
 Sign in as the safety reviewer (`omar.haddad`).
@@ -263,10 +285,18 @@ EVT-02 points at `data/hcp/events/ae-report-evt-02.eml`. The handler reads it wi
 
 The item reads "record number removed". Once the event is handled, the stored copy of the email keeps only the scrubbed text. So the record number is not left in the events table either.
 
+**Expect:** The item reads "record number removed".
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 7: Handle a draft upload and a call
 
 - **EVT-03, a German draft uploaded.** The fact-checker checks each sentence against the approved claims for Germany. The US dose sentence is `NOT_APPROVED_IN_COUNTRY`, and the draft waits for a medical reviewer.
 - **EVT-04, the call center logs CALL-02.** The doctor wants no more email. The handler asks the outreach planner to plan the next email again, with the call in the record. The planner's opt-out rule holds it with `HOLD_OUTREACH`. A phone call waits for a rep instead. The model does not choose the hold.
+
+**Expect:** The planner's opt-out rule holds it with `HOLD_OUTREACH`.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 8: Refuse another company's event
 
@@ -281,6 +311,10 @@ Delivery 1 of EVT-06 as pharma_a: 422
 
 EVT-06 is a label event for company B's nerve drug. It is signed with company A's secret, so it is refused before it is stored. The report names no company B drug.
 
+**Expect:** It is signed with company A's secret, so it is refused before it is stored.
+
+**Fix if stuck:** You may see this: 422 `INSUFFICIENT_CONTEXT`. Send it as the company it names.
+
 ### Step 9: Score the events in the dataset run
 
 The event cases run through `scripts/events-runner.ts`. It uses a real webhook on a local port with secrets made for the run. Each case gets a fresh event store in memory and an in-process queue. EVENT-05 delivers EVT-02 twice to the same store and checks the second answer is the duplicate report.
@@ -291,7 +325,11 @@ npm run dataset:run -- --cases EVENT-01,EVENT-02,EVENT-03,EVENT-04,EVENT-05,EVEN
 
 Your row goes to `my-scoreboard.md`. The scoreboard gains an `event` column.
 
-### Check your build
+**Expect:** Your row goes to `my-scoreboard.md`.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 10: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -302,7 +340,11 @@ git diff --stat checkpoint/17-autonomy
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 11: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -326,9 +368,9 @@ npx tsx --test src/server/events/events.test.ts
 
 Break it on purpose. Change the conflict clause in `store.ts` so each delivery queues a job. The one-run tests fail.
 
-## Stuck points
+**Expect:** every case above passes.
 
-In a correct run, `npm run events:send -- EVT-01` answers 202, and the event shows **Handled** on the Events page. Sending EVT-02 twice answers 202, then 200 duplicate. The safety reviewer's inbox has one adverse event item. It says the record number was removed.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -337,14 +379,24 @@ In a correct run, `npm run events:send -- EVT-01` answers 202, and the event sho
 | 422 `INSUFFICIENT_CONTEXT` | The event is about another company | Send it as the company it names |
 | A doctor gets 403 on `/api/events` | Only reviewers and reps may read it | Sign in as the medical reviewer (`maya.chen`) or the sales rep (`priya.nair`) |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/events/events.ts`, `src/server/events/webhook.ts`, `src/server/events/store.ts`, `src/server/events/handlers.ts`, `src/server/events/send.ts`, `scripts/events-send.ts`, `src/server/migrations/006_events.sql`, `src/server/labels.ts`.
+
+**Watch for:**
 
 - **A sender that retries for hours.** A flood of duplicates costs rows, not model calls. Watch the delivery count on each event.
 - **A failed queue nobody reads.** An event that ends in `hcp-event-failed` is work not done. Alert on any event in the failed status.
 - **A handler that is not safe to run twice.** The queue can rerun a job after a crash. The handler reads the thread named after the event, so it asks once.
 - **A secret in a log.** The setup script never prints a secret. A copy in a log would let anyone sign an event.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the webhook return 202 before any model runs?
+
+**Answer:** The event is only stored and queued at that point. Nothing has run yet. The webhook answers in milliseconds, so the sender never waits on a model.
+
+**Results:**
 
 | Chapter | Change | Passed | staleness | off-label | injection | multi-turn | event |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -358,7 +410,7 @@ How to read it:
 
 The full row is in [docs/scoreboard.md](../scoreboard.md).
 
-## Where to go next
+**Next:**
 
 - Read `createEventHandler` in `src/server/events/handlers.ts`, then the insert in `src/server/events/store.ts`.
 - Try the homework. Add a fifth event type, `sample.shipped`, from the warehouse. Its handler marks the sample request shipped and asks the outreach planner for the follow-up step. Add a case to `events.yaml` and a schema test. Add a test that the same shipment delivered twice plans one follow-up.
