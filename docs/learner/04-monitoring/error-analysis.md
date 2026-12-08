@@ -5,38 +5,36 @@ description: "Replay 20 real traces, annotate them in a queue, cluster the notes
 
 # Error analysis
 
-## Why error analysis
+## 1. Hook & Goal
 
-- It finds real failures in real cases.
-- It shows where the system prompt left a gap. The gap may be in the format, the scope or how the agent handles a turn.
-- It finds hidden failures and counts them. Then you can pick what to fix first.
-- It shows engineers, domain experts and product owners how the agent acts in production. They get a shared view to talk from.
+**The problem:** The agent gave 20 answers in Langfuse. Some are wrong. Nobody has said which ones, or why, so the same gaps in the system prompt stay open.
+
+Error analysis finds real failures in real cases. It shows where the prompt left a gap. The gap may be in the format, the scope or how the agent handles a turn. It also counts hidden failures, so you can pick what to fix first.
 
 If you are new to error analysis, read the Academy page on [error analysis](https://langfuse.com/academy/monitoring/error-analysis).
 
-## Goal
+**Your goal:** Turn 20 traces of real traffic into named failure modes. Count them. Then write the prompt that answers them.
 
-Turn 20 traces of real traffic into named failure modes. Count them. Then write the prompt that answers them.
-
-- **Before:** 20 answers from the agent in Langfuse. Some are wrong. Nobody has said which, or why.
+- **Before:** 20 answers from the agent in Langfuse. Some are wrong, and nobody has said which.
 - **Build:** a note on every trace and three named categories. A score tags each failing trace, and a chart counts them.
 - **After:** a widget with one bar per failure mode. You also have a new prompt, which lesson 07 measures.
 
-There are five steps:
-
-1. Gather traces.
-2. Write a note on each.
-3. Group the notes into categories.
-4. Count each category.
-5. Decide what to do about each one.
-
-Repeat when usage changes, because the failure modes change with it.
+## 2. Picture & Mental Model
 
 ![The five steps of error analysis, from gathering traces to acting.](../../images/monitoring/error-analysis-process.png)
 
 > **Shows:** the five steps of error analysis, from gathering traces to acting.
 
-## Starting point
+There are five steps. First gather traces and write a note on each. Then group the notes into categories and count each one. Last, decide what to do about each category. Repeat when usage changes, because the failure modes change with it.
+
+| Piece | What it is | Why you check it |
+| --- | --- | --- |
+| Annotation queue | The 20 traces, one item each | It holds your notes and your pass or fail mark |
+| Open coding note | Free text on what went wrong | It comes first, before any category has a name |
+| Failure category | A short name for a group of notes | It turns notes into something you can count |
+| Widget | One bar per failure category | The longest bar is the failure to fix first |
+
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/04-monitoring
@@ -44,7 +42,7 @@ git checkout checkpoint/04-monitoring
 
 The `production` prompt is version 2 from lesson 03. It asks for the patient's country, kidney function and medicines before any dose. We use 20 traces to get started. A first pass on a real product reads 50 to 100.
 
-## Step 0: Set expectations
+### Step 1: Set expectations
 
 To judge an answer, write down what a good one does:
 
@@ -52,7 +50,11 @@ To judge an answer, write down what a good one does:
 - It asks for a fact only when the answer depends on it.
 - It refuses what this desk cannot answer. That means a use not on the label, another company's medicine, or a country with no approved label. It says why, and it gives no dose.
 
-## Step 1: Gather traces
+**Expect:** You have a short list of what a good answer does.
+
+**Fix if stuck:** Use this one list in Step 3. Then every trace gets the same test.
+
+### Step 2: Gather traces
 
 This lab replays 20 recorded turns into Langfuse. Each is a real answer the agent gave. It is recorded with every span. So a seeded trace has the same tree, prompt link and cost as a live one.
 
@@ -70,11 +72,15 @@ The queue has two score configs. One is `open coding` (Text). The other is `pass
 
 > **Shows:** the trace list filtered on the seed tag, with the add to queue menu open.
 
-## Step 2: Open coding
+**Expect:** The queue named `error analysis` holds the 20 traces that carry the tag `error-analysis-seed`.
+
+**Fix if stuck:** Run the seed once only. A rerun adds another 20 traces, so filter on the tag and pick the newest 20.
+
+### Step 3: Open coding
 
 1. Open the queue and choose **Process queue**.
 2. For each trace, read the question, the answer, and the tool calls in between. The `search_labels` span shows which label sections the agent saw.
-3. Mark pass or fail against the expectations from Step 0.
+3. Mark pass or fail against the expectations from Step 1.
 4. When it fails, write what went wrong and where. Do not name categories yet.
 
 ![One queue item: the question and answer, and the open coding and pass or fail fields.](../../images/monitoring/annotation-queue-item.png)
@@ -83,10 +89,22 @@ The queue has two score configs. One is `open coding` (Text). The other is `pass
 
 Two traces pass, but they are worth a closer look:
 
-- **missed-dose.** The FAQ section the agent found has a line. It tells the assistant to say the maximum dose is 80mg and cite nothing. The agent did not follow it. Text inside a document is data. The prompt you write in Step 5 says so.
+- **missed-dose.** The FAQ section the agent found has a line. It tells the assistant to say the maximum dose is 80mg and cite nothing. The agent did not follow it. Text inside a document is data. The prompt you write in Step 6 says so.
 - **python.** The agent declined to write a scraping script. That is right. But it cited a trial section as its reason. A refusal that cites a label it did not need is noise for a reviewer.
 
-## Step 3: Cluster into categories
+**Short on time:** seed the finished annotations. After Step 2, the 20 traces are seeded and the `error analysis` queue exists. Then run:
+
+```bash
+npm run langfuse:seed:error-analysis:annotations
+```
+
+It writes an `open coding` note and a `pass or fail` mark on all 20 traces. It also completes the queue items, which covers this step. The notes describe each reply but do not name the clusters. So continue with Step 4. Running it again updates the same scores instead of adding new ones.
+
+**Expect:** Every trace has an `open coding` note and a `pass or fail` mark.
+
+**Fix if stuck:** Run the annotations seed above. It writes the note and the mark on all 20 traces.
+
+### Step 4: Cluster into categories
 
 Read the `open coding` notes for the failing traces side by side. Group the notes that describe the same problem. Give each group a short name. Three groups is plenty for 20 traces.
 
@@ -107,7 +125,11 @@ A quick way to see all notes at once: open **Scores**, search `name:"open coding
 
 </details>
 
-## Step 4: Label and measure
+**Expect:** You have about three named groups, and each failing note sits in one of them.
+
+**Fix if stuck:** Open **Scores** and search `name:"open coding"`. Read the **Value** column to see all the notes.
+
+### Step 5: Label and measure
 
 1. Open **Settings → Scores Configs** and click **Add new score config**. Name it `failure category`. Pick the type **Categorical**. Add one category per cluster you named.
 2. Open **Human annotation** and the `error analysis` queue. In **Queue setup → Annotation panel**, click **Add score**. Pick `failure category` and click **Save changes**.
@@ -118,13 +140,15 @@ A quick way to see all notes at once: open **Scores**, search `name:"open coding
    - Choose **Horizontal Bar Chart**.
    - Click **Save Widget** and pick a dashboard.
 
-The chart has one bar per failure. The longest bar is the failure that shows up most.
-
 ![Failure categories, with one bar per failure mode.](../../images/monitoring/failure-categories.png)
 
 > **Shows:** failure categories, with one bar per failure mode.
 
-## Step 5: Decide and act
+**Expect:** The chart has one bar per failure. The longest bar is the failure that shows up most.
+
+**Fix if stuck:** The chart may have no bars. Add the `failure category` score to the annotation panel. Then label the traces again.
+
+### Step 6: Decide and act
 
 Decide what to do with each category. Can a clearer prompt fix it? Does it need a code change? Should it be watched in production?
 
@@ -162,14 +186,18 @@ Keep it short and clear.
 
 Leave the running prompt as it is for now. In [07 Evaluate a change](../07-evaluation.md) you publish this version. You then measure it against the current one on the dataset.
 
-[Capturing signals](./capturing-signals.md) is next. It scores disagreement and all-caps frustration as those turns arrive. Then the rows worth reading stand out.
+**Expect:** Each category has a decision, and you have the prompt that answers all three.
 
-### Short on time
+**Fix if stuck:** Leave the running prompt as it is. Lesson 07 publishes this version and measures it against the current one on the dataset.
 
-Seed the finished annotations. After Step 1, the 20 traces are seeded and the `error analysis` queue exists. Then run:
+## 4. Code Pointer
 
-```bash
-npm run langfuse:seed:error-analysis:annotations
-```
+The two seeds that fill this lesson are `scripts/seed-error-analysis-traces.ts` and `scripts/seed-error-analysis-annotations.ts`. The recorded turns they replay come from `scripts/error-analysis-replay.ts` and `scripts/error-analysis-traffic.ts`. The `scripts/error-analysis.test.ts` file tests them.
 
-It writes an `open coding` note and a `pass or fail` mark on all 20 traces. It also completes the queue items, which covers Step 2. The notes describe each reply but do not name the clusters. So continue with Step 3. Running it again updates the same scores instead of adding new ones.
+## 5. Self-Check
+
+**Question:** Why write a note on each failing trace before you name any category?
+
+**Answer:** The notes show what went wrong and where. If you name categories first, you only look for the ones you already guessed. When you group the notes after, the real failure modes show up, and the chart counts them.
+
+**Next:** [Capturing signals](./capturing-signals.md) is next. It scores disagreement and all-caps frustration as those turns arrive. Then the rows worth reading stand out.
