@@ -14,22 +14,18 @@ const fence = "```";
 const lesson = (parts: Partial<Record<string, string>> = {}) =>
   [
     "# Check every citation",
-    "## The problem", parts.problem ?? "A doctor reads a dose that was never approved.",
-    "## What you build", "A check.",
-    "## How it works", "The idea.",
+    "## 1. Hook & Goal", `**The problem:** ${parts.problem ?? "A doctor reads a dose that was never approved."}\n\n**Your goal:** A check.`,
+    "## 2. Picture & Mental Model", "The idea.",
     "### The flow", parts.flow ?? `${fence}mermaid\nsequenceDiagram\n  A->>B: ask\n  B-->>A: refused\n${fence}`,
     "### Where it sits", `${fence}mermaid\nflowchart LR\n  a --> b\n${fence}`,
     ...(parts.states ? ["### The states", parts.states] : []),
     "### Concepts", parts.concepts ?? "- [Citation](../walkthrough.md#c-citation)\n- [Held answer](../walkthrough.md#c-held-answer)",
-    "## Build it", "```bash\ngit checkout checkpoint/21-citations\n```",
+    "## 3. Hands-On Steps", "```bash\ngit checkout checkpoint/21-citations\n```",
     parts.add ?? "You add these files.\n\n- `src/server/citations.ts`: the check itself.",
     "### Step 1", "Run it. Each citation and each held answer shows.",
     "### Check your build", "```bash\nnpm run check\ngit diff --stat checkpoint/22-insights\n```",
-    "## Prove it", "Cases.",
-    "## Stuck points", "None.",
-    "## What to watch for", "Drift.",
-    "## Results", "A row.",
-    "## Where to go next", "Code."
+    "## 4. Code Pointer", "Code in `src/server/citations.ts`.",
+    "## 5. Self-Check", "**Question:** Why?\n\n**Answer:** Because."
   ].join("\n\n");
 
 const FILE = "docs/learner/21-citations.md";
@@ -40,8 +36,8 @@ test("a page in the shape passes the shape check", () => {
 });
 
 test("the shape check fails a missing heading, a wrong order and a product in The problem", () => {
-  assert.match(shapeProblems(FILE, lesson().replace("## Stuck points\n\nNone.\n\n", "")).join("\n"), /missing "## Stuck points"/);
-  const swapped = lesson().replace("## Results", "## TMP").replace("## What to watch for", "## Results").replace("## TMP", "## What to watch for");
+  assert.match(shapeProblems(FILE, lesson().replace("## 4. Code Pointer", "## Code")).join("\n"), /missing "## 4. Code Pointer"/);
+  const swapped = lesson().replace("## 5. Self-Check", "## TMP").replace("## 4. Code Pointer", "## 5. Self-Check").replace("## TMP", "## 4. Code Pointer");
   assert.match(shapeProblems(FILE, swapped).join("\n"), /out of order/);
   assert.match(shapeProblems(FILE, lesson({ problem: "Langfuse shows the trace." })).join("\n"), /"The problem" names Langfuse/);
   assert.match(shapeProblems(FILE, lesson().replace("# Check every citation", "# Check citations in Langfuse")).join("\n"), /names Langfuse/);
