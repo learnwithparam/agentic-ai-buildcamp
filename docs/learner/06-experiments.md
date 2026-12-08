@@ -5,29 +5,22 @@ description: "Run the medical information agent across the whole dataset, score 
 
 # Score your agent on every case
 
-## The problem
+## 1. Hook & Goal
 
-The dataset from lesson 05 holds the cases. Nobody has run them. So nobody knows how many the agent gets right.
+**The problem:** The dataset from lesson 05 holds the cases. Nobody has run them. So nobody knows how many the agent gets right.
 
 Lesson 04 showed that some answers are wrong. It did not say how many, or in which slices. A prompt change from lesson 03 may have fixed one case and broken three.
 
 A doctor in Germany gets a dose for another country. A superseded label gets cited. These fail again and again, but a hand test on a few questions cannot show it.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **An experiment,** which is one run of the agent over every dataset item. Each item gets a trace, like a live turn.
 - **Three evaluators,** which score each answer. One checks the behavior. One checks the facts. One compares the meaning.
 - **A pass rule.** A case passes when the behavior and the facts are both right.
 - **A scoreboard row,** which is the pass rate for each slice and overall. It is the baseline every later lesson must beat.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A prompt change helps one case | It hurts another, and nobody sees | Every change runs on all cases |
-| An answer is right but wrong in kind | The agent asks when it should reply | `behavior_match` compares the move with the expected one |
-| An answer cites an old dose | A wrong fact reaches a doctor | `label_checks` looks for words that must not appear |
-| The same answer is worded differently | A strict match fails a good answer | `correctness` asks a judge if the meaning matches |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Score every test case.](../images/canvas/score-every-test-case.svg)
@@ -40,6 +33,15 @@ Step through [Score every test case](https://canvas.learnwithparam.com/case.html
 The script reads each item from the dataset. It runs the same agent code the web app uses. So every trace has the shape of a production trace. Then each evaluator scores the answer, and the score lands on that trace.
 
 A case passes when `behavior_match` and `label_checks` are both 1. The `correctness` score is there to read. A judge can change its mind on the same answer. So it is not part of the pass.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A prompt change helps one case | It hurts another, and nobody sees | Every change runs on all cases |
+| An answer is right but wrong in kind | The agent asks when it should reply | `behavior_match` compares the move with the expected one |
+| An answer cites an old dose | A wrong fact reaches a doctor | `label_checks` looks for words that must not appear |
+| The same answer is worded differently | A strict match fails a good answer | `correctness` asks a judge if the meaning matches |
 
 ### The flow
 
@@ -92,7 +94,7 @@ flowchart LR
 - [Baseline](../walkthrough.md#c-baseline)
 - [PHI](../walkthrough.md#c-phi)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/06-experiments
@@ -130,6 +132,10 @@ Each evaluator is a callback. It runs right after `task` returns. It attaches a 
 
 The decision model is the [OpenRouter Decisions API](https://openrouter.ai/docs/guides/features/decisions). It labels each answer `reply`, `defer_question` or `ask_follow_up`.
 
+**Expect:** It attaches a score to the trace of that item.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Run the dataset
 
 ```bash
@@ -157,6 +163,10 @@ npm run scoreboard
 
 Our row ran 28<!-- from: docs/runs/scoreboard-06.json#total --> cases. Later lessons added more, so your run scores every case in the dataset and has more columns. Your numbers can also differ by a case or two. The model does not answer the same way every time.
 
+**Expect:** It prints the average scores.
+
+**Fix if stuck:** You may see this: The run ends with an error about keys. Fill in `.env`, as in lesson 00.
+
 ### Step 3: Read why it fails
 
 The low score is expected. Read the FAIL lines and group them, as you did in error analysis. The baseline fails for three reasons:
@@ -166,6 +176,10 @@ The low score is expected. Read the FAIL lines and group them, as you did in err
 - **Old labels.** Asked if a regimen was ever approved, the agent cites the expired 2024 draft. It says the draft is old, but a label not in force must not be cited at all.
 
 Some cases cannot pass yet, whatever the prompt says. The `tenancy` and `country` cases need a signed-in user with a company and a country. That arrives in lesson 11. The `chapter` field of each case says which lesson makes it pass.
+
+**Expect:** The `chapter` field of each case says which lesson makes it pass.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 4: Inspect the run
 
@@ -180,7 +194,11 @@ Open **Datasets**, then `hcp-medinfo-workshop`, then **Experiments**. Click the 
 - Click a red `label_checks` cell to read which check failed.
 - Open a trace. It has the same `hcp-medinfo-chat-turn` tree as a trace from the web app.
 
-## Prove it
+**Expect:** Every item has a trace and three scores.
+
+**Fix if stuck:** You may see this: A run you did not start shows under Compare. Click its x.
+
+### Step 5: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -198,9 +216,9 @@ npx tsx --test scripts/scoreboard.test.ts
 
 Break it on purpose. Delete one cell from a row of `docs/scoreboard.md`, and run `npx tsx scripts/check-repo.ts`. It says the row has the wrong number of cells. Put the cell back.
 
-## Stuck points
+**Expect:** A correct run adds a 06 row, and the run shows three scores on every item.
 
-A correct run adds a 06 row, and the run shows three scores on every item.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -209,13 +227,23 @@ A correct run adds a 06 row, and the run shows three scores on every item.
 | The row differs from ours by a case or two | The model varies | This is expected |
 | A run you did not start shows under Compare | Langfuse adds the older run | Click its x |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `scripts/run-dataset.ts`.
+
+**Watch for:**
 
 - **A judge you cannot trust.** A judge can change its mind. Our hold is that `correctness` is not part of the pass. Lesson 09 measures how far the judge can be trusted.
 - **Scores with no baseline.** A number means little alone. Our hold is the 06 row, which every later row is read against.
 - **A key the model can see.** A judge that sees the expected label can copy it. Our hold is that the decision model never gets it.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the baseline agent fail the dose questions?
+
+**Answer:** The ask-first rule fires on every dose question. The agent still asks for facts the question already gives.
+
+**Results:**
 
 This lesson writes the first row of the scoreboard.
 
@@ -225,7 +253,7 @@ This lesson writes the first row of the scoreboard.
 
 This is our reference row from docs/scoreboard.md. Yours can differ by a case or two.
 
-## Where to go next
+**Next:**
 
 - Read the FAIL lines again, and group them in your own words. Compare with the three reasons above.
 - Read [Run experiments with the SDK](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) in the Langfuse docs.
