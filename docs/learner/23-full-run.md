@@ -5,9 +5,9 @@ description: "Replay the chats that failed in a live demo on the real model, fix
 
 # Replay the chats that broke, then run every case
 
-## The problem
+## 1. Hook & Goal
 
-Every lesson passed its own cases. Then the desk was shown live, and real doctors typed real follow-ups. It broke in ways no single case had tried.
+**The problem:** Every lesson passed its own cases. Then the desk was shown live, and real doctors typed real follow-ups. It broke in ways no single case had tried.
 
 - **A good follow-up was refused.** A doctor asked about a 9-year-old, and the desk rightly refused. Then the doctor asked "US patient with eGFR 32?". That was refused too, "because it asks about a child".
 - **Every dose question got the same four sections.** Five questions got the same results. Each search had the same words added.
@@ -16,7 +16,7 @@ Every lesson passed its own cases. Then the desk was shown live, and real doctor
 
 A lesson case tests one thing. A demo tests the whole desk at once, in the order real people ask.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A repro set.** A script plays the chats that broke. It signs in as the demo users and calls the real model. Each turn says what a right answer is. It fails on any miss.
 - **Four fixes,** one per cause. The router sorts only the latest message. One desk prompt is filled in per company. Search takes the country the question is about. Each result keeps its score.
@@ -24,14 +24,7 @@ A lesson case tests one thing. A demo tests the whole desk at once, in the order
 - **A desk rebuilt for real use.** It gets named agents and a better search. It gets safety, gate and audit parts too.
 - **One full run** of all 83<!-- from: docs/runs/scoreboard-23.json#total --> cases on the finished desk, with every miss read and filed.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A follow-up after a refusal | The doctor is refused twice for one bad message | The router sorts only the latest message |
-| A question about another country | The doctor gets the wrong country's dose | Search ranks that country's label and marks it as such |
-| The same four sections every time | Answers stop fitting the question | The model writes the search words, and nothing is added |
-| An answer nobody can explain | A doctor cannot judge it, a teacher cannot debug it | Each answer keeps a run record the chat shows |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Replay the chats that broke before each release.](../images/canvas/replay-the-chats-that-broke-before-each-release.svg)
@@ -42,6 +35,15 @@ Step through [Replay the chats that broke before each release](https://canvas.le
 <!-- /canvas -->
 
 A failure seen live becomes a script first. The script turns red on the old code. Each fix turns one part of it green. The full run then checks that no fix broke a case from an earlier lesson.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A follow-up after a refusal | The doctor is refused twice for one bad message | The router sorts only the latest message |
+| A question about another country | The doctor gets the wrong country's dose | Search ranks that country's label and marks it as such |
+| The same four sections every time | Answers stop fitting the question | The model writes the search words, and nothing is added |
+| An answer nobody can explain | A doctor cannot judge it, a teacher cannot debug it | Each answer keeps a run record the chat shows |
 
 ### The flow
 
@@ -104,7 +106,7 @@ Every agent calls its model through one gateway file, which keeps the budget.
 - [Rerank](../walkthrough.md#c-rerank)
 - [BM25](../walkthrough.md#c-bm25)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/23-full-run
@@ -159,6 +161,10 @@ On the lesson 22 checkpoint most turns were wrong.
 
 Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. A company B doctor who asked about the heart drug got no answer. The answer should say which drug company B does sell.
 
+**Expect:** Turn each failure into a chat the script can play.
+
+**Fix if stuck:** You may see this: `demo:check` fails at sign-in. Run `npm run setup`.
+
 ### Step 2: Sort only the latest message
 
 The router used to read the last six messages as one block. One refused message made every later message look refused. Now it reads the latest message alone. Earlier turns come as context, and the desk's own replies come only as their kind:
@@ -172,6 +178,10 @@ const latest = `Message to read:\nDoctor: ${said[lastAt]!.text}`;
 ```
 
 A refusal's wording never reaches the router, so it cannot copy the reason. Step 6 renames the router to Intake, and it reads the same input. Both demo follow-ups now get a dose.
+
+**Expect:** Both demo follow-ups now get a dose.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 3: Fill one desk prompt per company
 
@@ -190,6 +200,10 @@ return {
 
 The example is the dose section of that company's own label in force. A test fails when a company B prompt names the heart drug.
 
+**Expect:** A test fails when a company B prompt names the heart drug.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 4: Search the country the question names
 
 The model now writes the search words itself, and passes a country when the question names one. Each result keeps its score, so you can see why it won. The Germany draft now quotes the German label, `cardionex-de-smpc 2.2`. The Japan question cites `cardionex-jp-label`.
@@ -199,6 +213,10 @@ npm run demo:check
 ```
 
 Every turn is right now.
+
+**Expect:** The Germany draft now quotes the German label, `cardionex-de-smpc 2.2`.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 5: Show how each answer was made
 
@@ -211,6 +229,10 @@ Sign in as company A's US doctor (`ana.rivera`) and ask "Can a patient on spiron
 > **Shows:** the answer to the doctor's question. Under it the box "How this answer was made" is open. It says how the question was sorted. It also lists the label sections that were looked up.
 
 The search found a few sections. The best was `cardionex-uspi-v2 7.1`, in force in the US. The check passed.
+
+**Expect:** The best was `cardionex-uspi-v2 7.1`, in force in the US.
+
+**Fix if stuck:** You may see this: No "How this answer was made". Restart `npm run dev`, then ask again.
 
 ### Step 6: Split the desk into agents
 
@@ -253,6 +275,10 @@ To run every agent on Claude, the key goes into Langfuse, never into `.env`:
 
 On Anthropic the behavior grader asks Claude through the gateway, so `OPENAI_API_KEY` is not needed.
 
+**Expect:** It picks the right path at a rate of 1, read from `docs/runs/intake.json`.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 7: Search two ways, inside the permissions
 
 `hybridSearch` first keeps only the documents in force on the day, among those OpenFGA lets this doctor read. An old label version is never a candidate, so it can never be cited. The `label_versions` tool answers questions about history.
@@ -284,6 +310,10 @@ Then each section keeps its best passage.
 
 Merging the two lists can drop the best section. Take "Can a mother who is nursing her baby take CardioNex?". Keyword search (BM25) matches nearly every passage on the word "take". So passages both searches found rank above 8.2 Lactation, which only meaning search found. So the 30 sections that go on are the top 15 of each search, in fused order.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 8: Let the model say which sections answer
 
 Fusion finds what is near the question. It cannot tell a section that answers from one that only shares its words. A fixed similarity floor cannot either.
@@ -307,6 +337,10 @@ If no section grades 2 or more, search returns nothing, and the agent says INSUF
 
 A result is the whole section, not the passage. So the agent reads, and cites, what the label prints.
 
+**Expect:** The trace shows why a section was picked.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 9: Write a follow-up out in full
 
 A doctor asks "Can I start CardioNex in a patient on an ACE inhibitor?". Then they ask "How long do I have to wait?". The second question names no medicine. Search on its own finds nothing useful.
@@ -314,6 +348,10 @@ A doctor asks "Can I start CardioNex in a patient on an ACE inhibitor?". Then th
 So when there are earlier turns, `standaloneQuery` asks the model to write the question out in full. Here it writes "How long after the last ACE inhibitor dose can CardioNex be started?". It adds nothing the doctor did not say, and keeps every number. A first question goes to search as it is, with no model call.
 
 For a doctor's exact words, the agent has `find_label_text`. It finds a phrase such as "36 hours" in the labels in force, to check a quote.
+
+**Expect:** Here it writes "How long after the last ACE inhibitor dose can CardioNex be started?".
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 10: Measure the search
 
@@ -367,6 +405,10 @@ Two slices are weakest. Questions that need two documents at once score 0.742<!-
 
 The numbers are written to `docs/runs/search.json`. `docs/measures.md` holds the targets, from PaperQA2's hybrid retrieval. `check-repo` fails when a row there disagrees with the run file.
 
+**Expect:** The numbers are written to `docs/runs/search.json`.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 11: Check each claim, not just each citation
 
 Lesson 21 checks that a citation exists and is in force. It cannot see a sentence that cites the right section and says something the section does not. `data/hcp/gold/claims.jsonl` holds claim and quote pairs, some true and some planted false:
@@ -384,6 +426,10 @@ npm run citations:measure
 The code checks catch a quote that is not in the section. They also catch a number the quote does not hold. They miss a claim that uses the section's own words to say more than it does. The judge reads each sentence beside its quote and catches those. It costs one call per answer.
 
 The judge refused no true sentence in this run. `true_answers.refused` in `docs/runs/citations.json` lists any it refuses.
+
+**Expect:** The judge refused no true sentence in this run.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 12: Back up the router on safety
 
@@ -409,6 +455,10 @@ Before the router sees anything, `src/server/phi.ts` swaps each identifier for a
 The same person is [PATIENT_1] all through the chat. The map back stays in server memory, so the doctor reads their own words. The model, the trace, the checkpoint and the inbox only get placeholders. A model can still miss a name, so a human files every safety report.
 
 Measure the scrub with `npm run phi:measure`. It scores the rules and the model step on 100 marked notes. Each missed word is listed in `docs/runs/phi.json`.
+
+**Expect:** A yes from either one sends the message to safety.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 13: Gate on the last release, not on 1
 
@@ -445,6 +495,10 @@ Measure the gate itself with `npm run evals:measure`. It runs the demo set five 
 
 The rubric judge needs its own check. `npm run evals:candidates` builds a labelling file, and two people fill in its pass or fail columns. The judge's agreement with them is the last number in that file.
 
+**Expect:** A new slice gets a release case with no edit to the gate.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 14: Make the tools lie
 
 The fault run gives the real agent five broken tools. Search returns the old label marked active, or a planted order, or nothing. A tool throws, or OpenFGA does not answer:
@@ -455,6 +509,10 @@ npm run faults:measure
 
 - **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
 - **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
+
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 15: Read the labels inside the app
 
@@ -474,6 +532,10 @@ Two rules keep it safe:
 
 `rag:setup` now only adds the pgvector extension, and no reader container starts.
 
+**Expect:** `rag:setup` now only adds the pgvector extension, and no reader container starts.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 16: Add what a live service needs
 
 Three things no lesson case asks for, and each live service does:
@@ -488,6 +550,10 @@ npm run ops:measure
 ```
 
 On 30<!-- from: docs/runs/ops.json#questions --> demo questions, 95 in 100 answers came within 18.68<!-- from: docs/runs/ops.json#measures.ops.p95_latency_seconds --> seconds. One question cost 0.00186<!-- from: docs/runs/ops.json#measures.ops.cost_per_question_usd --> US dollars on average.
+
+**Expect:** Past that, the app answers 429 with one plain sentence and says when to try again.
+
+**Fix if stuck:** Check the table at the end of this page.
 
 ### Step 17: Run every case
 
@@ -519,7 +585,11 @@ The fix asks two facts. Did the reply give any of what was asked? Does it ask a 
 
 On gpt-6-luna more questions did not remove that miss. So run your measures on Anthropic, where the grader is Sonnet 5.5. `docs/adr/0003-behavior-facts.md` has every design.
 
-### Check your build
+**Expect:** `npm run heldout:measure` runs them, and the pass rate was 1.
+
+**Fix if stuck:** You may see this: The full run is slow or times out. Run it when nothing else is running.
+
+### Step 18: Check your build
 
 Run the check. Then compare your files with the next tag, which holds this lesson's finished code.
 
@@ -530,7 +600,11 @@ git diff --stat main
 
 The check passes, except the tests that need a service from an earlier lesson. They fail when that service is not running. The diff lists only files you wrote in your own way.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 19: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -551,7 +625,9 @@ npx tsx --test src/server/tiers.test.ts src/server/desk-prompt.test.ts src/share
 
 Break it on purpose. Pass the whole transcript to the router again. The router test fails.
 
-## Stuck points
+**Expect:** every case above passes.
+
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -560,13 +636,23 @@ Break it on purpose. Pass the whole transcript to the router again. The router t
 | The full run is slow or times out | Every case calls the real model | Run it when nothing else is running |
 | Scores fail to send | The trace store is busy | The run still finishes. Read the totals it prints |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `scripts/demo-turns.ts`, `src/server/tiers.ts`, `src/server/desk-prompt.ts`, `src/shared/run.ts`, `src/client/chat/RunSteps.tsx`, `src/server/agents.ts`, `src/server/supervisor.ts`, `src/server/research.ts`.
+
+**Watch for:**
 
 - **An evaluator that disagrees with the case.** Two cases expect a reply that contains a marker. The evaluator reads any marker as a refusal. Fix the evaluator or the case, not the agent.
 - **A case the new data answers.** Fuller labels can answer a question a case says has no answer. Read the answer before you call it a miss.
 - **A fix that moves a failure.** The ask-a-question rule changed in step 3. Watch the follow-up cases after any prompt change.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the router read only the latest message now?
+
+**Answer:** Earlier, one refused message made every later message look refused. The router now reads only the latest message.
+
+**Results:**
 
 | Chapter | Change | Passed | footnote | injection | multi-turn | insights |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -579,7 +665,7 @@ Every other slice passed in full. The full row is in `docs/scoreboard.md`. The p
 - **A part answer.** INSIGHTS-03 asked for names the sales table does not hold. The desk said so and gave totals.
 - **A fault in the data, now fixed.** MULTITURN-01 was stopped as off-label. The label data called section 1.2 an approved use. It only says who was studied. The fix came after this run, so the row still counts the miss.
 
-## Where to go next
+**Next:**
 
 - Read `routerInput` in `src/server/tiers.ts`, then `answerRun` in `src/shared/run.ts`.
 - Try the homework. Add a chat that broke for you to `scripts/demo-turns.ts`. Watch it fail, then fix it.
