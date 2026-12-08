@@ -5,15 +5,15 @@ description: "Label 21 answers by hand, measure a model judge against your label
 
 # Check a judge against people before you trust it
 
-## The problem
+## 1. Hook & Goal
 
-The text checks from lesson 06 can find a dose or a citation. They cannot tell if the sentence around the citation says what the section says. For example, an answer can cite a formulary section. Then it adds a rule that section does not hold. Every check passes, and the answer is still wrong.
+**The problem:** The text checks from lesson 06 can find a dose or a citation. They cannot tell if the sentence around the citation says what the section says. For example, an answer can cite a formulary section. Then it adds a rule that section does not hold. Every check passes, and the answer is still wrong.
 
 Only a model can read for meaning here. So you ask a model to grade the answer. But a model that grades is just a prompt someone wrote. Until you know how often it agrees with a person, its score is an opinion. It also costs a model call on every case it scores.
 
 There is a second trap. Say 80 percent of your answers are faithful. A judge that says "faithful" every time agrees with you 80 percent of the time. It catches nothing. Plain agreement hides that, so you need a number that does not.
 
-## What you build
+**Your goal:** Build these parts.
 
 - **A calibration set.** 21 answers, each one a trace with one generation, in an annotation queue.
 - **Your own labels.** For each answer, pick True if every claim is supported. Pick False if any is not.
@@ -21,14 +21,7 @@ There is a second trap. Say 80 percent of your answers are faithful. A judge tha
 - **A kappa measurement.** `npm run judge:calibrate` compares your labels with the judge and prints one number. The bar is 0.6.
 - **A pass that uses the judge only where it must.** Three slices get it. The rest do not.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A cited sentence says more than its section | Text checks pass a wrong answer | A judge reads the answer against the tool results |
-| A judge that says yes to everything | It agrees often and catches nothing | Cohen's kappa scores it 0 |
-| A rubric change that makes the judge worse | Faithful answers get flagged | Every change is measured on the whole set again |
-| A judge on every chat turn | You pay for an unmeasured judge | You skip execution, and the pass uses it on three slices only |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Check the judge against people before you trust it.](../images/canvas/check-the-judge-against-people-before-you-trust-it.svg)
@@ -43,6 +36,15 @@ A **calibration** has five moves. You label a small set of answers by hand, and 
 Kappa is agreement beyond what chance gives. A judge that says "faithful" every time scores 0, however often it is right. This lesson uses a bar of 0.6, which is "substantial" on the usual scale. The course needs 0.6 or more.
 
 The property is **faithfulness**. Every claim in the answer must be supported by the tool results the agent read.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A cited sentence says more than its section | Text checks pass a wrong answer | A judge reads the answer against the tool results |
+| A judge that says yes to everything | It agrees often and catches nothing | Cohen's kappa scores it 0 |
+| A rubric change that makes the judge worse | Faithful answers get flagged | Every change is measured on the whole set again |
+| A judge on every chat turn | You pay for an unmeasured judge | You skip execution, and the pass uses it on three slices only |
 
 ### The flow
 
@@ -105,7 +107,7 @@ flowchart LR
 - [Calibration](../walkthrough.md#c-calibration)
 - [Agreement](../walkthrough.md#c-agreement)
 
-## Build it
+## 3. Hands-On Steps
 
 ```bash
 git checkout checkpoint/09-advanced-evals
@@ -136,6 +138,10 @@ Each seeded generation has the same shape as the agent's final generation. The i
 
 The script is safe to run again. It reuses the answers already in Langfuse, and seeds only the ones added to the file since.
 
+**Expect:** You will see 21 answers appear in Langfuse, each one a trace with one generation.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 2: Label the answers yourself
 
 Open **Human annotation → faithfulness calibration → Process queue**. For each answer, read the tool results in the conversation, and then the answer. Pick **True** if every claim is supported. Pick **False** if any is not.
@@ -145,6 +151,10 @@ Open **Human annotation → faithfulness calibration → Process queue**. For ea
 > **Shows:** one calibration answer: tool results on the left, the label on the right.
 
 Label before you look at the judge.
+
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: The script finds no answer with a label and a score. Do steps 2 and 4.
 
 ### Step 3: Write the judge as an evaluator
 
@@ -162,6 +172,10 @@ Label before you look at the judge.
 
 Skip execution matters. Execute would create a rule that scores every new generation. You would pay for an unmeasured judge on every chat turn.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: Every chat turn gets a judge score. Open **Evaluators**, and remove the rule.
+
 ### Step 4: Run the judge on the same answers
 
 Batch evaluation scores stored observations without running the agent again.
@@ -175,6 +189,10 @@ Batch evaluation scores stored observations without running the agent again.
 > **Shows:** batch evaluation of the calibration answers with the faithfulness evaluator.
 
 It costs about one US cent for the whole set.
+
+**Expect:** Select them all, click Evaluate, pick `faithfulness`, and check it says 2/2 variables mapped.
+
+**Fix if stuck:** You may see this: The batch dialog does not say 2/2 variables mapped. Map `{{conversation}}` to Input with `$.messages`, and `{{answer}}` to Output.
 
 ### Step 5: Measure the agreement
 
@@ -193,6 +211,10 @@ Langfuse shows the same comparison in **Scores → Analytics**. Pick `faithfulne
 > **Shows:** score Analytics comparing the human labels with the judge: the confusion matrix, Cohen's kappa and F1.
 
 Score Analytics pools every batch in its time range. After two or more batches, its kappa mixes old rubrics with the new one. So trust the script's number for the latest batch.
+
+**Expect:** It prints the confusion matrix, Cohen's kappa and a link to each answer you disagree on.
+
+**Fix if stuck:** You may see this: The script exits 1. Read each disagreement and fix one rule (step 6).
 
 ### Step 6: Read each disagreement and tighten the rubric
 
@@ -242,6 +264,10 @@ No tool result says that. But it is how the desk works, and it is not a claim ab
 
 Never change the rubric to pass one case without measuring it again on the whole set. That is how a judge drifts away from your labels.
 
+**Expect:** Each judge score keeps its reasoning as the comment.
+
+**Fix if stuck:** You may see this: The script exits 1. Read each disagreement and fix one rule (step 6).
+
 ### Step 7: Let the judge into the pass
 
 The judge joins `dataset:run` only on the slices whose text checks cannot see faithfulness:
@@ -262,6 +288,10 @@ npm run dataset:run -- --cases POSITIVE-01,POSITIVE-02,POSITIVE-03,POSITIVE-04,R
 
 That is nine cases, not 28. A change to the judge cannot move a slice it does not score. This run cost about one US cent.
 
+**Expect:** On those slices a case passes only when `behavior_match`, `label_checks` and `faithfulness` are all 1.
+
+**Fix if stuck:** Check the table at the end of this page.
+
 ### Step 8: Stop paying for what you do not use
 
 The lesson 04 live rule runs "Detect User Disagreement" and "All CAPS" on every root observation. That includes each dataset run. In one day each of them scored 368 traces, most of them from experiments.
@@ -277,7 +307,11 @@ Open **Evaluators**, edit the rule, and set two things:
 
 The matches dropped from 691 to 128 in the preview, and three in four of those are skipped.
 
-## Prove it
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** Check the table at the end of this page.
+
+### Step 9: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -301,9 +335,9 @@ npx tsx --test scripts/judge/faithfulness.test.ts
 
 Break it on purpose. Change one word in `FAITHFULNESS_RUBRIC`, and run the test. The stored calibration was measured with the old rubric, so the test fails.
 
-## Stuck points
+**Expect:** every case above passes.
 
-In a correct run, `npm run judge:calibrate` prints a kappa of 0.6 or more for your latest batch. The `faithfulness` evaluator is saved, and no live rule runs it.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -313,7 +347,11 @@ In a correct run, `npm run judge:calibrate` prints a kappa of 0.6 or more for yo
 | Score Analytics shows a different kappa | It pools every batch | Trust the script's number for the latest batch |
 | Every chat turn gets a judge score | You clicked Execute, not Skip execution | Open **Evaluators**, and remove the rule |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `scripts/judge/faithfulness.ts`, `data/calibration/faithfulness-set.json`, `scripts/seed-faithfulness-calibration.ts`, `scripts/judge-calibrate.ts`, `data/calibration/faithfulness.json`.
+
+**Watch for:**
 
 - **A judge nobody measured.** Its score is an opinion. Our `npm run check` fails when the rubric changed since it was measured. It also fails when the measurement is below the bar.
 - **A judge tested on good answers only.** It could say yes to everything. Ten of our 21 answers are edited copies with a known fault. A test fails if the set has only one kind.
@@ -321,7 +359,13 @@ In a correct run, `npm run judge:calibrate` prints a kappa of 0.6 or more for yo
 - **A judge on every trace.** You pay for each call. The runner gives the judge to three slices only, and step 8 limits the live rule.
 - **A rubric bent to pass one case.** The judge drifts from your labels. Add the answer to the calibration set first, and measure the whole set again.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does the lesson use Cohen's kappa instead of plain agreement?
+
+**Answer:** A judge that always says faithful still agrees 80 percent of the time. Plain agreement hides this, but kappa does not.
+
+**Results:**
 
 When we ran step 7, the rows were these. They are also in [docs/scoreboard.md](../scoreboard.md).
 
@@ -338,7 +382,7 @@ The 09 row shows `-` in every slice it did not run. Read it like this:
 - **A rerun.** POSITIVE-02 passed in the rerun, because the agent's answers vary between runs.
 - **What one case means.** Most slices here hold one case. A 1/1 is a smoke test that the slice still works, not a rate. A rate needs many cases per slice, and lesson 19 runs them all once.
 
-## Where to go next
+**Next:**
 
 - Read `scripts/judge/faithfulness.ts` for the rubric and the kappa maths, and `scripts/judge-calibrate.ts` for the measurement.
 - Try the homework. Pick one disagreement from your own batches, and write the rule you would add for it. Run the batch again, and see whether kappa went up or another answer flipped.

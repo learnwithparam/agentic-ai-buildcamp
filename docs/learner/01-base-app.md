@@ -5,9 +5,9 @@ description: "Tour the medical information agent before tracing it: an agent wit
 
 # Follow one chat turn through an agent
 
-## The problem
+## 1. Hook & Goal
 
-A doctor asks the desk for the heart drug dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
+**The problem:** A doctor asks the desk for the heart drug dose for a US patient. The label library holds three US labels for that one drug. One is in force. One is old and replaced. One is not in force until next year.
 
 If the agent answers from memory, or picks the wrong label, the dose can be wrong. It will still read as sure as a right one. For example, a dose from the replaced label looks the same as the dose in force.
 
@@ -15,7 +15,7 @@ A second case is worse. A doctor asks the desk to draft a reply to Dr. Lee in Ge
 
 So two promises hold from the first day. Every answer comes from approved label text and names the label it used. A drafted reply waits for a person to approve it.
 
-## What you build
+**Your goal:** Build these parts.
 
 Nothing in this lesson. You already started the app in lesson 00. This lesson is a tour of it, so you can follow one turn before you trace it.
 
@@ -25,14 +25,7 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 - **Two tools.** `get_desk_rules` reads the desk's rules. `search_labels` finds label sections.
 - **A review pause,** which stops a drafted reply until a person approves or rejects it.
 
-| Case | What breaks | How the system holds |
-| --- | --- | --- |
-| A dose question with three US labels | The agent cites the old or future label | The desk rules name today's date and the citation rule. Nothing forces the pick yet |
-| A request to draft a reply | An unreviewed draft reaches a doctor | The review node pauses the run until a reviewer clicks |
-| The model keeps calling tools | The turn never ends | After `search_labels` runs, or after 5 rounds, tools switch off |
-| A server restart | Every chat is forgotten | Not held yet. Lesson 13 moves chats into a database |
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Let the agent look things up with tools.](../images/canvas/let-the-agent-look-things-up-with-tools.svg)
@@ -43,6 +36,15 @@ Step through [Let the agent look things up with tools](https://canvas.learnwithp
 <!-- /canvas -->
 
 One chat turn is one trip around a small graph. The agent node asks the model. If the model asks for tools, the tools node runs them and the agent asks again. When the model answers, the review node checks if this was a draft request. If so, the run pauses.
+
+**Cases:** what breaks and how the system holds.
+
+| Case | What breaks | How the system holds |
+| --- | --- | --- |
+| A dose question with three US labels | The agent cites the old or future label | The desk rules name today's date and the citation rule. Nothing forces the pick yet |
+| A request to draft a reply | An unreviewed draft reaches a doctor | The review node pauses the run until a reviewer clicks |
+| The model keeps calling tools | The turn never ends | After `search_labels` runs, or after 5 rounds, tools switch off |
+| A server restart | Every chat is forgotten | Not held yet. Lesson 13 moves chats into a database |
 
 ### The flow
 
@@ -103,7 +105,7 @@ The review node is marked because it is the one part that can stop a turn.
 - [LangGraph](../walkthrough.md#c-langgraph)
 - [Postgres](../walkthrough.md#c-postgres)
 
-## Build it
+## 3. Hands-On Steps
 
 You cloned the repo and started the app in lesson 00. `checkpoint/00-setup` holds the same code as this checkpoint. So there is nothing to type here, only things to try.
 
@@ -128,6 +130,10 @@ You see the agent work as it goes:
 
 Look at the search results. The search found the active label (`v2`), a replaced one (`v1`) and one not yet in force (`v3`). The agent picked the active one this time. Nothing in the code makes it do that yet. Lesson 07 makes it a rule you can test.
 
+**Expect:** your result matches the example in this step.
+
+**Fix if stuck:** You may see this: The dose answer cites `v1` or `v3`. This is the known gap. Lesson 02 shows why, and lesson 07 tests it.
+
 ### Step 2: Ask for a draft
 
 Click **New chat**, then **Draft a reply to Dr. Lee in Germany: what CardioNex dose fits a patient with eGFR 24?**
@@ -141,6 +147,10 @@ The agent searches and writes the draft, then the turn stops. A yellow **Waiting
 Click **Approve and send**. The chat adds "A reviewer approved this draft. It is ready to send."
 
 Click **Reject** on another draft. The chat adds "A reviewer rejected this draft. Nothing was sent." instead.
+
+**Expect:** A yellow Waiting for a medical reviewer card shows the draft with two buttons.
+
+**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
 
 ### Step 3: Follow the turn in the code
 
@@ -164,11 +174,19 @@ The graph keeps each thread in memory (`MemorySaver`), so a restart forgets ever
 | `src/client/chat/` | The thread, the tool cards, the thinking block and the approval card |
 | `data/hcp/docs/` | The label library: approved label files for each country |
 
+**Expect:** So the model must answer from what the tools found.
+
+**Fix if stuck:** You may see this: No tool cards, only an error line. Check the key in `.env`, as in lesson 00.
+
 ### Step 4: Change the review rule
 
 The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Ask **Prepare a note for Dr. Sato about the approved use in Japan**. It is answered without review. Add `prepare` and `note` to the rule, ask again, and the approval card shows.
 
-## Prove it
+**Expect:** Add `prepare` and `note` to the rule, ask again, and the approval card shows.
+
+**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
+
+### Step 5: Prove it
 
 | Case | Why it matters | Before | After |
 | --- | --- | --- | --- |
@@ -188,9 +206,9 @@ The test asks for a draft. It checks that the run waits for approval and still r
 
 Break it on purpose. Change `DRAFT_REQUEST` in `src/server/graph.ts` to a pattern that never matches, such as `/never-matches/`. The review node then returns without pausing, and the test fails on `waitingForApproval`. Put the line back.
 
-## Stuck points
+**Expect:** A correct run shows two tool cards and a cited answer for the dose question.
 
-A correct run shows two tool cards and a cited answer for the dose question. The draft question stops on a yellow card.
+**Fix if stuck:** Find what you see in this table.
 
 | What you see | Why | What to do |
 | --- | --- | --- |
@@ -199,19 +217,29 @@ A correct run shows two tool cards and a cited answer for the dose question. The
 | A draft question gets no approval card | Your words did not match `DRAFT_REQUEST` | Use "draft" or "write" and "reply", "email" or "letter" |
 | An old chat is gone after a restart | Threads live in memory | Start a new chat |
 
-## What to watch for
+## 4. Code Pointer
+
+The code for this lesson is in `src/server/routes.ts`, `src/server/graph.ts`, `src/server/medinfo-agent.ts`, `src/server/tools.ts`, `src/server/labels.ts`, `src/server/stream-model.ts`.
+
+**Watch for:**
 
 - **A pick the code does not check.** Today the model chooses which label to cite. It chose well here, but nothing proves it will next time. Lesson 07 turns this into a test.
 - **A rule that reads words.** `DRAFT_REQUEST` is a pattern on the doctor's text. A draft request in other words slips past it. Lesson 13 adds a router that sorts each question by risk first.
 - **A pause that outlives the server.** A paused draft lives in memory. A restart loses it. Lesson 13 keeps pauses in a database.
 
-## Results
+## 5. Self-Check
+
+**Question:** Why does a drafted reply wait for approval?
+
+**Answer:** A drafted reply waits for a person to approve it. If it went out at once, a medical reviewer never reads it.
+
+**Results:**
 
 This lesson has no scoreboard row, because no test case runs yet. The proof is the three checks above. The dose question shows tool cards and a citation. The draft question waits. **Approve and send** adds the approved message.
 
 Lesson 06 writes the first row. It shows how often the agent gets the cases right.
 
-## Where to go next
+**Next:**
 
 - Read `src/server/graph.ts`, then `src/server/tools.ts`, in that order.
 - Read about [interrupts in LangGraph](https://langchain-ai.github.io/langgraphjs/concepts/human_in_the_loop/) and the [assistant-ui LangGraph runtime](https://www.assistant-ui.com/docs/runtimes/langgraph).
