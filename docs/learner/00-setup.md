@@ -7,13 +7,9 @@ description: "Start the trace store in Docker, put your keys in one file, and co
 
 ## 1. Hook & Goal
 
-**The problem:** A learner clones the workshop and runs `npm install`. It prints no error. Later, `npm run dev` cannot start the web page server.
+**The app:** A medical information desk. A chat answers a doctor's questions about our medicines, from their approved labels.
 
-The cause is the Node version. The course needs Node.js `>=22.18.0`. On an older Node, npm skips one file the page server needs. It does this without a warning. So the failure shows up one step too late, and it looks like a bug in the course.
-
-Two more things go wrong in the first hour. For example, a learner pastes a real key into a shared chat. Another has a key from a different project in their shell, and the course uses it by mistake.
-
-Every later lesson builds on this one. So we start with a check that proves your laptop, your keys and your ports work.
+**The problem:** A doctor asks what dose a patient must take. A wrong number can hurt a patient. Every answer must come from an approved label. The desk must refuse when no label gives the answer.
 
 **Your goal:** Build these parts.
 
