@@ -166,7 +166,7 @@ A pinned prompt that Langfuse cannot return is an error. The app's built-in fall
 
 **Expect:** It runs the 8 cases as one experiment named `Release gate`.
 
-**Fix if stuck:** You may see this: Red, saying only 7 of 8 release cases ran. Run it again.
+**Fix if stuck:** You can see this: Red, saying only 7 of 8 release cases ran. Run it again.
 
 ### Step 3: Write a staging version
 
@@ -275,7 +275,7 @@ Each row is a model call made with this exact version. Lesson 03 linked the prom
 
 **Expect:** Each row is a model call made with this exact version.
 
-**Fix if stuck:** You may see this: No Linked Generations rows. Tick `sdk-experiment` under **Environment**.
+**Fix if stuck:** You can see this: No Linked Generations rows. Tick `sdk-experiment` under **Environment**.
 
 ### Step 9: Gate the push
 
@@ -296,11 +296,11 @@ A push of docs or the web client is skipped. The hook says no agent, runner or d
 
 `git push --no-verify` skips every hook. That is git's own escape, kept for when Langfuse is down. It is a decision someone makes and can be asked about. It does not happen by accident.
 
-GitHub's runners cannot reach the Langfuse on your laptop, so the gate runs at push, not in CI. If CI could reach Langfuse, the same command would be the CI step. The exit code is the check.
+GitHub's runners cannot reach the Langfuse on your laptop, so the gate runs at push, not in CI. If CI can reach Langfuse, the same command will be the CI step. The exit code is the check.
 
 **Expect:** A red result stops the push.
 
-**Fix if stuck:** You may see this: The hook does not run. Run `npm install` again.
+**Fix if stuck:** You can see this: The hook does not run. Run `npm install` again.
 
 ### Step 10: Learn from the first idea that failed
 
@@ -322,7 +322,7 @@ npm run release:gate -- --label staging --promote --chapter 18 --change "A relea
 
 **Expect:** The gate was green, and that version went to production.
 
-**Fix if stuck:** You may see this: Green on a bad prompt. Add a case, as in Step 10.
+**Fix if stuck:** You can see this: Green on a bad prompt. Add a case, as in Step 10.
 
 ### Step 11: Check your build
 
@@ -407,6 +407,6 @@ The full row is in [docs/scoreboard.md](../scoreboard.md).
 **Next:**
 
 - Try the homework. Add a ninth release case for lesson 16: EVENT-06, the duplicate event handled once. Add it to `RELEASE_CASES`. Update the test that every release case is in the dataset, then run the gate.
-- Decide whether `src/client/` belongs in `GATED_PATHS`. Write down what could break in the web client. Say which of those the cases would catch.
+- Decide whether `src/client/` belongs in `GATED_PATHS`. Write down what can break in the web client. Say which of those the cases will catch.
 - Read [Langfuse experiments in CI/CD](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd), [prompt version control and labels](https://langfuse.com/docs/prompt-management/features/prompt-version-control) and [git hooks: pre-push](https://git-scm.com/docs/githooks#_pre_push).
 - Lesson 19 starts from this checkpoint.

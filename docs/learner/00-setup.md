@@ -126,7 +126,7 @@ You need three things before Step 1:
 
 **Expect:** Then open [http://localhost:5174](http://localhost:5174) and sign in as `learner@workshop.local` with the password `workshop-password`.
 
-**Fix if stuck:** You may see this: Port 5174 does not open. Start Docker, then run `docker compose ... up -d` again.
+**Fix if stuck:** You can see this: Port 5174 does not open. Start Docker, then run `docker compose ... up -d` again.
 
 ### Step 2: Install the two helpers
 
@@ -177,7 +177,7 @@ Keep these values in your local `.env` only. Do not paste real keys into shared 
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: Your shell key seems to win. Edit `.env`, not your shell.
+**Fix if stuck:** You can see this: Your shell key seems to win. Edit `.env`, not your shell.
 
 ### Step 4: Install and run
 
@@ -192,11 +192,11 @@ Open [http://127.0.0.1:3333](http://127.0.0.1:3333) to see the chat.
 
 **Expect:** Open [http://127.0.0.1:3333](http://127.0.0.1:3333) to see the chat.
 
-**Fix if stuck:** You may see this: `npm run dev` cannot start the page server. Upgrade Node, then run `npm ci`.
+**Fix if stuck:** You can see this: `npm run dev` cannot start the page server. Upgrade Node, then run `npm ci`.
 
 ### Step 5: Confirm what you see
 
-You should see the **HCP Medical Information Agent** chat:
+You will see the **HCP Medical Information Agent** chat:
 
 - the agent title, with the desk it answers for: `pharma_a`, `CardioNex`, and the countries US, DE and JP
 - the heading **Ask about CardioNex**
@@ -246,7 +246,7 @@ The code for this lesson is in `src/`.
 
 - **A silent install.** A tool that skips a file without a warning fails later, far from the cause. Our hold is a version named on this page and tested against `package.json`.
 - **Keys in the wrong place.** A key in a transcript or a screenshot is a leaked key. Our hold is that `.env` is the only place the app reads, and git ignores it.
-- **A stack that needs the cloud.** A hosted account would stop a learner from working offline. Our hold is that every service runs in Docker on your machine.
+- **A stack that needs the cloud.** A hosted account will stop a learner from working offline. Our hold is that every service runs in Docker on your machine.
 
 ## 5. Self-Check
 

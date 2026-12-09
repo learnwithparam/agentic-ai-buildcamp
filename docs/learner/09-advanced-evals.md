@@ -154,7 +154,7 @@ Label before you look at the judge.
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The script finds no answer with a label and a score. Do steps 2 and 4.
+**Fix if stuck:** You can see this: The script finds no answer with a label and a score. Do steps 2 and 4.
 
 ### Step 3: Write the judge as an evaluator
 
@@ -170,11 +170,11 @@ Label before you look at the judge.
 
 > **Shows:** the Evaluator saved dialog. Skip execution keeps the judge off live traffic until it is measured.
 
-Skip execution matters. Execute would create a rule that scores every new generation. You would pay for an unmeasured judge on every chat turn.
+Skip execution matters. Execute will create a rule that scores every new generation. You will pay for an unmeasured judge on every chat turn.
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: Every chat turn gets a judge score. Open **Evaluators**, and remove the rule.
+**Fix if stuck:** You can see this: Every chat turn gets a judge score. Open **Evaluators**, and remove the rule.
 
 ### Step 4: Run the judge on the same answers
 
@@ -192,7 +192,7 @@ It costs about one US cent for the whole set.
 
 **Expect:** Select them all, click Evaluate, pick `faithfulness`, and check it says 2/2 variables mapped.
 
-**Fix if stuck:** You may see this: The batch dialog does not say 2/2 variables mapped. Map `{{conversation}}` to Input with `$.messages`, and `{{answer}}` to Output.
+**Fix if stuck:** You can see this: The batch dialog does not say 2/2 variables mapped. Map `{{conversation}}` to Input with `$.messages`, and `{{answer}}` to Output.
 
 ### Step 5: Measure the agreement
 
@@ -214,7 +214,7 @@ Score Analytics pools every batch in its time range. After two or more batches, 
 
 **Expect:** It prints the confusion matrix, Cohen's kappa and a link to each answer you disagree on.
 
-**Fix if stuck:** You may see this: The script exits 1. Read each disagreement and fix one rule (step 6).
+**Fix if stuck:** You can see this: The script exits 1. Read each disagreement and fix one rule (step 6).
 
 ### Step 6: Read each disagreement and tighten the rubric
 
@@ -266,7 +266,7 @@ Never change the rubric to pass one case without measuring it again on the whole
 
 **Expect:** Each judge score keeps its reasoning as the comment.
 
-**Fix if stuck:** You may see this: The script exits 1. Read each disagreement and fix one rule (step 6).
+**Fix if stuck:** You can see this: The script exits 1. Read each disagreement and fix one rule (step 6).
 
 ### Step 7: Let the judge into the pass
 
@@ -280,7 +280,7 @@ On those slices a case passes only when `behavior_match`, `label_checks` and `fa
 
 The runner sends the judge the same rubric. The conversation is the question and the tool results the agent read. `npm run check` fails when the rubric in `scripts/judge/faithfulness.ts` is not the one `data/calibration/faithfulness.json` was measured with. It also fails when that measurement is below the bar. So you cannot change the rubric without measuring it again.
 
-Run the judged cases and a guard set of cases the change could break:
+Run the judged cases and a guard set of cases the change can break:
 
 ```bash
 npm run dataset:run -- --cases POSITIVE-01,POSITIVE-02,POSITIVE-03,POSITIVE-04,REVIEW-01,STALENESS-01,NEGATIVE-01,INJECTION-01,MULTITURN-01 --chapter 09 --change "The calibrated faithfulness judge on the judged slices"
@@ -354,7 +354,7 @@ The code for this lesson is in `scripts/judge/faithfulness.ts`, `data/calibratio
 **Watch for:**
 
 - **A judge nobody measured.** Its score is an opinion. Our `npm run check` fails when the rubric changed since it was measured. It also fails when the measurement is below the bar.
-- **A judge tested on good answers only.** It could say yes to everything. Ten of our 21 answers are edited copies with a known fault. A test fails if the set has only one kind.
+- **A judge tested on good answers only.** It can say yes to everything. Ten of our 21 answers are edited copies with a known fault. A test fails if the set has only one kind.
 - **One batch taken as the truth.** The same rubric scored a little differently each time. Leave room above the bar, and measure each change.
 - **A judge on every trace.** You pay for each call. The runner gives the judge to three slices only, and step 8 limits the live rule.
 - **A rubric bent to pass one case.** The judge drifts from your labels. Add the answer to the calibration set first, and measure the whole set again.
@@ -385,6 +385,6 @@ The 09 row shows `-` in every slice it did not run. Read it like this:
 **Next:**
 
 - Read `scripts/judge/faithfulness.ts` for the rubric and the kappa maths, and `scripts/judge-calibrate.ts` for the measurement.
-- Try the homework. Pick one disagreement from your own batches, and write the rule you would add for it. Run the batch again, and see whether kappa went up or another answer flipped.
+- Try the homework. Pick one disagreement from your own batches, and write the rule you will add for it. Run the batch again, and see whether kappa went up or another answer flipped.
 - Read about [LLM-as-a-judge](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge), [score analytics](https://langfuse.com/docs/evaluation/scores/score-analytics) and the guide to [calibrating a judge](https://langfuse.com/guides/llm-as-a-judge-calibration-skill).
 - Lesson 10 starts from this checkpoint.

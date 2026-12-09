@@ -164,7 +164,7 @@ npm run dev
 
 ### Step 1: Find where to sign in
 
-The app sends a browser to Keycloak. A terminal program has to find Keycloak by itself, and the address should not be written into it. The app tells it:
+The app sends a browser to Keycloak. A terminal program has to find Keycloak by itself, and the address must not be written into it. The app tells it:
 
 ```bash
 curl -s http://127.0.0.1:3333/.well-known/oauth-protected-resource/api
@@ -195,7 +195,7 @@ medinfo login
 
 > **Shows:** medinfo login, then whoami.
 
-The client never asks for a password. It does what RFC 8252 says a native app should:
+The client never asks for a password. It does what RFC 8252 says a native app must:
 
 1. **It reads the document from step 1.** Then it reads Keycloak's own discovery document.
 2. **It makes a PKCE pair and a random `state`.** The challenge goes to Keycloak. The verifier stays in memory.
@@ -209,7 +209,7 @@ The `medinfo-cli` client is public in Keycloak. It has no secret, because a prog
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The browser does not open. Run `medinfo login --no-browser` and open the address yourself.
+**Fix if stuck:** You can see this: The browser does not open. Run `medinfo login --no-browser` and open the address yourself.
 
 ### Step 3: See where the tokens live
 
@@ -229,7 +229,7 @@ medinfo whoami
 
 **Expect:** No token file sits in your home folder for another program to read.
 
-**Fix if stuck:** You may see this: Your sign-in has ended. Run `medinfo login` again.
+**Fix if stuck:** You can see this: Your sign-in has ended. Run `medinfo login` again.
 
 ### Step 4: Ask a question
 
@@ -259,7 +259,7 @@ The last line gives the thread. `medinfo ask --thread <id>` with a question in q
 
 **Expect:** The answer streams in, with the citations in colour.
 
-**Fix if stuck:** You may see this: An unquoted question fails. Put the question in quotes.
+**Fix if stuck:** You can see this: An unquoted question fails. Put the question in quotes.
 
 ### Step 5: Leave a draft waiting for the reviewer
 
@@ -271,7 +271,7 @@ medinfo ask "Draft a reply to Dr. Ito about the CardioNex starting dose for a pa
 
 > **Shows:** the draft waits for a medical reviewer.
 
-The router from lesson 13 sends a draft for a doctor to review. The terminal shows who it waits for, the inbox item and the deadline. It does not show the draft. Text on a terminal is easy to copy into an email. An unchecked draft should not leave before a reviewer has read it.
+The router from lesson 13 sends a draft for a doctor to review. The terminal shows who it waits for, the inbox item and the deadline. It does not show the draft. Text on a terminal is easy to copy into an email. An unchecked draft must not leave before a reviewer has read it.
 
 Ask on that thread again. The server refuses, because the conversation waits for a reviewer. The client prints that message as it is.
 
@@ -288,7 +288,7 @@ medinfo logout
 medinfo login
 ```
 
-`logout` asks Keycloak to end the session, then deletes the keychain entry. If Keycloak cannot be reached, the entry still goes. The client tells you the session may live until it expires. Sign in as the medical reviewer (`maya.chen`).
+`logout` asks Keycloak to end the session, then deletes the keychain entry. If Keycloak cannot be reached, the entry still goes. The client tells you the session can live until it expires. Sign in as the medical reviewer (`maya.chen`).
 
 ```bash
 medinfo inbox
@@ -305,7 +305,7 @@ Up and down choose an item. The box below shows the question and the draft. The 
 | Draft answer, email, outreach step | `a` approve, `r` reject |
 | Adverse event | `f` file, `d` dismiss |
 
-The question in the box was written by another doctor, and the draft by a model. A terminal obeys control characters. So an escape sequence could clear the screen, hide a line, or change the copied text. `src/cli/api.ts` removes control characters from everything the server returns, once, before any screen sees it. New lines and tabs stay.
+The question in the box was written by another doctor, and the draft by a model. A terminal obeys control characters. So an escape sequence can clear the screen, hide a line, or change the copied text. `src/cli/api.ts` removes control characters from everything the server returns, once, before any screen sees it. New lines and tabs stay.
 
 The reviewer presses `a`. The client calls the lesson 13 decision route, and the row turns to approved. The keys go away, because a decided item takes no more decisions. In Langfuse, the decision is a score on the trace. Langfuse records the reviewer as the approver, the same as a click in the browser.
 
@@ -317,7 +317,7 @@ medinfo decide <item id> approve --note "Checked against 2.2"
 
 **Expect:** The client calls the lesson 13 decision route, and the row turns to approved.
 
-**Fix if stuck:** You may see this: The doctor sees no keys in the inbox. Sign in as the medical reviewer (`maya.chen`).
+**Fix if stuck:** You can see this: The doctor sees no keys in the inbox. Sign in as the medical reviewer (`maya.chen`).
 
 ### Step 7: Check that the terminal has no extra powers
 
@@ -331,11 +331,11 @@ medinfo decide <item id> approve
 You cannot decide this item.
 ```
 
-The exit code is 1. The inbox screen shows the doctor no decision keys, but hiding the keys stops no one. The server is what refuses. The decision route asks the permission rule (OpenFGA) whether this doctor may decide that item. It does the same for the browser.
+The exit code is 1. The inbox screen shows the doctor no decision keys, but hiding the keys stops no one. The server is what refuses. The decision route asks the permission rule (OpenFGA) whether this doctor can decide that item. It does the same for the browser.
 
 **Expect:** The exit code is 1.
 
-**Fix if stuck:** You may see this: The doctor sees no keys in the inbox. Sign in as the medical reviewer (`maya.chen`).
+**Fix if stuck:** You can see this: The doctor sees no keys in the inbox. Sign in as the medical reviewer (`maya.chen`).
 
 ### Step 8: Use it in scripts
 
@@ -424,6 +424,6 @@ No row is added in this lesson. The client changes no answer, so the 18 row stan
 **Next:**
 
 - Try the homework. Add `medinfo ask --file questions.txt`, which asks each line as its own question and prints one JSON line per answer.
-- Decide if it should stop at the first error, or go on and report errors at the end. Write down which suits a nightly job, and why.
+- Decide if it must stop at the first error, or go on and report errors at the end. Write down which suits a nightly job, and why.
 - Read [OAuth 2.0 for native apps](https://www.rfc-editor.org/rfc/rfc8252), [OAuth protected resource metadata](https://www.rfc-editor.org/rfc/rfc9728), [Ink](https://github.com/vadimdemedes/ink) and [openid-client](https://github.com/panva/openid-client).
 - Lesson 20 starts from this checkpoint.

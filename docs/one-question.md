@@ -6,7 +6,7 @@ and you see steps with these names. The model's words differ from run to run, so
 match word for word.
 
 The asker is a company B doctor in the US (`chidi.okafor`). The chat already holds one turn: a
-question about the heart drug. The desk could not answer it, because the heart drug belongs to
+question about the heart drug. The desk cannot answer it, because the heart drug belongs to
 company A. Then the doctor asks:
 
 ```text
@@ -40,7 +40,7 @@ flowchart LR
 ## 1. The router reads only the new message
 
 The router gets the earlier turn as context and the new message on its own. A question the desk
-could not answer does not make the next one wrong.
+cannot answer does not make the next one wrong.
 
 ```text
 Earlier turns, for context only:
@@ -102,7 +102,7 @@ The best ones come back, all company B sections in force in the US:
 | `neurovex-uspi-v1 2.6` | Dose Adjustment for Tolerability | 2 |
 | `neurovex-uspi-v1 14.1` | Painful Diabetic Peripheral Neuropathy: NEURO-BRIDGE | 1 |
 
-Each result carries its text, its status and its date. So the next agent can see why it may use it.
+Each result carries its text, its status and its date. So the next agent can see why it can use it.
 
 Research then makes a second model call. It calls `finish_research` with nothing missing:
 

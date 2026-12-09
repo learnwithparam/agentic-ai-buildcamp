@@ -29,7 +29,7 @@ Each teammate uses the same five parts, so a new teammate does not mean a new sy
 - **Inbox:** keeps each event until the work is done.
 - **Timers:** wake a teammate on a schedule or at a set time.
 - **Memory:** keeps what people decided before.
-- **Permissions:** decide what each action may do, and who may approve it.
+- **Permissions:** decide what each action can do, and who can approve it.
 - **Outbox:** holds each message until it is sent.
 
 ## Build it

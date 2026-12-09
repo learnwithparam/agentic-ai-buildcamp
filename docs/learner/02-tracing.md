@@ -172,7 +172,7 @@ Nothing says they belong together.
 
 **Expect:** Each model call is its own `OpenAI.chat` trace.
 
-**Fix if stuck:** You may see this: The health route says `true` but no trace shows. Check `index.ts`, then restart `npm run dev`.
+**Fix if stuck:** You can see this: The health route says `true` but no trace shows. Check `index.ts`, then restart `npm run dev`.
 
 ### Step 2: Nest the calls in one turn
 
@@ -222,7 +222,7 @@ The `tools` steps are empty. You see that a tool ran. You do not see which one o
 
 **Expect:** Langfuse shows one new `hcp-medinfo-chat-turn` trace.
 
-**Fix if stuck:** You may see this: Three loose `OpenAI.chat` traces. Wrap the turn and the nodes.
+**Fix if stuck:** You can see this: Three loose `OpenAI.chat` traces. Wrap the turn and the nodes.
 
 ### Step 3: Log the tools and the session
 
@@ -283,7 +283,7 @@ The top shows a **session** link and two tags. Ask a second question in the same
 
 **Expect:** `get_desk_rules` and `search_labels` sit inside their `tools` steps.
 
-**Fix if stuck:** You may see this: `tools` steps are empty. Do Step 3.
+**Fix if stuck:** You can see this: `tools` steps are empty. Do Step 3.
 
 ### Step 4: Use it on the dose question
 
@@ -297,7 +297,7 @@ Compare your code with the finished version:
 git diff checkpoint/03-prompt-management -- src/server
 ```
 
-Only comments and the order of imports should differ.
+Only comments and the order of imports must differ.
 
 **Expect:** your result matches the example in this step.
 

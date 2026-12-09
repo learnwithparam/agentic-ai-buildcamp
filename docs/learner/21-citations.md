@@ -182,7 +182,7 @@ The answer even calls the draft "an expired document", and cites it anyway. The 
 
 **Expect:** The answer cites one marked expired.
 
-**Fix if stuck:** You may see this: The audit says 0 answers checked. Ask a few questions in the app first.
+**Fix if stuck:** You can see this: The audit says 0 answers checked. Ask a few questions in the app first.
 
 ### Step 2: Check every citation
 
@@ -255,11 +255,11 @@ rewritten (not_in_force): Was CardioNex approved at 50mg twice daily?
 <M> replayed: <r> rewritten, <w> withheld.
 ```
 
-Read each line. A rewritten answer passed the check on its second try. The ones that cited the expired draft should now cite only sections in force. A withheld answer failed twice, so that doctor gets the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
+Read each line. A rewritten answer passed the check on its second try. The ones that cited the expired draft must now cite only sections in force. A withheld answer failed twice, so that doctor gets the held reply. Each run is a trace tagged `citations-replay`, and the script writes `data/evidence/citations-replay.json`.
 
 **Expect:** A rewritten answer passed the check on its second try.
 
-**Fix if stuck:** You may see this: Every answer is held. Run `npm run rag:ingest` from lesson 20.
+**Fix if stuck:** You can see this: Every answer is held. Run `npm run rag:ingest` from lesson 20.
 
 ### Step 5: Count the outcomes
 
@@ -287,7 +287,7 @@ The `cite` span comes last, and the header shows `citations: passed`. Filter tra
 
 **Expect:** The `cite` span comes last, and the header shows `citations: passed`.
 
-**Fix if stuck:** You may see this: No `cite` span in a new trace. Restart `npm run dev`.
+**Fix if stuck:** You can see this: No `cite` span in a new trace. Restart `npm run dev`.
 
 ### Step 6: Check your build
 
@@ -345,7 +345,7 @@ The code for this lesson is in `src/server/citations.ts`, `src/server/graph.ts`,
 **Watch for:**
 
 - **A check that is too strict.** If it holds good answers, doctors stop trusting the desk. Watch the share of held answers. A rise means the check or the search went wrong.
-- **A number written in words.** "Half the usual dose" has no number to find. The check lets it through. A list of words like "half" and "double" would catch it.
+- **A number written in words.** "Half the usual dose" has no number to find. The check lets it through. A list of words like "half" and "double" will catch it.
 - **A rewrite that hides the cause.** Rewrites fix the answer, but the first answer was still wrong. Read the rewritten ones each week. They show where the prompt or search is weak.
 
 ## 5. Self-Check
@@ -374,7 +374,7 @@ The full row is in `docs/scoreboard.md`. How to read it:
 **Next:**
 
 - Read `checkCitations` in `src/server/citations.ts`, then `citeStep` in `src/server/graph.ts`.
-- Try the homework. Write an answer that says "half the usual dose" where the label says 10 mg. Run `checkCitations` on it, and decide if the check should catch it.
+- Try the homework. Write an answer that says "half the usual dose" where the label says 10 mg. Run `checkCitations` on it, and decide if the check must catch it.
 - Read about [scores on a trace](https://langfuse.com/docs/evaluation/evaluation-methods/scores-via-sdk) and [conditional edges](https://langchain-ai.github.io/langgraphjs/concepts/low_level/#conditional-edges).
 - Lesson 22 starts from this checkpoint.
 - Lesson 23 replaces this check with a Verifier agent. It also removes `scripts/citations-replay.ts`, its test and `data/evidence/citations-replay.json`.

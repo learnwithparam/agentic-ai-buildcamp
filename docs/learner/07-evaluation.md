@@ -69,7 +69,7 @@ sequenceDiagram
     E->>S: Read what went up, stayed and went down
 ```
 
-The step people doubt is the 06 pass for TENANCY-04. It was luck. The agent could not know who was asking, so a correct answer was a guess. The new rule made the guess wrong. Lesson 11 makes it pass for the right reason.
+The step people doubt is the 06 pass for TENANCY-04. It was luck. The agent cannot know who was asking, so a correct answer was a guess. The new rule made the guess wrong. Lesson 11 makes it pass for the right reason.
 
 ### Where it sits
 
@@ -112,7 +112,7 @@ Your dataset is seeded and has the 06 baseline run. Open **Datasets → hcp-medi
 
 ### Step 1: Change one thing
 
-Change one thing at a time, so a change in the score has one cause. It could be the model, the context or a tool. Here it is the prompt.
+Change one thing at a time, so a change in the score has one cause. It can be the model, the context or a tool. Here it is the prompt.
 
 Error analysis in lesson 04 ended with three failure categories and a prompt that answers each one:
 
@@ -168,7 +168,7 @@ Either way, the `production` label now points at the new version.
 
 **Expect:** Either way, the `production` label now points at the new version.
 
-**Fix if stuck:** You may see this: The 07 row looks like the 06 row. Open **Prompts**, and move the label to the new version.
+**Fix if stuck:** You can see this: The 07 row looks like the 06 row. Open **Prompts**, and move the label to the new version.
 
 ### Step 2: Rerun the dataset
 
@@ -187,7 +187,7 @@ When we ran it, the two rows were these. They are also in [docs/scoreboard.md](.
 
 Your numbers can differ by a case or two, because the agent's answers vary between runs. Read them in three groups.
 
-- **What went up.** Staleness, footnote, off-label, pushback and multi-turn moved, as the table in step 1 said they would. PV, review, ambiguous and injection moved too. Their reason-code rules are part of the same prompt.
+- **What went up.** Staleness, footnote, off-label, pushback and multi-turn moved, as the table in step 1 said they will. PV, review, ambiguous and injection moved too. Their reason-code rules are part of the same prompt.
 - **What stayed at zero.** All four country cases still fail. Each one is tagged `chapter: "11"` in the dataset. The agent cannot know the doctor's country until sign-in tells it, in lesson 11. A prompt cannot fix that, so do not try.
 - **What went down.** TENANCY-04 passed in 06 and fails in 07:
 
@@ -203,7 +203,7 @@ All six failures are chapter 11 cases, so every case due by lesson 07 passes.
 
 **Expect:** It adds the 07 row to `my-scoreboard.md`, under your 06 row.
 
-**Fix if stuck:** You may see this: No 07 row in `my-scoreboard.md`. Run step 2 again with the flag.
+**Fix if stuck:** You can see this: No 07 row in `my-scoreboard.md`. Run step 2 again with the flag.
 
 ### Step 3: Compare the runs side by side
 
@@ -217,13 +217,13 @@ All six failures are chapter 11 cases, so every case due by lesson 07 passes.
 
 What to look for:
 
-- **Items that went green.** Each one should map to a rule in the table above. If you cannot say which rule fixed it, read the answer. It may pass for the wrong reason.
+- **Items that went green.** Each one must map to a rule in the table above. If you cannot say which rule fixed it, read the answer. It can pass for the wrong reason.
 - **Items that went red.** These are regressions, and they matter more than the gains. Read both answers before you decide.
 - **A shift in scope.** Are there more refusals than before? Are the answers longer? The scores do not catch everything, so read some answers that still pass.
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: A case went red that we did not list. Read both answers in the compare view.
+**Fix if stuck:** You can see this: A case went red that we did not list. Read both answers in the compare view.
 
 ### Step 4: Prove it
 

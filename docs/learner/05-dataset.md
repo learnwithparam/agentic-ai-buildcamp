@@ -1,6 +1,6 @@
 ---
 title: "Workshop: Write Down What Your Agent Must Get Right"
-description: "Decide what your eval dataset should cover, design the item shape, and seed it into Langfuse for experiments."
+description: "Decide what your eval dataset must cover, design the item shape, and seed it into Langfuse for experiments."
 ---
 
 # Write down what your agent must get right
@@ -9,7 +9,7 @@ description: "Decide what your eval dataset should cover, design the item shape,
 
 **The problem:** Lesson 04 found failures in 20 traces. They live in notes on those traces. Nothing can rerun them.
 
-So after a prompt change, nobody can say if it helped. Version 2 from lesson 03 may fix the dose question and break a refusal. The only test is to ask the agent a few questions by hand and hope.
+So after a prompt change, nobody can say if it helped. Version 2 from lesson 03 can fix the dose question and break a refusal. The only test is to ask the agent a few questions by hand and hope.
 
 A doctor in Germany gets the wrong country's text. A superseded label gets cited. A refusal loses its reason. Each fails in a different way, and none is caught until a doctor sees it.
 
@@ -32,7 +32,7 @@ Step through [Turn each failure into a test case](https://canvas.learnwithparam.
 
 You write each case once, in a file. A seed script reads the file and creates one dataset item per case. The items are the same every run, so a score today and a score next week compare.
 
-Each case answers two questions. Is the answer correct? Does the agent behave right? It might reply, defer a question, or ask a follow-up first. A right fact with the wrong move still fails.
+Each case answers two questions. Is the answer correct? Does the agent behave right? It can reply, defer a question, or ask a follow-up first. A right fact with the wrong move still fails.
 
 **Cases:** what breaks and how the system holds.
 
@@ -108,9 +108,9 @@ Build the dataset from what you expect in production, and from what matters to y
 For the agent, two things matter most:
 
 - **The answers are correct.**
-- **The agent behaves right.** It knows when to reply, defer or ask a follow-up. Error analysis showed it asking for facts it does not need. It also gave a dose where it should refuse.
+- **The agent behaves right.** It knows when to reply, defer or ask a follow-up. Error analysis showed it asking for facts it does not need. It also gave a dose where it must refuse.
 
-The dataset should also cover the shapes of input we expect, at least the ones we have seen. It mixes cases that already work, such as traces that passed error analysis. It adds cases that caused problems before, and cases that must be handled right.
+The dataset must also cover the shapes of input we expect, at least the ones we have seen. It mixes cases that already work, such as traces that passed error analysis. It adds cases that caused problems before, and cases that must be handled right.
 
 The dataset has one case for each promise the agent must keep. Each case says what it tests in its `metadata`:
 
@@ -184,7 +184,7 @@ Click into the dataset and open the **Items** tab. Each item shows its input, ex
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: "Langfuse credentials are required". Fill in the Langfuse keys, as in lesson 00.
+**Fix if stuck:** You can see this: "Langfuse credentials are required". Fill in the Langfuse keys, as in lesson 00.
 
 ### Step 4: Prove it
 

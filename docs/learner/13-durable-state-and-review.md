@@ -11,7 +11,7 @@ description: "Sort every message into a risk tier in code, send drafts and adver
 
 Two more things go wrong in the lesson 12 app:
 
-- **The approval lives in memory.** A draft waits for a click in that browser. Restart the server and the wait is gone. Nothing records who would have approved it.
+- **The approval lives in memory.** A draft waits for a click in that browser. Restart the server and the wait is gone. Nothing records who will have approved it.
 - **The wrong person approves.** The doctor who asked for the draft is the one who clicks approve. Nobody else sees it.
 
 For example, a doctor asks for a letter, and the server restarts that night. By morning the letter is lost, and nobody knows it was waiting.
@@ -45,7 +45,7 @@ Each tier has its own path:
 
 **Pause and resume** is how a draft waits. The graph stops at one node and saves the thread. When the reviewer decides, the graph picks up where it stopped, even after a restart.
 
-The **review inbox** is the list of items waiting for a human. Each item has a deadline, a company and a kind. Only the right role in the right company may decide it.
+The **review inbox** is the list of items waiting for a human. Each item has a deadline, a company and a kind. Only the right role in the right company can decide it.
 
 **Cases:** what breaks and how the system holds.
 
@@ -154,7 +154,7 @@ You add:
 - `src/server/graph.ts`: the router node first, then one path per tier, with `interrupt()` on the review path.
 - `src/server/reviews.ts` and `src/server/migrations/002_reviews.sql`: the inbox table and its deadlines.
 - `src/client/inbox/`: the `/inbox` page, for doctors and for reviewers.
-- `infra/openfga/model.fga`: `draft` and `adverse_event` types, and who may decide each.
+- `infra/openfga/model.fga`: `draft` and `adverse_event` types, and who can decide each.
 - `src/server/test-desk.ts`: a desk for tests, with its threads in memory.
 - `scripts/identity-setup.ts`: two sign-in roles, `medical-reviewer` and `safety-reviewer`, and four reviewers.
 - Tests that need no model: `src/server/graph.test.ts`, `tiers.test.ts`, `inbox.test.ts` and `durable.test.ts`.
@@ -194,11 +194,11 @@ npm run dev
 
 **Expect:** The wait is gone.
 
-**Fix if stuck:** You may see this: The medical reviewer's inbox is empty. Run `npm run identity:setup`.
+**Fix if stuck:** You can see this: The medical reviewer's inbox is empty. Run `npm run identity:setup`.
 
 ### Step 2: Sort each message before the agent runs
 
-Open `src/server/tiers.ts`. The router reads the last few messages and the approved uses of the labels this doctor may read. It must call one tool, `route`, with one of the four tiers. `tool_choice` forces the call, and the tier is an `enum`. `zod` checks it again before the graph uses it.
+Open `src/server/tiers.ts`. The router reads the last few messages and the approved uses of the labels this doctor can read. It must call one tool, `route`, with one of the four tiers. `tool_choice` forces the call, and the tier is an `enum`. `zod` checks it again before the graph uses it.
 
 The order matters when more than one tier fits. It is safety, then stop, then review, then answer. Take this message:
 
@@ -210,7 +210,7 @@ Under the router sits a fixed floor in code, `withFloor`. Three things to know a
 
 - It sends any request to draft a reply or email to review, whatever the router said.
 - It can only raise a tier, never lower one.
-- Safety has no word-list floor, because a question about the procedure would trip it. ROUTING-05 is that case.
+- Safety has no word-list floor, because a question about the procedure will trip it. ROUTING-05 is that case.
 
 If the router fails, the turn stops with an error. It never falls back to answer.
 
@@ -294,7 +294,7 @@ The router picks safety, and no agent runs. The doctor gets the fixed reply. It 
 
 **Expect:** The doctor sees the draft and a note that it is not sent yet.
 
-**Fix if stuck:** You may see this: The doctor still sees an approve button. Run `git checkout checkpoint/13-durable-review`.
+**Fix if stuck:** You can see this: The doctor still sees an approve button. Run `git checkout checkpoint/13-durable-review`.
 
 ### Step 5: The reviewer decides in the inbox
 
@@ -328,7 +328,7 @@ Back as the doctor, `/inbox` shows what the doctor's questions sent for review, 
 
 **Expect:** Back as the doctor, `/inbox` shows what the doctor's questions sent for review, and who decided.
 
-**Fix if stuck:** You may see this: A decision returns 403. Use the medical reviewer for drafts and the safety reviewer for adverse events.
+**Fix if stuck:** You can see this: A decision returns 403. Use the medical reviewer for drafts and the safety reviewer for adverse events.
 
 ### Step 6: Each decision is a score on the trace
 
@@ -367,11 +367,11 @@ The thread had nine checkpoints while it waited. The server died, and a new one 
 
 **Expect:** The approval found the thread in Postgres and wrote the tenth.
 
-**Fix if stuck:** You may see this: A restart loses the thread. Check you are on the 13 checkpoint, and rerun `npm run dev`.
+**Fix if stuck:** You can see this: A restart loses the thread. Check you are on the 13 checkpoint, and rerun `npm run dev`.
 
 ### Step 8: Score the tier in the dataset run
 
-The routing slice has seven cases, each with the tier it should take. Two are answers, two are reviews, two are safety and one is a stop, across both medicines. The run adds a `risk_tier` score on that slice. It is 1 when the router chose the case's tier. Otherwise the comment reads "Expected X, the router chose Y".
+The routing slice has seven cases, each with the tier it must take. Two are answers, two are reviews, two are safety and one is a stop, across both medicines. The run adds a `risk_tier` score on that slice. It is 1 when the router chose the case's tier. Otherwise the comment reads "Expected X, the router chose Y".
 
 ```bash
 npm run dataset:seed
@@ -417,7 +417,7 @@ npx tsx --test src/server/graph.test.ts src/server/tiers.test.ts src/server/inbo
 ```
 
 - **The tier tests.** The router picks one of four tiers. The floor only raises a tier.
-- **The inbox test.** Only the right role in the right company may decide an item.
+- **The inbox test.** Only the right role in the right company can decide an item.
 - **The durable test.** It pauses a thread on one saver and throws the graph away. Then it resumes the thread with a new graph on a new saver over the same database. The same test with `MemorySaver` loses the thread.
 
 Break it on purpose. In the durable test, swap the database saver for `MemorySaver`, and run it. The resumed thread is gone, and the test fails.

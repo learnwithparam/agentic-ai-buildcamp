@@ -7,14 +7,14 @@ description: "Let a coding agent search the label library over MCP with the doct
 
 ## 1. Hook & Goal
 
-**The problem:** Lesson 11 put the walls in the chat. The token says who is asking, and a permission check decides what they may read. But doctors and teams also work in other tools. A medical writer in a coding agent wants to check a sentence against the label. Each new tool is a new way in, and each one brings code you did not write.
+**The problem:** Lesson 11 put the walls in the chat. The token says who is asking, and a permission check decides what they can read. But doctors and teams also work in other tools. A medical writer in a coding agent wants to check a sentence against the label. Each new tool is a new way in, and each one brings code you did not write.
 
 Two things go wrong when that is done the quick way:
 
 - **A side door.** A script that reads the label files directly skips the token. So does an API key shared by a whole team. Every company's text is open again.
 - **Foreign code runs next to your secrets.** Lesson 04 runs code evaluators inside the tracing service's worker. An evaluator is code a person typed into a web page. It runs in the same process as the database password.
 
-For example, one short evaluator can print the names of 22 secrets the worker holds. One more line would print the values.
+For example, one short evaluator can print the names of 22 secrets the worker holds. One more line will print the values.
 
 **Your goal:** Build these parts.
 
@@ -191,7 +191,7 @@ Three more rules hold at the door. Each one is a test in `src/server/mcp.test.ts
 
 **Expect:** That metadata names the `medinfo` realm (`"authorization_servers": ["http://localhost:8180/realms/medinfo"]`).
 
-**Fix if stuck:** You may see this: `curl` returns a connection error. Run `npm run dev` and try again.
+**Fix if stuck:** You can see this: `curl` returns a connection error. Run `npm run dev` and try again.
 
 ### Step 3: Connect a coding agent
 
@@ -222,7 +222,7 @@ Then ask two questions:
 
 **Expect:** The skill stops and says the desk does not cover the drug.
 
-**Fix if stuck:** You may see this: `/mcp` does not show **medinfo**. Start `claude` from the repo folder.
+**Fix if stuck:** You can see this: `/mcp` does not show **medinfo**. Start `claude` from the repo folder.
 
 ### Step 4: Read the skill
 
@@ -321,7 +321,7 @@ Each failure is the evaluator's. It is reported back to Langfuse, and the execut
 
 **Expect:** There is no host to climb to.
 
-**Fix if stuck:** You may see this: The step 1 evaluator still lists secrets. Run `npm run langfuse:code-eval`.
+**Fix if stuck:** You can see this: The step 1 evaluator still lists secrets. Run `npm run langfuse:code-eval`.
 
 ### Step 7: Check your build
 
@@ -408,7 +408,7 @@ What this lesson proves instead is in the tests above. To check you are done:
 
 **Next:**
 
-- Try the homework. Add a third tool, `list_documents`, to `src/server/mcp.ts`. It returns the doc ids and titles the signed-in doctor may read. Use the same permission check as `search_labels`.
+- Try the homework. Add a third tool, `list_documents`, to `src/server/mcp.ts`. It returns the doc ids and titles the signed-in doctor can read. Use the same permission check as `search_labels`.
 - Test the homework. Add a test to `src/server/mcp.test.ts` that company B's list holds no `cardionex-` id. Update the skill so it can say which documents it looked in.
 - Read the docs: [MCP authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization), [Claude Code MCP](https://docs.claude.com/en/docs/claude-code/mcp) and [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills).
 - Read about Langfuse [code evaluators](https://langfuse.com/docs/evaluation/evaluation-methods/code-evaluators).

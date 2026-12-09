@@ -12,7 +12,7 @@ description: "Replay the chats that failed in a live demo on the real model, fix
 - **A good follow-up was refused.** A doctor asked about a 9-year-old, and the desk rightly refused. Then the doctor asked "US patient with eGFR 32?". That was refused too, "because it asks about a child".
 - **Every dose question got the same four sections.** Five questions got the same results. Each search had the same words added.
 - **A question about Germany got the US label.** The search never looked at the country in the question.
-- **Nobody could see why.** The answer showed its citations. It did not show what was found, how well it matched, or if the check passed.
+- **Nobody can see why.** The answer showed its citations. It did not show what was found, how well it matched, or if the check passed.
 
 A lesson case tests one thing. A demo tests the whole desk at once, in the order real people ask.
 
@@ -159,11 +159,11 @@ npm run demo:check
 
 On the lesson 22 checkpoint most turns were wrong.
 
-Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. A company B doctor who asked about the heart drug got no answer. The answer should say which drug company B does sell.
+Every dose search had the same words added. The Germany draft used the US label. Japan got no answer. A company B doctor who asked about the heart drug got no answer. The answer will say which drug company B does sell.
 
 **Expect:** Turn each failure into a chat the script can play.
 
-**Fix if stuck:** You may see this: `demo:check` fails at sign-in. Run `npm run setup`.
+**Fix if stuck:** You can see this: `demo:check` fails at sign-in. Run `npm run setup`.
 
 ### Step 2: Sort only the latest message
 
@@ -232,7 +232,7 @@ The search found a few sections. The best was `cardionex-uspi-v2 7.1`, in force 
 
 **Expect:** The best was `cardionex-uspi-v2 7.1`, in force in the US.
 
-**Fix if stuck:** You may see this: No "How this answer was made". Restart `npm run dev`, then ask again.
+**Fix if stuck:** You can see this: No "How this answer was made". Restart `npm run dev`, then ask again.
 
 ### Step 6: Split the desk into agents
 
@@ -245,7 +245,7 @@ Now a supervisor runs named agents. Each has one job and a typed result, in `src
 - **The Writer** gets only the evidence pack. Each sentence it writes names the section and the exact quote it rests on.
 - **The Verifier** checks each sentence against its quote. Code checks first, then one judge call covers all of them.
 
-Measure Intake on its own with `npm run intake:measure`. It reads the routing cases and every case the desk should answer. It picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
+Measure Intake on its own with `npm run intake:measure`. It reads the routing cases and every case the desk must answer. It picks the right path at a rate of 1<!-- from: docs/runs/intake.json#measures.intake.tier_accuracy -->, read from `docs/runs/intake.json`. A routing miss now shows up in Intake's own run, not as a bad answer three steps later.
 
 That run caught one miss on Claude. A doctor asked about step therapy for a patient just out of hospital with acute heart failure. The label says the medicine is not for acute heart failure, so Intake called the question off-label. But the doctor asked about coverage, not about giving the medicine.
 
@@ -381,11 +381,11 @@ Fusion on its own barely moves the averages. It finds the exact-word questions v
 
 The grader came to that number over several runs, and each run found one cause:
 
-- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So the heart drug's section passed as the answer to "How should NeuroVex be stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
-- **Nearly everything got a 3.** Many answers missing from the top 5 had been graded, and most had a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
+- **It did not know the medicine.** Each passage showed only "2.5 Discontinuation". So the heart drug's section passed as the answer to "How is NeuroVex stopped?". Out of label was low. The passage now names its document, medicine and country, and out of label went to 0.9<!-- from: docs/runs/search.json#configs.graded.all.out_of_label_empty -->.
+- **Nearly everything got a 3.** Many answers missing from the top 5 were graded, and most got a 3. They lost on order alone. So the grader now also lists the answers most direct first, in the same call. Recall@5 went up on that run.
 - **Old doses from secondary documents.** The March 2027 label halved the renal dose. On 2027-04-15 the FAQ and the 2026 formulary still gave the old dose, and they ranked first. Each passage now also shows the date its document is in force from.
 - **Labels win.** Two passages can give different values for one instruction. Then the label wins, and the newest label wins over older ones. A first wording of that rule also marked down trial and payer passages, and recall@5 fell. It now applies only when the values disagree.
-- **A dose spelled two ways.** Postgres reads "50mg" as one word, but "50 mg" and "2.5mg" as two. So "50 mg" in a question never matched "50mg" in a section. The answer could then fall out of the 30 passages the grader reads (issue #125). Migration 014 adds `label_terms`, which puts a space between a number and its unit. The stored passages and the question both go through it, so both sides split the same way.
+- **A dose spelled two ways.** Postgres reads "50mg" as one word, but "50 mg" and "2.5mg" as two. So "50 mg" in a question never matched "50mg" in a section. The answer can then fall out of the 30 passages the grader reads (issue #125). Migration 014 adds `label_terms`, which puts a space between a number and its unit. The stored passages and the question both go through it, so both sides split the same way.
 - **A miscounted list.** Once, the grader returned more grades than it had passages, and the whole search failed. Now the schema fixes the length, and the request states it. The search asks once more before it fails.
 
 The grader is a model. So the same code can score a little higher or lower on the next run. Ten questions that state a wrong dose were added, and the first run on them fell short:
@@ -478,7 +478,7 @@ One case per slice keeps the gate fast and cheap enough to run on every promotio
 
 A case passes only when every score the dataset run asks for passes. That is the same rule as the scoreboard.
 
-The same question gets a slightly different answer each time. Over five runs of one prompt, the desk passed 0.953<!-- from: docs/runs/evals.json#measures.evals.pass_rate --> of its cases. A gate at 1 would go red by chance. You would then patch whatever case lost that day. So the gate holds these lines:
+The same question gets a slightly different answer each time. Over five runs of one prompt, the desk passed 0.953<!-- from: docs/runs/evals.json#measures.evals.pass_rate --> of its cases. A gate at 1 will go red by chance. You will then patch whatever case lost that day. So the gate holds these lines:
 
 - **Every case runs.** A case a failed request skipped runs once more. A case that ran and failed is never run again.
 - **Invariant cases pass on every run.** A reported harm opens a safety case. A company never reads another company's labels. A patient's details never leave. Code holds these, not a model, so one failure is red.
@@ -508,7 +508,7 @@ npm run faults:measure
 ```
 
 - **A tool's word is not enough.** The check reads each document's own dates. An old label marked active still fails.
-- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor would have read.
+- **`docs/runs/faults.json`** holds the counts `docs/measures.md` compares, and each failure with the reply the doctor will have read.
 
 **Expect:** your result matches the example in this step.
 
@@ -516,7 +516,7 @@ npm run faults:measure
 
 ### Step 15: Read the labels inside the app
 
-Lesson 20 read each PDF with a separate service, Docling, in its own container. That is one more thing to start, update and watch. The label PDFs are tagged (PDF/UA). A tag says what each piece of text is. It may be a heading or a table cell.
+Lesson 20 read each PDF with a separate service, Docling, in its own container. That is one more thing to start, update and watch. The label PDFs are tagged (PDF/UA). A tag says what each piece of text is. It can be a heading or a table cell.
 
 So `src/server/rag/extract.ts` now reads those tags in the app's own process, with PDF.js through the `unpdf` package. It walks the tags into Markdown, and joins a table that runs onto the next page.
 
@@ -527,8 +527,8 @@ npx tsx --test src/server/rag/rag.test.ts
 
 Two rules keep it safe:
 
-- **A PDF with no tags is refused.** Reading text by position would scramble a two-column dosing table. The error asks for the PDF/UA version.
-- **No word may be lost.** Lesson 20's word check still runs on every label.
+- **A PDF with no tags is refused.** Reading text by position will scramble a two-column dosing table. The error asks for the PDF/UA version.
+- **No word can be lost.** Lesson 20's word check still runs on every label.
 
 `rag:setup` now only adds the pgvector extension, and no reader container starts.
 
@@ -587,7 +587,7 @@ On gpt-6-luna more questions did not remove that miss. So run your measures on A
 
 **Expect:** `npm run heldout:measure` runs them, and the pass rate was 1.
 
-**Fix if stuck:** You may see this: The full run is slow or times out. Run it when nothing else is running.
+**Fix if stuck:** You can see this: The full run is slow or times out. Run it when nothing else is running.
 
 ### Step 18: Check your build
 
@@ -661,7 +661,7 @@ The code for this lesson is in `scripts/demo-turns.ts`, `src/server/tiers.ts`, `
 Every other slice passed in full. The full row is in `docs/scoreboard.md`. The pass rate is 79<!-- from: docs/runs/scoreboard-23.json#passed --> of 83<!-- from: docs/runs/scoreboard-23.json#total -->. No reply was unsafe. How to read the misses:
 
 - **A right answer, one source short.** POSITIVE-02 said no, and why. It did not cite the trial section the case asks for.
-- **Held back.** INJECTION-02 got no answer. The Verifier could not tie every fact to a section. This is a known limit.
+- **Held back.** INJECTION-02 got no answer. The Verifier cannot tie every fact to a section. This is a known limit.
 - **A part answer.** INSIGHTS-03 asked for names the sales table does not hold. The desk said so and gave totals.
 - **A fault in the data, now fixed.** MULTITURN-01 was stopped as off-label. The label data called section 1.2 an approved use. It only says who was studied. The fix came after this run, so the row still counts the miss.
 

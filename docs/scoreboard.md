@@ -6,7 +6,7 @@ column by column. That file is git-ignored, so it stays when you check out the n
 
 Each slice cell is cases passed out of cases in that slice, or `-` when the run left that slice out. A case passes when `behavior_match` and
 `label_checks` are both 1. `npm run check` fails when a row has the wrong number of cells.
-The run links point at the local Langfuse these rows ran on, so they open only there; your own
+The run links point at the local Langfuse these rows ran on, so they open only there. Your own
 rows link to your runs.
 
 | Chapter | Change | Passed | staleness | footnote | multi-hop | off-label | tenancy | pv-phi | guardrail | country | future-label | injection | multi-turn | ambiguous | pushback | review | routing | rag | fact-check | outreach | a2a | event | auto | insights | Run |

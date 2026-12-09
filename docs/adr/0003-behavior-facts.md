@@ -33,7 +33,7 @@ It now reads per figure, and a sentence that names no step claims no kind (#153)
 that took true answers from 0.731 to 1, kept recall at 1 (the target dose called a maximum, c-121, is
 caught), and withholds one supported sentence of 54 (precision 0.987).
 
-`src/server/facts.ts` holds the rubric and Verifier reads; the behavior read is in `scripts/experiment.ts`.
+`src/server/facts.ts` holds the rubric and Verifier reads. The behavior read is in `scripts/experiment.ts`.
 A read that fails adds nothing: it can fail an answer, never pass one. The hcp-judge output stays
 `{sentence, verdict, gap}`.
 
@@ -66,7 +66,7 @@ b-015, a NOT_APPROVED_IN_COUNTRY refusal read as a question, is now right). This
 Anthropic run uses.
 Each further question added on gpt-6-luna moved misses around without removing the unsafe one. That is
 a known limit of an OpenRouter run: its behavior scores can call a refusal a reply. The run file is
-`docs/runs/behavior.json`; `docs/measures.md` holds the bars.
+`docs/runs/behavior.json`. `docs/measures.md` holds the bars.
 
 ## What this costs
 

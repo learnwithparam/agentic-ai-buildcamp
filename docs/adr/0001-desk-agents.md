@@ -95,7 +95,7 @@ These parts have no LangGraph equivalent, so they are ours:
 
 - **The dollar budget.** LangGraph counts steps, not money. The ledger reads `usage.cost` from OpenRouter in `gateway.ts`.
 - **The Verifier's checks.** They are domain rules about label text.
-- **Every model call.** It stays on the `openai` client through `gateway.ts`, so there is one place for keys, tracing and cost. `@langchain/langgraph-supervisor` and `createReactAgent` would need a LangChain chat model and a second way to call the model, so they are not added.
+- **Every model call.** It stays on the `openai` client through `gateway.ts`, so there is one place for keys, tracing and cost. `@langchain/langgraph-supervisor` and `createReactAgent` will need a LangChain chat model and a second way to call the model, so they are not added.
 
 ## What is deleted
 
@@ -109,21 +109,21 @@ These parts have no LangGraph equivalent, so they are ours:
 
 - The cheap model runs Intake, Safety, the judge and Research. The main model runs only the Writer.
 - There is one judge call per answer, not one per claim.
-- The per-turn meter already exists: `src/server/ops/meter.ts` reads `usage.cost` from every call the gateway makes, and `npm run ops:measure` reports cost, calls and stage timings per turn. The turn budget reads that meter. Each measure script appends its total to `docs/runs/spend.jsonl` and stops before it would pass its declared budget.
+- The per-turn meter already exists: `src/server/ops/meter.ts` reads `usage.cost` from every call the gateway makes, and `npm run ops:measure` reports cost, calls and stage timings per turn. The turn budget reads that meter. Each measure script appends its total to `docs/runs/spend.jsonl` and stops before it will pass its declared budget.
 - The OpenRouter key already has a monthly limit, and the gateway answers 429 once a key's daily budget is spent (`isBudgetSpent`).
 - Work on one agent reruns that agent's gold set, then only its failed rows. The 22-case release gate runs once per finished step.
 - The target in `docs/measures.md` is dollars per turn below the baseline measured in step S2.
 
 ## How this stops the old mistakes
 
-- No prompt line may quote a test question, and no regex may stand in for a model's judgement. A structural test in `npm run check` fails when a medicine name, a brand id or an eval case id appears in `src/server`.
+- No prompt line can quote a test question, and no regex can stand in for a model's judgement. A structural test in `npm run check` fails when a medicine name, a brand id or an eval case id appears in `src/server`.
 - A third medicine is added only after the build. Its 10 cases must pass with no code diff.
 - When a measure fails twice from the same cause, the design changes, and the user is told why. There is no third patch.
 
 ## Alternatives considered
 
 - **Keep the one agent loop and fix its checks.** That is the last four days, and flaws 1 to 10 come from it.
-- **A model as the supervisor** (`createSupervisor` from `@langchain/langgraph-supervisor`, or handoff tools with `Command.PARENT`). It is rejected because the routes are a fixed set chosen from facts. "Building effective agents" says routing suits cases where the categories are distinct and the classification is reliable. A model choosing the route would cost a call per turn and could not be unit tested. Code makes the choice, and the model only states the facts.
+- **A model as the supervisor** (`createSupervisor` from `@langchain/langgraph-supervisor`, or handoff tools with `Command.PARENT`). It is rejected because the routes are a fixed set chosen from facts. "Building effective agents" says routing suits cases where the categories are distinct and the classification is reliable. A model choosing the route will cost a call per turn and cannot be unit tested. Code makes the choice, and the model only states the facts.
 - **A swarm, where agents hand off to each other.** It is rejected because it has no single place to hold the budget or the retry count.
 - **Orchestrator-workers.** It is not needed, because the subtasks are known in advance and do not have to be planned per question.
 
@@ -146,7 +146,7 @@ Writer stays on the chat model.
 
 Measured on Claude: one round (Research on Haiku 5.5, the Writer on Sonnet 5.5, the Verifier) cost
 $0.0207, and the Writer was $0.0154 of it. The $0.02 cap was spent after one round, so every answer
-the Verifier sent back once was withheld as "more lookups than one answer may use" (issue #153). The
+the Verifier sent back once was withheld as "more lookups than one answer can use" (issue #153). The
 Writer stays on the chat model, since it writes for the doctor. The cap is now $0.05: the
 supervisor's two rounds on Claude, $0.0414, plus room for one more Research step. A test holds the
 cap at or above two measured rounds. On a cheaper provider the 20-call cap still stops a loop first.

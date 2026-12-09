@@ -9,7 +9,7 @@ description: "Run the medical information agent across the whole dataset, score 
 
 **The problem:** The dataset from lesson 05 holds the cases. Nobody has run them. So nobody knows how many the agent gets right.
 
-Lesson 04 showed that some answers are wrong. It did not say how many, or in which slices. A prompt change from lesson 03 may have fixed one case and broken three.
+Lesson 04 showed that some answers are wrong. It did not say how many, or in which slices. A prompt change from lesson 03 can have fixed one case and broken three.
 
 A doctor in Germany gets a dose for another country. A superseded label gets cited. These fail again and again, but a hand test on a few questions cannot show it.
 
@@ -165,7 +165,7 @@ Our row ran 28<!-- from: docs/runs/scoreboard-06.json#total --> cases. Later les
 
 **Expect:** It prints the average scores.
 
-**Fix if stuck:** You may see this: The run ends with an error about keys. Fill in `.env`, as in lesson 00.
+**Fix if stuck:** You can see this: The run ends with an error about keys. Fill in `.env`, as in lesson 00.
 
 ### Step 3: Read why it fails
 
@@ -196,7 +196,7 @@ Open **Datasets**, then `hcp-medinfo-workshop`, then **Experiments**. Click the 
 
 **Expect:** Every item has a trace and three scores.
 
-**Fix if stuck:** You may see this: A run you did not start shows under Compare. Click its x.
+**Fix if stuck:** You can see this: A run you did not start shows under Compare. Click its x.
 
 ### Step 5: Prove it
 

@@ -141,7 +141,7 @@ You add:
 - `src/server/events/webhook.ts`: `POST /events/:tenant`. It checks the signature, stores the event and answers before any model runs.
 - `src/server/events/store.ts`: the event table and the pg-boss queue. The insert and the job are one transaction. So an event is never stored without its job or queued twice.
 - `src/server/events/handlers.ts`: one handler per event type. Each starts the desk, the fact-checker or the outreach planner as the company's event worker.
-- `src/server/events/send.ts` and `scripts/events-send.ts`: sign and send a fixture event, as the other system would.
+- `src/server/events/send.ts` and `scripts/events-send.ts`: sign and send a fixture event, as the other system will.
 - `src/server/migrations/006_events.sql`: the `events` table.
 - `src/server/labels.ts`: which label is in force is now worked out for a day. So an event can name the day a label comes into force.
 - `src/client/content/Events.tsx`: the Events page, at `/events`, for reviewers and reps.
@@ -174,7 +174,7 @@ On start the server applies `006_events.sql` and starts the pg-boss workers. pg-
 
 **Expect:** `identity:setup` adds `EVENT_SECRET_PHARMA_A` and `EVENT_SECRET_PHARMA_B` to your `.env` if they are missing.
 
-**Fix if stuck:** You may see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
+**Fix if stuck:** You can see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
 
 ### Step 2: Send an event
 
@@ -201,11 +201,11 @@ Only then is it stored.
 
 **Expect:** `202 accepted` means the event is stored and queued.
 
-**Fix if stuck:** You may see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
+**Fix if stuck:** You can see this: 401 from the webhook. Run `npm run identity:setup`, then restart the server.
 
 ### Step 3: Handle it once, however often it arrives
 
-Send the adverse event email twice, as a sender retrying would:
+Send the adverse event email twice, as a sender retrying will:
 
 ```bash
 npm run events:send -- EVT-02 --times 2
@@ -242,7 +242,7 @@ A doctor has no Events link, and `GET /api/events` answers 403 for a doctor. A c
 
 **Expect:** EVT-02 says Delivered 2 times, handled once.
 
-**Fix if stuck:** You may see this: A doctor gets 403 on `/api/events`. Sign in as the medical reviewer (`maya.chen`) or the sales rep (`priya.nair`).
+**Fix if stuck:** You can see this: A doctor gets 403 on `/api/events`. Sign in as the medical reviewer (`maya.chen`) or the sales rep (`priya.nair`).
 
 ### Step 5: Redraft an answer when a label comes into force
 
@@ -313,7 +313,7 @@ EVT-06 is a label event for company B's nerve drug. It is signed with company A'
 
 **Expect:** It is signed with company A's secret, so it is refused before it is stored.
 
-**Fix if stuck:** You may see this: 422 `INSUFFICIENT_CONTEXT`. Send it as the company it names.
+**Fix if stuck:** You can see this: 422 `INSUFFICIENT_CONTEXT`. Send it as the company it names.
 
 ### Step 9: Score the events in the dataset run
 
@@ -388,7 +388,7 @@ The code for this lesson is in `src/server/events/events.ts`, `src/server/events
 - **A sender that retries for hours.** A flood of duplicates costs rows, not model calls. Watch the delivery count on each event.
 - **A failed queue nobody reads.** An event that ends in `hcp-event-failed` is work not done. Alert on any event in the failed status.
 - **A handler that is not safe to run twice.** The queue can rerun a job after a crash. The handler reads the thread named after the event, so it asks once.
-- **A secret in a log.** The setup script never prints a secret. A copy in a log would let anyone sign an event.
+- **A secret in a log.** The setup script never prints a secret. A copy in a log will let anyone sign an event.
 
 ## 5. Self-Check
 

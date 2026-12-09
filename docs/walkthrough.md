@@ -10,7 +10,7 @@ So the question is not "can a model answer?". It is "can we prove each answer is
 
 ## What you build
 
-You build the medical information desk for two drug companies, company A and company B. They share one system, and neither may see the other's data.
+You build the medical information desk for two drug companies, company A and company B. They share one system, and neither can see the other's data.
 
 - **The desk,** an agent that answers doctors from approved label text, with citations.
 - **A trace of every step,** so you can see what the agent read and why it answered.
@@ -76,7 +76,7 @@ sequenceDiagram
     W->>T: Every step, score and user id
 ```
 
-The step people doubt is the permission check. It happens inside the search query, not after it. So a label the doctor may not read is never a candidate, and the model never sees it.
+The step people doubt is the permission check. It happens inside the search query, not after it. So a label the doctor can not read is never a candidate, and the model never sees it.
 
 ### Where it sits
 
@@ -163,13 +163,13 @@ Each word below has one short meaning. The lessons link here.
 **Local stack.** All the services the course needs, running on your own laptop. Nothing you test leaves your machine.
 
 <a id="c-agent"></a>
-**Agent.** A model that can call tools in a loop until it has an answer. Code decides which tools it may call.
+**Agent.** A model that can call tools in a loop until it has an answer. Code decides which tools it can call.
 
 <a id="c-tool"></a>
-**Tool.** A function the model may ask to run, like a label search. Code runs it and hands back the result.
+**Tool.** A function the model can ask to run, like a label search. Code runs it and hands back the result.
 
 <a id="c-label"></a>
-**Label.** The approved text that says how a drug may be used. It is the only source the desk may answer from.
+**Label.** The approved text that says how a drug can be used. It is the only source the desk can answer from.
 
 <a id="c-trace"></a>
 **Trace.** The record of one request, from the question to the answer. It shows every step the agent took.
@@ -202,7 +202,7 @@ Each word below has one short meaning. The lessons link here.
 **Dataset.** A set of eval cases kept in one place. Every change is run against the same set.
 
 <a id="c-expected-behavior"></a>
-**Expected behavior.** The move the agent should make, such as answer, ask for more, or send it on. A right fact with the wrong move still fails.
+**Expected behavior.** The move the agent must make, such as answer, ask for more, or send it on. A right fact with the wrong move still fails.
 
 <a id="c-experiment"></a>
 **Experiment.** One run of the agent over a whole dataset. Each case gets scores you can compare later.
@@ -235,7 +235,7 @@ Each word below has one short meaning. The lessons link here.
 **Gateway.** The one door every model call goes through. It holds the keys, the limits and the record of each call.
 
 <a id="c-budget"></a>
-**Budget.** The most a service may spend on model calls in a day. Past it, the gateway refuses the call.
+**Budget.** The most a service can spend on model calls in a day. Past it, the gateway refuses the call.
 
 <a id="c-input-check"></a>
 **Input check.** A rule that reads the question before any model sees it. A blocked question costs nothing.
@@ -247,7 +247,7 @@ Each word below has one short meaning. The lessons link here.
 **Tenant.** One company that shares the system with others. Its data must never reach another one.
 
 <a id="c-permission-check"></a>
-**Permission check.** Asking a separate service if this person may do this to that thing. Code asks before it acts.
+**Permission check.** Asking a separate service if this person can do this to that thing. Code asks before it acts.
 
 <a id="c-mcp"></a>
 **MCP.** An open way for an AI app to find and call tools on a server. It lets a coding assistant use the desk's search.
@@ -262,7 +262,7 @@ Each word below has one short meaning. The lessons link here.
 **Router.** A first model call that sorts each message into a tier, and code then does that job. Lesson 23 renames it Intake, which records facts.
 
 <a id="c-risk-tier"></a>
-**Risk tier.** How much harm a reply could do, from answer to review, safety and stop. Higher tiers need a person.
+**Risk tier.** How much harm a reply can do, from answer to review, safety and stop. Higher tiers need a person.
 
 <a id="c-pause-and-resume"></a>
 **Pause and resume.** The agent stops and saves its place until a person decides. A restart does not lose the place.
@@ -271,7 +271,7 @@ Each word below has one short meaning. The lessons link here.
 **Review inbox.** The list of items waiting for a person to decide. Each decision is kept with who made it.
 
 <a id="c-approved-claim"></a>
-**Approved claim.** A sentence the company may say about a drug in one country. A sales email may only use these, word for word.
+**Approved claim.** A sentence the company can say about a drug in one country. A sales email can only use these, word for word.
 
 <a id="c-fact-check"></a>
 **Fact check.** Code that marks each sentence of an email as approved or not. The model only suggests better wording.
@@ -301,10 +301,10 @@ Each word below has one short meaning. The lessons link here.
 **Dead letter.** Where a job goes after it fails too often. A person looks at it there.
 
 <a id="c-scope"></a>
-**Scope.** What an agent is allowed to touch. The night agent may read and propose, and decide nothing.
+**Scope.** What an agent is allowed to touch. The night agent can read and propose, and decide nothing.
 
 <a id="c-spend-limit"></a>
-**Spend limit.** The most an agent may spend in one day, read before every step. If spend cannot be read, it stops.
+**Spend limit.** The most an agent can spend in one day, read before every step. If spend cannot be read, it stops.
 
 <a id="c-off-switch"></a>
 **Off switch.** A setting any reviewer can flip to stop an agent. It is read before every step.
@@ -349,7 +349,7 @@ Each word below has one short meaning. The lessons link here.
 **Citation check.** Code that tests every citation and number in an answer before it is sent. Lesson 23 adds a model that reads each claim against its quote.
 
 <a id="c-held-answer"></a>
-**Held answer.** A fixed reply, sent after two failed checks, that says to ask a person. Lesson 23 may show the part that passed instead.
+**Held answer.** A fixed reply, sent after two failed checks, that says to ask a person. Lesson 23 can show the part that passed instead.
 
 <a id="c-query-check"></a>
 **Query check.** Code that reads the model's SQL before it runs. It lets through one SELECT on one table, with a short list of functions.
@@ -379,7 +379,7 @@ Each word below has one short meaning. The lessons link here.
 **Keycloak.** A sign-in service. It checks who a user is, then signs a token that proves it.
 
 <a id="c-openfga"></a>
-**OpenFGA.** A permission service. It lists the documents a user may read, based on our rules.
+**OpenFGA.** A permission service. It lists the documents a user can read, based on our rules.
 
 <a id="c-pgvector"></a>
 **pgvector.** An add-on for the Postgres database. It finds the vectors closest to yours.
@@ -405,7 +405,7 @@ A prompt rule is a request, and the model follows it most of the time. For examp
 
 ### A check after the fact
 
-Filtering results after the search means the model may already have seen them. The desk filters inside the search query and inside the permission check. Nothing leaks, even for one call.
+Filtering results after the search means the model can already have seen them. The desk filters inside the search query and inside the permission check. Nothing leaks, even for one call.
 
 ### A score with no baseline
 

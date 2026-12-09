@@ -129,7 +129,7 @@ Error analysis is run by people, often the domain experts. Repeat it as the app 
 
 **Expect:** Then you chart how often each failure category appears.
 
-**Fix if stuck:** You may see this: The chart has no bars. Add the `failure category` score to the annotation panel.
+**Fix if stuck:** You can see this: The chart has no bars. Add the `failure category` score to the annotation panel.
 
 ### Step 3: Capture signals
 
@@ -141,7 +141,7 @@ A signal is something the user does or says that shows how the turn went. It is 
 
 **Expect:** You start with two signals: the clinician disagrees, and the clinician writes in capital letters.
 
-**Fix if stuck:** You may see this: A signal score never shows. Click Execute, then send a new turn.
+**Fix if stuck:** You can see this: A signal score never shows. Click Execute, then send a new turn.
 
 ### Step 4: Prove it
 

@@ -7,13 +7,13 @@ description: "Move the agent's system prompt into a prompt store, fetch it on ev
 
 ## 1. Hook & Goal
 
-**The problem:** A doctor asks, "What dose should I give my patient?" The question gives no country. It gives no kidney function and no other medicines. The agent answers anyway. It lists doses from the labels, then asks for the facts it needed first.
+**The problem:** A doctor asks, "What dose do I give my patient?" The question gives no country. It gives no kidney function and no other medicines. The agent answers anyway. It lists doses from the labels, then asks for the facts it needed first.
 
 ![The agent gives doses to a question with no patient facts, and asks for the facts only after.](../images/prompt-management/03-prompt-management-before.png)
 
 > **Shows:** the agent gives doses for a question with no patient facts. It asks for the facts only after.
 
-A medical information desk should ask first. The fix is one line in the system prompt. But the prompt lives in code. So one line means a pull request, a review, a build and a deploy.
+A medical information desk must ask first. The fix is one line in the system prompt. But the prompt lives in code. So one line means a pull request, a review, a build and a deploy.
 
 The people who know the medicine are not the people who ship code. So the fix waits. A bad answer stays live in the meantime.
 
@@ -70,7 +70,7 @@ sequenceDiagram
     end
 ```
 
-The step people doubt is the fetch on every call. It looks slow. It is not, because the SDK keeps a copy for 60 seconds. If you fetched once at start-up, a new version would wait for a restart. That is a deploy again.
+The step people doubt is the fetch on every call. It looks slow. It is not, because the SDK keeps a copy for 60 seconds. If you fetched once at start-up, a new version will wait for a restart. That is a deploy again.
 
 ### Where it sits
 
@@ -183,7 +183,7 @@ On the prompt's page, the **Linked Generations** tab lists every model call that
 
 **Expect:** One chip names the prompt `hcp-medinfo-agent` and says v1.
 
-**Fix if stuck:** You may see this: No `prompt:` chip on a model call. Check that the prompt is passed to `observeOpenAI`.
+**Fix if stuck:** You can see this: No `prompt:` chip on a model call. Check that the prompt is passed to `observeOpenAI`.
 
 ### Step 3: Change it with no deploy
 
@@ -203,13 +203,13 @@ Now fix the dose question. Leave the code and the server alone.
 
 5. Tick **Set the "production" label** and save. Version 2 now has the `production` label, and version 1 loses it.
 
-Click **New chat** in the app and ask **What dose should I give my patient?** again. The SDK copy can be up to 60 seconds old. If you still get a dose, wait a minute and ask once more.
+Click **New chat** in the app and ask **What dose do I give my patient?** again. The SDK copy can be up to 60 seconds old. If you still get a dose, wait a minute and ask once more.
 
 Short on time? `WORKSHOP_PROMPT_VARIANT=ask-first npm run prompt:publish` publishes the same version 2.
 
 **Expect:** Version 2 now has the `production` label, and version 1 loses it.
 
-**Fix if stuck:** You may see this: Version 1 still has `production`. Open version 2 and set the label.
+**Fix if stuck:** You can see this: Version 1 still has `production`. Open version 2 and set the label.
 
 ### Step 4: Check the new answer
 
@@ -239,11 +239,11 @@ Compare your code with the finished version:
 git diff checkpoint/04-monitoring -- src/server
 ```
 
-Only comments and the order of imports should differ.
+Only comments and the order of imports must differ.
 
 **Expect:** The agent reads the desk rules, then asks for the country, kidney function and other medicines.
 
-**Fix if stuck:** You may see this: You still get a dose after version 2. Wait a minute, then ask in a new chat.
+**Fix if stuck:** You can see this: You still get a dose after version 2. Wait a minute, then ask in a new chat.
 
 ### Step 5: Prove it
 
@@ -280,7 +280,7 @@ The code for this lesson is in `src/server/medinfo-agent.ts`.
 
 **Watch for:**
 
-- **One case is not proof.** Version 2 fixes this question. It may break another. Lessons 05 to 07 build a dataset that tests a change on every case first.
+- **One case is not proof.** Version 2 fixes this question. It can break another. Lessons 05 to 07 build a dataset that tests a change on every case first.
 - **A silent fallback.** If the store is down, the agent runs the old prompt in code. Nothing shows it. Our hold is that each trace links to a version, so a trace with none stands out.
 - **Edits with no review.** A label move changes every answer at once. Our hold is a commit message on every version. The label is the one switch to roll back.
 

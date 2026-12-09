@@ -33,7 +33,7 @@ There is a second gap. The labels so far were Markdown files typed for this work
 Step through [Find the right label section by meaning](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 
-Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor may not read.
+Searching by meaning finds the section a doctor means. The permission filter goes inside the query. So search never sees what the doctor can not read.
 
 **Cases:** what breaks and how the system holds.
 
@@ -73,7 +73,7 @@ sequenceDiagram
     end
 ```
 
-The step people doubt is the permission filter. It sits inside the query, not after the limit. Filtering after the limit would return fewer rows, or none.
+The step people doubt is the permission filter. It sits inside the query, not after the limit. Filtering after the limit will return fewer rows, or none.
 
 ### Where it sits
 
@@ -173,9 +173,9 @@ Heading: 3.2 Adverse Reactions and Initiation Thresholds
 | Population / Subgroup             | CardioNex Event Rate   | ...
 ```
 
-Both headings come first, then the table. Cut into sections, 3.1 is empty and the efficacy table belongs to 3.2. A question about the efficacy rate would cite 3.2 for a number 3.2 never states.
+Both headings come first, then the table. Cut into sections, 3.1 is empty and the efficacy table belongs to 3.2. A question about the efficacy rate will cite 3.2 for a number 3.2 never states.
 
-You would not notice this by reading the output. So ingest does not trust it. Each PDF was printed from a Markdown label. The function `missingFromExtraction` compares the two section by section. It looks at letters and digits only, so a line break or a table border does not count:
+You will not notice this by reading the output. So ingest does not trust it. Each PDF was printed from a Markdown label. The function `missingFromExtraction` compares the two section by section. It looks at letters and digits only, so a line break or a table border does not count:
 
 ```text
 cardionex-clarion-hf-trial: not stored, section 3.1 lost words on the way out of the PDF
@@ -185,7 +185,7 @@ A PDF that fails the check is not stored, and the old rows stay. A real company 
 
 **Expect:** Cut into sections, 3.1 is empty and the efficacy table belongs to 3.2.
 
-**Fix if stuck:** You may see this: A PDF is not stored. Read the section the message names.
+**Fix if stuck:** You can see this: A PDF is not stored. Read the section the message names.
 
 ### Step 4: Put the page in reading order
 
@@ -200,7 +200,7 @@ The tests pin three things that used to go wrong. The CLARION-HF table stays in 
 
 **Expect:** Run the check again and all 12 PDFs pass.
 
-**Fix if stuck:** You may see this: A PDF is not stored. Read the section the message names.
+**Fix if stuck:** You can see this: A PDF is not stored. Read the section the message names.
 
 ### Step 5: Ingest, once
 
@@ -227,7 +227,7 @@ cardionex-clarion-hf-trial: unchanged
 pv-reporting-sop: unchanged
 ```
 
-Each row carries the sha256 of its PDF and the model that made its vector. A PDF with the same hash and model is skipped, so a second run makes no model call. A changed PDF replaces its own rows. Rows for a removed PDF go too, but only after a run where every PDF passed. A failed run never empties the index of what it could not replace.
+Each row carries the sha256 of its PDF and the model that made its vector. A PDF with the same hash and model is skipped, so a second run makes no model call. A changed PDF replaces its own rows. Rows for a removed PDF go too, but only after a run where every PDF passed. A failed run never empties the index of what it cannot replace.
 
 The embedding model must be allowed on the `medinfo-app` gateway key. Add it in Langfuse under **AI Gateway**, then **Gateway keys**, the key's menu, **Edit**, **Models**:
 
@@ -239,7 +239,7 @@ Without it, ingest stops on the gateway's refusal and stores nothing.
 
 **Expect:** That is 37 sections from 12 PDFs.
 
-**Fix if stuck:** You may see this: Ingest stops on a gateway refusal. Add it under **Models** on the gateway key.
+**Fix if stuck:** You can see this: Ingest stops on a gateway refusal. Add it under **Models** on the gateway key.
 
 ### Step 6: Search by meaning, inside the permissions
 
@@ -256,7 +256,7 @@ LIMIT $3;
 
 Three things to notice:
 
-- **`doc_id = ANY($2)` is lesson 11's OpenFGA list.** It holds the documents this doctor may read. The filter is in the query, not applied afterwards. So a pharma_b section is never a candidate for a pharma_a doctor.
+- **`doc_id = ANY($2)` is lesson 11's OpenFGA list.** It holds the documents this doctor can read. The filter is in the query, not applied afterwards. So a pharma_b section is never a candidate for a pharma_a doctor.
 - **`iterative_scan = strict_order` keeps the index scanning.** It goes on until enough rows pass the filter, still nearest first. Without it, a selective filter can leave too few rows.
 - **`embedding_model = $4` compares like with like.** A vector is only compared with vectors from the same model. Change the model, and the old rows are invisible until you ingest again.
 
@@ -277,7 +277,7 @@ The label index has no sections from text-embedding-3-small. Run npm run rag:ing
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The server says the label index has no sections. Run `npm run rag:ingest`.
+**Fix if stuck:** You can see this: The server says the label index has no sections. Run `npm run rag:ingest`.
 
 ### Step 7: Ask in your own words
 
@@ -437,6 +437,6 @@ The full row is in `docs/scoreboard.md`. How to read it:
 **Next:**
 
 - Try the homework. Print one label page to an image and back to PDF. Run ingest with `do_ocr` still off and read what the check says.
-- Turn OCR on for that file only. Decide what the check should do with OCR's spelling mistakes. It can compare looser, or send the PDF to a person.
+- Turn OCR on for that file only. Decide what the check must do with OCR's spelling mistakes. It can compare looser, or send the PDF to a person.
 - Read [Docling](https://docling-project.github.io/docling/), [docling-serve](https://github.com/docling-project/docling-serve), [pgvector](https://github.com/pgvector/pgvector) and [OpenAI embeddings](https://platform.openai.com/docs/guides/embeddings).
 - Lesson 21 starts from this checkpoint. Lesson 23 replaces this search with one that also matches words and grades each section. It also replaces Docling with a reader inside the app.

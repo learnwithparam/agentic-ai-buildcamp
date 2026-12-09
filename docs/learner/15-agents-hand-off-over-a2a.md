@@ -15,7 +15,7 @@ Now a function call fails in three ways:
 - **A call cannot wait.** A flagged email waits hours for a medical reviewer. A call that times out loses the work.
 - **The checker sees the desk, not the rep.** The desk calls with its own key. Then the rule that a company reads only its own claims is gone.
 
-A wrong answer here is quiet. The checker would answer a company B rep with a company A claim, and nothing would look odd.
+A wrong answer here is quiet. The checker will answer a company B rep with a company A claim, and nothing will look odd.
 
 **Your goal:** Build these parts.
 
@@ -158,7 +158,7 @@ The card names the skill (`check-email`), what to send and what comes back, and 
 }
 ```
 
-The card is served in the A2A JSON form (`AgentCard.toJSON`). The SDK keeps a card in its own shape in memory. A client that follows the spec would read that shape with no sign-in scheme at all. A test reads the card back with `AgentCard.fromJSON` to keep it right.
+The card is served in the A2A JSON form (`AgentCard.toJSON`). The SDK keeps a card in its own shape in memory. A client that follows the spec will read that shape with no sign-in scheme at all. A test reads the card back with `AgentCard.fromJSON` to keep it right.
 
 Sign in as the sales rep (`priya.nair`), and open **Hand off work**. The page lists the agents it can hand work to, read from their cards the same way.
 
@@ -168,7 +168,7 @@ Sign in as the sales rep (`priya.nair`), and open **Hand off work**. The page li
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The card has no sign-in scheme. Serve it with `AgentCard.toJSON`.
+**Fix if stuck:** You can see this: The card has no sign-in scheme. Serve it with `AgentCard.toJSON`.
 
 ### Step 2: Make work need the person's token
 
@@ -186,15 +186,15 @@ curl -s -X POST http://localhost:8787/api/a2a/fact-checker -H 'content-type: app
   -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{}}'
 ```
 
-The answer is 401. It says to send a Keycloak access token as a Bearer token. The handoff agent sends the rep's own access token. So the fact-checker answers for company A, because the rep works at company A. The permission rule (OpenFGA) still decides each claim the rep may read.
+The answer is 401. It says to send a Keycloak access token as a Bearer token. The handoff agent sends the rep's own access token. So the fact-checker answers for company A, because the rep works at company A. The permission rule (OpenFGA) still decides each claim the rep can read.
 
 **Expect:** The answer is 401.
 
-**Fix if stuck:** You may see this: 401 from the browser. Use the page's own call, or send a token.
+**Fix if stuck:** You can see this: 401 from the browser. Use the page's own call, or send a token.
 
 ### Step 3: Keep tasks in the database
 
-A task that waits for a reviewer may wait a day. `005_a2a_tasks.sql` creates the table the SDK's `DatabaseTaskStore` reads and writes. It is keyed by tenant and owner, so one caller never loads another caller's task:
+A task that waits for a reviewer can wait a day. `005_a2a_tasks.sql` creates the table the SDK's `DatabaseTaskStore` reads and writes. It is keyed by tenant and owner, so one caller never loads another caller's task:
 
 ```sql
 CREATE TABLE a2a_tasks (
@@ -264,17 +264,17 @@ She approves or sends back an item a task waits on. Then `TaskReviews.settle` mo
 
 **Expect:** The inbox shows it as Email for medical review, with the same reason the rep read.
 
-**Fix if stuck:** You may see this: A task never leaves `INPUT_REQUIRED`. Sign in as the medical reviewer and decide it.
+**Fix if stuck:** You can see this: A task never leaves `INPUT_REQUIRED`. Sign in as the medical reviewer and decide it.
 
 ### Step 6: Call the outreach planner the same way
 
-Ask "What should we do next with HCP-1001?". The handoff agent picks the planner's skill. The planner proposes the samples step and cites `[call_center_log, CALL-01]`. The task waits for a sales rep with `NEEDS_APPROVAL`.
+Ask "What do we do next with HCP-1001?". The handoff agent picks the planner's skill. The planner proposes the samples step and cites `[call_center_log, CALL-01]`. The task waits for a sales rep with `NEEDS_APPROVAL`.
 
 ![The outreach planner's step waits for a sales rep](../images/a2a/04-handoff-outreach.png)
 
 > **Shows:** the outreach planner's step waits for a sales rep.
 
-A step the planner holds, such as a campaign already sent, completes. Nothing should happen, so nobody needs to decide.
+A step the planner holds, such as a campaign already sent, completes. Nothing will happen, so nobody needs to decide.
 
 **Expect:** The task waits for a sales rep with `NEEDS_APPROVAL`.
 
@@ -300,11 +300,11 @@ The handoff agent puts the W3C `traceparent` header on each A2A call (`propagati
 
 > **Shows:** one Langfuse trace: the hand-off and the fact-checker it called.
 
-Say the fact-checker ran on another server with its own project. The same header would still join the two halves. Trace context is part of the request, not of the process.
+Say the fact-checker ran on another server with its own project. The same header will still join the two halves. Trace context is part of the request, not of the process.
 
 **Expect:** So in Langfuse, the fact-checker's spans sit inside the `hcp-handoff` trace that started them.
 
-**Fix if stuck:** You may see this: No fact-checker spans in the trace. Check that the handoff agent injects it.
+**Fix if stuck:** You can see this: No fact-checker spans in the trace. Check that the handoff agent injects it.
 
 ### Step 9: Score the handoffs in the dataset run
 
@@ -377,7 +377,7 @@ The code for this lesson is in `src/server/a2a/cards.ts`, `src/server/a2a/server
 **Watch for:**
 
 - **A card that drifts from the agent.** Callers send the wrong work to a card that lies. The test reads each card back, so a broken card fails.
-- **A call made with the desk's own key.** The checker would then answer as the desk. The server takes only the rep's token and ignores any tenant in the request.
+- **A call made with the desk's own key.** The checker will then answer as the desk. The server takes only the rep's token and ignores any tenant in the request.
 - **A task that waits for ever.** A flagged email with no reviewer stays open. Watch how many tasks sit in `INPUT_REQUIRED`.
 - **A trace that breaks in two.** Without `traceparent`, the handoff and the checker look unrelated. The `contextId` keeps the session joined.
 
@@ -385,7 +385,7 @@ The code for this lesson is in `src/server/a2a/cards.ts`, `src/server/a2a/server
 
 **Question:** Why does the fact-checker need the rep's token instead of the desk's key?
 
-**Answer:** A desk key hides which rep is asking. The rep's token tells the checker which company's claims apply. Otherwise a company B rep could get a company A claim unnoticed.
+**Answer:** A desk key hides which rep is asking. The rep's token tells the checker which company's claims apply. Otherwise a company B rep can get a company A claim unnoticed.
 
 **Results:**
 

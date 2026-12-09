@@ -167,7 +167,7 @@ The login cannot write, cannot skip the row rule and cannot run a long query. Th
 
 **Expect:** The login cannot write, cannot skip the row rule and cannot run a long query.
 
-**Fix if stuck:** You may see this: `bi:setup` prints the rows for both databases. Run `npm run identity:setup` first. It writes the passwords.
+**Fix if stuck:** You can see this: `bi:setup` prints the rows for both databases. Run `npm run identity:setup` first. It writes the passwords.
 
 ### Step 2: Write the row rule on the login, not on a setting
 
@@ -227,7 +227,7 @@ Sign in as `rosa.diaz@pharma-a.example.com` and open `/insights`. Ask a suggeste
 
 **Expect:** The SQL that ran folds under each query card, and the chart draws the rows.
 
-**Fix if stuck:** You may see this: The page lists Insights. Sign in as an analyst. Doctors and reviewers do not get the page.
+**Fix if stuck:** You can see this: The page lists Insights. Sign in as an analyst. Doctors and reviewers do not get the page.
 
 ### Step 6: Check your build
 
@@ -274,13 +274,13 @@ The code for this lesson is in `src/server/migrations/009_sales.sql`, `infra/pos
 
 - **A differencing attack.** Two allowed totals can be subtracted to find a hidden group. For example, a region total minus its visible territories. The small-group rule here is per row. A real deployment adds noise or checks totals across queries.
 - **A new function on the list.** Each one is a new way out. Add one only with a test that tries it as an attack.
-- **A shared login.** Two companies might share one login. Then the row rule cannot tell them apart.
+- **A shared login.** Two companies can share one login. Then the row rule cannot tell them apart.
 
 ## 5. Self-Check
 
 **Question:** Why is a prompt saying 'only read your own rows' not a real control?
 
-**Answer:** A prompt is only a request, so the agent may ignore it. A model reads whatever its database login can read.
+**Answer:** A prompt is only a request, so the agent can ignore it. A model reads whatever its database login can read.
 
 **Results:**
 

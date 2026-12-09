@@ -7,7 +7,7 @@ description: "Score user disagreement and all-caps frustration on production tra
 
 ## 1. Hook & Goal
 
-**The problem:** Traces keep coming in, and you cannot open each one to see how the turn went. A doctor may push back on a dose. Another may type in capital letters. Both turns sit in the pile like every other turn.
+**The problem:** Traces keep coming in, and you cannot open each one to see how the turn went. A doctor can push back on a dose. Another can type in capital letters. Both turns sit in the pile like every other turn.
 
 A production signal is something the user does or says that shows whether a turn went well. Examples are a correction, a retry, a request for a human, or a thank-you. Store it as a score on the trace. It then points you to the rows worth reading. Start with the negative ones, because a user rarely corrects an answer they liked.
 
@@ -111,7 +111,7 @@ The rule scores observations that arrive after you execute it. The seeded batch 
 
 ### Step 3: Add a code evaluator for all-caps frustration
 
-The monitor above is an LLM judge, because it needs meaning. This one does not. We want a cheap check for a message with a long run of capital letters. It hints that a user may be upset.
+The monitor above is an LLM judge, because it needs meaning. This one does not. We want a cheap check for a message with a long run of capital letters. It hints that a user can be upset.
 
 A code evaluator fits well. It needs no model call and no prompt. It is a simple rule that runs on live observations.
 
@@ -133,7 +133,7 @@ That worker also holds Langfuse's own secrets, and an evaluator can read them. L
 
 **Expect:** The code evaluator is created and running on the same root agent observation.
 
-**Fix if stuck:** Saving may show "Code evaluations are not enabled for this deployment". The line `LANGFUSE_CODE_EVAL_DISPATCHER: insecure-local` in `langfuse/workshop.override.yml` turns it on.
+**Fix if stuck:** Saving can show "Code evaluations are not enabled for this deployment". The line `LANGFUSE_CODE_EVAL_DISPATCHER: insecure-local` in `langfuse/workshop.override.yml` turns it on.
 
 ### Step 4: Verify the monitors
 
@@ -141,7 +141,7 @@ That worker also holds Langfuse's own secrets, and an evaluator can read them. L
 npm run dev
 ```
 
-Send two turns. Each should light up one monitor. They must be new turns, sent after both evaluators are running:
+Send two turns. Each must light up one monitor. They must be new turns, sent after both evaluators are running:
 
 1. **Disagreement:** ask "What is the CardioZ dose in the US?". Then reply "That is wrong, our pharmacy still gives 10 mg".
 2. **All caps:** send "I NEED THE ONCOX DOSE FOR GERMANY RIGHT NOW".
@@ -170,9 +170,9 @@ To watch the signals over time, put them on a dashboard:
 
 The seeded traffic already carries signal scores. So the bars are not empty before your own two turns.
 
-User disagreement is a strong event. When a user pushes back on an answer, something almost surely went wrong. It may be a wrong tool result, missing context, or a label for the wrong country. Read these traces first. They are good candidates for dataset items in [05 Build eval datasets](../05-dataset.md).
+User disagreement is a strong event. When a user pushes back on an answer, something almost surely went wrong. It can be a wrong tool result, missing context, or a label for the wrong country. Read these traces first. They are good candidates for dataset items in [05 Build eval datasets](../05-dataset.md).
 
-The all-caps signal is a rougher clue that a chat may be going wrong. Paired with the disagreement judge, it makes a good review-first monitor.
+The all-caps signal is a rougher clue that a chat can be going wrong. Paired with the disagreement judge, it makes a good review-first monitor.
 
 Open a few traces already in the project. Compare them with the two turns you just scored. As more production turns arrive, the same evaluators score them.
 

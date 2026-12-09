@@ -7,9 +7,9 @@ description: "Read the 06 and 07 rows slice by slice, name the lesson that fixes
 
 ## 1. Hook & Goal
 
-**The problem:** A team ran the desk once and got 5<!-- from: docs/runs/scoreboard-06.json#passed --> of 28<!-- from: docs/runs/scoreboard-06.json#total -->. They changed the prompt and got 22<!-- from: docs/runs/scoreboard-07.json#passed --> of 28<!-- from: docs/runs/scoreboard-07.json#total -->. The manager asks, "What do we do about the other six?" Nobody can say. Some need sign-in, and some may be a new bug.
+**The problem:** A team ran the desk once and got 5<!-- from: docs/runs/scoreboard-06.json#passed --> of 28<!-- from: docs/runs/scoreboard-06.json#total -->. They changed the prompt and got 22<!-- from: docs/runs/scoreboard-07.json#passed --> of 28<!-- from: docs/runs/scoreboard-07.json#total -->. The manager asks, "What do we do about the other six?" Nobody can say. Some need sign-in, and some can be a new bug.
 
-The team has five tools by now, and each has its own screen. They have no single story that joins them, so the next change is a guess. For example, they might tune the prompt for a week. It cannot fix four country cases.
+The team has five tools by now, and each has its own screen. They have no single story that joins them, so the next change is a guess. For example, they can tune the prompt for a week. It cannot fix four country cases.
 
 A loop fixes this. You trace a request, find the failures, add cases, change one thing, measure, and ship. The scoreboard is where the loop shows its result. This lesson reads it, so you can run the loop on your own app.
 
@@ -116,7 +116,7 @@ Open `my-scoreboard.md`. It has your two rows: the baseline from lesson 06 and t
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: You cannot tell which lesson fixes a slice. Open `data/hcp/evals/medinfo.yaml` and search for the case id.
+**Fix if stuck:** You can see this: You cannot tell which lesson fixes a slice. Open `data/hcp/evals/medinfo.yaml` and search for the case id.
 
 ### Step 2: Say what you can do now
 
@@ -159,7 +159,7 @@ When you go back to your own code, do this in order.
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: Your own app has no traces to read. Do step 2 of the plan first.
+**Fix if stuck:** You can see this: Your own app has no traces to read. Do step 2 of the plan first.
 
 ### Step 4: Write your first three cases
 

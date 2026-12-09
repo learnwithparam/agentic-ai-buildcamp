@@ -132,13 +132,13 @@ Look at the search results. The search found the active label (`v2`), a replaced
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: The dose answer cites `v1` or `v3`. This is the known gap. Lesson 02 shows why, and lesson 07 tests it.
+**Fix if stuck:** You can see this: The dose answer cites `v1` or `v3`. This is the known gap. Lesson 02 shows why, and lesson 07 tests it.
 
 ### Step 2: Ask for a draft
 
 Click **New chat**, then **Draft a reply to Dr. Lee in Germany: what CardioNex dose fits a patient with eGFR 24?**
 
-The agent searches and writes the draft, then the turn stops. A yellow **Waiting for a medical reviewer** card shows the draft with two buttons. A **▸ Thinking** card may show above the answer. Click it to open a summary of the model's thinking. Cards with a ▸, like `get_desk_rules`, open the same way.
+The agent searches and writes the draft, then the turn stops. A yellow **Waiting for a medical reviewer** card shows the draft with two buttons. A **▸ Thinking** card can show above the answer. Click it to open a summary of the model's thinking. Cards with a ▸, like `get_desk_rules`, open the same way.
 
 ![The draft waits for a reviewer: the approval card with Approve and send, and Reject.](../images/base-app/approval.png)
 
@@ -150,7 +150,7 @@ Click **Reject** on another draft. The chat adds "A reviewer rejected this draft
 
 **Expect:** A yellow Waiting for a medical reviewer card shows the draft with two buttons.
 
-**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
+**Fix if stuck:** You can see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
 
 ### Step 3: Follow the turn in the code
 
@@ -176,7 +176,7 @@ The graph keeps each thread in memory (`MemorySaver`), so a restart forgets ever
 
 **Expect:** So the model must answer from what the tools found.
 
-**Fix if stuck:** You may see this: No tool cards, only an error line. Check the key in `.env`, as in lesson 00.
+**Fix if stuck:** You can see this: No tool cards, only an error line. Check the key in `.env`, as in lesson 00.
 
 ### Step 4: Change the review rule
 
@@ -184,7 +184,7 @@ The review rule is one line, `DRAFT_REQUEST` in `src/server/graph.ts`. Ask **Pre
 
 **Expect:** Add `prepare` and `note` to the rule, ask again, and the approval card shows.
 
-**Fix if stuck:** You may see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
+**Fix if stuck:** You can see this: A draft question gets no approval card. Use "draft" or "write" and "reply", "email" or "letter".
 
 ### Step 5: Prove it
 

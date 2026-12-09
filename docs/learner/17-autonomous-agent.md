@@ -11,7 +11,7 @@ description: "Run an agent on a nightly schedule inside three limits. It only dr
 
 So the agent runs on a schedule with nobody watching. Three things go wrong when an agent works alone:
 
-- **It does something nobody would approve.** An agent that can send will send on a bad guess.
+- **It does something nobody will approve.** An agent that can send will send on a bad guess.
 - **It runs up a bill.** A loop makes one model call after another all night.
 - **Nobody can stop it.** A reviewer sees a wrong step. The only lever is to kill the server.
 
@@ -35,7 +35,7 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 Step through [Let an agent work alone inside limits code enforces](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
 <!-- /canvas -->
 
-An agent that works alone is safe when its limits sit outside it. The scope is what its identity may do. The spend limit is a number read before every step. The off switch is a row any reviewer can change.
+An agent that works alone is safe when its limits sit outside it. The scope is what its identity can do. The spend limit is a number read before every step. The off switch is a row any reviewer can change.
 
 None of the three needs the model to choose to stop. Every run is a trace, even one that stopped. So you can read what it did and why it stopped.
 
@@ -138,7 +138,7 @@ You add:
 - `src/server/auto/queue.ts`: the pg-boss schedule, the run-now queue and the run log.
 - `src/server/migrations/007_sweep.sql`: the `agent_controls` and `sweep_runs` tables.
 - `src/server/users.ts`: `sweepWorker`, the sweep's own identity per company and country, with the one role `sweep-agent`.
-- `infra/openfga/model.fga`: `sweep_agent`, which may view the company's doctors and check claims, and decide nothing.
+- `infra/openfga/model.fga`: `sweep_agent`, which can view the company's doctors and check claims, and decide nothing.
 - `src/client/content/Sweep.tsx`: the Sweep page, at `/sweep`, for reviewers and reps.
 - `scripts/sweep-runner.ts`: runs a sweep case in the dataset run.
 - `data/hcp/evals/autonomy.yaml` in the dataset, and tests that need no model in `src/server/auto/sweep.test.ts`.
@@ -192,15 +192,15 @@ What the sweep did, step by step:
 
 1. **Redraft A-01.** No event came. The sweep lists open answers whose label is out of force, using the check from lesson 16. A-01 still cites the old dose, so the desk answers again as of that day. The new answer says 2.5mg, cites section 2.2 of `cardionex-uspi-v3`, and is stamped `REVIEW_REQUIRED`.
 
-   The desk drafts a reply to the doctor's own question, for a reviewer. It never sees the old answer. An old dose cannot match the new label, so the Verifier would withhold the draft. Code adds which answer the draft replaces.
-2. **Pick the doctors.** The sweep makes this model call itself. The PHI scrubber from lesson 13 cleans the instruction first, so no record number reaches the model. It reads one line of CRM facts per doctor the sweep may see. It returns only ids from that list, so it cannot reach another company's doctor.
+   The desk drafts a reply to the doctor's own question, for a reviewer. It never sees the old answer. An old dose cannot match the new label, so the Verifier will withhold the draft. Code adds which answer the draft replaces.
+2. **Pick the doctors.** The sweep makes this model call itself. The PHI scrubber from lesson 13 cleans the instruction first, so no record number reaches the model. It reads one line of CRM facts per doctor the sweep can see. It returns only ids from that list, so it cannot reach another company's doctor.
 3. **Plan HCP-1001.** The outreach planner from lesson 14 plans the step under its own rules. A sample shipment needs a rep, so it gets `NEEDS_APPROVAL`.
 
 The report starts with `SWEEP_DONE` and says it sends nothing. It counts the redrafts the desk stamped for review. Sometimes the Verifier withholds every redraft, and nothing else waits for a person. The report then starts with `SWEEP_NO_DRAFT` and says a person must answer. Nobody reads "redrafted" over a draft that does not exist.
 
 **Expect:** The new answer says 2.5mg, cites section 2.2 of `cardionex-uspi-v3`, and is stamped `REVIEW_REQUIRED`.
 
-**Fix if stuck:** You may see this: No redraft of A-01. Set **Run as of** to `2027-03-02`.
+**Fix if stuck:** You can see this: No redraft of A-01. Set **Run as of** to `2027-03-02`.
 
 ### Step 4: See that everything waits in the inbox
 
@@ -215,7 +215,7 @@ The redraft waits for the medical reviewer. The sample step waits for a sales re
 It cannot decide, and code makes sure of that, not a prompt:
 
 - **Its identity.** The sweep runs as `sweep-pharma_a-us`, made by `sweepWorker`. No Keycloak token carries the role `sweep-agent`. Only server code gives it.
-- **OpenFGA.** `sweep_agent` may view the company's doctors and check claims. It has no path to `can_decide` on a draft, an email, an outreach step or an adverse event. The model test in `infra/openfga/model.fga.yaml` checks all four.
+- **OpenFGA.** `sweep_agent` can view the company's doctors and check claims. It has no path to `can_decide` on a draft, an email, an outreach step or an adverse event. The model test in `infra/openfga/model.fga.yaml` checks all four.
 - **No tool.** The sweep calls the desk and the planner, which only draft and plan. One test reads the sweep's code and its roles.
 
 **Expect:** The sweep raised both and decided neither.
@@ -238,7 +238,7 @@ AGENT_PAUSED: the sweep cannot go on: Omar Haddad paused it at 2026-11-25 02:08 
 
 The sweep reads the `agent_controls` row before every step. So the pause works at the next step, not at the end of the run. The row says who paused it and when.
 
-Any reviewer or rep can pause. Only a sales rep or a medical reviewer can turn it on or start a run. So the safety reviewer sees neither button. Stopping is cheap, so anyone who sees a problem may do it. Starting again needs someone who owns the work.
+Any reviewer or rep can pause. Only a sales rep or a medical reviewer can turn it on or start a run. So the safety reviewer sees neither button. Stopping is cheap, so anyone who sees a problem can do it. Starting again needs someone who owns the work.
 
 **Expect:** The run did two steps and stopped before step 3:
 
@@ -280,7 +280,7 @@ docker exec medinfo-platform-postgres-1 psql -U postgres -d medinfo \
 
 **Expect:** your result matches the example in this step.
 
-**Fix if stuck:** You may see this: `BUDGET_STOP` on the first run. Set it back to 0.50 with the second command in Step 6.
+**Fix if stuck:** You can see this: `BUDGET_STOP` on the first run. Set it back to 0.50 with the second command in Step 6.
 
 ### Step 7: Find each run in the trace tool
 
@@ -299,7 +299,7 @@ Filter Langfuse by the user id `sweep-pharma_a-us` to see everything the sweep h
 
 **Expect:** Company B's medical reviewer (`sofia.rossi`) sees only company B's runs.
 
-**Fix if stuck:** You may see this: A doctor gets 403 on `/api/sweep`. Sign in as the sales rep (`priya.nair`).
+**Fix if stuck:** You can see this: A doctor gets 403 on `/api/sweep`. Sign in as the sales rep (`priya.nair`).
 
 ### Step 9: Score the sweep in the dataset run
 

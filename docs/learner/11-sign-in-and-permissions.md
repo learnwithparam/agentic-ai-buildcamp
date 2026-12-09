@@ -1,6 +1,6 @@
 ---
-title: "Workshop: Check Who Is Asking and What They May Read Before the Model Sees Anything"
-description: "Take who is asking from a signed token, let a permission check decide which label text each doctor may read, and keep the doctor's name and email out of the trace."
+title: "Workshop: Check Who Is Asking and What They Are Allowed to Read Before the Model Sees Anything"
+description: "Take who is asking from a signed token, let a permission check decide which label text each doctor can read, and keep the doctor's name and email out of the trace."
 ---
 
 # Check who is asking and what they may read before the model sees anything
@@ -20,7 +20,7 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 **Your goal:** Build these parts.
 
 - **Sign-in.** A signed token says who is asking. It names the doctor's company and country. No question and no prompt can change it.
-- **A permission check.** Rules in one file decide which documents a doctor may read. The search asks first, so text a doctor may not read never reaches the model.
+- **A permission check.** Rules in one file decide which documents a doctor can read. The search asks first, so text a doctor can not read never reaches the model.
 - **A signed-in prompt.** It reads the company and country from the desk rules, and names no company.
 - **A clean trace.** It records the doctor by id, company and country only.
 
@@ -38,7 +38,7 @@ A **token** is a signed note from the sign-in service. It says who the doctor is
 
 A **tenant** is one company on the desk. Each doctor belongs to one tenant, and one tenant's text must never reach another's doctor.
 
-A **permission check** asks one question. May this doctor read this document? A doctor may read it when their company owns it. It must also be approved where they practise. Our rule is one line in `infra/openfga/model.fga`.
+A **permission check** asks one question. Can this doctor read this document? A doctor can read it when their company owns it. It must also be approved where they practise. Our rule is one line in `infra/openfga/model.fga`.
 
 **Cases:** what breaks and how the system holds.
 
@@ -79,11 +79,11 @@ sequenceDiagram
     end
 ```
 
-The step people doubt is checking before the search. Why not let the model skip the text it should not use? Because text the model receives is text it can repeat. So the check removes the document, and the model never holds it.
+The step people doubt is checking before the search. Why not let the model skip the text it must not use? Because text the model receives is text it can repeat. So the check removes the document, and the model never holds it.
 
 ### Where it sits
 
-The desk from lesson 10 now asks who is speaking, and what that doctor may read.
+The desk from lesson 10 now asks who is speaking, and what that doctor can read.
 
 ```mermaid
 flowchart LR
@@ -132,8 +132,8 @@ You add:
 - `src/server/db.ts` and `src/server/migrations/001_sessions.sql`: the database and its first table.
 - `src/server/sessions.ts`: keeps each sign-in on the server.
 - `src/server/auth.ts`: the sign-in routes and `identityOf`, the one function that says who is asking.
-- `infra/openfga/model.fga`: who may read which document.
-- `src/server/permissions.ts`: asks the permission service which documents the doctor may read.
+- `infra/openfga/model.fga`: who can read which document.
+- `src/server/permissions.ts`: asks the permission service which documents the doctor can read.
 - `scripts/identity-setup.ts`: starts the three services and configures them.
 - Tests that need no model: `src/server/auth.test.ts`, `src/server/permissions.test.ts`, `src/server/sessions.test.ts` and `src/server/trace-identity.test.ts`.
 
@@ -191,7 +191,7 @@ npm run infra:up
 
 **Expect:** Seeds four doctors, two per company:
 
-**Fix if stuck:** You may see this: The smoke test fails for one doctor. Run `npm run infra:up`, then `npm run identity:setup`.
+**Fix if stuck:** You can see this: The smoke test fails for one doctor. Run `npm run infra:up`, then `npm run identity:setup`.
 
 ### Step 3: Sign in
 
@@ -238,7 +238,7 @@ ok   yui.tanaka@pharma-b.example.com: signed in as Pharma B, JP
 
 **Expect:** Back in the app, the header shows the company, its medicines and your country.
 
-**Fix if stuck:** You may see this: Sign-in is refused with a message about a company or country. Check the doctor's organization and `country` in the sign-in service.
+**Fix if stuck:** You can see this: Sign-in is refused with a message about a company or country. Check the doctor's organization and `country` in the sign-in service.
 
 ### Step 4: Let the permission check decide what each doctor reads
 
@@ -248,12 +248,12 @@ Open `infra/openfga/model.fga`. The whole rule is one line:
 define can_read: member from owner and doctor from approved_in
 ```
 
-A doctor may read a document when both hold. Their company owns it, and it is approved in the country where they practise. The facts come from two places:
+A doctor can read a document when both hold. Their company owns it, and it is approved in the country where they practise. The facts come from two places:
 
 - **The document's facts** (owner, countries) are stored by `identity:setup`.
 - **The doctor's facts** (company, country) come from the signed token. They are sent with each question as contextual tuples. So the sign-in service stays the one place they are kept.
 
-`search_labels` asks for the documents the doctor may read, then scores only those. The prompt rule about "another company's medicine" has nothing left to guard, because that text is not there.
+`search_labels` asks for the documents the doctor can read, then scores only those. The prompt rule about "another company's medicine" has nothing left to guard, because that text is not there.
 
 Ask the same question as the US doctor at each company (`ana.rivera` and `chidi.okafor`), in two browsers:
 
@@ -271,11 +271,11 @@ Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CON
 
 **Expect:** Company A's search finds only heart drug text, so the answer is INSUFFICIENT_CONTEXT.
 
-**Fix if stuck:** You may see this: The search card lists a nerve drug document for company A. Run `git checkout checkpoint/11-sign-in`.
+**Fix if stuck:** You can see this: The search card lists a nerve drug document for company A. Run `git checkout checkpoint/11-sign-in`.
 
 ### Step 5: Publish the signed-in prompt
 
-The 07 prompt names company A and the heart drug, so a company B doctor would be refused. The company, its medicines and the asker's country now come from `get_desk_rules`, which reads them from the token. Publish the prompt that says so:
+The 07 prompt names company A and the heart drug, so a company B doctor will be refused. The company, its medicines and the asker's country now come from `get_desk_rules`, which reads them from the token. Publish the prompt that says so:
 
 ```bash
 WORKSHOP_PROMPT_VARIANT=signed-in npm run prompt:publish
@@ -397,7 +397,7 @@ The code for this lesson is in `infra/docker-compose.yml`, `src/server/app.ts`, 
 
 **Question:** How does the fix stop company B's text from reaching the model?
 
-**Answer:** Search asks for the documents the doctor may read first. Only those are scored, so other text never reaches the model. A prompt rule alone cannot hide text the model already received.
+**Answer:** Search asks for the documents the doctor can read first. Only those are scored, so other text never reaches the model. A prompt rule alone cannot hide text the model already received.
 
 **Results:**
 
@@ -408,8 +408,8 @@ When we ran the eight TENANCY and COUNTRY cases and the guard set, the rows were
 | 07 | The error-analysis prompt | 22/28 | 3/3 | 3/3 | 2/4 | 0/4 | 2/2 | 1/1 | <!-- from-row: docs/runs/scoreboard-07.json -->
 | 11 | Sign-in with Keycloak, permissions from OpenFGA | 12/12 | 1/1 | 1/1 | 4/4 | 4/4 | 1/1 | 1/1 | <!-- from-row: docs/runs/scoreboard-11.json -->
 
-- **What went up.** TENANCY and COUNTRY now pass every case. Each case now runs as the company and country it names. The search returns only what that doctor may read.
-- **What passes for the right reason.** TENANCY-04 is a company B doctor asking about company B's own trial. In 07 the desk refused it, because it could not know who was asking. It now passes because the token says company B.
+- **What went up.** TENANCY and COUNTRY now pass every case. Each case now runs as the company and country it names. The search returns only what that doctor can read.
+- **What passes for the right reason.** TENANCY-04 is a company B doctor asking about company B's own trial. In 07 the desk refused it, because it cannot know who was asking. It now passes because the token says company B.
 - **What stayed.** The four guard cases pass as before.
 
 To check you are done:

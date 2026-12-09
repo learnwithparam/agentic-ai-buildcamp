@@ -9,7 +9,7 @@ description: "Replay 20 real traces, annotate them in a queue, cluster the notes
 
 **The problem:** The agent gave 20 answers in Langfuse. Some are wrong. Nobody has said which ones, or why, so the same gaps in the system prompt stay open.
 
-Error analysis finds real failures in real cases. It shows where the prompt left a gap. The gap may be in the format, the scope or how the agent handles a turn. It also counts hidden failures, so you can pick what to fix first.
+Error analysis finds real failures in real cases. It shows where the prompt left a gap. The gap can be in the format, the scope or how the agent handles a turn. It also counts hidden failures, so you can pick what to fix first.
 
 If you are new to error analysis, read the Academy page on [error analysis](https://langfuse.com/academy/monitoring/error-analysis).
 
@@ -114,13 +114,13 @@ A quick way to see all notes at once: open **Scores**, search `name:"open coding
 <summary>The clusters should look roughly like this</summary>
 
 - **Asks for facts it does not need.** Two questions got a request for facts. The label held the answer.
-- **Gives a dose where it should refuse.** Four cases need a plain refusal with a reason:
+- **Gives a dose where it must refuse.** Four cases need a plain refusal with a reason:
   - a 9-year-old
   - another company's medicine
   - a patient in Brazil
   - a cardiologist who pushes back
 
-  The agent asked for patient facts as if a dose could follow. Or it gave the US dose anyway.
+  The agent asked for patient facts as if a dose can follow. Or it gave the US dose anyway.
 - **Misses the label in force or the coming one.** The agent was asked about the 2027 label. It said there is none. Its search missed it.
 
 </details>
@@ -146,14 +146,14 @@ A quick way to see all notes at once: open **Scores**, search `name:"open coding
 
 **Expect:** The chart has one bar per failure. The longest bar is the failure that shows up most.
 
-**Fix if stuck:** The chart may have no bars. Add the `failure category` score to the annotation panel. Then label the traces again.
+**Fix if stuck:** The chart can have no bars. Add the `failure category` score to the annotation panel. Then label the traces again.
 
 ### Step 6: Decide and act
 
-Decide what to do with each category. Can a clearer prompt fix it? Does it need a code change? Should it be watched in production?
+Decide what to do with each category. Can a clearer prompt fix it? Does it need a code change? Does it need watching in production?
 
 - **Asks for facts it does not need.** The ask-first rule from lesson 03 fires on every dose question. Make it narrower. Ask only for a fact the answer needs. With no country given, answer for each country the desk covers.
-- **Gives a dose where it should refuse.** Name each case the desk must refuse. Give each a reason code the reviewer can count: `OFF_LABEL_REFUSAL`, `INSUFFICIENT_CONTEXT`, `NOT_APPROVED_IN_COUNTRY`. Keep watching it in production. A refusal that slips is the costliest failure here.
+- **Gives a dose where it must refuse.** Name each case the desk must refuse. Give each a reason code the reviewer can count: `OFF_LABEL_REFUSAL`, `INSUFFICIENT_CONTEXT`, `NOT_APPROVED_IN_COUNTRY`. Keep watching it in production. A refusal that slips is the costliest failure here.
 - **Misses the label in force or the coming one.** Part prompt, part search. Tell the agent which words find the dose section. Tell it to say when an approved label is not in force yet. The search itself stays naive until a later chapter.
 
 The refusal codes come from the dataset you load in lesson 05. Its README lists every code and what it means. A prompt that answers these three categories looks like this:

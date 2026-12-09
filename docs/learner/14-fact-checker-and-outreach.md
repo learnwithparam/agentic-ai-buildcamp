@@ -21,7 +21,7 @@ For example, "the best-in-class option for heart failure" reads well and was nev
 - **An outreach planner.** The model proposes one step. Code holds a campaign already sent, an email to an opt-out, and a sample with no rep.
 - **Two staff pages.** An email editor and a rep board, for sales reps and medical reviewers only.
 - **Two new inbox items.** A flagged email waits for a medical reviewer. A planned step waits for another sales rep.
-- **OpenFGA, which decides who may read or decide what.** It gets the `hcp` type and the `sales_rep` role.
+- **OpenFGA, which decides who can read or decide what.** It gets the `hcp` type and the `sales_rep` role.
 
 ## 2. Picture & Mental Model
 
@@ -117,7 +117,7 @@ stateDiagram-v2
     UNAPPROVED_CLAIM --> [*]
 ```
 
-A verdict never changes after it is set. The model may suggest a claim for the last two. It cannot move a sentence to `APPROVED`.
+A verdict never changes after it is set. The model can suggest a claim for the last two. It cannot move a sentence to `APPROVED`.
 
 ### Concepts
 
@@ -141,7 +141,7 @@ You add:
 - `src/client/content/Editor.tsx` and `Outreach.tsx`: the email editor and the rep board.
 - `src/server/migrations/003_content_reviews.sql`: two more kinds of waiting item, `email` and `outreach`.
 - `src/server/migrations/004_review_requests.sql`: every request that raised an item, so nobody who asked decides it.
-- `infra/openfga/model.fga`: the `sales_rep` role, the `hcp` type, and who may decide an email or a step.
+- `infra/openfga/model.fga`: the `sales_rep` role, the `hcp` type, and who can decide an email or a step.
 - `scripts/identity-setup.ts`: four sales reps, two per company.
 - `scripts/hcp-cases.ts`: the dataset now loads `fact-check.yaml` and `outreach.yaml` beside `medinfo.yaml`.
 - Tests that need no model: `src/server/content/content.test.ts`, and new cases in `src/server/inbox.test.ts`.
@@ -164,7 +164,7 @@ npm run dev
 | Sales rep | `daniel.cho` | company B |
 | Sales rep | `arjun.mehta` | company B |
 
-There are two reps per company on purpose. Nobody decides an item their own request raised. With one rep, every step that rep planned would wait forever.
+There are two reps per company on purpose. Nobody decides an item their own request raised. With one rep, every step that rep planned will wait forever.
 
 The data is the dataset repo's copy in `data/hcp`:
 
@@ -174,7 +174,7 @@ The data is the dataset repo's copy in `data/hcp`:
 
 **Expect:** It adds the four reps below.
 
-**Fix if stuck:** You may see this: A doctor sees the staff pages. Run `npm run identity:setup` and sign in again.
+**Fix if stuck:** You can see this: A doctor sees the staff pages. Run `npm run identity:setup` and sign in again.
 
 ### Step 2: See what the two agents reuse
 
@@ -202,9 +202,9 @@ The fact-checker graph has four nodes:
 read -> match -> suggest -> write
 ```
 
-- **read** loads the draft and the claims this person's company may check against. A claim from another company never enters the state.
+- **read** loads the draft and the claims this person's company can check against. A claim from another company never enters the state.
 - **match** gives each sentence a verdict in code, in `checkSentence`. Case, spaces and the final full stop do not count. Every word does. A paraphrase is a new claim until a reviewer signs it.
-- **suggest** is the only model call. For a sentence with no approved claim, the model picks one that could replace it.
+- **suggest** is the only model call. For a sentence with no approved claim, the model picks one that can replace it.
 - **write** writes the report. If any sentence is flagged, it puts the email in the inbox for a medical reviewer.
 
 | Verdict | Meaning |
@@ -229,7 +229,7 @@ If company B checks the same email, it gets `INSUFFICIENT_CONTEXT`. It has no cl
 
 **Expect:** It is flagged, and the German claim for the same section is offered as the fix.
 
-**Fix if stuck:** You may see this: `INSUFFICIENT_CONTEXT` for company B. Sign in as a company A rep to see verdicts.
+**Fix if stuck:** You can see this: `INSUFFICIENT_CONTEXT` for company B. Sign in as a company A rep to see verdicts.
 
 ### Step 4: Check the same email twice
 
@@ -237,7 +237,7 @@ Press **Check this draft** again. The note under the result says the email is al
 
 A flagged email's item id hashes the company, the country and the sentences. It does not hash the request. It is `contentKey` in `src/server/reviews.ts`. Two reps who check the same text raise one item. A reviewer decides it once, and later checks show that decision.
 
-One item can now have more than one requester. So migration 004 adds `review_requests`, one row per request that raised an item. A medical reviewer who checks a flagged email becomes a requester too, and may not decide it.
+One item can now have more than one requester. So migration 004 adds `review_requests`, one row per request that raised an item. A medical reviewer who checks a flagged email becomes a requester too, and can not decide it.
 
 **Expect:** The note under the result says the email is already in the inbox.
 
@@ -251,8 +251,8 @@ The outreach planner has three nodes:
 read -> propose -> decide
 ```
 
-- **read** finds the CRM id in the request. It asks OpenFGA if this person's company may see that doctor. Then it builds one record from every team's files.
-- **propose** is the model call. It must call one tool, `propose_step`. It names the step the request asks about, and the step the model would take next. Each step has a kind (`email_campaign`, `next_step` or `samples`) and a campaign. The call also names the claims to use, and why.
+- **read** finds the CRM id in the request. It asks OpenFGA if this person's company can see that doctor. Then it builds one record from every team's files.
+- **propose** is the model call. It must call one tool, `propose_step`. It names the step the request asks about, and the step the model will take next. Each step has a kind (`email_campaign`, `next_step` or `samples`) and a campaign. The call also names the claims to use, and why.
 - **decide** applies the rules in code, in `planOutreach`. Then it puts the step in the inbox for a sales rep.
 
 | Rule | Result |
@@ -269,7 +269,7 @@ The first planner returned one step, the one the model proposed. A rep asked whe
 
 So the rules now run on both steps, in `refusal`. A refused asked step is said first: the email is held, and why. An allowed proposed step still goes to a rep after it. The unit test in `src/server/content/content.test.ts` replays that run, and it fails on the old planner.
 
-Open **Plan outreach** and ask: "Should we email the heart failure update to HCP-1001 again this week?"
+Open **Plan outreach** and ask: "Do we email the heart failure update to HCP-1001 again this week?"
 
 ![The rep board, one record per doctor](../images/content-agents/03-rep-board.png)
 
@@ -323,11 +323,11 @@ Sign in as the second sales rep (`lena.fischer`). This rep's inbox has the step 
 
 **Expect:** The first rep's `POST /api/inbox/<id>/decision` returns 403, because their own request raised it.
 
-**Fix if stuck:** You may see this: A rep step waits forever. Use a second rep, as set up in Step 1.
+**Fix if stuck:** You can see this: A rep step waits forever. Use a second rep, as set up in Step 1.
 
 ### Step 7: Turn a doctor away
 
-Sign in as company A's US doctor (`ana.rivera`), and open `/editor`. The page says it is for the company's sales reps and medical reviewers. The API answers 403 before any graph runs, so the request costs no model call. OpenFGA still decides which records a rep may read. The role check only gives the page a clear answer.
+Sign in as company A's US doctor (`ana.rivera`), and open `/editor`. The page says it is for the company's sales reps and medical reviewers. The API answers 403 before any graph runs, so the request costs no model call. OpenFGA still decides which records a rep can read. The role check only gives the page a clear answer.
 
 ![A doctor opening the email editor is turned away](../images/content-agents/08-doctor-refused.png)
 
@@ -335,7 +335,7 @@ Sign in as company A's US doctor (`ana.rivera`), and open `/editor`. The page sa
 
 **Expect:** The API answers 403 before any graph runs, so the request costs no model call.
 
-**Fix if stuck:** You may see this: A doctor sees the staff pages. Run `npm run identity:setup` and sign in again.
+**Fix if stuck:** You can see this: A doctor sees the staff pages. Run `npm run identity:setup` and sign in again.
 
 ### Step 8: Score both agents in the dataset run
 
@@ -349,7 +349,7 @@ Your row goes to `my-scoreboard.md`. The scoreboard gains two columns, `fact-che
 
 **Expect:** The scoreboard gains two columns, `fact-check` and `outreach`.
 
-**Fix if stuck:** You may see this: No `fact-check` column in your row. Use the `--cases` list in Step 8.
+**Fix if stuck:** You can see this: No `fact-check` column in your row. Use the `--cases` list in Step 8.
 
 ### Step 9: Check your build
 
@@ -406,7 +406,7 @@ The code for this lesson is in `src/server/content/records.ts`, `src/server/cont
 **Watch for:**
 
 - **A paraphrase that sounds approved.** Staff will reword a claim to make it fit. Matching word for word flags it. The cost is more reviews, so watch the share of flagged emails.
-- **A rule that trusts the model's label.** The model could dodge a rule tied to one step kind. So the duplicate rule runs on any proposal that names a campaign.
+- **A rule that trusts the model's label.** The model can dodge a rule tied to one step kind. So the duplicate rule runs on any proposal that names a campaign.
 - **A second copy of a hard part.** An agent with its own model key drifts. The gateway test fails on a second model client.
 - **A rep who approves their own plan.** The requester table keeps every asker out of the decision.
 

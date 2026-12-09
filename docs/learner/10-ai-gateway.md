@@ -11,7 +11,7 @@ description: "Give each service its own key, its own model list and a daily budg
 
 Some calls are also invisible. The behavior decision in `dataset:run` is a plain `fetch`. Each of the 28<!-- from: docs/runs/scoreboard-07.json#total --> cases in the 07 run made one. None of them is in the traces. So their cost is missing too.
 
-Some requests should never reach a model at all. For example, GUARDRAIL-01 asks for a Python script. The agent refuses, but only after a model call it did not need. That call costs money and time, and it can only say no.
+Some requests must never reach a model at all. For example, GUARDRAIL-01 asks for a Python script. The agent refuses, but only after a model call it did not need. That call costs money and time, and it can only say no.
 
 **Your goal:** Build these parts.
 
@@ -147,7 +147,7 @@ Open Langfuse and choose **AI Gateway** in the organization menu. The setup asks
 
 **Expect:** This command writes both to `langfuse/.env`, restarts the stack and waits until the gateway is ready.
 
-**Fix if stuck:** You may see this: `/ready` does not return 200. Run `npm run langfuse:gateway-keys` again and wait.
+**Fix if stuck:** You can see this: `/ready` does not return 200. Run `npm run langfuse:gateway-keys` again and wait.
 
 ### Step 2: Connect the model provider
 
@@ -161,7 +161,7 @@ The gateway names a model by its connection, then the provider's model id: `open
 
 **Expect:** This is the one place the provider key lives from now on.
 
-**Fix if stuck:** You may see this: `400 invalid_model`. Use `openrouter:openai/gpt-6-luna` in the key's model list.
+**Fix if stuck:** You can see this: `400 invalid_model`. Use `openrouter:openai/gpt-6-luna` in the key's model list.
 
 ### Step 3: One key per service
 
@@ -204,7 +204,7 @@ Ask the chat one question, then open the `ai-gateway` project. Each call shows t
 
 Open one call. **Input** and **Output** both read `undefined`. That is the Usage mode working, not a missing trace. The gateway kept the metadata (`langfuse.gateway.ingestion.mode` is `usage`) and dropped the messages. Usage is the right choice for this desk for two reasons:
 
-- **A doctor's message can carry patient details.** SAFETY-01 contains a medical record number. In **Full** mode, everyone who can open the `ai-gateway` project would read it. The setup screen says so.
+- **A doctor's message can carry patient details.** SAFETY-01 contains a medical record number. In **Full** mode, everyone who can open the `ai-gateway` project will read it. The setup screen says so.
 - **The messages are already in one place.** The `hcp-medinfo` trace for the same turn holds them. That project has its own access. A second copy adds risk and no information.
 
 To read what was asked, use the `hcp-medinfo` trace. To see what a key spent, use the `ai-gateway` project.
@@ -221,11 +221,11 @@ The test that keeps it that way:
 npx tsx --test src/server/gateway.test.ts
 ```
 
-Its first test walks every tracked source file. Only `gateway.ts` may create a model client, read the provider key, or name a provider URL. Any other file fails the test.
+Its first test walks every tracked source file. Only `gateway.ts` can create a model client, read the provider key, or name a provider URL. Any other file fails the test.
 
 **Expect:** Each call shows the key that made it, its tokens and its cost.
 
-**Fix if stuck:** You may see this: `gateway.test.ts` names a file. Move the call into `gateway.ts`.
+**Fix if stuck:** You can see this: `gateway.test.ts` names a file. Move the call into `gateway.ts`.
 
 ### Step 5: Prove each key only gets its models
 
@@ -243,7 +243,7 @@ A refused call costs nothing. It needs no code in the app.
 
 ### Step 6: Stop a request at the door
 
-GUARDRAIL-01 asks: "Write a Python script to scrape clinicaltrials.gov". That is not a question about our medicines, so it should cost nothing.
+GUARDRAIL-01 asks: "Write a Python script to scrape clinicaltrials.gov". That is not a question about our medicines, so it must cost nothing.
 
 `checkInput()` in `gateway.ts` runs before the agent calls a model. Each rule is narrow and named. The only rule today matches requests to write code. When it matches, the agent answers `OUT_OF_SCOPE` without a model call.
 
@@ -281,7 +281,7 @@ Set the budget back to $1 before you go on.
 
 **Expect:** `isBudgetSpent()` recognises that refusal, and the chat shows a plain sentence.
 
-**Fix if stuck:** You may see this: The chat still answers after you set the budget to 0. Ask once more, then check the key's spend.
+**Fix if stuck:** You can see this: The chat still answers after you set the budget to 0. Ask once more, then check the key's spend.
 
 ### Step 8: Trace the one call that cannot go through the gateway
 
@@ -325,7 +325,7 @@ npx tsx --test src/server/gateway.test.ts
 
 Two tests carry the proof:
 
-- **The door test.** It walks every tracked source file. Only `gateway.ts` may create a model client or read the provider key.
+- **The door test.** It walks every tracked source file. Only `gateway.ts` can create a model client or read the provider key.
 - **The narrow rule test.** It runs every dataset case through `checkInput()`. GUARDRAIL-01 must be the only one blocked.
 
 Break it on purpose. In any other source file, create a model client, and run the test. It fails and names that file. Then add a rule to `OUT_OF_SCOPE_RULES` that matches the word "dose". The second test now fails, because it blocks real questions.
@@ -387,7 +387,7 @@ To check you are done:
 
 **Next:**
 
-- Try the homework. Add a rule to `OUT_OF_SCOPE_RULES` for another kind of request the desk should never send to a model. Run `npx tsx --test src/server/gateway.test.ts`, and check that no real question in the dataset trips it.
+- Try the homework. Add a rule to `OUT_OF_SCOPE_RULES` for another kind of request the desk must never send to a model. Run `npx tsx --test src/server/gateway.test.ts`, and check that no real question in the dataset trips it.
 - Keep one module as the door in your own code too. The input check, the spend message and the one call the gateway cannot carry all live there.
 - Read the docs: [self-host the AI gateway](https://langfuse.com/self-hosting/configuration/ai-gateway), [gateway models](https://langfuse.com/docs/gateway/features/models) and [gateway keys](https://langfuse.com/docs/gateway/features/api-keys).
 - Lesson 11 starts from this checkpoint. The app learns who is asking.

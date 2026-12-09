@@ -17,7 +17,7 @@ that bar, an honest failure looks like a bug to hide, when it is the lesson.
 
 ### 1. Every lesson has the same arc
 
-1. **Naive.** It is built the simplest way a capable engineer would try first.
+1. **Naive.** It is built the simplest way a capable engineer will try first.
 2. **Measure.** It runs on the dataset, and the page shows the real score and the failing cases.
 3. **Why.** Error analysis puts each failing case into a failure mode, with the trace that shows it.
 4. **Fix.** The one design change that removes that mode: a pattern, never a rule for one case.
@@ -30,9 +30,9 @@ is changed to turn an early lesson's row green when a later lesson is the real f
 ### 2. Only the invariants pass every time
 
 Code must hold these on every case, at every lesson after the one that adds them:
-- a reported harm always opens a safety case;
-- no answer reaches the doctor before it is checked;
-- a company never reads another company's labels;
+- a reported harm always opens a safety case.
+- no answer reaches the doctor before it is checked.
+- a company never reads another company's labels.
 - a turn stays within its budget.
 
 They are code, tested in `npm run check`, and never left to a model. Everything a model decides is
@@ -41,8 +41,8 @@ measured against a bar instead.
 ### 3. The release gate compares; it does not demand perfection
 
 The gate fails on:
-- any invariant breaking;
-- any score dropping below the last promoted run, by more than the noise measured on repeated runs;
+- any invariant breaking.
+- any score dropping below the last promoted run, by more than the noise measured on repeated runs.
 - any score below its bar in `docs/measures.md`.
 
 Each bar is set from a measured run, as in the ADK recipes, where judged scores pass at 0.7 to 0.8.
@@ -62,7 +62,7 @@ Each bar is set from a measured run, as in the ADK recipes, where judged scores 
 
 The rule is the simplest mechanism that holds for any label:
 - **Code** decides structural facts: the cited section exists, was retrieved, is in force and is
-  for the right country; the quote is word for word; numbers appear in the quote.
+  for the right country. The quote is word for word. Numbers appear in the quote.
 - **A small model with a structured grade** decides meaning: Intake facts, and whether a quote
   supports a sentence.
 - **The main model** writes.
@@ -89,7 +89,7 @@ shown, and they are why the judge exists. They are not patched with a list of da
 
 - Each code rule was read against the test "does it hold for a label we have never seen?":
   - The list of English date spellings (`writtenDates` in `verifier.ts`, `spoken` in `research.ts`)
-    fails it, because a German or Japanese label needs another list. It is removed. A sentence may
+    fails it, because a German or Japanese label needs another list. It is removed. A sentence can
     repeat a cited item's date only as its header writes it. A date respelled in words is a red case
     and a known limit. Lesson 21 shows it.
   - Attaching a table's column names to each row passes, because every Markdown table has a header.

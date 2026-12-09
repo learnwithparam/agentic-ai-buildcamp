@@ -23,7 +23,7 @@ The end of this page covers problems the doctor cannot see. One is a lesson that
 The app needs Node 22.18 or newer. An older Node installs without an error, then the page server fails to start.
 
 - Install Node 22.18 or newer from nodejs.org, or with a version manager such as `nvm` or `fnm`.
-- Then run `npm ci` again, because packages built for the old Node may not load.
+- Then run `npm ci` again, because packages built for the old Node can not load.
 
 <a id="docker"></a>
 
@@ -88,7 +88,7 @@ These hold the app's data, the sign-in and the permissions.
 
 - Keycloak is the slowest to start. Give it two minutes.
 - If one says "exited", run `npm run setup`.
-- Did Postgres stop right after you changed `.env` by hand? Then its password may not match the stored data. Put the old value back, or ask for help before you delete any data.
+- Did Postgres stop right after you changed `.env` by hand? Then its password can not match the stored data. Put the old value back, or ask for help before you delete any data.
 
 <a id="ports"></a>
 
