@@ -147,6 +147,18 @@ Open Langfuse and choose **AI Gateway** in the organization menu. The setup asks
 
 **Expect:** This command writes both to `langfuse/.env`, restarts the stack and waits until the gateway is ready.
 
+### Steps 2 and 3 without clicks
+
+`npm run setup` runs the next command for you, and you can run it again at any time:
+
+```bash
+npm run langfuse:gateway-auto
+```
+
+It signs in to Langfuse as the workshop learner. It connects OpenRouter with the key in your `.env`, then makes the two service keys with a $1 daily budget. It writes both keys to `.env` and prints neither. A key the gateway still accepts is left alone.
+
+The screens below show what it made, so you can check them. You do not need to click through them.
+
 **Fix if stuck:** You can see this: `/ready` does not return 200. Run `npm run langfuse:gateway-keys` again and wait.
 
 ### Step 2: Connect the model provider

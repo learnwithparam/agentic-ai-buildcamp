@@ -118,6 +118,8 @@ function startLangfuse() {
   execFileSync("docker", [...LANGFUSE, "up", "-d", "--wait"], { cwd: root, stdio: "inherit" });
   ok("Langfuse runs at http://localhost:5174");
   run("langfuse:gateway-keys");
+  // Connections and both service keys are made in Langfuse and written to .env. No clicks.
+  run("langfuse:gateway-auto");
   const missing = missingKeys(readEnv(), ["GATEWAY_KEY_MEDINFO_APP", "GATEWAY_KEY_EVAL_RUNNER"]);
   if (missing.length) {
     throw new Stop(

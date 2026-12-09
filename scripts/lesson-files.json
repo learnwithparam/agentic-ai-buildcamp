@@ -424,6 +424,8 @@
     "scripts/langfuse-code-eval.test.ts": "main",
     "scripts/langfuse-code-eval.ts": [12, 23],
     "scripts/langfuse-gateway-keys.ts": [10, 23],
+    "scripts/gateway-auto.ts": 10,
+    "scripts/gateway-auto.test.ts": 10,
     "scripts/lesson-files.json": 0,
     "scripts/lesson-shape.ts": 0,
     "scripts/lesson-tags.ts": 0,
