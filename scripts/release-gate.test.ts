@@ -7,7 +7,7 @@ import { RegressionError, type Evaluation } from "@langfuse/client";
 import { loadAllCases } from "./hcp-cases";
 import { SCORE_NAME } from "./judge/faithfulness";
 import { RUBRIC_SCORE } from "./judge/rubric";
-import { assertReleasable, BAR, gatedFiles, INVARIANT_SLICES, METRIC, NOISE, pushedRanges, RELEASE_CASES, releasePassRate, sabotageVerdict, withSkippedRerun } from "./release-gate";
+import { assertReleasable, BAR, gatedFiles, manifestChangesAnswers, INVARIANT_SLICES, METRIC, NOISE, pushedRanges, RELEASE_CASES, releasePassRate, sabotageVerdict, withSkippedRerun } from "./release-gate";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const ZERO = "0".repeat(40);
@@ -124,6 +124,17 @@ test("a push is gated only when it changes an agent, the runner or the dataset",
   for (const file of ["src/server/medinfo-agent.ts", "scripts/experiment.ts", "scripts/prompt-variants.ts", "scripts/judge/faithfulness.ts", "data/hcp/evals/medinfo.yaml", "package.json"]) {
     assert.deepEqual(gatedFiles([file]), [file], `${file} must run the gate`);
   }
+});
+
+test("package.json is gated only when a dependency or the live check changes", () => {
+  const manifest = (scripts: Record<string, string>, dependencies: Record<string, string> = {}) => JSON.stringify({ scripts, dependencies });
+  const before = manifest({ check: "make check", "check:live": "run live" }, { zod: "3.0.0" });
+  assert.equal(manifestChangesAnswers(before, manifest({ check: "make check && node scripts/plain-rules.mjs README.md", "check:live": "run live" }, { zod: "3.0.0" })), false, "a docs check in the check script");
+  assert.equal(manifestChangesAnswers(before, manifest({ check: "make check", "check:live": "run other" }, { zod: "3.0.0" })), true, "the live check changes");
+  assert.equal(manifestChangesAnswers(before, manifest({ check: "make check", "check:live": "run live" }, { zod: "3.1.0" })), true, "a dependency changes");
+  assert.equal(manifestChangesAnswers("", manifest({}, {})), false, "an empty file to an empty manifest");
+  assert.deepEqual(gatedFiles(["package.json"], () => false), [], "a manifest that changes no answer is not gated");
+  assert.deepEqual(gatedFiles(["package.json"], () => true), ["package.json"]);
 });
 
 test("the hook reads branch pushes, skips tags, deletes and cloud drafts, and compares a new branch with main", () => {

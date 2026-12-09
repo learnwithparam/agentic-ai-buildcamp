@@ -59,8 +59,18 @@ export const readPromoted = (file = PROMOTED_FILE): Promoted | null => (existsSy
 // scored and the cases. The web client and the docs change no answer.
 export const GATED_PATHS = [/^src\/server\/(?!.*\.test\.ts$)/, /^scripts\/(experiment|release-gate|run-dataset|hcp-cases|scoreboard|prompt-variants)\.ts$/, /^scripts\/judge\//, /^data\/hcp\//, /^package(-lock)?\.json$/];
 
-export function gatedFiles(files: string[]) {
-  return files.filter((file) => GATED_PATHS.some((pattern) => pattern.test(file)));
+// package.json is gated only when what it installs or how the live check runs changes. A script
+// that wires a docs check changes no answer, so it does not start a model run.
+const MANIFEST_KEYS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "overrides"] as const;
+export function manifestChangesAnswers(before: string, after: string): boolean {
+  const a = before ? JSON.parse(before) : {};
+  const b = after ? JSON.parse(after) : {};
+  if (MANIFEST_KEYS.some((key) => JSON.stringify(a[key] ?? {}) !== JSON.stringify(b[key] ?? {}))) return true;
+  return a.scripts?.["check:live"] !== b.scripts?.["check:live"];
+}
+
+export function gatedFiles(files: string[], manifestGated: (file: string) => boolean = () => true) {
+  return files.filter((file) => (file === "package.json" ? manifestGated(file) : GATED_PATHS.some((pattern) => pattern.test(file))));
 }
 
 const ZERO = /^0+$/;
@@ -151,10 +161,21 @@ export async function runReleaseCases(experiment: Experiment, prompt: { name: st
   return withSkippedRerun(await runOn(RELEASE_CASES), (ids) => runOn(ids, "-skipped"));
 }
 
-function changedFiles(stdin: string) {
+// The gated files this push changes, read from the pushed ranges. package.json counts only when it
+// changes what the gate depends on (see manifestChangesAnswers).
+function gatedChanges(stdin: string) {
   const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+  const show = (rev: string, file: string) => {
+    try {
+      return git("show", `${rev}:${file}`);
+    } catch {
+      return "";
+    }
+  };
   const ranges = pushedRanges(stdin, (sha) => git("merge-base", sha, "origin/main"));
-  return [...new Set(ranges.flatMap(({ from, to }) => git("diff", "--name-only", from, to).split("\n").filter(Boolean)))];
+  const files = [...new Set(ranges.flatMap(({ from, to }) => git("diff", "--name-only", from, to).split("\n").filter(Boolean)))];
+  const manifestGated = () => ranges.some(({ from, to }) => manifestChangesAnswers(show(from, "package.json"), show(to, "package.json")));
+  return gatedFiles(files, manifestGated);
 }
 
 function liveProofsPass(): boolean {
@@ -168,7 +189,7 @@ function liveProofsPass(): boolean {
 
 async function main() {
   if (process.argv.includes("--pre-push")) {
-    const gated = gatedFiles(changedFiles(readFileSync(0, "utf8")));
+    const gated = gatedChanges(readFileSync(0, "utf8"));
     if (!gated.length) {
       console.log("Release gate: this push changes no agent, runner or dataset file, so it is skipped.");
       return;
