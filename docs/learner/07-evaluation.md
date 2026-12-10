@@ -25,10 +25,10 @@ Reading a few answers feels like a test, but it is not one. A change that fixes 
 <!-- canvas -->
 ![Compare two runs before you keep a fix.](../images/canvas/compare-two-runs-before-you-keep-a-fix.svg)
 
-> **Shows:** two runs of the same cases side by side.
-
 Step through [Compare two runs before you keep a fix](https://canvas.learnwithparam.com/case.html#hcp/14) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** two runs of the same cases side by side.
 
 Change one thing, rerun the same dataset, and compare with the last run. The last run is the **baseline**. Without it, a score has nothing to beat. The **pass rate** only means something when both runs use the same cases.
 

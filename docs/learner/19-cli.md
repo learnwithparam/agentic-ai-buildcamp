@@ -27,10 +27,10 @@ A script that needs a password is a leak waiting to happen. So is a token copied
 <!-- canvas -->
 ![Ask from the terminal with the same permissions.](../images/canvas/ask-from-the-terminal-with-the-same-permissions.svg)
 
-> **Shows:** a reviewer asking from a terminal with the same sign-in as the web page.
-
 Step through [Ask from the terminal with the same permissions](https://canvas.learnwithparam.com/case.html#hcp/26) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** a reviewer asking from a terminal with the same sign-in as the web page.
 
 The terminal client adds no rule. Sign-in is Keycloak's page with PKCE. The token is the same kind the browser gets. Every permission is decided by the server and OpenFGA.
 

@@ -28,10 +28,10 @@ For example, one short evaluator can print the names of 22 secrets the worker ho
 <!-- canvas -->
 ![Open a second door with the same walls.](../images/canvas/open-a-second-door-with-the-same-walls.svg)
 
-> **Shows:** a coding agent that reaches the labels through an MCP server with two read-only tools.
-
 Step through [Open a second door with the same walls](https://canvas.learnwithparam.com/case.html#hcp/19) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** a coding agent that reaches the labels through an MCP server with two read-only tools.
 
 **MCP** (Model Context Protocol) is a typed door for tools. A coding agent signs the doctor in, and sends their token with every call. The server applies the rules from lesson 11 to that token.
 

@@ -26,10 +26,10 @@ There is a second trap. Say 80 percent of your answers are faithful. A judge tha
 <!-- canvas -->
 ![Check the judge against people before you trust it.](../images/canvas/check-the-judge-against-people-before-you-trust-it.svg)
 
-> **Shows:** how the judge is checked against people. Two graders label the same answers without peeking. The judge counts only after it agrees with them.
-
 Step through [Check the judge against people before you trust it](https://canvas.learnwithparam.com/case.html#hcp/16) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** how the judge is checked against people. Two graders label the same answers without peeking. The judge counts only after it agrees with them.
 
 A **calibration** has five moves. You label a small set of answers by hand, and run the **LLM judge** on the same answers. Then you measure their **agreement** with Cohen's kappa, and read each disagreement. Last, you trust the judge only above a bar you set before the first measurement.
 

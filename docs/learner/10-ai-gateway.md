@@ -26,10 +26,10 @@ Some requests must never reach a model at all. For example, GUARDRAIL-01 asks fo
 <!-- canvas -->
 ![Send every model call through one gateway.](../images/canvas/send-every-model-call-through-one-gateway.svg)
 
-> **Shows:** every model call going through one gateway.
-
 Step through [Send every model call through one gateway](https://canvas.learnwithparam.com/case.html#hcp/17) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** every model call going through one gateway.
 
 A **gateway** is one door between your code and the model providers. The provider key lives in the gateway. Each service gets its own key. Every call through the door is recorded with its cost, whether your code traced it or not.
 

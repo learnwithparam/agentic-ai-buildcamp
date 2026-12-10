@@ -28,10 +28,10 @@ When an answer is wrong, you cannot point at the step that went wrong. And the c
 <!-- canvas -->
 ![Record every step the agent takes in a trace.](../images/canvas/record-every-step-the-agent-takes-in-a-trace.svg)
 
-> **Shows:** each step of one answer saved as a record in a trace.
-
 Step through [Record every step the agent takes in a trace](https://canvas.learnwithparam.com/case.html#hcp/9) one part at a time.
 <!-- /canvas -->
+
+> **Shows:** each step of one answer saved as a record in a trace.
 
 A trace is the record of one request. A span is one step inside it. You wrap each function once with `observe(...)`. After that, every call writes a span with its input, output and time.
 
