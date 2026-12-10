@@ -25,10 +25,10 @@ A doctor in Germany gets a dose for another country. A superseded label gets cit
 <!-- canvas -->
 ![Score every test case.](../images/canvas/score-every-test-case.svg)
 
-Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/13) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** how one experiment run scores every test case. It runs the same code on each case and writes the scores to a store.
+Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/13) one part at a time.
+<!-- /canvas -->
 
 The script reads each item from the dataset. It runs the same agent code the web app uses. So every trace has the shape of a production trace. Then each evaluator scores the answer, and the score lands on that trace.
 

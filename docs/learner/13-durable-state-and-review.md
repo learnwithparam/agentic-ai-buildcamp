@@ -29,10 +29,10 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 <!-- canvas -->
 ![Route each question by its risk.](../images/canvas/route-each-question-by-its-risk.svg)
 
-Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** a router that sends each question down one of four fixed paths.
+Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
+<!-- /canvas -->
 
 A **router** is the first step of every turn. It reads the last few messages and picks one **risk tier**: answer, review, safety or stop. The model can only pick one of the four. After that, code acts.
 
