@@ -28,8 +28,8 @@ There is a second gap. The labels so far were Markdown files typed for this work
 <!-- canvas -->
 ![Find the right label section by meaning.](../images/canvas/find-the-right-label-section-by-meaning.svg)
 
-
 > **Shows:** label files turned into a meaning index and then searched.
+
 Step through [Find the right label section by meaning](https://canvas.learnwithparam.com/case.html#hcp/27) one part at a time.
 <!-- /canvas -->
 

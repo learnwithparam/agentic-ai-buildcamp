@@ -30,8 +30,8 @@ Nothing in this lesson. You already started the app in lesson 00. This lesson is
 <!-- canvas -->
 ![Let the agent look things up with tools.](../images/canvas/let-the-agent-look-things-up-with-tools.svg)
 
-
 > **Shows:** the agent asks for a tool, reads the result and asks again.
+
 Step through [Let the agent look things up with tools](https://canvas.learnwithparam.com/case.html#hcp/8) one part at a time.
 <!-- /canvas -->
 

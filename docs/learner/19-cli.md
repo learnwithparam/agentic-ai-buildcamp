@@ -27,8 +27,8 @@ A script that needs a password is a leak waiting to happen. So is a token copied
 <!-- canvas -->
 ![Ask from the terminal with the same permissions.](../images/canvas/ask-from-the-terminal-with-the-same-permissions.svg)
 
-
 > **Shows:** a reviewer asking from a terminal with the same sign-in as the web page.
+
 Step through [Ask from the terminal with the same permissions](https://canvas.learnwithparam.com/case.html#hcp/26) one part at a time.
 <!-- /canvas -->
 

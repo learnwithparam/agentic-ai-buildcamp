@@ -30,8 +30,8 @@ A night run over 400 doctors can spend a week of budget. Nobody is awake to see 
 <!-- canvas -->
 ![Let an agent work alone inside limits code enforces.](../images/canvas/let-an-agent-work-alone-inside-limits-code-enforces.svg)
 
-
 > **Shows:** a night agent that runs inside limits set in code.
+
 Step through [Let an agent work alone inside limits code enforces](https://canvas.learnwithparam.com/case.html#hcp/24) one part at a time.
 <!-- /canvas -->
 

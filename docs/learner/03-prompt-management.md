@@ -29,8 +29,8 @@ The people who know the medicine are not the people who ship code. So the fix wa
 <!-- canvas -->
 ![Change the prompt without shipping new code.](../images/canvas/change-the-prompt-without-shipping-new-code.svg)
 
-
 > **Shows:** a writer edits a prompt and the app fetches the new version.
+
 Step through [Change the prompt without shipping new code](https://canvas.learnwithparam.com/case.html#hcp/10) one part at a time.
 <!-- /canvas -->
 

@@ -25,8 +25,8 @@ So the same failures repeat. A prompt change from lesson 03 fixes one case. Nobo
 <!-- canvas -->
 ![Flag the chats that went wrong.](../images/canvas/flag-the-chats-that-went-wrong.svg)
 
-
 > **Shows:** the drawing "Flag the chats that went wrong". Failure finding starts by hand. Then a rule flags chats, so none go unread.
+
 Step through [Flag the chats that went wrong](https://canvas.learnwithparam.com/case.html#hcp/11) one part at a time.
 <!-- /canvas -->
 

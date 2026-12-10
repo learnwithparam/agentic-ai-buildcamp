@@ -32,8 +32,8 @@ A doctor cannot tell these from a good answer. So code must check the answer bef
 <!-- canvas -->
 ![Check every citation before the answer goes out.](../images/canvas/check-every-citation-before-the-answer-goes-out.svg)
 
-
 > **Shows:** plain code checks each source the answer cites.
+
 Step through [Check every citation before the answer goes out](https://canvas.learnwithparam.com/case.html#hcp/28) one part at a time.
 <!-- /canvas -->
 

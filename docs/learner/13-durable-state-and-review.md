@@ -29,8 +29,8 @@ For example, a doctor asks for a letter, and the server restarts that night. By 
 <!-- canvas -->
 ![Route each question by its risk.](../images/canvas/route-each-question-by-its-risk.svg)
 
-
 > **Shows:** a router that sends each question down one of four fixed paths.
+
 Step through [Route each question by its risk](https://canvas.learnwithparam.com/case.html#hcp/20) one part at a time.
 <!-- /canvas -->
 
