@@ -31,8 +31,8 @@ For example, these go wrong on a shared connection:
 <!-- canvas -->
 ![Let the analyst query only their company's sales.](../images/canvas/let-the-analyst-query-only-their-company-s-sales.svg)
 
-> **Shows:** an analyst asks in plain words, and a query check allows one read of one table.
 
+> **Shows:** an analyst asks in plain words, and a query check allows one read of one table.
 Step through [Let the analyst query only their company's sales](https://canvas.learnwithparam.com/case.html#hcp/29) one part at a time.
 <!-- /canvas -->
 

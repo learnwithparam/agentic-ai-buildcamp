@@ -30,8 +30,8 @@ A wrong answer here is quiet. The checker will answer a company B rep with a com
 <!-- canvas -->
 ![Hand work between agents without losing who asked.](../images/canvas/hand-work-between-agents-without-losing-who-asked.svg)
 
-> **Shows:** one agent handing work to another agent on its own server.
 
+> **Shows:** one agent handing work to another agent on its own server.
 Step through [Hand work between agents without losing who asked](https://canvas.learnwithparam.com/case.html#hcp/22) one part at a time.
 <!-- /canvas -->
 

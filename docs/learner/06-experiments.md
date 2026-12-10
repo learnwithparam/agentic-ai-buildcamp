@@ -25,8 +25,8 @@ A doctor in Germany gets a dose for another country. A superseded label gets cit
 <!-- canvas -->
 ![Score every test case.](../images/canvas/score-every-test-case.svg)
 
-> **Shows:** how one experiment run scores every test case. It runs the same code on each case and writes the scores to a store.
 
+> **Shows:** how one experiment run scores every test case. It runs the same code on each case and writes the scores to a store.
 Step through [Score every test case](https://canvas.learnwithparam.com/case.html#hcp/13) one part at a time.
 <!-- /canvas -->
 

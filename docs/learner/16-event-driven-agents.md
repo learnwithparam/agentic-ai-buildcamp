@@ -31,8 +31,8 @@ Each of these arrives as an event from another system. Wire it straight into the
 <!-- canvas -->
 ![Start agents from events without handling any twice.](../images/canvas/start-agents-from-events-without-handling-any-twice.svg)
 
-> **Shows:** an outside event saved in a table before any agent starts.
 
+> **Shows:** an outside event saved in a table before any agent starts.
 Step through [Start agents from events without handling any twice](https://canvas.learnwithparam.com/case.html#hcp/23) one part at a time.
 <!-- /canvas -->
 

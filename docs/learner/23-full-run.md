@@ -29,8 +29,8 @@ A lesson case tests one thing. A demo tests the whole desk at once, in the order
 <!-- canvas -->
 ![Replay the chats that broke before each release.](../images/canvas/replay-the-chats-that-broke-before-each-release.svg)
 
-> **Shows:** the drawing "Replay the chats that broke before each release". Chats that broke are replayed before each release.
 
+> **Shows:** the drawing "Replay the chats that broke before each release". Chats that broke are replayed before each release.
 Step through [Replay the chats that broke before each release](https://canvas.learnwithparam.com/case.html#hcp/30) one part at a time.
 <!-- /canvas -->
 

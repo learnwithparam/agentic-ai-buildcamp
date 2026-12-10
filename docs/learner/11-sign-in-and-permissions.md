@@ -29,8 +29,8 @@ A prompt cannot keep a secret. The fix has to come before the model sees any tex
 <!-- canvas -->
 ![Check who is asking before the model reads anything.](../images/canvas/check-who-is-asking-before-the-model-reads-anything.svg)
 
-> **Shows:** the sign-in and the permission check, which both run before the model reads a label.
 
+> **Shows:** the sign-in and the permission check, which both run before the model reads a label.
 Step through [Check who is asking before the model reads anything](https://canvas.learnwithparam.com/case.html#hcp/18) one part at a time.
 <!-- /canvas -->
 

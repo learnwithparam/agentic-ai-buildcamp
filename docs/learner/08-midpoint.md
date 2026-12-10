@@ -25,8 +25,8 @@ A loop fixes this. You trace a request, find the failures, add cases, change one
 <!-- canvas -->
 ![See the measuring steps as one loop.](../images/canvas/see-the-measuring-steps-as-one-loop.svg)
 
-> **Shows:** traces become failure groups. The groups become test cases. One change is then tested by a rerun.
 
+> **Shows:** traces become failure groups. The groups become test cases. One change is then tested by a rerun.
 Step through [See the measuring steps as one loop](https://canvas.learnwithparam.com/case.html#hcp/15) one part at a time.
 <!-- /canvas -->
 

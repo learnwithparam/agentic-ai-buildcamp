@@ -24,8 +24,8 @@ description: "Start the trace store in Docker, put your keys in one file, and co
 <!-- canvas -->
 ![Start the whole desk on your laptop.](../images/canvas/start-the-whole-desk-on-your-laptop.svg)
 
-> **Shows:** the start check on your laptop. It starts the parts and gives the app its keys. Then it sends one question through to get a reply.
 
+> **Shows:** the start check on your laptop. It starts the parts and gives the app its keys. Then it sends one question through to get a reply.
 Step through [Start the whole desk on your laptop](https://canvas.learnwithparam.com/case.html#hcp/7) one part at a time.
 <!-- /canvas -->
 

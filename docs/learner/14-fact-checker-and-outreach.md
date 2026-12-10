@@ -28,8 +28,8 @@ For example, "the best-in-class option for heart failure" reads well and was nev
 <!-- canvas -->
 ![Check every sales email against approved claims.](../images/canvas/check-every-sales-email-against-approved-claims.svg)
 
-> **Shows:** a sales email checked against the approved claims.
 
+> **Shows:** a sales email checked against the approved claims.
 Step through [Check every sales email against approved claims](https://canvas.learnwithparam.com/case.html#hcp/21) one part at a time.
 <!-- /canvas -->
 

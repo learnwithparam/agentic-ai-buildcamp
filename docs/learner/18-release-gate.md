@@ -27,8 +27,8 @@ For example, a colleague removes the bracket citations from the prompt because t
 <!-- canvas -->
 ![Block a bad change before it ships.](../images/canvas/block-a-bad-change-before-it-ships.svg)
 
-> **Shows:** a release check that runs eight cases before a change goes live.
 
+> **Shows:** a release check that runs eight cases before a change goes live.
 Step through [Block a bad change before it ships](https://canvas.learnwithparam.com/case.html#hcp/25) one part at a time.
 <!-- /canvas -->
 
